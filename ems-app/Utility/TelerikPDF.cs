@@ -9,6 +9,8 @@ using Telerik.Windows.Documents.Fixed.Model.Annotations;
 using Telerik.Windows.Documents.Fixed.Model.ColorSpaces;
 using Telerik.Windows.Documents.Fixed.Model.Editing;
 using Telerik.Windows.Documents.Fixed.Model.Text;
+using ems_app.Common.infrastructure;
+
 
 namespace TelerikPDF
 {
@@ -70,72 +72,84 @@ namespace TelerikPDF
             this.ErrorMessage = "";
             this.InputStream = fileStream;
             var myRegex = new Regex(_ssnRegexPattern, RegexOptions.IgnoreCase);
-
-            OpenDocumentFromStream();
-
-            foreach (var page in this.PdfDocument.Pages)
+            try
             {
-                if (page.Content.Count == 1)
-                {
-                    foundImagePage = true;
-                }
+                OpenDocumentFromStream();
 
-                if (page.Content.Count > maxPageContent)
-                {
-                    maxPageContent = page.Content.Count;
+                if (this.ErrorMessage.Length > 0) {
+                    return -1;
                 }
+            
 
-                foreach (var item in page.Content.ToList())
+                foreach (var page in this.PdfDocument.Pages)
                 {
-                    TextFragment fragment = item as TextFragment;
-                    if (fragment != null)
+                    if (page.Content.Count == 1)
                     {
-                        //if name found, then not an image and redactable
-                        if (fragment.Text.ToString().ToLower() == "name:")
-                        {
-                            foundName = true;
-                        }
+                        foundImagePage = true;
+                    }
 
-                        //check for redacted SSN, if found then redactable
-                        if (fragment.Text.ToString() == "XXXXXXXXXXX" | fragment.Text.ToString() == "XXX-XX-XXXX")
-                        {
-                            foundRedactedSSL = true;
-                            redactedSSLCount++;
-                        }
+                    if (page.Content.Count > maxPageContent)
+                    {
+                        maxPageContent = page.Content.Count;
+                    }
 
-                        // check for SSN, if found then SSL not redacted
-                        var matchSSN = myRegex.Match(fragment.Text.Trim()).ToString();
-                        if (matchSSN != "")
+                    foreach (var item in page.Content.ToList())
+                    {
+                        TextFragment fragment = item as TextFragment;
+                        if (fragment != null)
                         {
-                            foundSSL = true;
-                        }
+                            //if name found, then not an image and redactable
+                            if (fragment.Text.ToString().ToLower() == "name:")
+                            {
+                                foundName = true;
+                            }
 
-                        //scan for multi JST's instead of SSL
-                        if (fragment.Text.ToString().ToLower() == "military courses")
-                        {
-                            transcriptCount++;
+                            //check for redacted SSN, if found then redactable
+                            if (fragment.Text.ToString() == "XXXXXXXXXXX" | fragment.Text.ToString() == "XXX-XX-XXXX")
+                            {
+                                foundRedactedSSL = true;
+                                redactedSSLCount++;
+                            }
+
+                            // check for SSN, if found then SSL not redacted
+                            var matchSSN = myRegex.Match(fragment.Text.Trim()).ToString();
+                            if (matchSSN != "")
+                            {
+                                foundSSL = true;
+                            }
+
+                            //scan for multi JST's instead of SSL
+                            if (fragment.Text.ToString().ToLower() == "military courses")
+                            {
+                                transcriptCount++;
+                            }
                         }
                     }
                 }
-            }
-            //reset pointer to beginning
-            fileStream.Seek(0, SeekOrigin.Begin);
+                //reset pointer to beginning
+                fileStream.Seek(0, SeekOrigin.Begin);
 
-            if (foundName & !foundImagePage)
-            {
-                if (foundRedactedSSL)
-                    return 3;
-                else if (foundSSL)
-                    return 2;
-                else
+                if (foundName & !foundImagePage)
                 {
-                    return 1;   // found name but can't find SSL/redactedSSL so can't be redacted
+                    if (foundRedactedSSL)
+                        return 3;
+                    else if (foundSSL)
+                        return 2;
+                    else
+                    {
+                        return 1;   // found name but can't find SSL/redactedSSL so can't be redacted
+                    }
                 }
+                else if (maxPageContent > 5)
+                    return 1;
+                else
+                    return 0;
+                }
+            catch (Exception ex)
+            {
+                this.ErrorMessage = string.Format("Error opening document: {0}", ex.Message);
+                return -1;
             }
-            else if (maxPageContent > 5)
-                return 1;
-            else
-                return 0;
         }
 
         public bool ProcessStreamAndSave(Stream fileStream, List<string> creditRecommendations)

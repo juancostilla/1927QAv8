@@ -16,6 +16,7 @@ using System.Web.UI.HtmlControls;
 using ems_app.Common.infrastructure;
 using System.Diagnostics;
 using System.Text;
+using DocumentFormat.OpenXml.Drawing.Diagrams;
 
 namespace ems_app.modules.military
 {
@@ -1221,11 +1222,11 @@ namespace ems_app.modules.military
                         if (htypeDocto.Value == "1")
                         {
                             TelerikPDF.Redaction pdf = new TelerikPDF.Redaction();
-                            //validPdfFormat = pdf.IsValidPDFFormat(stream);
 
                             var valid = pdf.IsValidPDFFormatForScan(stream);
                             switch (valid)
                             {
+                                case -1:
                                 case 0:
                                     jstLooksGood = false;
                                     validPdfFormat = false;
@@ -1252,252 +1253,312 @@ namespace ems_app.modules.military
                                     break;
                             }
 
-                            int vetIndex = 0;
-                            bool vetFound = false;
-                            bool crSetToNA = false;
-
-                            using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+                            if (string.IsNullOrEmpty(pdf.ErrorMessage))
                             {
-                                ImportProcess pdfreader = new ImportProcess(GlobalUtil.ReadSetting("AzureCVEndpoint"), GlobalUtil.ReadSetting("AzureCVSubscriptionKey"));
-                                ems_app.Utility.AsyncHelper.RunSync(() => pdfreader.Import(stream));
-                                //List<ITPI.JSTranscriptPDFReader.Entities.SummaryCourse> crs = pdfreader.SummaryCourseList;
+                                int vetIndex = 0;
+                                bool vetFound = false;
+                                bool crSetToNA = false;
 
-                                string link = "<a style='color:blue' href='" + GlobalUtil.ReadSetting("JSTLink") + "' target='_blank'>here</a>";
-                                rnStudent.Text = "";
-
-
-                                foreach (ITPI.JSTranscriptPDFReader.Entities.Veteran veteran in pdfreader.CurrentVeterans)
+                                using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
                                 {
-                                    if (veteran.FirstName.Trim().ToLower() == txtFirstName.Text.Trim().ToLower() && veteran.LastName.Trim().ToLower() == txtLastName.Text.Trim().ToLower())
+                                    ImportProcess pdfreader = new ImportProcess(GlobalUtil.ReadSetting("AzureCVEndpoint"), GlobalUtil.ReadSetting("AzureCVSubscriptionKey"));
+                                    ems_app.Utility.AsyncHelper.RunSync(() => pdfreader.Import(stream));
+                                    //List<ITPI.JSTranscriptPDFReader.Entities.SummaryCourse> crs = pdfreader.SummaryCourseList;
+
+                                    string link = "<a style='color:blue' href='" + GlobalUtil.ReadSetting("JSTLink") + "' target='_blank'>here</a>";
+                                    rnStudent.Text = "";
+
+
+                                    foreach (ITPI.JSTranscriptPDFReader.Entities.Veteran veteran in pdfreader.CurrentVeterans)
                                     {
-                                        vetFound = true;
-
-                                        if (pdfreader.ErrorMessage.Count > vetIndex)
+                                        if (veteran.FirstName != null && veteran.LastName != null)
                                         {
-                                            // save records
-                                            if (string.IsNullOrEmpty(pdfreader.ErrorMessage[vetIndex]))
+                                            if (veteran.FirstName.Trim().ToLower() == txtFirstName.Text.Trim().ToLower() && veteran.LastName.Trim().ToLower() == txtLastName.Text.Trim().ToLower())
                                             {
-                                                if (pdfreader.SummaryCourseLists.Count > vetIndex)
+                                                vetFound = true;
+
+                                                if (pdfreader.ErrorMessage.Count > vetIndex)
                                                 {
-                                                    crs = pdfreader.SummaryCourseLists[vetIndex];
-                                                    LoadACECourses(crs);
-                                                    LoadCreditRecommendations(crs, ref crSetToNA);
-
-                                                    //update Veteran table IsValidPDF
-                                                    using (SqlConnection conn = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+                                                    // save records
+                                                    if (string.IsNullOrEmpty(pdfreader.ErrorMessage[vetIndex]))
                                                     {
-                                                        SqlCommand cmd = new SqlCommand("UPDATE Veteran SET IsValidPdfFormat = @IsValidPdfFormat, CPLDoc = @CPLDoc WHERE id = @VeteranID", conn);
-                                                        conn.Open();
-
-                                                        cmd.Parameters.Add("@VeteranID", SqlDbType.Int).Value = hfVeteranID.Value;
-                                                        cmd.Parameters.AddWithValue("@IsValidPdfFormat", jstLooksGood);
-                                                        cmd.Parameters.AddWithValue("@CPLDoc", jstLooksGood);
-                                                        cmd.ExecuteNonQuery();
-                                                    }
-
-                                                    if (jstLooksGood)   // save JST
-                                                    {
-                                                        using (Stream streamJST = e.File.InputStream)
+                                                        if (pdfreader.SummaryCourseLists.Count > vetIndex)
                                                         {
-                                                            byte[] fileByes;
-                                                            Stream outStream;
+                                                            crs = pdfreader.SummaryCourseLists[vetIndex];
+                                                            LoadACECourses(crs);
+                                                            LoadCreditRecommendations(crs, ref crSetToNA);
 
-                                                            // Load the credit recs into a string List<> once for faster lookups
-                                                            // and to pass into TelerikPDF without needing a reference to our entities
-                                                            List<string> creditRecommendations = new List<string>();
-
-                                                            foreach (ITPI.JSTranscriptPDFReader.Entities.SummaryCourse cr in crs)
-                                                            {
-                                                                foreach (ITPI.JSTranscriptPDFReader.Entities.CourseCreditRecommendation rec in cr.CreditRecommendations)
-                                                                {
-                                                                    creditRecommendations.Add(rec.Criteria);
-                                                                }
-                                                            }
-                                                            if (pdf.ProcessStreamAndSave(streamJST, creditRecommendations, veteran.JSTFirstPage, veteran.JSTLastPage))
-                                                            {
-                                                                outStream = pdf.OutputStream;
-                                                                fileByes = new byte[outStream.Length];
-                                                            }
-                                                            else
-                                                            {
-                                                                outStream = streamJST;
-                                                                fileByes = new byte[stream.Length];
-                                                            }
-
-                                                            string fileName;
-                                                            string fileExtension = ".pdf";
-                                                            if (rauDocuments.UploadedFiles.Count > 0)
-                                                                fileExtension = rauDocuments.UploadedFiles[0].GetExtension();
-
-                                                            if (pdfreader.TranscriptCount > 1)
-                                                            {
-                                                                fileName = $"{veteran.FirstName} {veteran.MiddleName} {veteran.LastName}{fileExtension}";
-                                                            }
-                                                            else
-                                                            {
-                                                                fileName = e.File.FileName.Replace(",", "_").Replace(";", "_");
-                                                            }
-
-                                                            outStream.Position = 0;
-                                                            outStream.Read(fileByes, 0, fileByes.Length);
-                                                            //streamJST.Position = 0;
-                                                            //streamJST.Read(fileByes, 0, fileByes.Length);
+                                                            //update Veteran table IsValidPDF
                                                             using (SqlConnection conn = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
                                                             {
-                                                                SqlCommand cmd = new SqlCommand("INSERT INTO [dbo].[VeteranDocuments] ([Filename],[FileDescription],[BinaryData],[user_id],[VeteranID],[Field],[DocumentTypeID], NewDate)" +
-                                                                                     " VALUES(@Filename, @FileDescription, @BinaryData, @user_id, @VeteranID, @Field, @documenttypeid, @NewDate)", conn);
-
-                                                                conn.Open();
-                                                                cmd.Parameters.AddWithValue("@FileName", fileName);
-                                                                cmd.Parameters.AddWithValue("@FileDescription", fileName);
-                                                                cmd.Parameters.Add("@BinaryData", SqlDbType.VarBinary, fileByes.Length).Value = fileByes;
-                                                                cmd.Parameters.AddWithValue("@user_id", hfUserID.Value);
-                                                                cmd.Parameters.AddWithValue("@VeteranID", hfVeteranID.Value);
-                                                                cmd.Parameters.AddWithValue("@Field", "student_joint_services");
-                                                                cmd.Parameters.AddWithValue("@documenttypeid", htypeDocto.Value);
-                                                                cmd.Parameters.AddWithValue("@NewDate", DateTime.Now);
-
-                                                                if (conn.State == ConnectionState.Open)
-                                                                {
-                                                                    conn.Close();
-                                                                }
+                                                                SqlCommand cmd = new SqlCommand("UPDATE Veteran SET IsValidPdfFormat = @IsValidPdfFormat, CPLDoc = @CPLDoc WHERE id = @VeteranID", conn);
                                                                 conn.Open();
 
-                                                                if (Controllers.Veteran.CheckVeteranDocumentExists(Convert.ToInt32(hfVeteranID.Value), fileName, fileName) == 0)
-                                                                {
-                                                                    int NewIdentifier = Convert.ToInt32(cmd.ExecuteScalar());
-                                                                    UpdateStudentStatus(1, 1);
-                                                                    rlvDocuments.DataBind();
-                                                                }
-
-                                                                conn.Close();
+                                                                cmd.Parameters.Add("@VeteranID", SqlDbType.Int).Value = hfVeteranID.Value;
+                                                                cmd.Parameters.AddWithValue("@IsValidPdfFormat", jstLooksGood);
+                                                                cmd.Parameters.AddWithValue("@CPLDoc", jstLooksGood);
+                                                                cmd.ExecuteNonQuery();
                                                             }
 
-                                                        }
-                                                        //save Education pages
-                                                        if (veteran.EducationFirstPage > 0 && veteran.EducationLastPage > 0)
-                                                        {
-                                                            using (Stream streamEDU = e.File.InputStream)
+                                                            string fileUploaded = "";
+                                                            string collegeIDfromJST = "";
+                                                            fileUploaded = e.File.FileName.Replace(",", "_").Replace(";", "_");
+
+                                                            if (jstLooksGood)   // save JST
                                                             {
-                                                                byte[] fileByes;
-                                                                Stream outStream;
+                                                                string TranscriptCollegeName = veteran.TranscriptCollegeName;
+                                                                collegeIDfromJST = Controllers.College.GetCollegeIDByName(TranscriptCollegeName).ToString();
 
-                                                                pdf.ProcessAndSaveNoRedaction(streamEDU, veteran.EducationFirstPage, veteran.EducationLastPage);
-                                                                outStream = pdf.OutputStream;
-                                                                fileByes = new byte[outStream.Length];
 
-                                                                string fileName;
-                                                                fileName = $"{veteran.FirstName} {veteran.MiddleName} {veteran.LastName}_EducationInformation{e.File.GetExtension()}";
-
-                                                                outStream.Position = 0;
-                                                                outStream.Read(fileByes, 0, fileByes.Length);
-                                                                // NEXT 2 LINES COMMENTED OUT TO MATCH DAVE'S VERSION 10/21/22
-                                                                //stream.Position = 0;
-                                                                //stream.Read(fileByes, 0, fileByes.Length);
-                                                                using (SqlConnection conn = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+                                                                using (Stream streamJST = e.File.InputStream)
                                                                 {
-                                                                    SqlCommand cmd = new SqlCommand("INSERT INTO [dbo].[VeteranDocuments] ([Filename],[FileDescription],[BinaryData],[user_id],[VeteranID],[Field], DocumentTypeID, NewDate, IsBlank)" +
-                                                                                            " VALUES(@Filename, @FileDescription, @BinaryData, @user_id, @VeteranID, @Field, @DocumentTypeID, @NewDate, @IsBlank)", conn);
-                                                                    cmd.Parameters.AddWithValue("@FileName", fileName);
-                                                                    cmd.Parameters.AddWithValue("@FileDescription", fileName);
-                                                                    cmd.Parameters.Add("@BinaryData", SqlDbType.VarBinary, fileByes.Length).Value = fileByes;
-                                                                    cmd.Parameters.AddWithValue("@user_id", Session["UserID"].ToString());
-                                                                    cmd.Parameters.AddWithValue("@VeteranID", hfVeteranID.Value);
-                                                                    cmd.Parameters.AddWithValue("@Field", "student_joint_services");
-                                                                    cmd.Parameters.AddWithValue("@DocumentTypeID", 9);
-                                                                    cmd.Parameters.AddWithValue("@NewDate", DateTime.Now);
-                                                                    cmd.Parameters.AddWithValue("@IsBlank", veteran.EducationIsBlank.ToString());
+                                                                    byte[] fileByes;
+                                                                    Stream outStream;
 
-                                                                    try
+                                                                    // Load the credit recs into a string List<> once for faster lookups
+                                                                    // and to pass into TelerikPDF without needing a reference to our entities
+                                                                    List<string> creditRecommendations = new List<string>();
+
+                                                                    foreach (ITPI.JSTranscriptPDFReader.Entities.SummaryCourse cr in crs)
                                                                     {
+                                                                        foreach (ITPI.JSTranscriptPDFReader.Entities.CourseCreditRecommendation rec in cr.CreditRecommendations)
+                                                                        {
+                                                                            creditRecommendations.Add(rec.Criteria);
+                                                                        }
+                                                                    }
+                                                                    if (pdf.ProcessStreamAndSave(streamJST, creditRecommendations, veteran.JSTFirstPage, veteran.JSTLastPage))
+                                                                    {
+                                                                        outStream = pdf.OutputStream;
+                                                                        fileByes = new byte[outStream.Length];
+                                                                    }
+                                                                    else
+                                                                    {
+                                                                        outStream = streamJST;
+                                                                        fileByes = new byte[stream.Length];
+                                                                    }
+
+                                                                    string fileName;
+                                                                    string fileExtension = ".pdf";
+                                                                    if (rauDocuments.UploadedFiles.Count > 0)
+                                                                        fileExtension = rauDocuments.UploadedFiles[0].GetExtension();
+
+                                                                    if (pdfreader.TranscriptCount > 1)
+                                                                    {
+                                                                        fileName = $"{veteran.FirstName} {veteran.MiddleName} {veteran.LastName}{fileExtension}";
+                                                                    }
+                                                                    else
+                                                                    {
+                                                                        fileName = e.File.FileName.Replace(",", "_").Replace(";", "_");
+                                                                    }
+
+                                                                    outStream.Position = 0;
+                                                                    outStream.Read(fileByes, 0, fileByes.Length);
+                                                                    //streamJST.Position = 0;
+                                                                    //streamJST.Read(fileByes, 0, fileByes.Length);
+                                                                    using (SqlConnection conn = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+                                                                    {
+                                                                        SqlCommand cmd = new SqlCommand("INSERT INTO [dbo].[VeteranDocuments] ([Filename],[FileDescription],[BinaryData],[user_id],[VeteranID],[Field],[DocumentTypeID], NewDate)" +
+                                                                                             " VALUES(@Filename, @FileDescription, @BinaryData, @user_id, @VeteranID, @Field, @documenttypeid, @NewDate)", conn);
+
+                                                                        conn.Open();
+                                                                        cmd.Parameters.AddWithValue("@FileName", fileName);
+                                                                        cmd.Parameters.AddWithValue("@FileDescription", fileName);
+                                                                        cmd.Parameters.Add("@BinaryData", SqlDbType.VarBinary, fileByes.Length).Value = fileByes;
+                                                                        cmd.Parameters.AddWithValue("@user_id", hfUserID.Value);
+                                                                        cmd.Parameters.AddWithValue("@VeteranID", hfVeteranID.Value);
+                                                                        cmd.Parameters.AddWithValue("@Field", "student_joint_services");
+                                                                        cmd.Parameters.AddWithValue("@documenttypeid", htypeDocto.Value);
+                                                                        cmd.Parameters.AddWithValue("@NewDate", DateTime.Now);
+
                                                                         if (conn.State == ConnectionState.Open)
                                                                         {
                                                                             conn.Close();
                                                                         }
                                                                         conn.Open();
+
                                                                         if (Controllers.Veteran.CheckVeteranDocumentExists(Convert.ToInt32(hfVeteranID.Value), fileName, fileName) == 0)
                                                                         {
-                                                                            cmd.ExecuteScalar();
+                                                                            int NewIdentifier = Convert.ToInt32(cmd.ExecuteScalar());
+                                                                            UpdateStudentStatus(1, 1);
                                                                             rlvDocuments.DataBind();
                                                                         }
 
+                                                                        conn.Close();
                                                                     }
-                                                                    catch (Exception ex)
-                                                                    {
-
-                                                                    }
-                                                                    conn.Close();
 
                                                                 }
+                                                                //save Education pages
+                                                                if (veteran.EducationFirstPage > 0 && veteran.EducationLastPage > 0)
+                                                                {
+                                                                    using (Stream streamEDU = e.File.InputStream)
+                                                                    {
+                                                                        byte[] fileByes;
+                                                                        Stream outStream;
+
+                                                                        pdf.ProcessAndSaveNoRedaction(streamEDU, veteran.EducationFirstPage, veteran.EducationLastPage);
+                                                                        outStream = pdf.OutputStream;
+                                                                        fileByes = new byte[outStream.Length];
+
+                                                                        string fileName;
+                                                                        fileName = $"{veteran.FirstName} {veteran.MiddleName} {veteran.LastName}_EducationInformation{e.File.GetExtension()}";
+
+                                                                        outStream.Position = 0;
+                                                                        outStream.Read(fileByes, 0, fileByes.Length);
+                                                                        // NEXT 2 LINES COMMENTED OUT TO MATCH DAVE'S VERSION 10/21/22
+                                                                        //stream.Position = 0;
+                                                                        //stream.Read(fileByes, 0, fileByes.Length);
+                                                                        using (SqlConnection conn = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+                                                                        {
+                                                                            SqlCommand cmd = new SqlCommand("INSERT INTO [dbo].[VeteranDocuments] ([Filename],[FileDescription],[BinaryData],[user_id],[VeteranID],[Field], DocumentTypeID, NewDate, IsBlank)" +
+                                                                                                    " VALUES(@Filename, @FileDescription, @BinaryData, @user_id, @VeteranID, @Field, @DocumentTypeID, @NewDate, @IsBlank)", conn);
+                                                                            cmd.Parameters.AddWithValue("@FileName", fileName);
+                                                                            cmd.Parameters.AddWithValue("@FileDescription", fileName);
+                                                                            cmd.Parameters.Add("@BinaryData", SqlDbType.VarBinary, fileByes.Length).Value = fileByes;
+                                                                            cmd.Parameters.AddWithValue("@user_id", Session["UserID"].ToString());
+                                                                            cmd.Parameters.AddWithValue("@VeteranID", hfVeteranID.Value);
+                                                                            cmd.Parameters.AddWithValue("@Field", "student_joint_services");
+                                                                            cmd.Parameters.AddWithValue("@DocumentTypeID", 9);
+                                                                            cmd.Parameters.AddWithValue("@NewDate", DateTime.Now);
+                                                                            cmd.Parameters.AddWithValue("@IsBlank", veteran.EducationIsBlank.ToString());
+
+                                                                            try
+                                                                            {
+                                                                                if (conn.State == ConnectionState.Open)
+                                                                                {
+                                                                                    conn.Close();
+                                                                                }
+                                                                                conn.Open();
+                                                                                if (Controllers.Veteran.CheckVeteranDocumentExists(Convert.ToInt32(hfVeteranID.Value), fileName, fileName) == 0)
+                                                                                {
+                                                                                    cmd.ExecuteScalar();
+                                                                                    rlvDocuments.DataBind();
+                                                                                }
+
+                                                                            }
+                                                                            catch (Exception ex)
+                                                                            {
+
+                                                                            }
+                                                                            conn.Close();
+
+                                                                        }
+                                                                    }
+                                                                }
+                                                                Logger.LogException(null,
+                                                                                 $"The file {fileUploaded} has been uploaded into the System successfully with TranscriptCollegeName: {veteran.TranscriptCollegeName}.",
+                                                                                 collegeIDfromJST,
+                                                                                 3,
+                                                                                 _MenuID,
+                                                                                 Int32.Parse(Session["UserID"].ToString()),
+                                                                                 "Upload into document section of student profile",
+                                                                                 null);
                                                             }
+                                                            else
+                                                            {
+                                                                Logger.LogException(null,
+                                                                                  $"The file {fileUploaded} has been uploaded into the System but it was unsuccessfully saved. TranscriptCollegeName: {veteran.TranscriptCollegeName}",
+                                                                                  collegeIDfromJST,
+                                                                                  3,
+                                                                                  _MenuID,
+                                                                                 Int32.Parse(Session["UserID"].ToString()),
+                                                                                 "Upload into document section of student profile",
+                                                                                  null);
+                                                            }
+
+                                                            rnStudent.Text = $"<strong>JST file information was loaded successfully.</strong>";
+
+                                                            if (!string.IsNullOrEmpty(pdfreader.NoticeMessage[vetIndex]))
+                                                            {
+                                                                rnStudent.Text += $"<br/><br/><strong>The JST file had an alert.</strong><br/>";
+                                                                rnStudent.Text += $"ALERT: " + pdfreader.NoticeMessage[vetIndex] + $"<br/>";
+                                                            }
+
+                                                            if (crSetToNA)
+                                                            {
+                                                                rnStudent.Text += $"<br/><br/><strong>The JST file had duplicate credit recommendations.</strong>";
+                                                                rnStudent.Text += $"<br/>One or more credit recommendations were set to NA (not applicable) to prevent duplicates for the veteran.";
+                                                                rnStudent.Text += $"<br/>Please manually adjust credit recommendations if needed.";
+                                                            }
+
+                                                            if (pdfreader.TranscriptCount > 1)
+                                                            {
+                                                                rnStudent.Text += $" <br/><br/><span style='font-weight:bold; color:red;'>Warning: </span>Multiple JST files were identified in PDF.<br/>";
+                                                                rnStudent.Text += $" <br/><ul><li><span style='font-weight:bold; color:red;'>IMPORTANT: </span>Only the JST for this veteran was stored.</li></ul>";
+                                                                rnStudent.Text += $" <br/><strong>To ensure accuracy, we recommend that you obtain an original PDF version of the JST (" + link + ") and reupload the JST. </strong>";
+                                                            }
+
+                                                            if (!validPdfFormat)
+                                                            {
+                                                                rnStudent.Text += $"<br/><br/><strong>JST file was an image file rather than an original PDF.</strong><br/>";
+                                                                rnStudent.Text += $" <br/><ul><li><span style='font-weight:bold; font-style:italic;'>IMPORTANT: The student was created and the credit recommendations were uploaded but the JST was not uploaded..</span></li>";
+                                                                rnStudent.Text += $" <li><span style='font-weight:bold; font-style:italic;'>MAP redacts student’s Social Security Number and Date of Birth for original JST.pdf files, but does not do so for imaged files. Please note this for student privacy purposes.</span></li>";
+                                                                //rnStudent.Text += $" <li>Image files cannot be reliably parsed and may result in incomplete or incorrect results.</li>";
+                                                                //rnStudent.Text += $" <li>The file was uploaded and a caution icon " + $"<i class='fa-solid fa-triangle-exclamation' style='color:yellow'></i>" + " was added to Step 1 for the student.</li>";
+                                                                rnStudent.Text += $" <li>Please review JST and Student Information page and manually add missing credit recommendations if needed.</li></ul>";
+                                                                rnStudent.Text += $" <br/><strong>To ensure accuracy, we recommend that you obtain an original PDF version of the JST (" + link + ") and reupload the JST. </strong>";
+
+                                                            }
+                                                            else if (!readablePDF)
+                                                            {
+                                                                rnStudent.Text += $" <br/><br/><strong>JST file could not be redacted because of formatting irregularities.</strong><br/>";
+                                                                rnStudent.Text += $" <br/><ul><li><span style='font-weight:bold; font-style:italic;'>IMPORTANT: The student was created and the credit recommendations were uploaded but the JST was not uploaded.</span></li>";
+                                                                rnStudent.Text += $" <li><span style='font-weight:bold; font-style:italic;'>MAP redacts student’s Social Security Number and Date of Birth for original JST.pdf files. Please note this for student privacy purposes.</span></li>";
+                                                                rnStudent.Text += $" <li>Please review JST and Student Information page and manually add missing credit recommendations if needed.</li></ul>";
+                                                                rnStudent.Text += $" <br/><strong>To ensure accuracy, we recommend that you obtain an original PDF version of the JST (" + link + ") and reupload the JST. </strong>";
+                                                            }
+                                                            rnStudent.Text += $" <br/><br/> Please review the successfully uploaded JST file and manually add missing Ace Exhibits to the Eligible Credits table using the <strong>Manually Add Exhibit</strong> button.";
                                                         }
                                                     }
-
-
-
-
-                                                    rnStudent.Text = $"<strong>JST file information was loaded successfully.</strong>";
-
-                                                    if (!string.IsNullOrEmpty(pdfreader.NoticeMessage[vetIndex]))
+                                                    else
                                                     {
-                                                        rnStudent.Text += $"<br/><br/><strong>The JST file had an alert.</strong><br/>";
-                                                        rnStudent.Text += $"ALERT: " + pdfreader.NoticeMessage[vetIndex] + $"<br/>";
+                                                        rnStudent.Text = $"<strong>JST file had an error and was not uploaded and a student profile was not created.</strong> - ERROR MESSAGE: " + pdfreader.ErrorMessage[vetIndex] + $"<br/>";
+                                                        rnStudent.Text += $" Filename: " + e.File.FileName + "<br/>";
+                                                        rnStudent.Text += $" <br/>There are two options for this student:";
+                                                        rnStudent.Text += $" <br/> 1.	Upload an another PDF version of the JST (see " + link + " to obtain a JST).";
+                                                        rnStudent.Text += $" <br/> 2.	Use the <strong>Manually Add Student</strong> button on the Student Log to manually create the student; Click on the pencil icon to edit the student record; Click <strong>Manually Add Exhibit</strong> to add the credit recommendations listed on the JST summary page.";
                                                     }
-
-                                                    if (crSetToNA)
-                                                    {
-                                                        rnStudent.Text += $"<br/><br/><strong>The JST file had duplicate credit recommendations.</strong>";
-                                                        rnStudent.Text += $"<br/>One or more credit recommendations were set to NA (not applicable) to prevent duplicates for the veteran.";
-                                                        rnStudent.Text += $"<br/>Please manually adjust credit recommendations if needed.";
-                                                    }
-
-                                                    if (pdfreader.TranscriptCount > 1)
-                                                    {
-                                                        rnStudent.Text += $" <br/><br/><span style='font-weight:bold; color:red;'>Warning: </span>Multiple JST files were identified in PDF.<br/>";
-                                                        rnStudent.Text += $" <br/><ul><li><span style='font-weight:bold; color:red;'>IMPORTANT: </span>Only the JST for this veteran was stored.</li></ul>";
-                                                        rnStudent.Text += $" <br/><strong>To ensure accuracy, we recommend that you obtain an original PDF version of the JST (" + link + ") and reupload the JST. </strong>";
-                                                    }
-
-                                                    if (!validPdfFormat)
-                                                    {
-                                                        rnStudent.Text += $"<br/><br/><strong>JST file was an image file rather than an original PDF.</strong><br/>";
-                                                        rnStudent.Text += $" <br/><ul><li><span style='font-weight:bold; font-style:italic;'>IMPORTANT: The student was created and the credit recommendations were uploaded but the JST was not uploaded..</span></li>";
-                                                        rnStudent.Text += $" <li><span style='font-weight:bold; font-style:italic;'>MAP redacts student’s Social Security Number and Date of Birth for original JST.pdf files, but does not do so for imaged files. Please note this for student privacy purposes.</span></li>";
-                                                        //rnStudent.Text += $" <li>Image files cannot be reliably parsed and may result in incomplete or incorrect results.</li>";
-                                                        //rnStudent.Text += $" <li>The file was uploaded and a caution icon " + $"<i class='fa-solid fa-triangle-exclamation' style='color:yellow'></i>" + " was added to Step 1 for the student.</li>";
-                                                        rnStudent.Text += $" <li>Please review JST and Student Information page and manually add missing credit recommendations if needed.</li></ul>";
-                                                        rnStudent.Text += $" <br/><strong>To ensure accuracy, we recommend that you obtain an original PDF version of the JST (" + link + ") and reupload the JST. </strong>";
-
-                                                    }
-                                                    else if (!readablePDF)
-                                                    {
-                                                        rnStudent.Text += $" <br/><br/><strong>JST file could not be redacted because of formatting irregularities.</strong><br/>";
-                                                        rnStudent.Text += $" <br/><ul><li><span style='font-weight:bold; font-style:italic;'>IMPORTANT: The student was created and the credit recommendations were uploaded but the JST was not uploaded.</span></li>";
-                                                        rnStudent.Text += $" <li><span style='font-weight:bold; font-style:italic;'>MAP redacts student’s Social Security Number and Date of Birth for original JST.pdf files. Please note this for student privacy purposes.</span></li>";
-                                                        rnStudent.Text += $" <li>Please review JST and Student Information page and manually add missing credit recommendations if needed.</li></ul>";
-                                                        rnStudent.Text += $" <br/><strong>To ensure accuracy, we recommend that you obtain an original PDF version of the JST (" + link + ") and reupload the JST. </strong>";
-                                                    }
-                                                    rnStudent.Text += $" <br/><br/> Please review the successfully uploaded JST file and manually add missing Ace Exhibits to the Eligible Credits table using the <strong>Manually Add Exhibit</strong> button.";
                                                 }
                                             }
-                                            else
-                                            {
-                                                rnStudent.Text = $"<strong>JST file had an error and was not uploaded and a student profile was not created.</strong> - ERROR MESSAGE: " + pdfreader.ErrorMessage[vetIndex] + $"<br/>";
-                                                rnStudent.Text += $" <br/>There are two options for this student:";
-                                                rnStudent.Text += $" <br/> 1.	Upload an another PDF version of the JST (see " + link + " to obtain a JST).";
-                                                rnStudent.Text += $" <br/> 2.	Use the <strong>Manually Add Student</strong> button on the Student Log to manually create the student; Click on the pencil icon to edit the student record; Click <strong>Manually Add Exhibit</strong> to add the credit recommendations listed on the JST summary page.";
-                                            }
                                         }
+                                        //else
+                                        //{
+                                        //    rnStudent.Text += $" <br/><br/><span style='font-weight:bold; color:red;'>Notice: </span>The veteran " + txtLastName.Text + ", " + txtFirstName.Text + " was not found on the PDF.<br/>";
+                                        //    rnStudent.Text += $" <br/><strong>To ensure accuracy, we recommend that you obtain an original PDF version of the JST (" + link + ") and reupload the JST. </strong>";
+                                        //}
+                                        vetIndex++;
                                     }
-                                    vetIndex++;
-                                }
 
-                                if (!vetFound)
-                                {
-                                    rnStudent.Text += $" <br/><br/><span style='font-weight:bold; color:red;'>Notice: </span>The veteran " + txtLastName.Text + ", " + txtFirstName.Text + " was not found on the PDF.<br/>";
-                                    rnStudent.Text += $" <br/><strong>To ensure accuracy, we recommend that you obtain an original PDF version of the JST (" + link + ") and reupload the JST. </strong>";
-                                }
+                                    if (!vetFound)
+                                    {
+                                        rnStudent.Text += $" <br/><br/><strong>" + txtLastName.Text + ", " + txtFirstName.Text + " was not found on the JST file and not uploaded.</strong><br/>";
+                                        rnStudent.Text += $" Filename: " + e.File.FileName + "<br/>";
+                                        rnStudent.Text += $" <br/>There are two possibilities:";
+                                        rnStudent.Text += $" <br/> 1.	This file is a modified version of the JST.";
+                                        rnStudent.Text += $" <br/> 2.	The selected document type does not match the document. Please choose a different document type.";
+                                        GetStatusStudent();
+                                        rnStudent.Show();
+                                    }
 
+                                    GetStatusStudent();
+                                    rnStudent.Show();
+                                }
+                            }
+                            else
+                            {
+                                Logger.LogException(null,
+                                                        $"The file {e.File.FileName} caused the following error {pdf.ErrorMessage}.",
+                                                        null,
+                                                        3,
+                                                        _MenuID,
+                                                        Int32.Parse(Session["UserID"].ToString()),
+                                                        "Upload into document section of student profile",
+                                                        null);
+                                string link = "<a style='color:blue' href='" + GlobalUtil.ReadSetting("JSTLink") + "' target='_blank'>here</a>";
+                                rnStudent.Text = $"<br/><br/><strong>The JST file had an error and was not uploaded.</strong> <br/>";
+                                rnStudent.Text += $" Filename: " + e.File.FileName + "<br/>";
+                                rnStudent.Text += $" <br/>There are two possibilities:";
+                                rnStudent.Text += $" <br/> 1.	This file is a modified version of the JST.";
+                                rnStudent.Text += $" <br/> 2.	The selected document type does not match the document. Please choose a different document type.";
                                 GetStatusStudent();
                                 rnStudent.Show();
                             }
