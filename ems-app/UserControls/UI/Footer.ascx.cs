@@ -24,12 +24,10 @@ namespace ems_app.UserControls.UI
                     if(!Session["RoleName"].ToString().Equals("Ambassador"))
                     {
                         dvEventLog.Visible = false;
-                        dvTOSLog.Visible = false;
                     }
                     else
                     {
                         dvEventLog.Visible = true;
-                        dvTOSLog.Visible = false;
                     }
                 }
             }
