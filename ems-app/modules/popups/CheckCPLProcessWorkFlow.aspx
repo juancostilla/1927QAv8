@@ -320,17 +320,17 @@
             const role = $find("<%= rcbRoles.ClientID %>").get_value();
 
             if (firstname === "") {
-                showMessage("The firstname of the user is not completed.");
+                showMessage("The first name of the user is not completed.");
                 return false;
             }
 
             if (lastname === "") {
-                showMessage("The lastname of the user is not completed.");
+                showMessage("The last name of the user is not completed.");
                 return false;
             }
 
             if (username === "") {
-                showMessage("The Username of the user is not completed.");
+                showMessage("The Username field is not completed.");
                 return false;
             }
 
