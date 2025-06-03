@@ -290,22 +290,20 @@
 
     function confirmSending() {
         if (validEntryData()) {
-            var wnd = $find("<%= modalConfirmCPLProcess.ClientID %>");
-            wnd.show();
+            confirmSendingPostBack();
         }
     }
     function confirmWSending() {
         if (validEntryData()) {
-            var wnd = $find("<%= modalConfirmCPLProcessWSending.ClientID %>");
-            wnd.show();
+            confirmWSendingPostBack();
         }
     }
 
     function confirmSendingPostBack() {
-        document.getElementById('<%= btnbConfirmSending.ClientID %>').click();
+        __doPostBack('<%= btnbConfirmSending.UniqueID %>', '');
      }
      function confirmWSendingPostBack() {
-         document.getElementById('<%= btnbConfirmWSending.ClientID %>').click();
+         __doPostBack('<%= btnbConfirmWSending.UniqueID %>', '');
      }
 
     function validEntryData() {
