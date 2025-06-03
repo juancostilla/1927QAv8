@@ -149,7 +149,7 @@
             <ContentTemplate>
                 <div class="row">
                     <div class="col text-center">
-                        <h5>If you are sure to confirm the step completion select OK.</h5>
+                        <h5>Please confirm step completion by selecting OK.</h5>
                     </div>
                 </div>
 
