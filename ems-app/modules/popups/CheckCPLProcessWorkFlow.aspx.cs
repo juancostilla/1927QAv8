@@ -449,7 +449,7 @@ public partial class CheckCPLProcessWorkFlow : System.Web.UI.Page
     private string GetEmailBody_Password(string userName, string firstName, string lastName, string decryptedPwd, string userToken)
     {
         var _body = "";
-        var siteName = HttpContext.Current.Request.Url.Host;
+        var siteName = GlobalUtil.GetDatabaseSetting("SiteName");
         var college = Session["College"].ToString().Trim();
         var roleName = rcbRoles.Text.Trim();
         _body += $"<p>Dear {firstName + " " + lastName},</p>";
@@ -458,7 +458,7 @@ public partial class CheckCPLProcessWorkFlow : System.Web.UI.Page
         _body += $"<p>Role: {roleName}</p>";
         _body += $"<p>Username: {userName}</p>";
         _body += $"<p>Temporary password: {decryptedPwd}</p>";
-        _body += $"<p>To set your password and access your account, please log in to: <a href='https://{siteName}/modules/security/TokenVerify.aspx?token={userToken}'>MAP.</a></p>";
+        _body += $"<p>To set your password and access your account, please log in to: <a href='{siteName}/modules/security/TokenVerify.aspx?token={userToken}'>MAP.</a></p>";
         return _body;
     }
 
