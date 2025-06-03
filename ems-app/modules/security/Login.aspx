@@ -441,36 +441,24 @@
         }
 
     </script>
-     <!-- Start of FreshChat (theinfotechpartners.freshdesk.com) code -->
-    <script>
-        function initFreshChat() {
-            window.fcWidget.init({
-                token: "66b9e664-41fc-48ca-a814-820cbe1df0a7",
-                host: "https://theinfotechpartners.freshchat.com",
-                widgetUuid: "95c35c09-13f3-4dca-8e61-f74b24eb2275"
-            });
+     <!-- Loading handler -->
+<script>
+    document.onreadystatechange = function () {
+        var state = document.readyState;
+        console.log('Execuite onreadystatechange');
+        if (state == 'complete') {
+            setTimeout(function () {
+                document.getElementById('interactive');
+                document.getElementById('load').style.visibility = "hidden";
+                console.log('Finished onreadystatechange');
+            }, 1000);
         }
-        function initialize(i, t) {
-            var e; i.getElementById(t) ?
-                initFreshChat() : ((e = i.createElement("script")).id = t, e.async = !0,
-                    e.src = "https://theinfotechpartners.freshchat.com/js/widget.js", e.onload = initFreshChat, i.head.appendChild(e))
-        }
-        function initiateCall() { initialize(document, "Freshchat-js-sdk") }
-        window.addEventListener ? window.addEventListener("load", initiateCall, !1) :
-            window.attachEvent("load", initiateCall, !1);
-
-        document.onreadystatechange = function () {
-            var state = document.readyState;
-            console.log('Execuite onreadystatechange');
-            if (state == 'complete') {
-                setTimeout(function () {
-                    document.getElementById('interactive');
-                    document.getElementById('load').style.visibility = "hidden";
-                    console.log('Finished onreadystatechange');
-                }, 1000);
-            }
-        }
-    </script>
-    <!-- End of FreshDesk code -->
+    }
+</script>
+    <!-- End of Loading handler -->
+    <!-- Start of HubSpot Embed Code -->
+  <script type="text/javascript" id="hs-script-loader" async defer src="//js-na2.hs-scripts.com/242161468.js"></script>
+  <!-- End of HubSpot Embed Code -->
 </body>
 </html>
+
