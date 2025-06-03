@@ -15,24 +15,6 @@ namespace ems_app.UserControls.UI
     {
 
         /// <summary>
-        /// hlkTickets control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.WebControls.HyperLink hlkTickets;
-
-        /// <summary>
-        /// litTestEnvironmentDescription control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.WebControls.Literal litTestEnvironmentDescription;
-
-        /// <summary>
         /// hfUsername control.
         /// </summary>
         /// <remarks>
@@ -60,22 +42,22 @@ namespace ems_app.UserControls.UI
         protected global::System.Web.UI.WebControls.Panel pnlAvailableRoles;
 
         /// <summary>
-        /// sqlUserAvailableRoles control.
+        /// hlkTickets control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::System.Web.UI.WebControls.SqlDataSource sqlUserAvailableRoles;
+        protected global::System.Web.UI.WebControls.HyperLink hlkTickets;
 
         /// <summary>
-        /// rcbRoles control.
+        /// litTestEnvironmentDescription control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::Telerik.Web.UI.RadComboBox rcbRoles;
+        protected global::System.Web.UI.WebControls.Literal litTestEnvironmentDescription;
 
         /// <summary>
         /// PotentialBlurb control.
@@ -96,13 +78,13 @@ namespace ems_app.UserControls.UI
         protected global::System.Web.UI.WebControls.LinkButton lnkPublicUpload;
 
         /// <summary>
-        /// Image1 control.
+        /// imgAvatar control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::System.Web.UI.WebControls.Image Image1;
+        protected global::System.Web.UI.WebControls.Image imgAvatar;
 
         /// <summary>
         /// litSuperUserMenuItem control.
@@ -123,24 +105,6 @@ namespace ems_app.UserControls.UI
         protected global::System.Web.UI.WebControls.LinkButton linkMenuLogout;
 
         /// <summary>
-        /// lblUserName control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.WebControls.Label lblUserName;
-
-        /// <summary>
-        /// lblRoleName control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.WebControls.Label lblRoleName;
-
-        /// <summary>
         /// lblActingRole control.
         /// </summary>
         /// <remarks>
@@ -148,14 +112,5 @@ namespace ems_app.UserControls.UI
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
         protected global::System.Web.UI.WebControls.Label lblActingRole;
-
-        /// <summary>
-        /// lblAssignedRoles control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.WebControls.Label lblAssignedRoles;
     }
 }

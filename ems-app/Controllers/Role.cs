@@ -2,9 +2,7 @@
 using System.Collections.Generic;
 using System.Configuration;
 using System.Data.SqlClient;
-using System.IO;
 using System.Linq;
-using System.Text;
 
 namespace ems_app.Controllers
 {
@@ -79,6 +77,11 @@ namespace ems_app.Controllers
                 catch (SqlException ex)
                 {
                     throw ex;
+                }
+            }
+            return result;
+        }
+
         public static List<string> GetPermissionsForRole(int roleID)
         {
             const string connectionString = "NORCOConnectionString";
@@ -100,26 +103,9 @@ namespace ems_app.Controllers
                         while (reader.Read())
                         {
                             permissions.Add(reader.GetString(0));
-        public class RoleData
-        {
-            public int RoleID { get; set; }
-            public string RoleName { get; set; }
-        }
-
-        public static RoleData GetPrimaryRole(List<RoleData> roles)
-        {
-            if (roles == null || roles.Count == 0)
-            {
-                throw new ArgumentException("Role list cannot be null or empty");
-            }
-
-            // Example logic: return the role with the lowest RoleID (assuming it represents the highest priority)
-            RoleData primaryRole = roles.OrderBy(r => r.RoleID).First();
-
-            return primaryRole;
-        }
-    }
-}
+        
+                        }
+                    }
                 }
                 catch (SqlException ex)
                 {
@@ -128,11 +114,7 @@ namespace ems_app.Controllers
             }
             return permissions;
         }
-    }
-}
-            return result;
-        }
-
+        
         public static (int RolelID, string RoleName) GetInitiatorRole(string userID)
         {
             const string connectionString = "NORCOConnectionString";

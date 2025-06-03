@@ -81,7 +81,7 @@ namespace ems_app.UserControls.UI
                 linkMenuLogout.Controls.Add(spanPopup);
 
                 pnlAvailableRoles.Visible = false;
-<<<<<<< HEAD
+
                 // Hide role switch UI unconditionally as per union-of-roles model
                 // if (GlobalUtil.CheckMultipleRoles(Convert.ToInt32(Session["UserID"])) == 1)
                 // {
@@ -115,11 +115,11 @@ namespace ems_app.UserControls.UI
                     //hlkTickets.NavigateUrl = GlobalUtil.GetDatabaseSetting("HelpDeskURL");
                     hlkTickets.Target = "_blank";
                 }
-=======
+
                 if (GlobalUtil.CheckMultipleRoles(Convert.ToInt32(Session["UserID"])) == 1)
                 {
-                pnlAvailableRoles.Visible = true;
->>>>>>> origin/fix-rolepermissions-error
+                    pnlAvailableRoles.Visible = true;
+                }
             }
 
             if (((bool)Session["SuperUser"] || (bool)Session["DistrictAdministrator"]) && !HttpContext.Current.Request.Url.AbsoluteUri.Contains("SuperUser.aspx"))
@@ -158,7 +158,6 @@ namespace ems_app.UserControls.UI
                 //hlkTickets.NavigateUrl = GlobalUtil.GetDatabaseSetting("HelpDeskURL");
                 hlkTickets.Target = "_blank";
             }
-        }
         }
 
         private string GetMostPermissiveRoleForPage(IList assignedRoles)
