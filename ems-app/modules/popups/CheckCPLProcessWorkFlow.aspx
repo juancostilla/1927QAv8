@@ -82,19 +82,19 @@
             <br />
             <telerik:RadLabel ID="RadLabel5" runat="server" Text="Add New User" Font-Bold="true" Font-Size="12" Style="display: inline;" />
             <br />
-            <telerik:RadLabel ID="RadLabel7" runat="server" Text="FirstName" Font-Size="12" Style="display: inline;" />
+            <telerik:RadLabel ID="RadLabel7" runat="server" Text="First Name:" Font-Size="12" Style="display: inline;" />
             <br />
             <telerik:RadTextBox runat="server" ID="txtdata1_1" Width="90%" BorderStyle="Solid" Style="border: 1px solid #ccc; border-radius: 4px; margin-left: 12px;" AutoPostBack="true"  nblur="triggerLostFocus()" AutoCompleteType="None"/><br />
             <br />
-            <telerik:RadLabel ID="RadLabel1" runat="server" Text="lastName" Font-Size="12" Style="display: inline;" />
+            <telerik:RadLabel ID="RadLabel1" runat="server" Text="Last Name:" Font-Size="12" Style="display: inline;" />
             <br />
             <telerik:RadTextBox runat="server" ID="txtdata1_2" Width="90%" BorderStyle="Solid" Style="border: 1px solid #ccc; border-radius: 4px; margin-left: 12px;" AutoCompleteType="None"/><br />
             <br />
-            <telerik:RadLabel ID="RadLabel2" runat="server" Text="UserName" Font-Size="12" Style="display: inline;" />
+            <telerik:RadLabel ID="RadLabel2" runat="server" Text="Username:" Font-Size="12" Style="display: inline;" />
             <br />
             <telerik:RadTextBox runat="server" ID="txtdata1_3" Width="90%" BorderStyle="Solid" Style="border: 1px solid #ccc; border-radius: 4px; margin-left: 12px;" AutoCompleteType="None"/><br />
 
-            <telerik:RadLabel ID="RadLabel8" runat="server" Text="Email" Font-Size="12" Style="display: inline;" />
+            <telerik:RadLabel ID="RadLabel8" runat="server" Text="Email:" Font-Size="12" Style="display: inline;" />
             <br />
             <telerik:RadTextBox runat="server" ID="txtdata2" Width="90%" BorderStyle="Solid" Style="border: 1px solid #ccc; border-radius: 4px; margin-left: 12px;" AutoCompleteType="None" /><br />
             <telerik:RadLabel ID="RadLabel9" runat="server" Text="Role" Font-Size="12" Style="display: inline;" />
