@@ -129,7 +129,7 @@
   </div>
 
  
- <telerik:RadWindow RenderMode="Lightweight" ID="modalCPLProcess" runat="server" Title="Advance CPL Status to the Next Step" Width="600px" Height="500px" Modal="true" VisibleStatusbar="false" CenterIfModal="true" KeepInScreenBounds="true" NavigateUrl="~/modules/popups/CheckCPLProcessWorkFlow.aspx"     OnClientBeforeShow="showLoader" OnClientPageLoad="hideLoader"  OnClientClose="onModalClose">
+ <telerik:RadWindow RenderMode="Lightweight" ID="modalCPLProcess" runat="server" Title="Advance CPL Status to the Next Step" Width="600px" Height="500px" Modal="true" VisibleStatusbar="false" CenterIfModal="true" KeepInScreenBounds="true" NavigateUrl="~/modules/popups/CheckCPLProcessWorkFlow.aspx"  OnClientClose="onModalClose">
  </telerik:RadWindow>
 
  <telerik:RadButton runat="server" ID="btnHiddenPostback" Text="" OnClick="btnHiddenPostback_Click" AutoPostBack="true" Style="display: none;" />
@@ -2028,21 +2028,14 @@
             return false;
         }
 
-        function showLoader(sender, args) {
-            document.getElementById("cplLoader").style.display = "block";
-        }
-
-        function hideLoader(sender, args) {
-            document.getElementById("cplLoader").style.display = "none";
-        }
-
+    
         function onModalClose(sender, args) {
             document.getElementById('<%= btnHiddenPostback.ClientID %>').click();
         }
 
          function centerModalAndShowLoader(sender, args) {
              sender.center(); 
-             showLoader();   
+   
          }
 
      function centerRadWindow() {

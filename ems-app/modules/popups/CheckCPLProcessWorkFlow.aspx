@@ -82,10 +82,19 @@
             <br />
             <telerik:RadLabel ID="RadLabel5" runat="server" Text="Add New User" Font-Bold="true" Font-Size="12" Style="display: inline;" />
             <br />
-            <telerik:RadLabel ID="RadLabel7" runat="server" Text="Name" Font-Size="12" Style="display: inline;" />
+            <telerik:RadLabel ID="RadLabel7" runat="server" Text="First Name:" Font-Size="12" Style="display: inline;" />
             <br />
-            <telerik:RadTextBox runat="server" ID="txtdata1" Width="90%" BorderStyle="Solid" Style="border: 1px solid #ccc; border-radius: 4px; margin-left: 12px;" AutoPostBack="true"  nblur="triggerLostFocus()" AutoCompleteType="None"/><br />
-            <telerik:RadLabel ID="RadLabel8" runat="server" Text="Email" Font-Size="12" Style="display: inline;" />
+            <telerik:RadTextBox runat="server" ID="txtdata1_1" Width="90%" BorderStyle="Solid" Style="border: 1px solid #ccc; border-radius: 4px; margin-left: 12px;" AutoPostBack="true"  nblur="triggerLostFocus()" AutoCompleteType="None"/><br />
+            <br />
+            <telerik:RadLabel ID="RadLabel1" runat="server" Text="Last Name:" Font-Size="12" Style="display: inline;" />
+            <br />
+            <telerik:RadTextBox runat="server" ID="txtdata1_2" Width="90%" BorderStyle="Solid" Style="border: 1px solid #ccc; border-radius: 4px; margin-left: 12px;" AutoCompleteType="None"/><br />
+            <br />
+            <telerik:RadLabel ID="RadLabel2" runat="server" Text="Username:" Font-Size="12" Style="display: inline;" />
+            <br />
+            <telerik:RadTextBox runat="server" ID="txtdata1_3" Width="90%" BorderStyle="Solid" Style="border: 1px solid #ccc; border-radius: 4px; margin-left: 12px;" AutoCompleteType="None"/><br />
+
+            <telerik:RadLabel ID="RadLabel8" runat="server" Text="Email:" Font-Size="12" Style="display: inline;" />
             <br />
             <telerik:RadTextBox runat="server" ID="txtdata2" Width="90%" BorderStyle="Solid" Style="border: 1px solid #ccc; border-radius: 4px; margin-left: 12px;" AutoCompleteType="None" /><br />
             <telerik:RadLabel ID="RadLabel9" runat="server" Text="Role" Font-Size="12" Style="display: inline;" />
@@ -140,7 +149,7 @@
             <ContentTemplate>
                 <div class="row">
                     <div class="col text-center">
-                        <h5>If you are sure to confirm the step completion select OK.</h5>
+                        <h5>Please confirm step completion by selecting OK.</h5>
                     </div>
                 </div>
 
@@ -281,22 +290,20 @@
 
     function confirmSending() {
         if (validEntryData()) {
-            var wnd = $find("<%= modalConfirmCPLProcess.ClientID %>");
-            wnd.show();
+            confirmSendingPostBack();
         }
     }
     function confirmWSending() {
         if (validEntryData()) {
-            var wnd = $find("<%= modalConfirmCPLProcessWSending.ClientID %>");
-            wnd.show();
+            confirmWSendingPostBack();
         }
     }
 
     function confirmSendingPostBack() {
-        document.getElementById('<%= btnbConfirmSending.ClientID %>').click();
+        __doPostBack('<%= btnbConfirmSending.UniqueID %>', '');
      }
      function confirmWSendingPostBack() {
-         document.getElementById('<%= btnbConfirmWSending.ClientID %>').click();
+         __doPostBack('<%= btnbConfirmWSending.UniqueID %>', '');
      }
 
     function validEntryData() {
@@ -305,14 +312,26 @@
 
         if (rbUser.get_enabled() == false) {
             const email = $find("<%= txtdata2.ClientID %>").get_value();
-            const name = $find("<%= txtdata1.ClientID %>").get_value();
+            const firstname = $find("<%= txtdata1_1.ClientID %>").get_value();
+            const lastname = $find("<%= txtdata1_2.ClientID %>").get_value();
+            const username = $find("<%= txtdata1_3.ClientID %>").get_value();
             const role = $find("<%= rcbRoles.ClientID %>").get_value();
 
-            const parts = name.split(' ').filter(p => p !== "");
-            if (parts.length < 2) {
-                showMessage("The name of the user is not completed.");
+            if (firstname === "") {
+                showMessage("The first name of the user is not completed.");
                 return false;
             }
+
+            if (lastname === "") {
+                showMessage("The last name of the user is not completed.");
+                return false;
+            }
+
+            if (username === "") {
+                showMessage("The Username field is not completed.");
+                return false;
+            }
+
             if (!validEmail(email)) {
                 showMessage("The email is not valid.");
                 return false;
@@ -354,7 +373,7 @@
     }
 
     function triggerLostFocus() {
-        __doPostBack('<%= txtdata1.UniqueID %>', '');
+        __doPostBack('<%= txtdata1_1.UniqueID %>', '');
     }
 
     function onFacultySelected() {

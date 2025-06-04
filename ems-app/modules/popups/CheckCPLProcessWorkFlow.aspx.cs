@@ -48,9 +48,9 @@ public partial class CheckCPLProcessWorkFlow : System.Web.UI.Page
         string NextStep = "";
       
 
-        if ((IsPostBack && Request["__EVENTTARGET"] == txtdata1.UniqueID) || hfToggleIndicator.Value.ToString()=="1")
+        if ((IsPostBack && Request["__EVENTTARGET"] == txtdata1_1.UniqueID) || hfToggleIndicator.Value.ToString()=="1")
         {
-            SetTemplateText(txtdata1.Text.Trim());
+            SetTemplateText(txtdata1_1.Text.Trim());
        
 
             string script = "function f(){ toggleNewUserPanelNewUser(); } window.onload = f;";
@@ -60,7 +60,9 @@ public partial class CheckCPLProcessWorkFlow : System.Web.UI.Page
         }
         if (!IsPostBack)
         {
-            txtdata1.Attributes["autocomplete"] = "off";
+            txtdata1_1.Attributes["autocomplete"] = "off";
+            txtdata1_2.Attributes["autocomplete"] = "off";
+            txtdata1_3.Attributes["autocomplete"] = "off";
             txtdata2.Attributes["autocomplete"] = "off";
 
             string veteranIDStep = Request.QueryString["veteranIDStep"];
@@ -152,12 +154,7 @@ public partial class CheckCPLProcessWorkFlow : System.Web.UI.Page
         }
         else
         {
-            string fullName = txtdata1.Text.Trim();
-            if (!string.IsNullOrEmpty(fullName))
-            {
-                string[] parts = fullName.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
-                userNameCB = parts.Length > 0 ? parts[0] : fullName;
-            }
+            userNameCB = txtdata1_1.Text.Trim();
         }
 
         txtMultiline.Text = $"Hi {userNameCB},\r\n\r\nI have analyzed the student's potential CPL credits. The next step is for you to review.\r\n\r\nYou can view the student profile here: StudentProfileLink \r\n\r\nThanks! \r\n\r\n{userData}";
@@ -369,38 +366,11 @@ public partial class CheckCPLProcessWorkFlow : System.Web.UI.Page
         try
         {
             string email = txtdata2.Text.Trim();
-            string fullName = txtdata1.Text.Trim();
-            string[] parts = fullName.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
+         
+            string firstName = txtdata1_1.Text.Trim();
+            string lastnames = txtdata1_2.Text.Trim();
+            string userName = txtdata1_3.Text.Trim();
 
-            string firstName = "";
-            string lastnames = "";
-            string userName = "";
-
-            if (parts.Length >= 3)
-            {
-                // "Juan Carlos" (todo menos los últimos 2)
-                firstName = string.Join(" ", parts.Take(parts.Length - 2));
-                // "Ramírez Soto" (los últimos 2)
-                lastnames = string.Join(" ", parts.Skip(parts.Length - 2));
-
-                // Username: primera letra del primer nombre + primer apellido
-                string firstInitial = parts[0].Substring(0, 1).ToLower();
-                string firstLastName = parts[parts.Length - 2].ToLower();
-                userName = firstInitial + firstLastName;
-            }
-            else if (parts.Length == 2)
-            {
-                firstName = parts[0];
-                lastnames = parts[1];
-
-                userName = parts[0].Substring(0, 1).ToLower() + parts[1].ToLower();
-            }
-            else if (parts.Length == 1)
-            {
-                firstName = parts[0];
-                lastnames = "";
-                userName = parts[0].Substring(0, 1).ToLower();
-            }
             string userPasswordValue = autoGeneratePassword();
             string roleName = rcbRoles.Text.Trim();
 
@@ -479,7 +449,7 @@ public partial class CheckCPLProcessWorkFlow : System.Web.UI.Page
     private string GetEmailBody_Password(string userName, string firstName, string lastName, string decryptedPwd, string userToken)
     {
         var _body = "";
-        var siteName = HttpContext.Current.Request.Url.Host;
+        var siteName = GlobalUtil.GetDatabaseSetting("SiteName");
         var college = Session["College"].ToString().Trim();
         var roleName = rcbRoles.Text.Trim();
         _body += $"<p>Dear {firstName + " " + lastName},</p>";
@@ -488,7 +458,7 @@ public partial class CheckCPLProcessWorkFlow : System.Web.UI.Page
         _body += $"<p>Role: {roleName}</p>";
         _body += $"<p>Username: {userName}</p>";
         _body += $"<p>Temporary password: {decryptedPwd}</p>";
-        _body += $"<p>To set your password and access your account, please log in to: <a href='https://{siteName}/modules/security/TokenVerify.aspx?token={userToken}'>MAP.</a></p>";
+        _body += $"<p>To set your password and access your account, please log in to: <a href='{siteName}/modules/security/TokenVerify.aspx?token={userToken}'>MAP.</a></p>";
         return _body;
     }
 
