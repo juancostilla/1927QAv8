@@ -309,8 +309,7 @@ namespace ems_app.modules.users
             if (cookie != null)
             {
                 var token = cookie.Value;
-                var tokenValidated = TwoFactorAuthentication.ValidateUserTwoFactorToken(userData.UserID, token,
-                    TwoFactorAuthentication.TwoFactorTokenPurpose.RememberThisDevice);
+                var tokenValidated = UserToken.ValidateToken(userData.UserID, token, UserToken.TokenPurpose.RememberThisDevice);
 
                 if (tokenValidated)
                 {

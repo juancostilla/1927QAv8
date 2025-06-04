@@ -4444,6 +4444,7 @@
     <Compile Include="Controllers\Setting.cs" />
     <Compile Include="Controllers\MAPReportMetrics.cs" />
     <Compile Include="Controllers\User.cs" />
+    <Compile Include="Controllers\UserToken.cs" />
     <Compile Include="Controllers\Veteran.cs" />
     <Compile Include="Controllers\VeteranEligibleCredits.cs" />
     <Compile Include="EmailProgram.cs" />
@@ -7067,7 +7068,7 @@
           <SaveServerSettingsInUserFile>False</SaveServerSettingsInUserFile>
         </WebProjectProperties>
       </FlavorProperties>
-      <UserProperties UseAjaxifiedTemplates="True" UseJQuerySupport="True" />
+      <UserProperties UseJQuerySupport="True" UseAjaxifiedTemplates="True" />
     </VisualStudio>
   </ProjectExtensions>
   <Import Project="..\packages\Microsoft.Bcl.Build.1.0.14\tools\Microsoft.Bcl.Build.targets" Condition="Exists('..\packages\Microsoft.Bcl.Build.1.0.14\tools\Microsoft.Bcl.Build.targets')" />
