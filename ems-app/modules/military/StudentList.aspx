@@ -244,7 +244,7 @@
     <img src="/Common/build/images/loading.gif" alt="loading..." style="width:70px; height:70px;" />
 </div>
 
-  <telerik:RadWindow RenderMode="Lightweight" ID="modalCPLProcess" runat="server" Title="Advance CPL Status to the Next Step" Width="600px" Height="500px" Modal="true" VisibleStatusbar="false" CenterIfModal="true" KeepInScreenBounds="true" NavigateUrl="~/modules/popups/CheckCPLProcessWorkFlow.aspx"     OnClientBeforeShow="showLoader" OnClientPageLoad="hideLoader"  OnClientClose="onModalClose">
+  <telerik:RadWindow RenderMode="Lightweight" ID="modalCPLProcess" runat="server" Title="Advance CPL Status to the Next Step" Width="600px" Height="500px" Modal="true" VisibleStatusbar="false" CenterIfModal="true" KeepInScreenBounds="true" NavigateUrl="~/modules/popups/CheckCPLProcessWorkFlow.aspx" OnClientClose="onModalClose">
   </telerik:RadWindow>
  
   <telerik:RadButton runat="server" ID="btnHiddenPostback" Text="" OnClick="btnHiddenPostback_Click" AutoPostBack="true" Style="display: none;" />
@@ -314,7 +314,8 @@
                         It is the responsibility of your institution to verify that files uploaded and saved to a student record follow your institutions data usage guidelines.<br />
                         Original JSTs can be downloaded <a href="https://jst.doded.mil/jst/" target="_blank" style="color:blue; text-decoration:underline;">here.</a>
                     </p>
-                    <telerik:RadAsyncUpload RenderMode="Lightweight" runat="server" ID="AsyncUpload1" Localization-Select="<i class='fa fa-upload'></i>&nbsp; Upload" Font-Bold="true"
+                    <telerik:RadAsyncUpload RenderMode="Lightweight" runat="server" ID="AsyncUpload1" Localization-Select="<i class='fa fa-upload'></i>&nbsp; Upload" Font-Bold="true" 
+                        AllowedFileExtensions="pdf" data-clientFilter="application/pdf" OnClientAdded="OnClientAdded"
                         OnClientFilesSelected="showUploadConfirm" OnClientFileUploaded="OnClientFileUploaded" OnClientFilesUploaded="OnClientFilesUploaded"
                         MultipleFileSelection="Automatic" ToolTip="" >
                     </telerik:RadAsyncUpload>    
@@ -915,6 +916,12 @@ SA:  Standarized Assessment	">
                 div.style.display = 'block';
             }
         }
+
+        function OnClientAdded(sender, args) {
+            var allowedMimeTypes = $telerik.$(sender.get_element()).attr("data-clientFilter");
+            $telerik.$(args.get_row()).find(".ruFileInput").attr("accept", allowedMimeTypes);
+        }
+
         function onRequestStart(sender, args) {
             if (args.get_eventTarget().indexOf("btnExcel") >= 0) {
                 args.set_enableAjax(false);
@@ -1061,21 +1068,12 @@ SA:  Standarized Assessment	">
             return false;
         }
 
-        function showLoader(sender, args) {
-            document.getElementById("cplLoader").style.display = "block";
-        }
-
-        function hideLoader(sender, args) {
-            document.getElementById("cplLoader").style.display = "none";
-        }
-
         function onModalClose(sender, args) {
             document.getElementById('<%= btnHiddenPostback.ClientID %>').click();
 }
 
      function centerModalAndShowLoader(sender, args) {
          sender.center(); 
-         showLoader();   
      }
 
      function centerRadWindow() {

@@ -216,8 +216,6 @@ namespace ems_app.modules.security
             // Check if the value exists in the combo box items before selecting
             var item = rcbColleges.Items.FindItemByValue(collegeIdValue);
 
-            //rcbColleges.SelectedValue = Session["CollegeID"].ToString();
-
             if (item != null)
             {
                 rcbColleges.SelectedValue = collegeIdValue;

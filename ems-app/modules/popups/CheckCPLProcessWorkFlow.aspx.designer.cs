@@ -157,13 +157,49 @@ public partial class CheckCPLProcessWorkFlow
     protected global::Telerik.Web.UI.RadLabel RadLabel7;
 
     /// <summary>
-    /// Control txtdata1.
+    /// Control txtdata1_1.
     /// </summary>
     /// <remarks>
     /// Campo generado automáticamente.
     /// Para modificarlo, mueva la declaración del campo del archivo del diseñador al archivo de código subyacente.
     /// </remarks>
-    protected global::Telerik.Web.UI.RadTextBox txtdata1;
+    protected global::Telerik.Web.UI.RadTextBox txtdata1_1;
+
+    /// <summary>
+    /// Control RadLabel1.
+    /// </summary>
+    /// <remarks>
+    /// Campo generado automáticamente.
+    /// Para modificarlo, mueva la declaración del campo del archivo del diseñador al archivo de código subyacente.
+    /// </remarks>
+    protected global::Telerik.Web.UI.RadLabel RadLabel1;
+
+    /// <summary>
+    /// Control txtdata1_2.
+    /// </summary>
+    /// <remarks>
+    /// Campo generado automáticamente.
+    /// Para modificarlo, mueva la declaración del campo del archivo del diseñador al archivo de código subyacente.
+    /// </remarks>
+    protected global::Telerik.Web.UI.RadTextBox txtdata1_2;
+
+    /// <summary>
+    /// Control RadLabel2.
+    /// </summary>
+    /// <remarks>
+    /// Campo generado automáticamente.
+    /// Para modificarlo, mueva la declaración del campo del archivo del diseñador al archivo de código subyacente.
+    /// </remarks>
+    protected global::Telerik.Web.UI.RadLabel RadLabel2;
+
+    /// <summary>
+    /// Control txtdata1_3.
+    /// </summary>
+    /// <remarks>
+    /// Campo generado automáticamente.
+    /// Para modificarlo, mueva la declaración del campo del archivo del diseñador al archivo de código subyacente.
+    /// </remarks>
+    protected global::Telerik.Web.UI.RadTextBox txtdata1_3;
 
     /// <summary>
     /// Control RadLabel8.
@@ -209,6 +245,33 @@ public partial class CheckCPLProcessWorkFlow
     /// Para modificarlo, mueva la declaración del campo del archivo del diseñador al archivo de código subyacente.
     /// </remarks>
     protected global::Telerik.Web.UI.RadComboBox rcbRoles;
+
+    /// <summary>
+    /// Control rlSubject.
+    /// </summary>
+    /// <remarks>
+    /// Campo generado automáticamente.
+    /// Para modificarlo, mueva la declaración del campo del archivo del diseñador al archivo de código subyacente.
+    /// </remarks>
+    protected global::Telerik.Web.UI.RadLabel rlSubject;
+
+    /// <summary>
+    /// Control sqlSubjects.
+    /// </summary>
+    /// <remarks>
+    /// Campo generado automáticamente.
+    /// Para modificarlo, mueva la declaración del campo del archivo del diseñador al archivo de código subyacente.
+    /// </remarks>
+    protected global::System.Web.UI.WebControls.SqlDataSource sqlSubjects;
+
+    /// <summary>
+    /// Control rcbSubjects.
+    /// </summary>
+    /// <remarks>
+    /// Campo generado automáticamente.
+    /// Para modificarlo, mueva la declaración del campo del archivo del diseñador al archivo de código subyacente.
+    /// </remarks>
+    protected global::Telerik.Web.UI.RadComboBox rcbSubjects;
 
     /// <summary>
     /// Control btnbConfirmWSending.
