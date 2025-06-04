@@ -497,6 +497,14 @@ namespace ems_app.UserControls
                         cmd.ExecuteNonQuery();
                     }
                 }
+
+                Logger.LogTrackingEvent(null,
+                                     "Upload Multiple Students",
+                                     $"# Student= {dt.Rows.Count}",
+                                     Logger.ApplicationLogType.UploadMultipleStudents,
+                                     _MenuID,
+                                     Int32.Parse(Session["UserID"].ToString()),
+                                     "Upload Students");
             }
             catch (SqlException ex)
             {
@@ -510,6 +518,13 @@ namespace ems_app.UserControls
                 // Log the exception details
                 ErrorMessage = $"General Error: {ex.Message}";
                 // Optionally, rethrow or handle the exception as needed
+                Logger.LogException(ex,
+                           $"Error Upload Multiple Students",
+                           "",
+                           Logger.ApplicationLogType.Error,
+                           _MenuID,
+                           Int32.Parse(Session["UserID"].ToString()),
+                           "Upload CPL Docs Button", null);
                 throw;
             }
 

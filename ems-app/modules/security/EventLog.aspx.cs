@@ -1,4 +1,5 @@
 ﻿using ems_app.Common.infrastructure;
+using ems_app.Controllers;
 using ems_app.Utility;
 using System;
 using System.Collections.Generic;
@@ -31,6 +32,30 @@ namespace ems_app.modules.security
 
                 SqlMetrics.DataBind();
                 SqlMetrics.DataBind();
+
+                ConfigureAmbassadorView();
+
+                // Read tab index from URL if present
+                int selectedIndex = 0;
+                if (Request.QueryString["tab"] != null && int.TryParse(Request.QueryString["tab"], out int tabIndex))
+                {
+                    int tabCount = RadTabStrip1.Tabs.Count;
+                    // Ensure selectedIndex is within valid range
+                    if (tabIndex >= 0 && tabIndex < tabCount)
+                        selectedIndex = tabIndex;
+                    else
+                        selectedIndex = 0; // Default to first tab if out of range
+                }
+
+                RadTabStrip1.SelectedIndex = selectedIndex;
+                RadMultiPage2.SelectedIndex = selectedIndex;
+
+                // If Tab3 is selected, load its data
+                var selectedTab = RadTabStrip1.Tabs[selectedIndex];
+                if (selectedTab != null && selectedTab.Value == "Tab3")
+                {
+                    LoadTab3Data();
+                }
             }
 
         }
@@ -75,5 +100,127 @@ namespace ems_app.modules.security
         {
             Logger.LogException_Popup(e.Exception, "An error occurred in StudentList. ", Logger.GetStandardErrorMessageEnding().ToString(), RadWindowManager11, 1, 0, Convert.ToInt32(Session["UserID"]), null);
         }
+
+        protected void RadTabStrip1_TabClick(object sender, RadTabStripEventArgs e)
+        {
+            int selectedIndex = RadTabStrip1.SelectedIndex;
+            // Redirect to the same page with the selected tab index in the URL
+            Response.Redirect(Request.Path + "?tab=" + selectedIndex, true);
+
+            if (e.Tab.Value == "Tab3")
+            {
+                LoadTab3Data();
+            }
+        }
+
+        private void LoadMapSummaryMetrics(int collegeID)
+        {
+            var summaryMetrics = MAPReportMetrics.GetMAPReportSummaryMetrics(collegeID);
+
+            if (summaryMetrics != null)
+            {
+                // AVERAGE TIME TO APPLIED CREDITS
+                //lblTotalStudentUploadedToMap.Text = summaryMetrics.TotalStudentUploadedToMap.ToString();
+                lblAvgAppliedCreditsDays.Text = summaryMetrics.AvgAppliedCreditsDays + " days";
+
+                // ARTICULATION IN PROCESS
+                lblTotalApprovedArticulationsSingleCollege.Text = summaryMetrics.TotalApprovedArticulationsSingleCollege.ToString();
+                lblTotalDeniedArticulationsSingleCollege.Text = summaryMetrics.TotalDeniedArticulationsSingleCollege.ToString();
+                lblTotalPendingArticulationsSingleCollege.Text = summaryMetrics.TotalPendingArticulationsSingleCollege.ToString();
+                lblTotalImplementedArticulationsSingleCollege.Text = summaryMetrics.TotalImplementedArticulationsSingleCollege.ToString();
+                lblTotalApprovedArticulationsSisterCollege.Text = summaryMetrics.TotalApprovedArticulationsSisterCollege.ToString();
+                lblTotalDeniedArticulationsSisterCollege.Text = summaryMetrics.TotalDeniedArticulationsSisterCollege.ToString();
+                lblTotalPendingArticulationsSisterCollege.Text = summaryMetrics.TotalPendingArticulationsSisterCollege.ToString();
+                lblTotalImplementedArticulationsSisterCollege.Text = summaryMetrics.TotalImplementedArticulationsSisterCollege.ToString();
+                lblTotalArticulations.Text = summaryMetrics.TotalArticulations.ToString();
+
+                // STUDENT INTAKE MODULE
+                lblTotalStudentsMAPFilterableMilitaryCPL.Text = summaryMetrics.TotalStudentsMAPFilterableMilitaryCPL.ToString();
+                lblCollegeWithHighestStudent.Text = summaryMetrics.CollegeWithHighestStudent;
+                lblTotalAppliedCredits.Text = summaryMetrics.TotalAppliedCredits.ToString();
+
+                lblTotalStudentUploadedbyManually.Text = summaryMetrics.TotalStudentUploadedbyManually.ToString();
+                lblTotalStudentUploadedbyBatch.Text = summaryMetrics.TotalStudentUploadedbyBatch.ToString();
+                lblTotalStudentUploadedbyPublic.Text = summaryMetrics.TotalStudentUploadedbyPublic.ToString();
+
+                // EMAIL METRICS
+                lblTotalemailsSent.Text = summaryMetrics.TotalemailsSent.ToString();
+                lblTotalFailedEmails.Text = summaryMetrics.TotalFailedEmails.ToString();
+            }
+        }
+
+        private void LoadMapDetailedMetrics(int collegeID)
+        {
+            var detailedMetrics = MAPReportMetrics.GetMAPReportDetailedMetrics(collegeID);
+
+            if (detailedMetrics != null)
+            {
+                rptCPLStatusLifecycle.DataSource = detailedMetrics.CPLStatusLifecycles;
+                rptCPLStatusLifecycle.DataBind();
+
+                rptStudentsAddedByPeriod.DataSource = detailedMetrics.StudentsAddedByPeriod;
+                rptStudentsAddedByPeriod.DataBind();
+
+                rptEmailsSentByUsers.DataSource = detailedMetrics.EmailsSentByUsers;
+                rptEmailsSentByUsers.DataBind();
+            }
+        }
+
+        protected void rcbColleges_SelectedIndexChanged(object sender, RadComboBoxSelectedIndexChangedEventArgs e)
+        {
+            string selectedValue = rcbColleges.SelectedValue;
+            if (selectedValue == null) return;
+
+            int.TryParse(selectedValue, out int collegeID);
+            LoadMapSummaryMetrics(collegeID);
+            LoadMapDetailedMetrics(collegeID);
+        }
+
+        private void ConfigureAmbassadorView()
+        {
+            // Check if the user is an Ambassador and not a SuperUser
+            if (HttpContext.Current.Session["SuperUser"].ToString() == "False" && Session["RoleName"].ToString().Equals("Ambassador"))
+            {
+                // Hide the RadPageView controls
+                rpvTab1.Visible = false;
+                rpvTab2.Visible = false;
+
+                // Hide the corresponding RadTabs
+                RadTabStrip1.Tabs.FindTabByValue("Tab1").Visible = false; // Hides the tab for rpvTab1
+                RadTabStrip1.Tabs.FindTabByValue("Tab2").Visible = false; // Hides the tab for rpvTab2
+
+                // Set rpvTab3 as the default active tab
+                RadTabStrip1.SelectedIndex = 2; // Selects the third tab (index 2)
+                RadMultiPage2.SelectedIndex = 2; // Selects the third RadPageView (index 2)
+
+                // Hide the "Select College" div
+                divSelectCollege.Visible = false;
+
+                // Simulate the logic of the RadTabStrip1_TabClick event for Tab3
+                if (Session["CollegeID"] != null)
+                {
+                    int collegeID = Convert.ToInt32(Session["CollegeID"]);
+                    rcbColleges.DataBind();
+                    rcbColleges.SelectedValue = Session["CollegeID"].ToString();
+
+                    LoadMapSummaryMetrics(collegeID);
+                    LoadMapDetailedMetrics(collegeID);
+                }
+            }
+        }
+
+        private void LoadTab3Data()
+        {
+            // Ensure CollegeID is available
+            if (Session["CollegeID"] == null) return;
+
+            rcbColleges.DataBind();
+            rcbColleges.SelectedValue = Session["CollegeID"].ToString();
+
+            int collegeID = Convert.ToInt32(Session["CollegeID"]);
+            LoadMapSummaryMetrics(collegeID);
+            LoadMapDetailedMetrics(collegeID);
+        }
+
     }
 }

@@ -264,7 +264,15 @@ namespace ems_app
                                 }
                             }
 
-							rgArticulationCourses.DataBind();								 
+                            Logger.LogTrackingEvent(null,
+                                 "Delete Articulations",
+                                 null,
+                                 Logger.ApplicationLogType.DeleteArticulation,
+                                 _MenuID,
+                                 Int32.Parse(Session["UserID"].ToString()),
+                                 "Delete Articulations");
+
+                            rgArticulationCourses.DataBind();								 
                             DisplayMessage(false, "Articulation successfully deleted");
                             Response.Redirect(Request.RawUrl);
                         }
@@ -274,12 +282,26 @@ namespace ems_app
                         {
                             case "MoveForward":
                                 NotifyPopup("MoveForward", user_stage_id, user_name, user_id, college_id, 1000, 700);
+                                Logger.LogTrackingEvent(null,
+                                     "Approve Articulations",
+                                     null,
+                                     Logger.ApplicationLogType.ApproveArticulation,
+                                     _MenuID,
+                                     Int32.Parse(Session["UserID"].ToString()),
+                                     "Approve Articulations");
                                 break;
                             case "Return":
                                 NotifyPopup("Return", user_stage_id, user_name, user_id, college_id, 1000, 700);
                                 break;
                             case "Denied":
                                 NotifyPopup("Denied", user_stage_id, user_name, user_id, college_id, 1000, 700);
+                                Logger.LogTrackingEvent(null,
+                                     "Denied Articulations",
+                                     null,
+                                     Logger.ApplicationLogType.DenyArticulation,
+                                     _MenuID,
+                                     Int32.Parse(Session["UserID"].ToString()),
+                                     "Deny Articulations");
                                 break;
                             case "Archive":
                                 NotifyPopup("Archive", user_stage_id, user_name, user_id, college_id, 1000, 700);
@@ -414,6 +436,14 @@ namespace ems_app
                     {
                         showAssignOccupationArticulation(Convert.ToInt32(itemDetail["id"].Text), Convert.ToInt32(itemDetail["outline_id"].Text), itemDetail["AceID"].Text, itemDetail["Title"].Text, Convert.ToDateTime(itemDetail["TeamRevd"].Text), false, Convert.ToInt32(itemDetail["ExhibitID"].Text));
                     }
+
+                    Logger.LogTrackingEvent(null,
+                             "ViewDetails Articulation",
+                             $"ArticulationID= {itemDetail["id"].Text}, ExhibitID= {itemDetail["ExhibitID"].Text}",
+                             Logger.ApplicationLogType.ViewDetailsArticulation,
+                             _MenuID,
+                             Int32.Parse(Session["UserID"].ToString()),
+                             "ViewDetails Articulation");
                 }
             }
 
@@ -476,6 +506,16 @@ namespace ems_app
                         }
                     }
                 }
+            }
+            if (e.CommandName == "PrintExport")
+            {
+                Logger.LogTrackingEvent(null,
+                             "Print Articulations",
+                             null,
+                             Logger.ApplicationLogType.PrintArticulation,
+                             _MenuID,
+                             Int32.Parse(Session["UserID"].ToString()),
+                             "Print Articulations");
             }
             //RecentUserActivity.DataBind();
             //grid.DataBind(); Commented on 4/25/22

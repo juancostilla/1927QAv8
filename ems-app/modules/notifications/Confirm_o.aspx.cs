@@ -16,6 +16,7 @@ using System.Text;
 using System.Web.DynamicData;
 using System.Web.Security;
 using ems_app.Controllers;
+using ems_app.Common.infrastructure;
 
 
 
@@ -261,33 +262,54 @@ namespace ems_app.modules.notifications
                 //if (Decrypt(Request["Action"]) != "View")
                 //{
 
-                rgFacultyReviewArticulations.MasterTableView.CommandItemDisplay = GridCommandItemDisplay.None;
-                switch (DecryptDB(Request["Action"]))
-                {
-                    case "Approve":
-                        lConfirmText.Text = "The approval of the selected credit recommendation articulation(s) has been performed successfuly.";
-                        setPopupValues("Approved");
-                        break;
-                    case "Deny":
-                        lConfirmText.Text = "The denial of the selected credit recommendation articulation(s) has been performed successfuly.";
-                        setPopupValues("Denied");
-                        break;
-                    default:
-                        break;
-                }
-                //rtbNotes.Visible = true;
-                //if (DecryptDB(Request["Action"]) != "View")
-                //{
-                //    rbAction.Text = DecryptDB(Request["Action"]);
-                //}
-                //else
-                //{
-                //    rbAction.Text = "Approve";
-                //}
-                lConfirmText.Visible = false;
-                //}
-                rbAction.Text = "Approve";
-                rbDeny.Text = "Deny";
+                    rgFacultyReviewArticulations.MasterTableView.CommandItemDisplay = GridCommandItemDisplay.None;
+                    switch (DecryptDB(Request["Action"]))
+                    {
+                        case "Approve":
+                            lConfirmText.Text = "The approval of the selected credit recommendation articulation(s) has been performed successfuly.";
+                            setPopupValues("Approved");
+                            Logger.LogTrackingEvent(null,
+                                     "Approve Articulations",
+                                     $"ArticulationID= {hfArticulations.Value}, MessageID= {MessageID}",
+                                     Logger.ApplicationLogType.ApproveArticulation,
+                                     0,
+                                     Int32.Parse(Session["UserID"].ToString()),
+                                     "Approve Articulations");
+                            break;
+                        case "Deny":
+                            lConfirmText.Text = "The denial of the selected credit recommendation articulation(s) has been performed successfuly.";
+                            setPopupValues("Denied");
+                            Logger.LogTrackingEvent(null,
+                                     "Denied Articulations",
+                                     $"ArticulationID= {hfArticulations.Value}, MessageID= {MessageID}",
+                                     Logger.ApplicationLogType.DenyArticulation,
+                                     0,
+                                     Int32.Parse(Session["UserID"].ToString()),
+                                     "Deny Articulations");
+                            break;
+                        default:
+                            Logger.LogTrackingEvent(null,
+                             "ViewDetails Articulation",
+                             $"ArticulationID= {hfArticulations.Value}, MessageID= {MessageID}",
+                             Logger.ApplicationLogType.ViewDetailsArticulation,
+                             0,
+                             Int32.Parse(Session["UserID"].ToString()),
+                             "ViewDetails Articulation");
+                            break;
+                    }
+                    //rtbNotes.Visible = true;
+                    //if (DecryptDB(Request["Action"]) != "View")
+                    //{
+                    //    rbAction.Text = DecryptDB(Request["Action"]);
+                    //}
+                    //else
+                    //{
+                    //    rbAction.Text = "Approve";
+                    //}
+                    lConfirmText.Visible = false;
+                    //}
+                    rbAction.Text = "Approve";
+                    rbDeny.Text = "Deny";
 
             }
             else

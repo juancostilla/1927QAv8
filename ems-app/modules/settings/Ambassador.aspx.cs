@@ -64,23 +64,24 @@ namespace ems_app.modules.settings
                     MakeFormReadOnly();
                 }
 
-                //get COCI LastUpdatedOn dates for College Data tab
-                DataTable dt = GlobalUtil.GetCOCILastUpdatedOn(System.Convert.ToInt32(Session["CollegeID"]));
-                if (dt.Rows.Count > 0)
-                {
-                    DataRow dr = dt.Rows[0];
-                    if (dr["CatalogDescription_LastUpdatedOn"].ToString() != "1/1/1900 12:00:00 AM")
-                        lblCatalogDescription_LastUpdatedOn.Text = "Last Updated: " + System.Convert.ToDateTime(dr["CatalogDescription_LastUpdatedOn"].ToString()).ToString("MM/dd/yyyy");
-                    if (dr["StudentLearningOutcome_LastUpdatedOn"].ToString() != "1/1/1900 12:00:00 AM")
-                        lblStudentLearningOutcome_LastUpdatedOn.Text = "Last Updated: " + System.Convert.ToDateTime(dr["StudentLearningOutcome_LastUpdatedOn"].ToString()).ToString("MM/dd/yyyy");
-                    if (dr["ProgramDescription_LastUpdatedOn"].ToString() != "1/1/1900 12:00:00 AM")
-                        lblProgramDescription_LastUpdatedOn.Text = "Last Updated: " + System.Convert.ToDateTime(dr["ProgramDescription_LastUpdatedOn"].ToString()).ToString("MM/dd/yyyy");
-                    // label below is hidden - SHOW LABEL WHEN PLO RECORDS ARE FIXED -
-                    if (dr["ProgramLearningOutcome_LastUpdatedOn"].ToString() != "1/1/1900 12:00:00 AM")
-                        lblProgramLearningOutcome_LastUpdatedOn.Text = "Last Updated: " + System.Convert.ToDateTime(dr["ProgramLearningOutcome_LastUpdatedOn"].ToString()).ToString("MM/dd/yyyy");
-                }
-                RadGrid2.Rebind();
-                CollegeCPLSettings.CollegeID = System.Convert.ToInt32(Session["CollegeID"]);
+                    //get COCI LastUpdatedOn dates for College Data tab
+                    DataTable dt = GlobalUtil.GetCOCILastUpdatedOn(System.Convert.ToInt32(Session["CollegeID"]));
+                    if (dt.Rows.Count > 0)
+                    {
+                        DataRow dr = dt.Rows[0];
+                        if (dr["CatalogDescription_LastUpdatedOn"].ToString() != "1/1/1900 12:00:00 AM")
+                            lblCatalogDescription_LastUpdatedOn.Text = "Last Updated: " + System.Convert.ToDateTime(dr["CatalogDescription_LastUpdatedOn"].ToString()).ToString("MM/dd/yyyy");
+                        if (dr["StudentLearningOutcome_LastUpdatedOn"].ToString() != "1/1/1900 12:00:00 AM")
+                            lblStudentLearningOutcome_LastUpdatedOn.Text = "Last Updated: " + System.Convert.ToDateTime(dr["StudentLearningOutcome_LastUpdatedOn"].ToString()).ToString("MM/dd/yyyy");
+                        if (dr["ProgramDescription_LastUpdatedOn"].ToString() != "1/1/1900 12:00:00 AM")
+                            lblProgramDescription_LastUpdatedOn.Text = "Last Updated: " + System.Convert.ToDateTime(dr["ProgramDescription_LastUpdatedOn"].ToString()).ToString("MM/dd/yyyy");
+                        // label below is hidden - SHOW LABEL WHEN PLO RECORDS ARE FIXED -
+                        if (dr["ProgramLearningOutcome_LastUpdatedOn"].ToString() != "1/1/1900 12:00:00 AM")
+                            lblProgramLearningOutcome_LastUpdatedOn.Text = "Last Updated: " + System.Convert.ToDateTime(dr["ProgramLearningOutcome_LastUpdatedOn"].ToString()).ToString("MM/dd/yyyy");
+                    }
+                    RadGrid2.Rebind();
+                    CollegeCPLSettings.CollegeID = System.Convert.ToInt32(Session["CollegeID"]);
+                PostHogDashboard.Attributes.Add("src", GetCollegePostHogDashboard(Convert.ToInt32(Session["CollegeID"])));
 
                 if (Session["SuperUser"] != null && Session["SuperUser"].ToString() == "True")
                 {
@@ -2122,5 +2123,30 @@ namespace ems_app.modules.settings
                 }
             }
         }
+
+        public static string GetCollegePostHogDashboard(int collegeID)
+        {
+            string dashboard = "";
+            string sql = "SELECT ISNULL(PostHogDashboard,'') PostHogDashboard FROM CollegeUIConfig WHERE CollegeID = @CollegeId";
+            using (SqlConnection connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+            {
+                connection.Open();
+                using (SqlCommand command = new SqlCommand(sql, connection))
+                {
+                    command.Parameters.AddWithValue("@CollegeId", collegeID);
+                    using (SqlDataReader reader = command.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            dashboard += reader["PostHogDashboard"].ToString();
+                        }
+                    }
+                }
+            }
+            return dashboard;
+        }
+
+  
+
     }
 }
