@@ -5,6 +5,7 @@ using ems_app.Controllers;
 using System.Web.UI;
 using static ems_app.Controllers.User;
 using System.Web;
+using System.Diagnostics;
 
 namespace ems_app.modules.users
 {
@@ -79,19 +80,29 @@ namespace ems_app.modules.users
 
         private void CompleteLogin(UserData userData)
         {
-            SessionManager.InitializeUserSession(userData);
-            Logger.LogException(null, String.Format("The User {0} has been logged into the System successfully. ", userData.UserName), "Login successfully. " + Logger.GetStandardErrorMessageEnding().ToString(), 2, 0, Convert.ToInt32(Session["UserID"]), null);
-            Session["TempUserData"] = null;
-
-            if ((bool)Session["SuperUser"] || (bool)Session["DistrictAdministrator"])
+            // Check for TOS Flag
+            if (userData.AcceptedTOS == false)
             {
-                FormsAuthentication.SetAuthCookie(Session["UserName"].ToString(), false);
-                Response.Redirect("~/modules/dashboard/SuperUser.aspx", false);
+                Session["TempUserData"] = userData;
+                Response.Redirect("~/modules/security/TOS.aspx", false);
             }
             else
             {
-                FormsAuthentication.RedirectFromLoginPage(Session["UserName"].ToString(), false);
+                SessionManager.InitializeUserSession(userData);
+                Logger.LogException(null, String.Format("The User {0} has been logged into the System successfully. ", userData.UserName), "Login successfully. " + Logger.GetStandardErrorMessageEnding().ToString(), 2, 0, Convert.ToInt32(Session["UserID"]), null);
+                Session["TempUserData"] = null;
+
+                if ((bool)Session["SuperUser"] || (bool)Session["DistrictAdministrator"])
+                {
+                    FormsAuthentication.SetAuthCookie(Session["UserName"].ToString(), false);
+                    Response.Redirect("~/modules/dashboard/SuperUser.aspx", false);
+                }
+                else
+                {
+                    FormsAuthentication.RedirectFromLoginPage(Session["UserName"].ToString(), false);
+                }
             }
+            
         }
     }
 }
