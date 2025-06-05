@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Runtime.Caching;
+using System.Web;
 using ems_app;
 
 namespace ems_app.Services
@@ -39,11 +40,31 @@ namespace ems_app.Services
             }
         }
 
-        // Check if user has a specific permission
+        // Check if user has a specific permission with per-request caching
         public static bool HasPermission(int userId, string permission)
         {
-            var permissions = GetCombinedPermissions(userId);
+            var permissions = GetCachedPermissionsPerRequest(userId);
             return permissions.Contains(permission);
+        }
+
+        private static HashSet<string> GetCachedPermissionsPerRequest(int userId)
+        {
+            var cacheKey = CachePrefix + userId;
+            var context = HttpContext.Current;
+            if (context == null)
+            {
+                // No HttpContext, fallback to global cache
+                return GetCombinedPermissions(userId);
+            }
+
+            if (context.Items[cacheKey] is HashSet<string> cachedPermissions)
+            {
+                return cachedPermissions;
+            }
+
+            var permissions = GetCombinedPermissions(userId);
+            context.Items[cacheKey] = permissions;
+            return permissions;
         }
 
         // Invalidate cached permissions for a user (call when roles change)

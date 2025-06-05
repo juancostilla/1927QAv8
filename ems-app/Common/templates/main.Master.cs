@@ -74,13 +74,21 @@ namespace ems_app.Common.templates
             Response.Cache.SetCacheability(HttpCacheability.NoCache);
             Response.Cache.SetNoStore();
 
+            // Mapping of pages to contextual active roles with priority
+            var pageRoleMap = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+            {
+                { "/modules/articulation/submit.aspx", "Initiator" },
+                { "/modules/ambassador/dashboard.aspx", "Ambassador" },
+                { "/modules/creditreview/default.aspx", "Credit Reviewer" },
+                // Add other page-to-role mappings here
+            };
 
             ViewState.Add("SystemMaintenanceID", new List<int>());																			
+
             if (!IsPostBack)
             {
                 if ((HttpContext.Current.User.Identity.Name != null) && HttpContext.Current.User.Identity.IsAuthenticated)
                 {
-
                     //College Style Sheet
                     //phCollegeStyleSheet.Controls.Add(GlobalUtil.CreateCssLink(Session["StyleSheet"].ToString(), "all"));
                     //App-College Information 
@@ -90,9 +98,20 @@ namespace ems_app.Common.templates
                     CollegeName.InnerText = Session["College"].ToString();
 
                     TopNavBarMenu.UserName = Session["FirstName"].ToString() + " " + Session["LastName"].ToString();
-                    TopNavBarMenu.RoleName = Session["RoleName"].ToString();
+                    // Remove RoleName session usage as we use contextual active role
+                    // TopNavBarMenu.RoleName = Session["RoleName"].ToString();
                     TopNavBarMenu.College = Session["College"].ToString();
                     TopNavBarMenu.UserID = Convert.ToInt32(Session["UserID"].ToString());
+
+                    // Determine contextual active role for current page
+                    string currentPage = Request.Url.LocalPath.ToLower();
+                    string contextualRole = null;
+                    if (!pageRoleMap.TryGetValue(currentPage, out contextualRole))
+                    {
+                        // Default role if page not mapped
+                        contextualRole = "Ambassador";
+                    }
+                    TopNavBarMenu.ContextualActiveRole = contextualRole;
 
                     //Check if user have acces to resource
                     //var haveAcess = GlobalUtil.HaveAccessUrl(Session["ResourcePage"].ToString(), Convert.ToInt32(Session["RoleID"]));
@@ -150,6 +169,8 @@ namespace ems_app.Common.templates
                 ShowNotifications(Convert.ToInt32(Session["UserID"]));
             }
         }
+
+
         private void DisplayUpdates(DataTable updates)
         {
             if (updates.Rows.Count == 0)

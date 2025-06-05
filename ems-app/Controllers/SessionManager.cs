@@ -30,16 +30,18 @@ namespace ems_app.Controllers
             HttpContext.Current.Session["UserRoleIDs"] = roleIDs;
 
             // Set default role for backward compatibility
-            int defaultRoleID = (int)userData.RoleID;
-            string defaultRoleName = userData.RoleName;
-            if (roleIDs != null && roleIDs.Count > 0)
-            {
-                defaultRoleID = (int)roleIDs[0];
-                // Optionally, get role name for defaultRoleID from DB if needed
-                defaultRoleName = GlobalUtil.GetRoleNameByID(defaultRoleID);
-            }
-            HttpContext.Current.Session["RoleID"] = defaultRoleID;
-            HttpContext.Current.Session["RoleName"] = defaultRoleName;
+            // TODO: Deprecate single active role session variables as union-of-roles model is used
+            // int defaultRoleID = (int)userData.RoleID;
+            // string defaultRoleName = userData.RoleName;
+            // if (roleIDs != null && roleIDs.Count > 0)
+            // {
+            //     defaultRoleID = (int)roleIDs[0];
+            //     // Optionally, get role name for defaultRoleID from DB if needed
+            //     defaultRoleName = GlobalUtil.GetRoleNameByID(defaultRoleID);
+            // }
+            // HttpContext.Current.Session["RoleID"] = defaultRoleID;
+            // HttpContext.Current.Session["RoleName"] = defaultRoleName;
+
 
             // Log initial role set event for auditing
             string assignedRoles = "";
@@ -59,8 +61,9 @@ namespace ems_app.Controllers
             HttpContext.Current.Session["reviewArticulations"] = userData.ReviewArticulations;
             HttpContext.Current.Session["isArticulationOfficer"] = userData.IsArticulationOfficer;
             HttpContext.Current.Session["PendingDataIntake"] = userData.PendingDataIntake;
-            HttpContext.Current.Session["UserStageID"] = norco_db.GetStageIDByRoleId(userData.CollegeID, defaultRoleID);
-            HttpContext.Current.Session["UserStageOrder"] = norco_db.GetStageOrderByRoleId(userData.CollegeID, defaultRoleID);
+            // TODO: Deprecate UserStageID and UserStageOrder session variables as they depend on single role
+            // HttpContext.Current.Session["UserStageID"] = norco_db.GetStageIDByRoleId(userData.CollegeID, defaultRoleID);
+            // HttpContext.Current.Session["UserStageOrder"] = norco_db.GetStageOrderByRoleId(userData.CollegeID, defaultRoleID);
             HttpContext.Current.Session["CollegeLogo"] = userData.CollegeLogo;
             HttpContext.Current.Session["OnBoarding"] = userData.Welcome.ToString();
             HttpContext.Current.Session["SuperUser"] = userData.SuperUser;
@@ -76,6 +79,7 @@ namespace ems_app.Controllers
             HttpContext.Current.Session["TwoFactorActivationDate"] = userData.TwoFactorActivationDate;
             HttpContext.Current.Session["Enable2FAForTesting"] = userData.Enable2FAForTesting;
             HttpContext.Current.Session["AcceptedTOS"] = userData.AcceptedTOS;
+
         }
 
         public static void ClearUserSession()
@@ -123,4 +127,4 @@ namespace ems_app.Controllers
             }
         }
     } 
-} 
+}

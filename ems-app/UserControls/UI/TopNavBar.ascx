@@ -4,6 +4,11 @@
 <asp:HiddenField ID="hfUsername" runat="server" />
 <asp:HiddenField ID="hfApplicationID" runat="server" />
 
+<asp:Label ID="lblRoleName" runat="server" Text="" />
+
+<telerik:RadComboBox ID="rcbRoles" runat="server" AutoPostBack="true" OnSelectedIndexChanged="rcbRoles_SelectedIndexChanged">
+</telerik:RadComboBox>
+
 <!--
   We no longer show a manual role‐switch dropdown (pnlAvailableRoles) for standard users,
   since we’re doing a union‐of‐roles. If you still need the old panel for special Admin/SuperUser,
@@ -11,7 +16,7 @@
 -->
 <asp:Panel ID="pnlAvailableRoles" runat="server" Visible="false"></asp:Panel>
 
-
+<!-- rest of the existing markup unchanged -->
 <div class="navbar navbar-expand-lg top-navbar">
   <!-- Left‐side: Tickets / Test Environment Link (if visible) -->
   <div class="nav-left">

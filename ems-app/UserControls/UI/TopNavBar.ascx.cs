@@ -414,30 +414,26 @@ foreach (var ridObj in assignedRoles)
             return total;
         }
 
-        protected void rcbRoles_SelectedIndexChanged(object sender, Telerik.Web.UI.RadComboBoxSelectedIndexChangedEventArgs e)
-        {
-            Session["RoleName"] = rcbRoles.SelectedItem.Text;
-            Session["RoleID"] = rcbRoles.SelectedValue;
-            Session["rcRoleID"] = rcbRoles.SelectedValue;
-            //lblUserName.Text = string.Format("<strong>{0}</strong> - {1}", hfUsername.Value, rcbRoles.SelectedItem.Text);
-            if (GlobalUtil.CheckMultipleRoleIsFaculty(Convert.ToInt32(Session["UserID"])) == 1)
-            {
-                Session["reviewArticulations"] = "true";
-            }
-            else
-            {
-                Session["reviewArticulations"] = "false";
-            }
-            //commented by card 1199 requirement
-            //===================================
-            //if (Convert.ToBoolean(Session["SuperUser"]) == true && Session["RoleName"].ToString() == "Ambassador") 
-            //{ 
-            //    Response.Redirect("/modules/dashboard/SuperUser.aspx"); 
-            //} else
-            //{
-            Response.Redirect(Request.RawUrl);
-            //}
-        }
+protected void rcbRoles_SelectedIndexChanged(object sender, Telerik.Web.UI.RadComboBoxSelectedIndexChangedEventArgs e)
+{
+    // Manual role switching is deprecated and hidden for normal users.
+    // This event handler is retained only for superusers in ChangeUserRole.ascx.cs.
+    // Commenting out to prevent role switching from TopNavBar.
+    /*
+    Session["RoleName"] = rcbRoles.SelectedItem.Text;
+    Session["RoleID"] = rcbRoles.SelectedValue;
+    Session["rcRoleID"] = rcbRoles.SelectedValue;
+    if (GlobalUtil.CheckMultipleRoleIsFaculty(Convert.ToInt32(Session["UserID"])) == 1)
+    {
+        Session["reviewArticulations"] = "true";
+    }
+    else
+    {
+        Session["reviewArticulations"] = "false";
+    }
+    Response.Redirect(Request.RawUrl);
+    */
+}
 
         protected void lnkPublicUpload_Click(object sender, EventArgs e)
         {

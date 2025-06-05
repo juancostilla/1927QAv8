@@ -12,14 +12,16 @@ namespace ems_app.modules.popups
     public partial class Login : System.Web.UI.Page
     {
         NORCODataContext norco_db = new NORCODataContext();
+
         protected void Page_Load(object sender, EventArgs e)
         {
             if (!IsPostBack)
             {
-                if (Request.QueryString["username"] == "")
+                if (string.IsNullOrEmpty(Request.QueryString["username"]))
                 {
                     Page.Form.DefaultFocus = Login1.FindControl("Username").ClientID;
-                } else
+                }
+                else
                 {
                     Login1.UserName = Request.QueryString["username"].ToString();
                     Page.Form.DefaultFocus = Login1.FindControl("Password").ClientID;
@@ -68,26 +70,26 @@ namespace ems_app.modules.popups
                         Session["FirstName"] = p.FirstName;
                         Session["UserName"] = p.UserName;
                         Session["CollegeID"] = p.CollegeID;
-                    Session["College"] = p.College;
+                        Session["College"] = p.College;
 
-                    // Update to handle multiple roles
-                    var roles = Role.GetAllRolesForUser(p.UserID.ToString());
-                    Session["Roles"] = roles;
-                    if (roles != null && roles.Count > 0)
-                    {
-                        // Additional logic if needed for roles
+                        // Update to handle multiple roles
+                        var roles = Roles.GetRolesForUser(p.UserName);
+                        Session["Roles"] = roles;
+                        Session["UserRoleIDs"] = roles.Select(r => GlobalUtil.GetRoleIDByName(r)).Where(id => id != -1).ToList();
+
+                        // Remove single active role session variables
+                        Session["RoleID"] = null;
+                        Session["RoleName"] = null;
+                        Session["CurrentRoleID"] = null;
+
+                        Session["StyleSheet"] = p.StyleSheet;
+                        Session["isAdministrator"] = p.isAdministrator;
+                        Session["reviewArticulations"] = p.reviewArticulations;
+                        Session["isArticulationOfficer"] = p.isArticulationOfficer;
+                        Session["PendingDataIntake"] = p.PendingDataIntake;
+                        Session["UserStageID"] = norco_db.GetStageIDByRoleId(p.CollegeID, p.RoleID);
                     }
 
-                    Session["RoleID"] = p.RoleID;
-                    Session["RoleName"] = p.RoleName;
-                    Session["StyleSheet"] = p.StyleSheet;
-                    Session["isAdministrator"] = p.isAdministrator;
-                    Session["reviewArticulations"] = p.reviewArticulations;
-                    Session["isArticulationOfficer"] = p.isArticulationOfficer;
-                    Session["PendingDataIntake"] = p.PendingDataIntake;
-                    Session["UserStageID"] = norco_db.GetStageIDByRoleId(p.CollegeID, p.RoleID);
-                }
-                    
                     ScriptManager.RegisterStartupScript(this, GetType(), "close", "CloseModal();", true);
                 }
                 else
@@ -99,7 +101,6 @@ namespace ems_app.modules.popups
             {
                 DisplayMessage(false, ex.ToString());
             }
-
         }
     }
 }

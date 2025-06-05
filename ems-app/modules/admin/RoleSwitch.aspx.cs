@@ -20,7 +20,14 @@ namespace ems_app.modules.admin
                     return;
                 }
 
-                LoadRoles();
+                // Disable role switching UI unconditionally for union-of-roles model
+                lblMessage.Text = "Role switching is currently disabled.";
+                btnSwitchRole.Enabled = false;
+                ddlRoles.Enabled = false;
+                txtUserID.Enabled = false;
+                return;
+
+                // LoadRoles(); // Disabled since role switching is retired
             }
         }
 
@@ -35,32 +42,8 @@ namespace ems_app.modules.admin
 
         protected void btnSwitchRole_Click(object sender, EventArgs e)
         {
-            int userId;
-            int roleId;
-
-            if (!int.TryParse(txtUserID.Text.Trim(), out userId))
-            {
-                lblMessage.Text = "Invalid User ID.";
-                return;
-            }
-
-            if (!int.TryParse(ddlRoles.SelectedValue, out roleId))
-            {
-                lblMessage.Text = "Invalid Role selection.";
-                return;
-            }
-
-            // Perform role switch logic - e.g., update session or impersonation context
-            // This is a placeholder - implement as per your application's requirements
-
-            // Update session with new role
-            Session["UserID"] = userId;
-            Session["CurrentRoleID"] = roleId;
-
-            // Invalidate permission cache for user
-            PermissionService.InvalidateCache(userId);
-
-            lblMessage.Text = $"User {userId} is now impersonating role {ddlRoles.SelectedItem.Text}.";
+            // Role switching is disabled for normal users; no action taken
+            lblMessage.Text = "Role switching is disabled.";
         }
     }
 }

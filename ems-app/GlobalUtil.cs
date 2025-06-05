@@ -29,6 +29,24 @@ namespace ems_app
             return FinalString;
         }
 
+        public static int GetRoleIDByName(string roleName)
+        {
+            int roleId = -1;
+            using (SqlConnection connection = new SqlConnection(ConnectionString))
+            {
+                SqlCommand cmd = connection.CreateCommand();
+                cmd.CommandText = "SELECT RoleID FROM ROLES WHERE RoleName = @RoleName";
+                cmd.Parameters.AddWithValue("@RoleName", roleName);
+                connection.Open();
+                object result = cmd.ExecuteScalar();
+                if (result != null)
+                {
+                    roleId = Convert.ToInt32(result);
+                }
+            }
+            return roleId;
+        }
+
         public static string getRandColor()
         {
             Random rnd = new Random();
