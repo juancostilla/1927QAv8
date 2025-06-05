@@ -183,6 +183,7 @@
       <SpecificVersion>False</SpecificVersion>
       <HintPath>..\lib\RCAJAX\2025.2.528.462\AdditionalLibraries\Bin462\Telerik.Windows.Documents.Core.dll</HintPath>
       <Private>True</Private>
+      <Aliases>TelerikWindowsDocuments</Aliases>
     </Reference>
     <Reference Include="Telerik.Windows.Documents.DrawingML, Version=2025.2.520.462, Culture=neutral, PublicKeyToken=5803cfa389c90ce7, processorArchitecture=MSIL">
       <SpecificVersion>False</SpecificVersion>
@@ -7041,7 +7042,7 @@
           <SaveServerSettingsInUserFile>False</SaveServerSettingsInUserFile>
         </WebProjectProperties>
       </FlavorProperties>
-      <UserProperties UseJQuerySupport="True" UseAjaxifiedTemplates="True" />
+      <UserProperties UseAjaxifiedTemplates="True" UseJQuerySupport="True" />
     </VisualStudio>
   </ProjectExtensions>
   <Import Project="..\packages\Microsoft.Bcl.Build.1.0.14\tools\Microsoft.Bcl.Build.targets" Condition="Exists('..\packages\Microsoft.Bcl.Build.1.0.14\tools\Microsoft.Bcl.Build.targets')" />
