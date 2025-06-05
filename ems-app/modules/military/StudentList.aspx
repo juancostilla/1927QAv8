@@ -1167,23 +1167,9 @@ SA:  Standarized Assessment	">
 
         function onModalClose(sender, args) {
             document.getElementById('<%= btnHiddenPostback.ClientID %>').click();
-}
-
-     function centerModalAndShowLoader(sender, args) {
-         sender.center(); 
-     }
-
-     function centerRadWindow() {
-            var wnd = $find("<%= modalCPLProcess.ClientID %>");
-            if (wnd && wnd.isVisible()) {
-                wnd.center();
-            }
         }
 
-        window.addEventListener("resize", centerRadWindow);
-        window.addEventListener("scroll", centerRadWindow);
-
-
+  
         //CPLPROCESS CODE===============================================================
     </script>
 </asp:Content>
