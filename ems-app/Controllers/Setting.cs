@@ -1,5 +1,6 @@
 ﻿using ems_app.Common.infrastructure;
 using System.Data.SqlClient;
+using Telerik.Windows.Documents.Flow.FormatProviders.Docx.Validation;
 
 namespace ems_app.Controllers
 {
@@ -35,6 +36,16 @@ namespace ems_app.Controllers
                 return true;
             }
             return false;
+        }
+
+        public static string Map3Url()
+        {
+            return GetSetting("Map3Url");
+        }
+
+        public static string MapApiUrl()
+        {
+            return GetSetting("MapApiUrl");
         }
     }
 }

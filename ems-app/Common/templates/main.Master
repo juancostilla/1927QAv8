@@ -29,7 +29,8 @@
     </asp:ContentPlaceHolder>
 
     <!-- Custom Theme Style -->
-    <link href="<%= this.ResolveUrl("~/Common/build/css/custom.css") %>?v=<%=DateTime.Now.Ticks.ToString()%>" rel="stylesheet"/>
+    <!-- change version when the css file changes so browser will re-cache the file -->
+    <link href="<%= this.ResolveUrl("~/Common/build/css/custom.css") %>?v=2025.06.05" rel="stylesheet"/>
     <!-- Favicon -->
     <link rel="apple-touch-icon" sizes="57x57" href="<%= this.ResolveUrl("~/Common/images/favicon/apple-icon-57x57.png") %>" />
     <link rel="apple-touch-icon" sizes="60x60" href="<%= this.ResolveUrl("~/Common/images/favicon/apple-icon-60x60.png") %>" />
