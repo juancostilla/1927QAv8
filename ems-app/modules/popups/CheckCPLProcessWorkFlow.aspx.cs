@@ -212,7 +212,7 @@ public partial class CheckCPLProcessWorkFlow : System.Web.UI.Page
     private static string GetUserData(int userID)
     {
         string userName = "";
-        string queryString = "select CONCAT(FirstName, LastName) as userFLnamme from tblusers where userID = @userID";
+        string queryString = "select CONCAT(rtrim(FirstName),' ', rtrim(LastName)) as userFLnamme from tblusers where userID = @userID";
 
         using (SqlConnection conn = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
         {
