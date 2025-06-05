@@ -93,10 +93,11 @@
             <telerik:RadLabel ID="RadLabel2" runat="server" Text="Username:" Font-Size="12" Style="display: inline;" />
             <br />
             <telerik:RadTextBox runat="server" ID="txtdata1_3" Width="90%" BorderStyle="Solid" Style="border: 1px solid #ccc; border-radius: 4px; margin-left: 12px;" AutoCompleteType="None"/><br />
-
+            <br />
             <telerik:RadLabel ID="RadLabel8" runat="server" Text="Email:" Font-Size="12" Style="display: inline;" />
             <br />
             <telerik:RadTextBox runat="server" ID="txtdata2" Width="90%" BorderStyle="Solid" Style="border: 1px solid #ccc; border-radius: 4px; margin-left: 12px;" AutoCompleteType="None" /><br />
+            <br />
             <telerik:RadLabel ID="RadLabel9" runat="server" Text="Role:" Font-Size="12" Style="display: inline;" />
             <br />
             <asp:SqlDataSource ID="sqlRoles" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="SELECT R.* FROM [ROLES] r LEFT OUTER JOIN Stages S ON R.RoleID = S.RoleId WHERE r.ApplicationID  = @ApplicationID and r.[CollegeID] = @CollegeID and (@HideImplementation = 0 OR (@HideImplementation = 1 AND ISNULL(S.[ORDER],0) <> 4 )) ORDER BY r.RoleName" CancelSelectOnNullParameter="false">
@@ -110,6 +111,7 @@
             <telerik:RadComboBox ID="rcbRoles" runat="server" Width="91%" Culture="es-ES" EmptyMessage="Select a Role" DataSourceID="sqlRoles" DataTextField="RoleName" DataValueField="RoleID" BorderStyle="Solid" Style="border: 0px solid #ccc; border-radius: 4px; margin-left: 3px;" OnClientSelectedIndexChanged="onFacultySelected"></telerik:RadComboBox>
             <br />
             <div id="divSubject" name="divSubject" style="display:none;">
+                 <br />
                  <telerik:RadLabel ID="rlSubject" runat="server" Text="Subject:" Font-Size="12" Style="display: inline;" />
                  <br />
                 <asp:SqlDataSource ID="sqlSubjects" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="select * from tblSubjects where college_id = @CollegeID order by subject" >
@@ -123,9 +125,11 @@
              </div>
              <telerik:RadButton runat="server" ID="btnbConfirmWSending" Text="" OnClick="rbConfirmCPLProcessWSending_Click" AutoPostBack="true" Style="display: none;" />
             <telerik:RadButton runat="server" ID="btnbConfirmSending" Text="" OnClick="rbConfirmCPLProcess_Click" AutoPostBack="true" Style="display: none;" />
+              <br />
         </div>
 
         <div class="row" style="margin-bottom: 10px; width=103%;">
+          
             <telerik:RadLabel ID="RadLabel3" runat="server" Text="Subject:" Font-Bold="true" Font-Size="12" Style="display: inline;" />
             <telerik:RadLabel ID="RadLabel10" runat="server" Text="Action Required: Review of CPL for Student" Font-Bold="false" Font-Size="12" Style="display: inline;" />
             <br />

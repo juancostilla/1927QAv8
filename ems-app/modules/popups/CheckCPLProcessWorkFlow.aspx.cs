@@ -422,10 +422,7 @@ public partial class CheckCPLProcessWorkFlow : System.Web.UI.Page
     private void sendCredentialsEmail(string subject, string userID, string userName, string firstName, string lastName, string password, string email, string roleName)
     {
         string userToken = "";
-        if (roleName == "Ambassador")
-        {
-            userToken = GenerateToken(Convert.ToInt32(hfUserID.Value));
-        }
+        userToken = GenerateToken(Convert.ToInt32(hfUserID.Value));
         var systemNotificationEmail = GlobalUtil.ReadSetting("SystemNotificationEmail");
         var decryptedPwd = password;
         var _subject = subject;
