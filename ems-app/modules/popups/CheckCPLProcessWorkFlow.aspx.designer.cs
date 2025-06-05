@@ -292,6 +292,24 @@ public partial class CheckCPLProcessWorkFlow
     protected global::Telerik.Web.UI.RadButton btnbConfirmSending;
 
     /// <summary>
+    /// Control RadLabel3.
+    /// </summary>
+    /// <remarks>
+    /// Campo generado automáticamente.
+    /// Para modificarlo, mueva la declaración del campo del archivo del diseñador al archivo de código subyacente.
+    /// </remarks>
+    protected global::Telerik.Web.UI.RadLabel RadLabel3;
+
+    /// <summary>
+    /// Control RadLabel10.
+    /// </summary>
+    /// <remarks>
+    /// Campo generado automáticamente.
+    /// Para modificarlo, mueva la declaración del campo del archivo del diseñador al archivo de código subyacente.
+    /// </remarks>
+    protected global::Telerik.Web.UI.RadLabel RadLabel10;
+
+    /// <summary>
     /// Control RadLabel4.
     /// </summary>
     /// <remarks>

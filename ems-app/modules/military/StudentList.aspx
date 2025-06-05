@@ -244,7 +244,7 @@
     <img src="/Common/build/images/loading.gif" alt="loading..." style="width:70px; height:70px;" />
 </div>
 
-  <telerik:RadWindow RenderMode="Lightweight" ID="modalCPLProcess" runat="server" Title="Advance CPL Status to the Next Step" Width="600px" Height="500px" Modal="true" VisibleStatusbar="false" CenterIfModal="true" KeepInScreenBounds="true" NavigateUrl="~/modules/popups/CheckCPLProcessWorkFlow.aspx"     OnClientBeforeShow="showLoader" OnClientPageLoad="hideLoader"  OnClientClose="onModalClose">
+  <telerik:RadWindow RenderMode="Lightweight" ID="modalCPLProcess" runat="server" Title="Advance CPL Status to the Next Step" Width="600px" Height="500px" Modal="true" VisibleStatusbar="false" CenterIfModal="true" KeepInScreenBounds="true" NavigateUrl="~/modules/popups/CheckCPLProcessWorkFlow.aspx" OnClientClose="onModalClose">
   </telerik:RadWindow>
  
   <telerik:RadButton runat="server" ID="btnHiddenPostback" Text="" OnClick="btnHiddenPostback_Click" AutoPostBack="true" Style="display: none;" />
@@ -892,6 +892,103 @@ SA:  Standarized Assessment	">
                 oWindow.show();
             }
         }
+        function cleanAlabel() {
+            document.addEventListener("DOMContentLoaded", function () {
+                const links = document.querySelectorAll('a');
+                const botonesSubmit = document.querySelectorAll('button[type="submit"]');
+                const labels = document.querySelectorAll('.k-switch-label-on');
+                const labelsOFF = document.querySelectorAll('.k-switch-label-off');
+                const infoDivs = document.querySelectorAll('.rgWrap.rgInfoPart');
+                const elementsWithTabindex = document.querySelectorAll('[tabindex="0"], [tabindex="-1"]');
+                const elements = Array.from(elementsWithTabindex);
+                const allElements = document.querySelectorAll("*");
+                const rgPager = document.querySelectorAll('.rgPagerLabel');
+
+                allElements.forEach(el => {
+                    const style = window.getComputedStyle(el);
+                    if (style.textDecorationLine === 'underline') {
+                        el.style.textDecoration = 'none';
+                    }
+                });
+
+                rgPager.forEach(div => {
+                    div.style.color = '#000000';
+                    div.style.backgroundColor = '#ffffff';
+                    div.style.fontSize = '14px';
+                    div.style.fontWeight = 'normal';
+
+                    const strongTags = div.querySelectorAll('strong');
+                    strongTags.forEach(str => {
+                        str.style.color = '#000';
+                        str.style.fontWeight = 'bold';
+                    });
+                })
+
+                elements.forEach((el, index) => {
+                    el.removeAttribute('tabindex');
+                });
+
+
+                infoDivs.forEach(div => {
+                    div.style.color = '#000000';
+                    div.style.backgroundColor = '#ffffff';
+                    div.style.fontSize = '14px';
+                    div.style.fontWeight = 'normal';
+
+                    const strongTags = div.querySelectorAll('strong');
+                    strongTags.forEach(str => {
+                        str.style.color = '#0057B7';
+                        str.style.fontWeight = 'bold';
+                    });
+                });
+
+
+                labels.forEach(label => {
+                    label.style.color = '#000000';
+                    label.style.backgroundColor = '#FFFFFF';
+                    label.style.opacity = '1';
+                    label.style.fontSize = '14px';
+                });
+
+                labelsOFF.forEach(label => {
+                    label.style.color = '#000000';
+                    label.style.backgroundColor = '#FFFFFF';
+                    label.style.opacity = '1';
+                    label.style.fontSize = '14px';
+                });
+
+
+                botonesSubmit.forEach((btn, index) => {
+                    const texto = btn.textContent.trim();
+
+                    if (texto === "") {
+                        btn.textContent = `.`;
+                        btn.style.color = 'white';
+                        btn.style.backgroundColor = 'blue';
+                        btn.style.padding = '5px 10px';
+                    }
+                });
+
+                links.forEach((link, index) => {
+                    const icono = link.querySelector('i');
+                    const textVisible = link.textContent.trim();
+
+                    if (icono && textVisible === "") {
+                        const span = document.createElement('span');
+                        span.textContent = ` .`;
+                        span.style.color = 'blue';
+                        icono.after(span);
+                    } else if (!icono && textVisible === "") {
+                        const span = document.createElement('span');
+                        span.textContent = `.`;
+                        span.style.color = 'blue';
+                        span.style.fontSize = '12px';
+                        link.appendChild(span);
+                    }
+                });
+            });
+        }
+
     </script>
 </asp:Content>
 <asp:Content ID="Content4" ContentPlaceHolderID="cphScripts" runat="server">
@@ -1068,21 +1165,12 @@ SA:  Standarized Assessment	">
             return false;
         }
 
-        function showLoader(sender, args) {
-            document.getElementById("cplLoader").style.display = "block";
-        }
-
-        function hideLoader(sender, args) {
-            document.getElementById("cplLoader").style.display = "none";
-        }
-
         function onModalClose(sender, args) {
             document.getElementById('<%= btnHiddenPostback.ClientID %>').click();
-}
+        }
 
-     function centerModalAndShowLoader(sender, args) {
+  <%--   function centerModalAndShowLoader(sender, args) {
          sender.center(); 
-         showLoader();   
      }
 
      function centerRadWindow() {
@@ -1093,8 +1181,9 @@ SA:  Standarized Assessment	">
         }
 
         window.addEventListener("resize", centerRadWindow);
-        window.addEventListener("scroll", centerRadWindow);
+        window.addEventListener("scroll", centerRadWindow);--%>
 
+  
         //CPLPROCESS CODE===============================================================
     </script>
 </asp:Content>

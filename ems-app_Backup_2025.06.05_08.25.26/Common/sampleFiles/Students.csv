@@ -1,0 +1,44 @@
+﻿LastName*,FirstName*,StudentID,Email*,Phone,CPLType*,LearningMode*,MilitaryBranch,ProgramControlNumber,ProgramGoals,TransferDestination,Notes,MAPExhibitID,CPLPlanYear*
+Sample,One,A1111111,sampleEmail1@sample.edu,111-111-1111,M,H;I,Army,,ADT;CSU,,Sample notes,,2024-2025
+Sample,Two,B2111111,sampleEmail2@sample.edu,222-222-2222,PR,H;J,Navy,,Other,,Sample notes,,2024-2025
+Sample,Three,C3111111,sampleEmail3@sample.com,333-333-3333,IC,H;I,Air Force,,UC,,Sample notes,,2024-2025
+Key:,,,,,,,,,,,,,
+,,,,,"CPL Types:
+M - Military
+Cx - Credit by Exam
+IC - Industry Certification
+PR - Portfolio Review
+SA - Standardized Assessment
+                            
+Use semicolons for multiple entries(e.g. M;Cx)","Learning Modes:
+A - Apprenticeship
+G - State and federal government training, professional development
+H - High school coursework
+I - Industry training
+J - Justice-involved Learning
+M - Military training
+N - Noncredit community education and contract education coursework
+O - Other
+P - Proprietary non-accredited learning
+S - Self-study exam preparation other
+V - Volunteer and civic training (e.g. Conservation Corps AmeriCorps)
+                            
+Use semicolons for multiple entries(e.g. H;I)","MilitaryBranch:
+Army
+Navy
+Air Force
+Coast Guard
+Marine Corps
+Space Force
+Non-Military
+",,"Program Goals:
+Local AA/AS
+ADT
+CSU
+UC
+Certificate
+Private
+Career Advancement
+Other
+                            
+Use semicolons for multiple entries(e.g. Local AA/AS;Certificate)",,,,

@@ -212,7 +212,7 @@ public partial class CheckCPLProcessWorkFlow : System.Web.UI.Page
     private static string GetUserData(int userID)
     {
         string userName = "";
-        string queryString = "select CONCAT(FirstName, LastName) as userFLnamme from tblusers where userID = @userID";
+        string queryString = "select CONCAT(rtrim(FirstName),' ', rtrim(LastName)) as userFLnamme from tblusers where userID = @userID";
 
         using (SqlConnection conn = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
         {
@@ -422,10 +422,7 @@ public partial class CheckCPLProcessWorkFlow : System.Web.UI.Page
     private void sendCredentialsEmail(string subject, string userID, string userName, string firstName, string lastName, string password, string email, string roleName)
     {
         string userToken = "";
-        if (roleName == "Ambassador")
-        {
-            userToken = GenerateToken(Convert.ToInt32(hfUserID.Value));
-        }
+        userToken = GenerateToken(Convert.ToInt32(hfUserID.Value));
         var systemNotificationEmail = GlobalUtil.ReadSetting("SystemNotificationEmail");
         var decryptedPwd = password;
         var _subject = subject;
@@ -449,7 +446,7 @@ public partial class CheckCPLProcessWorkFlow : System.Web.UI.Page
     private string GetEmailBody_Password(string userName, string firstName, string lastName, string decryptedPwd, string userToken)
     {
         var _body = "";
-        var siteName = HttpContext.Current.Request.Url.Host;
+        var siteName = GlobalUtil.GetDatabaseSetting("SiteName");
         var college = Session["College"].ToString().Trim();
         var roleName = rcbRoles.Text.Trim();
         _body += $"<p>Dear {firstName + " " + lastName},</p>";
@@ -458,7 +455,7 @@ public partial class CheckCPLProcessWorkFlow : System.Web.UI.Page
         _body += $"<p>Role: {roleName}</p>";
         _body += $"<p>Username: {userName}</p>";
         _body += $"<p>Temporary password: {decryptedPwd}</p>";
-        _body += $"<p>To set your password and access your account, please log in to: <a href='https://{siteName}/modules/security/TokenVerify.aspx?token={userToken}'>MAP.</a></p>";
+        _body += $"<p>To set your password and access your account, please log in to: <a href='{siteName}/modules/security/TokenVerify.aspx?token={userToken}'>MAP.</a></p>";
         return _body;
     }
 
