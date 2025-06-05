@@ -83,6 +83,7 @@ namespace ems_app.modules.settings
                     }
                     RadGrid2.Rebind();
                     CollegeCPLSettings.CollegeID = System.Convert.ToInt32(Session["CollegeID"]);
+                PostHogDashboard.Attributes.Add("src", GetCollegePostHogDashboard(Convert.ToInt32(Session["CollegeID"])));
 
                 PostHogDashboard.Attributes.Add("src", GetCollegePostHogDashboard(Convert.ToInt32(Session["CollegeID"])));
 
