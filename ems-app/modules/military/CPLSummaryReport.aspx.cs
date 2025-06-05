@@ -51,6 +51,7 @@ namespace ems_app.modules.military
                         var result = cmd.ExecuteScalar();
                         string creditCollegeType = result != null ? result.ToString() : null;
                         isNonCredit = creditCollegeType != null && creditCollegeType.Equals("Non-Credit", StringComparison.OrdinalIgnoreCase);
+
                     }
 
                     var grid = rgApprovedCredits.MasterTableView;
@@ -65,6 +66,8 @@ namespace ems_app.modules.military
                     pnlAppliedMapCredits.Visible = !isNonCredit;
                     pnlTranscriptionNote.Visible = !isNonCredit;
                     pnlAppliedCreditsLabel.Visible = !isNonCredit;
+
+
 
                     string reportName = isNonCredit ? "NonCreditCPL" : "MilitaryCredits";
 

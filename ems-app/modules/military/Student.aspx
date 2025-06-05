@@ -1325,6 +1325,25 @@
                             </telerik:RadDropDownList>
                         </ItemTemplate>
                     </telerik:GridTemplateColumn>
+                    <telerik:GridTemplateColumn DataField="CollegeCount" UniqueName="CollegeCount" HeaderText="Articulating Colleges" HeaderStyle-Width="140px" HeaderStyle-Font-Bold="true" ItemStyle-HorizontalAlign="Center" HeaderStyle-HorizontalAlign="Center">
+                        <ItemTemplate>
+                            <telerik:RadLabel ID="lblCollegeCount" runat="server"
+                                              Text='<%# Eval("CollegeCount", "{0:N0}") %>' />
+        
+                            <telerik:RadToolTip ID="rtCollegeTooltip" runat="server"
+                                                RenderMode="Lightweight"
+                                                TargetControlID="lblCollegeCount"
+                                                RelativeTo="Element"
+                                                Position="MiddleRight"
+                                                RenderInPageRoot="true"
+                                                ShowEvent="OnMouseOver"
+                                                HideEvent="LeaveTargetAndToolTip"
+                                                AutoCloseDelay="0"
+                                                Html="true"
+                                                Text='<%# "Implemented by " + Eval("PotentialColleges") %>' />
+                        </ItemTemplate>
+                    </telerik:GridTemplateColumn>
+                    <telerik:GridBoundColumn DataField="HighestPotentialCredits" HeaderText="HIGHEST POTENTIAL CREDITS" UniqueName="HighestPotentialCredits" DataFormatString="{0:N2}" AllowFiltering="False" HeaderStyle-Width="140px" HeaderStyle-Font-Bold="true" FilterControlWidth="40px" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" HeaderTooltip="Highest Potential Credits"/>
                     <telerik:GridBoundColumn UniqueName="CourseType" DataField="CourseType" SortExpression="CourseType" HeaderText="TYPE" AllowFiltering="False" HeaderStyle-Font-Bold="true" HeaderStyle-Width="120px" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains" FilterControlWidth="150px" DefaultInsertValue="">
                     </telerik:GridBoundColumn>
                     <telerik:GridBoundColumn UniqueName="RoleName" DataField="RoleName" SortExpression="RoleName" HeaderText="STATUS" AllowFiltering="False" HeaderStyle-Width="120px" HeaderStyle-Font-Bold="true" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains" FilterControlWidth="150px" DefaultInsertValue="">
@@ -1352,25 +1371,7 @@
                     </telerik:GridBoundColumn>
                     <telerik:GridBoundColumn UniqueName="Level" DataField="Level" HeaderText="LEVEL" AllowFiltering="false" HeaderStyle-Width="70px" EnableHeaderContextMenu="false" HeaderStyle-Font-Bold="true" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" Display="false">
                     </telerik:GridBoundColumn>
-                    <telerik:GridBoundColumn DataField="HighestPotentialCredits" HeaderText="HIGHEST POTENTIAL CREDITS" UniqueName="HighestPotentialCredits" DataFormatString="{0:N2}" AllowFiltering="False" HeaderStyle-Width="140px" HeaderStyle-Font-Bold="true" FilterControlWidth="40px" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" HeaderTooltip="Highest Potential Credits"/>
-                    <telerik:GridTemplateColumn DataField="CollegeCount" UniqueName="CollegeCount" HeaderText="Articulating Colleges" HeaderStyle-Width="140px" HeaderStyle-Font-Bold="true" ItemStyle-HorizontalAlign="Center" HeaderStyle-HorizontalAlign="Center">
-                        <ItemTemplate>
-                            <telerik:RadLabel ID="lblCollegeCount" runat="server"
-                                              Text='<%# Eval("CollegeCount", "{0:N0}") %>' />
-        
-                            <telerik:RadToolTip ID="rtCollegeTooltip" runat="server"
-                                                RenderMode="Lightweight"
-                                                TargetControlID="lblCollegeCount"
-                                                RelativeTo="Element"
-                                                Position="MiddleRight"
-                                                RenderInPageRoot="true"
-                                                ShowEvent="OnMouseOver"
-                                                HideEvent="LeaveTargetAndToolTip"
-                                                AutoCloseDelay="0"
-                                                Html="true"
-                                                Text='<%# "Implemented by " + Eval("PotentialColleges") %>' />
-                        </ItemTemplate>
-                    </telerik:GridTemplateColumn>
+                
 
 
                     <telerik:GridNumericColumn UniqueName="EligibleCredits" DataField="EligibleCredits" SortExpression="EligibleCredits" HeaderText="POTENTIAL CREDITS" AllowFiltering="False" HeaderStyle-Width="100px" HeaderStyle-Font-Bold="true" FilterControlWidth="40px" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" Aggregate="Sum" DecimalDigits="1" FooterAggregateFormatString="POTENTIAL CREDITS {0:###,##0.0}" FooterStyle-HorizontalAlign="Center" DataType="System.Double" DataFormatString="{0:###,##0.0}" EmptyDataText="" ReadOnly="true" HeaderTooltip="Available Value">
@@ -2017,6 +2018,96 @@
         window.addEventListener("scroll", centerRadWindow);
 
         //CPLPROCESS CODE===============================================================
+     function cleanAlabel() {
+            document.addEventListener("DOMContentLoaded", function () {
+                const elementsWithTabindex = document.querySelectorAll('[tabindex="0"], [tabindex="-1"], [tabindex="1"]');
+                const elements = Array.from(elementsWithTabindex);
+                const links = document.querySelectorAll('a');
+                const tdElements = document.querySelectorAll("td");
+                const labels = document.querySelectorAll('.k-switch-label-on');
+
+                elements.forEach((el, index) => {
+                    el.removeAttribute('tabindex');
+                });
+
+                links.forEach((link, index) => {
+                    const icon = link.querySelector('i');
+                    const textVisible = link.textContent.trim();
+
+                    if (icon && textVisible === "") {
+                        const span = document.createElement('span');
+                        span.textContent = ` .`;
+                        span.style.color = 'blue';
+                        icon.after(span);
+                    } else if (!icon && textVisible === "") {
+                        const span = document.createElement('span');
+                        span.textContent = `.`;
+                        span.style.color = 'blue';
+                        span.style.fontSize = '12px';
+                        span.style.backgroundColor = '#FFFFFF';
+                        link.appendChild(span);
+                    }
+                });
+
+                tdElements.forEach(td => {
+                    const text = td.textContent.toUpperCase();
+                    if (
+                        text.includes("POTENTIAL CREDITS") ||
+                        text.includes("CREDITS IN REVIEW") ||
+                        text.includes("APPLIED CREDITS") ||
+                        text.includes("TRANSCRIBED CREDITS")
+                    ) {
+                        td.style.color = "#000000";
+                        td.style.backgroundColor = "#FFFFFF";
+                        td.style.fontWeight = "bold";
+                    }
+                });
+
+                labels.forEach(label => {
+                    label.style.color = '#000000';
+                    label.style.backgroundColor = '#FFFFFF';
+                    label.style.opacity = '1';
+                    label.style.fontSize = '14px';
+                });
+
+            });
+        }
+    </script>
+
+    <script type="text/javascript">
+        // List of popups to which sizing will be applied
+        var allowedPopups = ["modalPopup"];
+
+        function sendPopupSize() {
+            var screenWidth = window.innerWidth || document.documentElement.clientWidth || document.body.clientWidth;
+            var screenHeight = window.innerHeight || document.documentElement.clientHeight || document.body.clientHeight;
+
+            // Find all `iframe` in the page
+            var popups = document.querySelectorAll("iframe");
+
+            popups.forEach(function (popupIframe) {
+                if (allowedPopups.includes(popupIframe.name) && popupIframe.contentWindow) {
+                    popupIframe.contentWindow.postMessage({
+                        type: "resizePopup",
+                        width: screenWidth,
+                        height: screenHeight
+                    }, "*");
+                }
+            });
+        }
+
+        // Listen to size requests for any allowed popups
+        window.addEventListener("message", function (event) {
+            if (event.data === "requestSize") {
+                sendPopupSize();
+            }
+        });
+
+        // Send the size to the open popups each time `resize` is done.
+        window.addEventListener("resize", sendPopupSize);
+
+
 
     </script>
+
 </asp:Content>
