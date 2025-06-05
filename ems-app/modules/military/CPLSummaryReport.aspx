@@ -334,6 +334,10 @@
                             <p>No records to display</p>
                         </NoRecordsTemplate>
                         <Columns>
+                            <telerik:GridBoundColumn SortExpression="PotentialColleges" HeaderStyle-Width="280px" HeaderText="Articulating Colleges" DataField="PotentialColleges" UniqueName="PotentialColleges" HeaderStyle-Font-Bold="true" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center">
+                            </telerik:GridBoundColumn>
+                            <telerik:GridBoundColumn SortExpression="HighestPotentialCredits" HeaderText="Highest Potential Credits" DataField="HighestPotentialCredits" HeaderStyle-Width="120px" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" UniqueName="HighestPotentialCredits" HeaderStyle-Font-Bold="true">
+                            </telerik:GridBoundColumn>
                             <telerik:GridBoundColumn SortExpression="Criteria" HeaderText="Credit Recommendations" DataField="Criteria" UniqueName="Criteria" AllowFiltering="False" HeaderStyle-Font-Bold="true" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains" FilterControlWidth="150px">
                             </telerik:GridBoundColumn>
                             <telerik:GridBoundColumn DataField="AceID" UniqueName="AceID" HeaderStyle-Width="150px" HeaderText="Exhibit ID" HeaderStyle-Font-Bold="true">
@@ -348,10 +352,8 @@
                             </telerik:GridBoundColumn>
                             <telerik:GridBoundColumn SortExpression="Source" HeaderText="Source" DataField="Source" HeaderStyle-Width="120px" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" UniqueName="Source" HeaderStyle-Font-Bold="true">
                             </telerik:GridBoundColumn>
-                            <telerik:GridBoundColumn SortExpression="HighestPotentialCredits" HeaderText="Highest Potential Credits" DataField="HighestPotentialCredits" HeaderStyle-Width="120px" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" UniqueName="HighestPotentialCredits" HeaderStyle-Font-Bold="true">
-                            </telerik:GridBoundColumn>
-                            <telerik:GridBoundColumn SortExpression="PotentialColleges" HeaderStyle-Width="280px" HeaderText="Potential Colleges" DataField="PotentialColleges" UniqueName="PotentialColleges" HeaderStyle-Font-Bold="true" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center">
-                            </telerik:GridBoundColumn>
+                            
+                            
                         </Columns>
                     </MasterTableView>
                 </telerik:RadGrid>
