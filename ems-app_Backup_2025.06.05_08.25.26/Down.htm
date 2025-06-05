@@ -1,0 +1,82 @@
+﻿<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+    <title>*** Mapping Articulated Pathways ***</title>
+    <link type="text/css" href="css/start/jquery-ui-1.8.16.custom.css" rel="stylesheet" />	
+    <link href="Style.css" rel="stylesheet" type="text/css" />
+    
+    <script language="javascript" type="text/javascript">
+    <!--
+        function SubmitForm() {
+            /*document.location.href = "https://militaryarticulationplatformweb.azurewebsites.net/modules/security/Login.aspx";*/
+            /*document.location.href = "https://maptrainingplatformV2.azurewebsites.net/modules/security/Login.aspx";*/
+            document.location.href = "https://mappingarticulatedpathways.azurewebsites.net/modules/security/Login.aspx";
+            /*document.location.href = "https://mapqaplatform.azurewebsites.net/Down.htm"; not longer used */
+        }
+    // -->
+    </script>
+    <style type="text/css">
+        .style1
+        {
+            font-family: "Verdana";
+        }
+    </style>
+</head>
+<body>
+    <form id="frmDown" action="Down.htm">
+        <div class="logo d-flex justify-content-center" style="text-align: center;">
+            <img src="../../Common/images/logo.png" title="MAP articulates college courses with ACE military credit recommendations and allows colleges to reach out to regional veterans, offering up to one year of credit in programs leading to high wage jobs and transfer." width="250" />
+        </div>
+        <div style="text-align: center;">
+            <!--<img id="imgHeader" alt="Header Image" src="/Images/back.jpg" />
+            -->
+            <td style="text-align: center;">
+                <span class="style1"> </span><br />
+
+            </td>
+        </div>
+        <hr width="100%" />
+        <table class="tableBackgroundColor" style="border-width: 0; text-align: center; width: 100%;">
+            <tr>
+                <td style="text-align: center;">
+                    <span class="style1">MAP SYSTEM NOTIFICATION</span><br class="style1" />
+                    <!--<span class="style1">MAP 2.0 - SANDBOX IS DOWN FOR MAINTENANCE</span><br class="style1" />-->
+                    <!--<span class="style1">An upgrade is currently in progress... Please come back later...  </span><br class="style1" />-->
+                    <span class="style1">There was a problem with your request or your session timed out(expired). Please sign in again.  </span><br class="style1" />
+                    <!--<span class="style1">Thank you for your patience!</span><br class="style1" />-->
+                    <span class="style1">Please contact your MAP Customer Success Manager if you need inmediate assistance!</span><br class="style1" />
+                </td>
+            </tr>
+            <tr>
+                <td>
+                    &nbsp;
+                </td>
+            </tr>
+            <tr>
+                <td align="center">
+                    &nbsp;<input type="button" id="btnTryAgain" name="btnTryAgain" value="Back to Login Page" onclick="SubmitForm()" style=" color:white; background-color:#203864;height:40px;width:200px;" /> 
+                </td>
+            </tr>
+        </table>
+    </form>
+    <!-- Start of FreshChat (theinfotechpartners.freshdesk.com) code -->
+    <script>
+        function initFreshChat() {
+            window.fcWidget.init({
+                token: "66b9e664-41fc-48ca-a814-820cbe1df0a7",
+                host: "https://wchat.freshchat.com"
+            });
+        }
+        function initialize(i, t) { var e; i.getElementById(t) ? initFreshChat() : ((e = i.createElement("script")).id = t, e.async = !0, e.src = "https://wchat.freshchat.com/js/widget.js", e.onload = initFreshChat, i.head.appendChild(e)) } function initiateCall() { initialize(document, "freshchat-js-sdk") } window.addEventListener ? window.addEventListener("load", initiateCall, !1) : window.attachEvent("load", initiateCall, !1);
+
+        window.onload = function () {
+            var userStageOrder = $('#hfUserStageOrder').val();
+            //if (userStageOrder == "2" || userStageOrder == "3" || userStageOrder == "4") {
+            if (userStageOrder == "4") { // -- Enable menu for Faculty and AO Devops 584
+                document.getElementById('mainMenu').style.display = "none";
+            }
+        }
+    </script>
+    <!-- End of FreshDesk code -->
+</body>
+</html>
