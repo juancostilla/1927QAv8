@@ -129,7 +129,7 @@
   </div>
 
  
- <telerik:RadWindow RenderMode="Lightweight" ID="modalCPLProcess" runat="server" Title="Advance CPL Status to the Next Step" Width="600px" Height="500px" Modal="true" VisibleStatusbar="false" CenterIfModal="true" KeepInScreenBounds="true" NavigateUrl="~/modules/popups/CheckCPLProcessWorkFlow.aspx"     OnClientBeforeShow="showLoader" OnClientPageLoad="hideLoader"  OnClientClose="onModalClose">
+ <telerik:RadWindow RenderMode="Lightweight" ID="modalCPLProcess" runat="server" Title="Advance CPL Status to the Next Step" Width="600px" Height="500px" Modal="true" VisibleStatusbar="false" CenterIfModal="true" KeepInScreenBounds="true" NavigateUrl="~/modules/popups/CheckCPLProcessWorkFlow.aspx"  OnClientClose="onModalClose">
  </telerik:RadWindow>
 
  <telerik:RadButton runat="server" ID="btnHiddenPostback" Text="" OnClick="btnHiddenPostback_Click" AutoPostBack="true" Style="display: none;" />
@@ -205,7 +205,8 @@
                     </div>
                     <div class="col-3">
                         <asp:HiddenField ID="htypeDocto" runat="server" ClientIDMode="Static"/>
-                        <telerik:RadAsyncUpload RenderMode="Lightweight" runat="server" ID="rauDocuments" AllowedFileExtensions="doc,docx,xls,xlsx,pdf,jpeg,jpg,png" TargetFolder="" MultipleFileSelection="Disabled"
+                        <telerik:RadAsyncUpload RenderMode="Lightweight" runat="server" ID="rauDocuments" AllowedFileExtensions=".doc,.docx,.xls,.xlsx,.pdf,.jpeg,.jpg,.png" OnClientAdded="OnClientAdded"
+                            TargetFolder="" MultipleFileSelection="Disabled"
                             OnClientValidationFailed="validationFailed" OnFileUploaded="rauDocuments_FileUploaded" OnClientFileUploaded="OnClientFileUploaded" Localization-Select="Upload" ToolTip="Make sure to select the checkbox to upload a file">
                         </telerik:RadAsyncUpload>
                         <telerik:RadButton ID="btnUploadFire" runat="server" OnClick="btnUploadFire_Click" ClientIDMode="Static" AutoPostBack="true" CssClass="btnHiden" ></telerik:RadButton>
@@ -1073,7 +1074,7 @@
                 <h3 class="m-2"><b>Documents (JST, Ed Plan, Cert, Portfolio, Etc.) :</b></h3>
                 <div class="student-box">
                     <div class="RadListView">
-                        <asp:SqlDataSource ID="sqlDocument" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="SELECT id, filename, ISNULL(VeteranDocuments.DocumentTypeID, 0) AS 'DocumentTypeID', DocumentTypes.DocumentTypeDescription, CASE WHEN IsBlank = '1' AND VeteranDocuments.DocumentTypeID = 9 THEN '' ELSE 'display: none;' END AS IsBlank, CASE WHEN VeteranDocuments.FileName IS NULL THEN '' ELSE RIGHT(VeteranDocuments.FileName, CHARINDEX('.', REVERSE(VeteranDocuments.FileName)) - 1) END AS FileExtension FROM VeteranDocuments left join DocumentTypes on DocumentTypes.DocumentTypeID = VeteranDocuments.DocumentTypeID where VeteranID = @veteranid and VeteranID <> 0 and VeteranID IS NOT NULL" SelectCommandType="Text">
+                        <asp:SqlDataSource ID="sqlDocument" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="SELECT id, filename, ISNULL(VeteranDocuments.DocumentTypeID, 0) AS 'DocumentTypeID', DocumentTypes.DocumentTypeDescription, CASE WHEN IsBlank = '1' AND VeteranDocuments.DocumentTypeID = 9 THEN '' ELSE 'display: none;' END AS IsBlank, CASE WHEN VeteranDocuments.FileName IS NULL THEN '' ELSE RIGHT(VeteranDocuments.FileName, CHARINDEX('.', REVERSE(VeteranDocuments.FileName)) - 1) END AS FileExtension, CASE WHEN IsRedacted = '0' AND VeteranDocuments.DocumentTypeID = 1 THEN 'unredacted' ELSE 'redacted' END AS IsRedacted FROM VeteranDocuments left join DocumentTypes on DocumentTypes.DocumentTypeID = VeteranDocuments.DocumentTypeID where VeteranID = @veteranid and VeteranID <> 0 and VeteranID IS NOT NULL" SelectCommandType="Text">
                             <SelectParameters>
                                 <asp:ControlParameter ControlID="hfVeteranID" PropertyName="Value" Name="veteranid" Type="Int32" />
                             </SelectParameters>
@@ -1085,7 +1086,7 @@
                                 <fieldset class="fieldset itemFieldset">
                                     <div class="row">
                                         <div class="col-xxl-1 col-xl-1 col-lg-1 col-md-1 col-sm-1" style="display:contents;">
-                                            <i class="<%# ((string)Eval("IsBlank").ToString().Trim() != "") ? "fa fa-check" : "fa-solid fa-file-circle-exclamation"%>" aria-hidden="true" style="<%#((string)Eval("IsBlank").ToString().Trim() != "") ? "color:green;font-size: 1.5em;" : "color:black;font-size: 1.5em;"%>" title="<%#((string)Eval("IsBlank").ToString().Trim() != "") ? "" : "No additional education is listed on the JST."%>"></i>
+                                            <i class="<%# ((string)Eval("IsRedacted").ToString().Trim() == "unredacted") ? "fa-regular fa-shield" : ((string)Eval("IsBlank").ToString().Trim() != "") ? "fa-regular fa-shield-check" : "fa-solid fa-file-circle-exclamation"%>" aria-hidden="true" style="<%#((string)Eval("IsRedacted").ToString().Trim() == "unredacted") ? "color:black;font-size: 1.5em;" : ((string)Eval("IsBlank").ToString().Trim() != "") ? "color:green;font-size: 1.5em;" : "color:black;font-size: 1.5em;"%>" title="<%#((string)Eval("IsRedacted").ToString().Trim() == "unredacted") ? "" : ((string)Eval("IsBlank").ToString().Trim() != "") ? "Redacted" : "No additional education is listed on the JST."%>"></i>
                                         </div>
                                         <div class="col-xxl-5 col-xl-11 col-lg-11 col-md-11 col-sm-11">
                                             <span style="font-size: 1em;"><%# Eval("filename") %></span>
@@ -1354,6 +1355,25 @@
                             </telerik:RadDropDownList>
                         </ItemTemplate>
                     </telerik:GridTemplateColumn>
+                    <telerik:GridTemplateColumn DataField="CollegeCount" UniqueName="CollegeCount" HeaderText="Articulating Colleges" HeaderStyle-Width="140px" HeaderStyle-Font-Bold="true" ItemStyle-HorizontalAlign="Center" HeaderStyle-HorizontalAlign="Center">
+                        <ItemTemplate>
+                            <telerik:RadLabel ID="lblCollegeCount" runat="server"
+                                              Text='<%# Eval("CollegeCount", "{0:N0}") %>' />
+        
+                            <telerik:RadToolTip ID="rtCollegeTooltip" runat="server"
+                                                RenderMode="Lightweight"
+                                                TargetControlID="lblCollegeCount"
+                                                RelativeTo="Element"
+                                                Position="MiddleRight"
+                                                RenderInPageRoot="true"
+                                                ShowEvent="OnMouseOver"
+                                                HideEvent="LeaveTargetAndToolTip"
+                                                AutoCloseDelay="0"
+                                                Html="true"
+                                                Text='<%# "Implemented by " + Eval("PotentialColleges") %>' />
+                        </ItemTemplate>
+                    </telerik:GridTemplateColumn>
+                    <telerik:GridBoundColumn DataField="HighestPotentialCredits" HeaderText="HIGHEST POTENTIAL CREDITS" UniqueName="HighestPotentialCredits" DataFormatString="{0:N2}" AllowFiltering="False" HeaderStyle-Width="140px" HeaderStyle-Font-Bold="true" FilterControlWidth="40px" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" HeaderTooltip="Highest Potential Credits"/>
                     <telerik:GridBoundColumn UniqueName="CourseType" DataField="CourseType" SortExpression="CourseType" HeaderText="TYPE" AllowFiltering="False" HeaderStyle-Font-Bold="true" HeaderStyle-Width="120px" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains" FilterControlWidth="150px" DefaultInsertValue="">
                     </telerik:GridBoundColumn>
                     <telerik:GridBoundColumn UniqueName="RoleName" DataField="RoleName" SortExpression="RoleName" HeaderText="STATUS" AllowFiltering="False" HeaderStyle-Width="120px" HeaderStyle-Font-Bold="true" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains" FilterControlWidth="150px" DefaultInsertValue="">
@@ -1381,25 +1401,7 @@
                     </telerik:GridBoundColumn>
                     <telerik:GridBoundColumn UniqueName="Level" DataField="Level" HeaderText="LEVEL" AllowFiltering="false" HeaderStyle-Width="70px" EnableHeaderContextMenu="false" HeaderStyle-Font-Bold="true" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" Display="false">
                     </telerik:GridBoundColumn>
-                    <telerik:GridBoundColumn DataField="HighestPotentialCredits" HeaderText="HIGHEST POTENTIAL CREDITS" UniqueName="HighestPotentialCredits" DataFormatString="{0:N2}" AllowFiltering="False" HeaderStyle-Width="140px" HeaderStyle-Font-Bold="true" FilterControlWidth="40px" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" HeaderTooltip="Highest Potential Credits"/>
-                    <telerik:GridTemplateColumn DataField="CollegeCount" UniqueName="CollegeCount" HeaderText="Articulating Colleges" HeaderStyle-Width="140px" HeaderStyle-Font-Bold="true" ItemStyle-HorizontalAlign="Center" HeaderStyle-HorizontalAlign="Center">
-                        <ItemTemplate>
-                            <telerik:RadLabel ID="lblCollegeCount" runat="server"
-                                              Text='<%# Eval("CollegeCount", "{0:N0}") %>' />
-        
-                            <telerik:RadToolTip ID="rtCollegeTooltip" runat="server"
-                                                RenderMode="Lightweight"
-                                                TargetControlID="lblCollegeCount"
-                                                RelativeTo="Element"
-                                                Position="MiddleRight"
-                                                RenderInPageRoot="true"
-                                                ShowEvent="OnMouseOver"
-                                                HideEvent="LeaveTargetAndToolTip"
-                                                AutoCloseDelay="0"
-                                                Html="true"
-                                                Text='<%# "Implemented by " + Eval("PotentialColleges") %>' />
-                        </ItemTemplate>
-                    </telerik:GridTemplateColumn>
+                
 
 
                     <telerik:GridNumericColumn UniqueName="EligibleCredits" DataField="EligibleCredits" SortExpression="EligibleCredits" HeaderText="POTENTIAL CREDITS" AllowFiltering="False" HeaderStyle-Width="100px" HeaderStyle-Font-Bold="true" FilterControlWidth="40px" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" Aggregate="Sum" DecimalDigits="1" FooterAggregateFormatString="POTENTIAL CREDITS {0:###,##0.0}" FooterStyle-HorizontalAlign="Center" DataType="System.Double" DataFormatString="{0:###,##0.0}" EmptyDataText="" ReadOnly="true" HeaderTooltip="Available Value">
@@ -1659,6 +1661,11 @@
         function OnClientSelectedFileIndexChanged(sender, eventArgs) {
             $('#htypeDocto').val(eventArgs.get_item().get_value());
         }
+
+        function OnClientAdded(sender, args) {
+            $telerik.$(args.get_row()).find(".ruFileInput").attr("accept", sender.get_allowedFileExtensions());
+        }
+
         function OnClientFileUploaded(sender, args) {
             $('#btnUploadFire').trigger('click');
         }
@@ -2022,21 +2029,14 @@
             return false;
         }
 
-        function showLoader(sender, args) {
-            document.getElementById("cplLoader").style.display = "block";
-        }
-
-        function hideLoader(sender, args) {
-            document.getElementById("cplLoader").style.display = "none";
-        }
-
+    
         function onModalClose(sender, args) {
             document.getElementById('<%= btnHiddenPostback.ClientID %>').click();
         }
 
          function centerModalAndShowLoader(sender, args) {
              sender.center(); 
-             showLoader();   
+   
          }
 
      function centerRadWindow() {
@@ -2050,7 +2050,60 @@
         window.addEventListener("scroll", centerRadWindow);
 
         //CPLPROCESS CODE===============================================================
+     function cleanAlabel() {
+            document.addEventListener("DOMContentLoaded", function () {
+                const elementsWithTabindex = document.querySelectorAll('[tabindex="0"], [tabindex="-1"], [tabindex="1"]');
+                const elements = Array.from(elementsWithTabindex);
+                const links = document.querySelectorAll('a');
+                const tdElements = document.querySelectorAll("td");
+                const labels = document.querySelectorAll('.k-switch-label-on');
 
+                elements.forEach((el, index) => {
+                    el.removeAttribute('tabindex');
+                });
+
+                links.forEach((link, index) => {
+                    const icon = link.querySelector('i');
+                    const textVisible = link.textContent.trim();
+
+                    if (icon && textVisible === "") {
+                        const span = document.createElement('span');
+                        span.textContent = ` .`;
+                        span.style.color = 'blue';
+                        icon.after(span);
+                    } else if (!icon && textVisible === "") {
+                        const span = document.createElement('span');
+                        span.textContent = `.`;
+                        span.style.color = 'blue';
+                        span.style.fontSize = '12px';
+                        span.style.backgroundColor = '#FFFFFF';
+                        link.appendChild(span);
+                    }
+                });
+
+                tdElements.forEach(td => {
+                    const text = td.textContent.toUpperCase();
+                    if (
+                        text.includes("POTENTIAL CREDITS") ||
+                        text.includes("CREDITS IN REVIEW") ||
+                        text.includes("APPLIED CREDITS") ||
+                        text.includes("TRANSCRIBED CREDITS")
+                    ) {
+                        td.style.color = "#000000";
+                        td.style.backgroundColor = "#FFFFFF";
+                        td.style.fontWeight = "bold";
+                    }
+                });
+
+                labels.forEach(label => {
+                    label.style.color = '#000000';
+                    label.style.backgroundColor = '#FFFFFF';
+                    label.style.opacity = '1';
+                    label.style.fontSize = '14px';
+                });
+
+            });
+        }
     </script>
 
     <script type="text/javascript">
@@ -2084,6 +2137,8 @@
 
         // Send the size to the open popups each time `resize` is done.
         window.addEventListener("resize", sendPopupSize);
+
+
 
     </script>
 

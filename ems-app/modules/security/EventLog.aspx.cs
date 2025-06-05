@@ -34,6 +34,28 @@ namespace ems_app.modules.security
                 SqlMetrics.DataBind();
 
                 ConfigureAmbassadorView();
+
+                // Read tab index from URL if present
+                int selectedIndex = 0;
+                if (Request.QueryString["tab"] != null && int.TryParse(Request.QueryString["tab"], out int tabIndex))
+                {
+                    int tabCount = RadTabStrip1.Tabs.Count;
+                    // Ensure selectedIndex is within valid range
+                    if (tabIndex >= 0 && tabIndex < tabCount)
+                        selectedIndex = tabIndex;
+                    else
+                        selectedIndex = 0; // Default to first tab if out of range
+
+                    RadTabStrip1.SelectedIndex = selectedIndex;
+                    RadMultiPage2.SelectedIndex = selectedIndex;
+
+                    // If Tab3 is selected, load its data
+                    var selectedTab = RadTabStrip1.Tabs[selectedIndex];
+                    if (selectedTab != null && selectedTab.Value == "Tab3")
+                    {
+                        LoadTab3Data();
+                    }
+                }
             }
 
         }
@@ -81,18 +103,13 @@ namespace ems_app.modules.security
 
         protected void RadTabStrip1_TabClick(object sender, RadTabStripEventArgs e)
         {
+            int selectedIndex = RadTabStrip1.SelectedIndex;
+            // Redirect to the same page with the selected tab index in the URL
+            Response.Redirect(Request.Path + "?tab=" + selectedIndex, true);
+
             if (e.Tab.Value == "Tab3")
             {
-
-                rcbColleges.DataBind();
-                rcbColleges.SelectedValue = Session["CollegeID"].ToString();
-
-                if (Session["CollegeID"] == null) return;
-
-                int collegeID = Convert.ToInt32(Session["CollegeID"]);
-
-                LoadMapSummaryMetrics(collegeID);
-                LoadMapDetailedMetrics(collegeID);
+                LoadTab3Data();
             }
         }
 
@@ -182,14 +199,31 @@ namespace ems_app.modules.security
                 // Simulate the logic of the RadTabStrip1_TabClick event for Tab3
                 if (Session["CollegeID"] != null)
                 {
-                    int collegeID = Convert.ToInt32(Session["CollegeID"]);
-                    rcbColleges.DataBind();
-                    rcbColleges.SelectedValue = Session["CollegeID"].ToString();
-
-                    LoadMapSummaryMetrics(collegeID);
-                    LoadMapDetailedMetrics(collegeID);
+                    LoadTab3Data();
                 }
             }
+        }
+
+        private void LoadTab3Data()
+        {
+            // Ensure CollegeID is available
+            if (Session["CollegeID"] == null) return;            
+
+            rcbColleges.DataBind();
+
+            string collegeIdValue = Session["CollegeID"].ToString();
+
+            // Check if the value exists in the combo box items before selecting
+            var item = rcbColleges.Items.FindItemByValue(collegeIdValue);
+
+            if (item != null)
+            {
+                rcbColleges.SelectedValue = collegeIdValue;
+            }
+
+            int collegeID = Convert.ToInt32(collegeIdValue);
+            LoadMapSummaryMetrics(collegeID);
+            LoadMapDetailedMetrics(collegeID);
         }
 
     }

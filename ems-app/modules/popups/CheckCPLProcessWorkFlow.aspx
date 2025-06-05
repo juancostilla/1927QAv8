@@ -82,13 +82,22 @@
             <br />
             <telerik:RadLabel ID="RadLabel5" runat="server" Text="Add New User" Font-Bold="true" Font-Size="12" Style="display: inline;" />
             <br />
-            <telerik:RadLabel ID="RadLabel7" runat="server" Text="Name" Font-Size="12" Style="display: inline;" />
+            <telerik:RadLabel ID="RadLabel7" runat="server" Text="First Name:" Font-Size="12" Style="display: inline;" />
             <br />
-            <telerik:RadTextBox runat="server" ID="txtdata1" Width="90%" BorderStyle="Solid" Style="border: 1px solid #ccc; border-radius: 4px; margin-left: 12px;" AutoPostBack="true"  nblur="triggerLostFocus()" AutoCompleteType="None"/><br />
-            <telerik:RadLabel ID="RadLabel8" runat="server" Text="Email" Font-Size="12" Style="display: inline;" />
+            <telerik:RadTextBox runat="server" ID="txtdata1_1" Width="90%" BorderStyle="Solid" Style="border: 1px solid #ccc; border-radius: 4px; margin-left: 12px;" AutoPostBack="true"  nblur="triggerLostFocus()" AutoCompleteType="None"/><br />
+            <br />
+            <telerik:RadLabel ID="RadLabel1" runat="server" Text="Last Name:" Font-Size="12" Style="display: inline;" />
+            <br />
+            <telerik:RadTextBox runat="server" ID="txtdata1_2" Width="90%" BorderStyle="Solid" Style="border: 1px solid #ccc; border-radius: 4px; margin-left: 12px;" AutoCompleteType="None"/><br />
+            <br />
+            <telerik:RadLabel ID="RadLabel2" runat="server" Text="Username:" Font-Size="12" Style="display: inline;" />
+            <br />
+            <telerik:RadTextBox runat="server" ID="txtdata1_3" Width="90%" BorderStyle="Solid" Style="border: 1px solid #ccc; border-radius: 4px; margin-left: 12px;" AutoCompleteType="None"/><br />
+
+            <telerik:RadLabel ID="RadLabel8" runat="server" Text="Email:" Font-Size="12" Style="display: inline;" />
             <br />
             <telerik:RadTextBox runat="server" ID="txtdata2" Width="90%" BorderStyle="Solid" Style="border: 1px solid #ccc; border-radius: 4px; margin-left: 12px;" AutoCompleteType="None" /><br />
-            <telerik:RadLabel ID="RadLabel9" runat="server" Text="Role" Font-Size="12" Style="display: inline;" />
+            <telerik:RadLabel ID="RadLabel9" runat="server" Text="Role:" Font-Size="12" Style="display: inline;" />
             <br />
             <asp:SqlDataSource ID="sqlRoles" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="SELECT R.* FROM [ROLES] r LEFT OUTER JOIN Stages S ON R.RoleID = S.RoleId WHERE r.ApplicationID  = @ApplicationID and r.[CollegeID] = @CollegeID and (@HideImplementation = 0 OR (@HideImplementation = 1 AND ISNULL(S.[ORDER],0) <> 4 )) ORDER BY r.RoleName" CancelSelectOnNullParameter="false">
                 <SelectParameters>
@@ -98,21 +107,35 @@
                 </SelectParameters>
             </asp:SqlDataSource>
 
-            <telerik:RadComboBox ID="rcbRoles" runat="server" Width="91%" Culture="es-ES" EmptyMessage="Select a Role" DataSourceID="sqlRoles" DataTextField="RoleName" DataValueField="RoleID" BorderStyle="Solid" Style="border: 0px solid #ccc; border-radius: 4px; margin-left: 3px;"></telerik:RadComboBox>
+            <telerik:RadComboBox ID="rcbRoles" runat="server" Width="91%" Culture="es-ES" EmptyMessage="Select a Role" DataSourceID="sqlRoles" DataTextField="RoleName" DataValueField="RoleID" BorderStyle="Solid" Style="border: 0px solid #ccc; border-radius: 4px; margin-left: 3px;" OnClientSelectedIndexChanged="onFacultySelected"></telerik:RadComboBox>
             <br />
-            <br />
-
-            <telerik:RadButton runat="server" ID="btnbConfirmWSending" Text="" OnClick="rbConfirmCPLProcessWSending_Click" AutoPostBack="true" Style="display: none;" />
+            <div id="divSubject" name="divSubject" style="display:none;">
+                 <telerik:RadLabel ID="rlSubject" runat="server" Text="Subject:" Font-Size="12" Style="display: inline;" />
+                 <br />
+                <asp:SqlDataSource ID="sqlSubjects" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="select * from tblSubjects where college_id = @CollegeID order by subject" >
+                     <SelectParameters>
+                         <asp:SessionParameter Name="CollegeID" SessionField="CollegeID" Type="Int32" />
+                     </SelectParameters>
+                 </asp:SqlDataSource>
+     
+                 <telerik:RadComboBox ID="rcbSubjects"  Width="91%" Culture="es-ES" EmptyMessage="Select Subjects" DataSourceID="sqlSubjects" DataTextField="subject" DataValueField="subject_id" runat="server" BorderStyle="Solid" Style="border: 0px solid #ccc; border-radius: 4px; margin-left: 3px;" CheckBoxes="true">
+                 </telerik:RadComboBox>
+             </div>
+             <telerik:RadButton runat="server" ID="btnbConfirmWSending" Text="" OnClick="rbConfirmCPLProcessWSending_Click" AutoPostBack="true" Style="display: none;" />
             <telerik:RadButton runat="server" ID="btnbConfirmSending" Text="" OnClick="rbConfirmCPLProcess_Click" AutoPostBack="true" Style="display: none;" />
         </div>
 
         <div class="row" style="margin-bottom: 10px; width=103%;">
+            <telerik:RadLabel ID="RadLabel3" runat="server" Text="Subject:" Font-Bold="true" Font-Size="12" Style="display: inline;" />
+            <telerik:RadLabel ID="RadLabel10" runat="server" Text="Action Required: Review of CPL for Student" Font-Bold="false" Font-Size="12" Style="display: inline;" />
+            <br />
+             <br />
             <telerik:RadLabel ID="RadLabel4" runat="server" Text="Message" Font-Bold="true" Font-Size="12" Style="display: inline;" />
             <br />
             <telerik:RadTextBox runat="server" ID="txtMultiline" TextMode="MultiLine" Rows="5" Columns="50" Width="103%" Height="250px" EmptyMessage="Write your message here.." BorderStyle="Solid" Style="border: 1px solid #ccc; border-radius: 4px; margin-left: -15px;" />
         </div>
         <div class="row" style="margin-bottom: 10px;">
-            <telerik:RadLabel ID="RadLabel6" runat="server" Text='This message will be sent to the selected user when you click ""Confirm and Send".' Style="display: inline;" />
+            <telerik:RadLabel ID="RadLabel6" runat="server" Text='This message will be sent to the selected user when you click "Confirm and Send".' Style="display: inline;" />
         </div>
 
         <div class="row" style="display: flex; justify-content: space-between; align-items: center;">
@@ -130,7 +153,7 @@
             <ContentTemplate>
                 <div class="row">
                     <div class="col text-center">
-                        <h5>If you are sure to confirm the step completion select OK.</h5>
+                        <h5>Please confirm step completion by selecting OK.</h5>
                     </div>
                 </div>
 
@@ -163,6 +186,7 @@
             </ContentTemplate>
         </telerik:RadWindow>
     </form>
+
 
 </body>
 
@@ -270,22 +294,20 @@
 
     function confirmSending() {
         if (validEntryData()) {
-            var wnd = $find("<%= modalConfirmCPLProcess.ClientID %>");
-            wnd.show();
+            confirmSendingPostBack();
         }
     }
     function confirmWSending() {
         if (validEntryData()) {
-            var wnd = $find("<%= modalConfirmCPLProcessWSending.ClientID %>");
-            wnd.show();
+            confirmWSendingPostBack();
         }
     }
 
     function confirmSendingPostBack() {
-        document.getElementById('<%= btnbConfirmSending.ClientID %>').click();
+        __doPostBack('<%= btnbConfirmSending.UniqueID %>', '');
      }
      function confirmWSendingPostBack() {
-         document.getElementById('<%= btnbConfirmWSending.ClientID %>').click();
+         __doPostBack('<%= btnbConfirmWSending.UniqueID %>', '');
      }
 
     function validEntryData() {
@@ -294,14 +316,26 @@
 
         if (rbUser.get_enabled() == false) {
             const email = $find("<%= txtdata2.ClientID %>").get_value();
-            const name = $find("<%= txtdata1.ClientID %>").get_value();
+            const firstname = $find("<%= txtdata1_1.ClientID %>").get_value();
+            const lastname = $find("<%= txtdata1_2.ClientID %>").get_value();
+            const username = $find("<%= txtdata1_3.ClientID %>").get_value();
             const role = $find("<%= rcbRoles.ClientID %>").get_value();
 
-            const parts = name.split(' ').filter(p => p !== "");
-            if (parts.length < 2) {
-                showMessage("The name of the user is not completed.");
+            if (firstname === "") {
+                showMessage("The first name of the user is not completed.");
                 return false;
             }
+
+            if (lastname === "") {
+                showMessage("The last name of the user is not completed.");
+                return false;
+            }
+
+            if (username === "") {
+                showMessage("The Username field is not completed.");
+                return false;
+            }
+
             if (!validEmail(email)) {
                 showMessage("The email is not valid.");
                 return false;
@@ -343,8 +377,23 @@
     }
 
     function triggerLostFocus() {
-        __doPostBack('<%= txtdata1.UniqueID %>', '');
-      }
+        __doPostBack('<%= txtdata1_1.UniqueID %>', '');
+    }
+
+    function onFacultySelected() {
+     
+        const role = $find("<%= rcbRoles.ClientID %>").get_text();
+
+         var subject = document.getElementById("divSubject");
+
+        if (role == "Faculty") {
+            subject.style.display = "block";
+        } else {
+          
+            subject.style.display = "none";
+        }
+    }
+
 </script>
 
 
