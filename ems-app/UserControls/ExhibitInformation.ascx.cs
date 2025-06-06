@@ -318,7 +318,7 @@ namespace ems_app.UserControls
             }
             else
             {
-                documentTypeId = 10;   // supporting document
+                documentTypeId = 11;   // supporting document
             }
             return documentTypeId;
         }
