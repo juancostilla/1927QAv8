@@ -393,6 +393,21 @@ namespace ems_app.UserControls
                     dataBoundItem["#"].ForeColor = System.Drawing.Color.Red;
                     dataBoundItem["#"].BackColor = System.Drawing.Color.LightSalmon;
 
+                    if (_rowNumError[0] == "")
+                    {
+                        _rowNumError.RemoveAt(0);
+                    }
+                    divErrorMessage.InnerHtml = "<i class=\"fa-regular fa-circle-exclamation\" style=\"font-weight: 500; font-size: 14px;\"></i>  Highlighted fields are either empty or contain invalid information. Please update accordingly and select \"<i class=\"fa-solid fa-floppy-disk\"></i>  Save changes\".<br/>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Row(s) that contain errors: " + String.Join(", ", _rowNumError);
+
+                    if (pnlStudentListError != null)
+                        pnlStudentListError.Visible = true;
+
+                    SaveRowNumErrorToViewState();
+                }
+                else if (_rowNumError.Contains(dataBoundItem["#"].Text))
+                {
+                    _rowNumError.Remove(dataBoundItem["#"].Text);
+                    ViewState["ErrorCount"] = _rowNumError.Count;
                     if (!_rowNumError.Contains(dataBoundItem["#"].Text))
                     {
                         _rowNumError.Add(dataBoundItem["#"].Text);

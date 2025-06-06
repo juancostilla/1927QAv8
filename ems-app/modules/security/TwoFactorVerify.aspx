@@ -112,7 +112,7 @@
                     window.show();
         }
     </script>
-   <!-- Loading handler -->
+    <!-- Loading handler -->
 <script>
     document.onreadystatechange = function () {
         var state = document.readyState;

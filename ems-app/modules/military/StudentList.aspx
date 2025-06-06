@@ -238,6 +238,20 @@
             </telerik:RadWindow>
         </Windows>
     </telerik:RadWindowManager>
+
+      <%--CPLPROCESS CODE===============================================================--%>
+ <div id="cplLoader" style="display:none; position:fixed; top:50%; left:50%; transform:translate(-50%, -50%); z-index:9999; background-color:white; padding:20px;">
+    <img src="/Common/build/images/loading.gif" alt="loading..." style="width:70px; height:70px;" />
+</div>
+
+  <telerik:RadWindow RenderMode="Lightweight" ID="modalCPLProcess" runat="server" Title="Advance CPL Status to the Next Step" Width="600px" Height="500px" Modal="true" VisibleStatusbar="false" CenterIfModal="true" KeepInScreenBounds="true" NavigateUrl="~/modules/popups/CheckCPLProcessWorkFlow.aspx" OnClientClose="onModalClose">
+  </telerik:RadWindow>
+ 
+  <telerik:RadButton runat="server" ID="btnHiddenPostback" Text="" OnClick="btnHiddenPostback_Click" AutoPostBack="true" Style="display: none;" />
+   <%--CPLPROCESS CODE===============================================================--%>
+
+
+
     <telerik:RadWindowManager ID="selectNoJstWindowManager" runat="server">
         <Windows>
             <telerik:RadWindow ID="selectedNoJstWindow" runat="server" VisibleOnPageLoad="false" Modal="true" Width="300px" Height="150px">
@@ -300,7 +314,8 @@
                         It is the responsibility of your institution to verify that files uploaded and saved to a student record follow your institutions data usage guidelines.<br />
                         Original JSTs can be downloaded <a href="https://jst.doded.mil/jst/" target="_blank" style="color:blue; text-decoration:underline;">here.</a>
                     </p>
-                    <telerik:RadAsyncUpload RenderMode="Lightweight" runat="server" ID="AsyncUpload1" Localization-Select="<i class='fa fa-upload'></i>&nbsp; Upload" Font-Bold="true"
+                    <telerik:RadAsyncUpload RenderMode="Lightweight" runat="server" ID="AsyncUpload1" Localization-Select="<i class='fa fa-upload'></i>&nbsp; Upload" Font-Bold="true" 
+                        AllowedFileExtensions="pdf" data-clientFilter="application/pdf" OnClientAdded="OnClientAdded"
                         OnClientFilesSelected="showUploadConfirm" OnClientFileUploaded="OnClientFileUploaded" OnClientFilesUploaded="OnClientFilesUploaded"
                         MultipleFileSelection="Automatic" ToolTip="" >
                     </telerik:RadAsyncUpload>    
@@ -349,8 +364,8 @@
                 <telerik:RadPanelItem Text="Existing Articulations" Expanded="true" EnableTheming="false" ToolTip="Click here to collapse/expand this area" CssClass="bg-light">
                     <HeaderTemplate>
                         <div class="d-flex justify-content-between align-items-center bg-light">
-                            <div class="col-6">
-                                Filter students by selecting the most common credit recommendations, and/or exhibits
+                            <div class="col-5">
+                               Filter students by most common program goals, transfer destinations, credit recommendations and exhibits below:
                             </div>
                             <div class="col-6 d-flex justify-content-end fs-6 gap-3">
                             </div>
@@ -538,6 +553,39 @@ SA:  Standarized Assessment	">
                             </telerik:RadComboBox>
                         </FilterTemplate>
                     </telerik:GridTemplateColumn>
+                    <telerik:GridNumericColumn ReadOnly="true" DataField="HighestPotentialCredits" UniqueName="HighestPotentialCredits" HeaderText="Highest Potential Credits" HeaderStyle-Font-Bold="true" AutoPostBackOnFilter="true" CurrentFilterFunction="EqualTo" HeaderStyle-HorizontalAlign="Center" DataFormatString="{0:###,##0.0}" Aggregate="Sum" DecimalDigits="1" FooterAggregateFormatString="{0:###,##0.0}" HeaderStyle-Width="100px" FilterControlWidth="40px" FooterStyle-HorizontalAlign="Center" ItemStyle-Width="40px" ItemStyle-HorizontalAlign="Center" HeaderTooltip="Highest Potential Credits" EnableHeaderContextMenu="true" HeaderStyle-Font-Underline="true" SortExpression="EligibleCredits">
+                    </telerik:GridNumericColumn>
+                    <telerik:GridTemplateColumn 
+                        DataField="CollegeCount" 
+                        UniqueName="CollegeCount" 
+                        HeaderText="Articulating Colleges" 
+                        HeaderStyle-Font-Bold="true"
+                        HeaderStyle-HorizontalAlign="Center" 
+                        ItemStyle-HorizontalAlign="Center" 
+                        HeaderStyle-Width="80px"
+                        SortExpression=""
+                        FilterControlWidth="40px"
+                        AutoPostBackOnFilter="true"
+                        CurrentFilterFunction="EqualTo"
+                        HeaderTooltip="Number of articulating colleges"
+                        EnableHeaderContextMenu="true"
+                        HeaderStyle-Font-Underline="true"
+                        Aggregate="Sum"
+                        FooterAggregateFormatString="{0:###,##0}"
+                        FooterStyle-HorizontalAlign="Center"
+                        AllowSorting="false"
+                        >
+    
+                        <ItemTemplate>
+                            <asp:Label 
+                                runat="server" 
+                                Text='<%# Eval("CollegeCount", "{0:###,##0}") %>' 
+                                ToolTip='<%# Convert.ToInt32(Eval("CollegeCount")) == 0 
+                                            ? "No articulating colleges found" 
+                                            : "Implemented by " + Eval("PotentialColleges") %>' />
+                        </ItemTemplate>
+                    </telerik:GridTemplateColumn>
+
                     <telerik:GridNumericColumn ReadOnly="true" DataField="EligibleCredits" UniqueName="EligibleCredits" HeaderText="Potential Credits" HeaderStyle-Font-Bold="true" AutoPostBackOnFilter="true" CurrentFilterFunction="EqualTo" HeaderStyle-HorizontalAlign="Center" DataFormatString="{0:###,##0.0}" Aggregate="Sum" DecimalDigits="1" FooterAggregateFormatString="{0:###,##0.0}" HeaderStyle-Width="80px" FilterControlWidth="40px" FooterStyle-HorizontalAlign="Center" ItemStyle-Width="40px" ItemStyle-HorizontalAlign="Center" HeaderTooltip="Projected Credits Attainable Based on Current Approvals." EnableHeaderContextMenu="true" HeaderStyle-Font-Underline="true" SortExpression="EligibleCredits">
                     </telerik:GridNumericColumn>
                     <telerik:GridNumericColumn ReadOnly="true" DataField="CreditsInReview" UniqueName="CreditsInReview" HeaderText="Credits in Review" HeaderStyle-Font-Bold="true"  AutoPostBackOnFilter="true" CurrentFilterFunction="EqualTo" Aggregate="Sum" DataFormatString="{0:###,##0.0}" DecimalDigits="1" FooterAggregateFormatString="{0:###,##0.0}" HeaderStyle-HorizontalAlign="Center" HeaderStyle-Width="80px" FilterControlWidth="40px" FooterStyle-HorizontalAlign="Center" ItemStyle-Width="40px" ItemStyle-HorizontalAlign="Center" HeaderTooltip="Credits that have associated active or implemented articulations." EnableHeaderContextMenu="true" HeaderStyle-Font-Underline="true" SortExpression="CreditsInReview">
@@ -634,7 +682,7 @@ SA:  Standarized Assessment	">
                         </FilterTemplate>
                         <ItemTemplate>
                             <div style="text-align: center;">
-                                <asp:LinkButton ID="btnCPLDoc" CommandName="UpdateStatus" CommandArgument="CPLDoc" runat="server" ToolTip="" ><i class="fa fa-check-circle" id="linkIconCPLDoc" aria-hidden="true" runat="server" style="font-size: 2em; color: #455A64;"></i></asp:LinkButton>
+                                <asp:LinkButton ID="btnCPLDoc" CommandName="UpdateStatus" CommandArgument="CPLDoc" runat="server"  OnClientClick='<%# string.Format("openCPLWindow({0}, \"CPLDoc\", \"{1}\");", Eval("ID"), Eval("CPLDoc")) %>' ToolTip="" ><i class="fa fa-check-circle" id="linkIconCPLDoc" aria-hidden="true" runat="server" style="font-size: 2em; color: #455A64;"></i></asp:LinkButton>
                             </div>
                         </ItemTemplate>
                     </telerik:GridTemplateColumn>
@@ -664,7 +712,7 @@ SA:  Standarized Assessment	">
                         </FilterTemplate>
                         <ItemTemplate>
                             <div style="text-align: center;">
-                                <asp:LinkButton ID="btnEdPlan" CommandName="UpdateStatus" CommandArgument="EdPlan" runat="server" ToolTip=""><i class="fa fa-check-circle" id="linkIconEdPlan" aria-hidden="true" runat="server" style="font-size: 2em; color: #455A64;"></i></asp:LinkButton>
+                                <asp:LinkButton ID="btnEdPlan" CommandName="UpdateStatus" CommandArgument="EdPlan" runat="server" OnClientClick='<%# string.Format("openCPLWindow({0}, \"EdPlan\", \"{1}\"); return false;", Eval("ID"), Eval("EdPlan")) %>' ToolTip=""><i class="fa fa-check-circle" id="linkIconEdPlan" aria-hidden="true" runat="server" style="font-size: 2em; color: #455A64;"></i></asp:LinkButton>
                             </div>
                         </ItemTemplate>
                     </telerik:GridTemplateColumn>
@@ -700,14 +748,14 @@ SA:  Standarized Assessment	">
                         </FilterTemplate>
                         <ItemTemplate>
                             <div style="text-align: center;">
-                                <asp:LinkButton ID="btnAnalysis" CommandName="UpdateStatus" CommandArgument="Analysis" runat="server" ToolTip=""><i class="fa fa-check-circle" id="linkIconAnalysis" aria-hidden="true" runat="server" style="font-size: 2em; color: #455A64;"></i></asp:LinkButton>
+                                <asp:LinkButton ID="btnAnalysis" CommandName="UpdateStatus" CommandArgument="Analysis" OnClientClick='<%# string.Format("openCPLWindow({0}, \"Analysis\", \"{1}\");return false;", Eval("ID"), Eval("Analysis")) %>' runat="server" ToolTip=""><i class="fa fa-check-circle" id="linkIconAnalysis" aria-hidden="true" runat="server" style="font-size: 2em; color: #455A64;"></i></asp:LinkButton>
                             </div>
                         </ItemTemplate>
                     </telerik:GridTemplateColumn>
                     <telerik:GridBoundColumn DataField="Applied" UniqueName="Applied" Display="false" />
                     <telerik:GridTemplateColumn UniqueName="AppliedTemplate" DataField="Applied" HeaderStyle-Width="60px" HeaderStyle-Font-Bold="true" ItemStyle-HorizontalAlign="Center" AllowFiltering="false" HeaderText="CRs Revd" SortExpression="Applied" AllowSorting="true" Display="false" EnableHeaderContextMenu="true" Exportable="false">
                         <ItemTemplate>
-                            <asp:LinkButton ID="btnApplied" CommandName="UpdateStatus" CommandArgument="Applied" runat="server" ToolTip=""><i class="fa fa-check-circle" id="linkIconApplied" aria-hidden="true" runat="server" style="font-size: 2em; color: #455A64;"></i></asp:LinkButton>
+                            <asp:LinkButton ID="btnApplied" CommandName="UpdateStatus" CommandArgument="Applied"  OnClientClick='<%# string.Format("openCPLWindow({0}, \"Applied\", \"{1}\");return false;", Eval("ID"), Eval("Applied")) %>' runat="server" ToolTip=""><i class="fa fa-check-circle" id="linkIconApplied" aria-hidden="true" runat="server" style="font-size: 2em; color: #455A64;"></i></asp:LinkButton>
                         </ItemTemplate>
                     </telerik:GridTemplateColumn>
                     <telerik:GridBoundColumn DataField="Counselor" UniqueName="Counselor" Display="false" />
@@ -736,7 +784,7 @@ SA:  Standarized Assessment	">
                         </FilterTemplate>
                         <ItemTemplate>
                             <div style="text-align: center;">
-                                <asp:LinkButton ID="btnCounselor" CommandName="UpdateStatus" CommandArgument="Counselor" runat="server" ToolTip=""><i class="fa fa-check-circle" id="linkIconCounselor" aria-hidden="true" runat="server" style="font-size: 2em; color: #455A64;"></i></asp:LinkButton>
+                                <asp:LinkButton ID="btnCounselor" CommandName="UpdateStatus" CommandArgument="Counselor" OnClientClick='<%# string.Format("openCPLWindow({0}, \"Counselor\", \"{1}\");return false;", Eval("ID"), Eval("Counselor")) %>' runat="server" ToolTip=""><i class="fa fa-check-circle" id="linkIconCounselor" aria-hidden="true" runat="server" style="font-size: 2em; color: #455A64;"></i></asp:LinkButton>
                             </div>
                         </ItemTemplate>
                     </telerik:GridTemplateColumn>
@@ -766,8 +814,8 @@ SA:  Standarized Assessment	">
                         </FilterTemplate>
                         <ItemTemplate>
                             <div style="text-align: center;">
-                                <asp:LinkButton ID="btnStudent" CommandName="UpdateStatus" CommandArgument="Student" runat="server" ToolTip=""><i class="fa fa-check-circle" id="linkIconStudent" aria-hidden="true" runat="server" style="font-size: 2em; color: #455A64;"></i></asp:LinkButton>
-                            </div>
+                               <asp:LinkButton ID="btnStudent" CommandName="UpdateStatus" CommandArgument="Student" OnClientClick='<%# string.Format("openCPLWindow({0}, \"Student\", \"{1}\");return false;", Eval("ID"), Eval("Student")) %>' runat="server" ToolTip=""><i class="fa fa-check-circle" id="linkIconStudent" aria-hidden="true" runat="server" style="font-size: 2em; color: #455A64;"></i></asp:LinkButton>
+                             </div>
                         </ItemTemplate>
                     </telerik:GridTemplateColumn>
                     <telerik:GridBoundColumn DataField="Transcribed" UniqueName="Transcribed" Display="false" Exportable="false" />
@@ -796,7 +844,7 @@ SA:  Standarized Assessment	">
                         </FilterTemplate>
                         <ItemTemplate>
                             <div style="text-align: center;">
-                                <asp:LinkButton ID="btnTranscribed" CommandName="UpdateStatus" CommandArgument="Transcribed" runat="server" ToolTip=""><i class="fa fa-check-circle" id="linkIconTranscribed" aria-hidden="true" runat="server" style="font-size: 2em; color: #455A64;"></i></asp:LinkButton>
+                                <asp:LinkButton ID="btnTranscribed" CommandName="UpdateStatus" CommandArgument="Transcribed" OnClientClick='<%# string.Format("openCPLWindow({0}, \"Transcribed\", \"{1}\");return false;", Eval("ID"), Eval("Transcribed")) %>' runat="server" ToolTip=""><i class="fa fa-check-circle" id="linkIconTranscribed" aria-hidden="true" runat="server" style="font-size: 2em; color: #455A64;"></i></asp:LinkButton>
                             </div>
                         </ItemTemplate>
                     </telerik:GridTemplateColumn>
@@ -844,6 +892,103 @@ SA:  Standarized Assessment	">
                 oWindow.show();
             }
         }
+        function cleanAlabel() {
+            document.addEventListener("DOMContentLoaded", function () {
+                const links = document.querySelectorAll('a');
+                const botonesSubmit = document.querySelectorAll('button[type="submit"]');
+                const labels = document.querySelectorAll('.k-switch-label-on');
+                const labelsOFF = document.querySelectorAll('.k-switch-label-off');
+                const infoDivs = document.querySelectorAll('.rgWrap.rgInfoPart');
+                const elementsWithTabindex = document.querySelectorAll('[tabindex="0"], [tabindex="-1"]');
+                const elements = Array.from(elementsWithTabindex);
+                const allElements = document.querySelectorAll("*");
+                const rgPager = document.querySelectorAll('.rgPagerLabel');
+
+                allElements.forEach(el => {
+                    const style = window.getComputedStyle(el);
+                    if (style.textDecorationLine === 'underline') {
+                        el.style.textDecoration = 'none';
+                    }
+                });
+
+                rgPager.forEach(div => {
+                    div.style.color = '#000000';
+                    div.style.backgroundColor = '#ffffff';
+                    div.style.fontSize = '14px';
+                    div.style.fontWeight = 'normal';
+
+                    const strongTags = div.querySelectorAll('strong');
+                    strongTags.forEach(str => {
+                        str.style.color = '#000';
+                        str.style.fontWeight = 'bold';
+                    });
+                })
+
+                elements.forEach((el, index) => {
+                    el.removeAttribute('tabindex');
+                });
+
+
+                infoDivs.forEach(div => {
+                    div.style.color = '#000000';
+                    div.style.backgroundColor = '#ffffff';
+                    div.style.fontSize = '14px';
+                    div.style.fontWeight = 'normal';
+
+                    const strongTags = div.querySelectorAll('strong');
+                    strongTags.forEach(str => {
+                        str.style.color = '#0057B7';
+                        str.style.fontWeight = 'bold';
+                    });
+                });
+
+
+                labels.forEach(label => {
+                    label.style.color = '#000000';
+                    label.style.backgroundColor = '#FFFFFF';
+                    label.style.opacity = '1';
+                    label.style.fontSize = '14px';
+                });
+
+                labelsOFF.forEach(label => {
+                    label.style.color = '#000000';
+                    label.style.backgroundColor = '#FFFFFF';
+                    label.style.opacity = '1';
+                    label.style.fontSize = '14px';
+                });
+
+
+                botonesSubmit.forEach((btn, index) => {
+                    const texto = btn.textContent.trim();
+
+                    if (texto === "") {
+                        btn.textContent = `.`;
+                        btn.style.color = 'white';
+                        btn.style.backgroundColor = 'blue';
+                        btn.style.padding = '5px 10px';
+                    }
+                });
+
+                links.forEach((link, index) => {
+                    const icono = link.querySelector('i');
+                    const textVisible = link.textContent.trim();
+
+                    if (icono && textVisible === "") {
+                        const span = document.createElement('span');
+                        span.textContent = ` .`;
+                        span.style.color = 'blue';
+                        icono.after(span);
+                    } else if (!icono && textVisible === "") {
+                        const span = document.createElement('span');
+                        span.textContent = `.`;
+                        span.style.color = 'blue';
+                        span.style.fontSize = '12px';
+                        link.appendChild(span);
+                    }
+                });
+            });
+        }
+
     </script>
 </asp:Content>
 <asp:Content ID="Content4" ContentPlaceHolderID="cphScripts" runat="server">
@@ -868,6 +1013,12 @@ SA:  Standarized Assessment	">
                 div.style.display = 'block';
             }
         }
+
+        function OnClientAdded(sender, args) {
+            var allowedMimeTypes = $telerik.$(sender.get_element()).attr("data-clientFilter");
+            $telerik.$(args.get_row()).find(".ruFileInput").attr("accept", allowedMimeTypes);
+        }
+
         function onRequestStart(sender, args) {
             if (args.get_eventTarget().indexOf("btnExcel") >= 0) {
                 args.set_enableAjax(false);
@@ -1004,5 +1155,35 @@ SA:  Standarized Assessment	">
             $(cellTranscribedCredits).text(studentListTotals.TranscribedCredits);
         }
 
+        //CPLPROCESS CODE===============================================================
+
+        function openCPLWindow(veteranIDStep, CompletedStep, processValidateColumn) {
+            var oWnd = $find("<%= modalCPLProcess.ClientID %>");
+            oWnd.setSize(600, 550);
+            oWnd.setUrl("../popups/CheckCPLProcessWorkFlow.aspx?veteranIDStep=" + veteranIDStep + "&CompletedStep=" + CompletedStep + "&processValidateColumn=" + processValidateColumn);
+            oWnd.show();
+            return false;
+        }
+
+        function onModalClose(sender, args) {
+            document.getElementById('<%= btnHiddenPostback.ClientID %>').click();
+        }
+
+  <%--   function centerModalAndShowLoader(sender, args) {
+         sender.center(); 
+     }
+
+     function centerRadWindow() {
+            var wnd = $find("<%= modalCPLProcess.ClientID %>");
+            if (wnd && wnd.isVisible()) {
+                wnd.center();
+            }
+        }
+
+        window.addEventListener("resize", centerRadWindow);
+        window.addEventListener("scroll", centerRadWindow);--%>
+
+  
+        //CPLPROCESS CODE===============================================================
     </script>
 </asp:Content>

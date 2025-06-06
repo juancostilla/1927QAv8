@@ -43,7 +43,11 @@
                                 <Columns>
                                     <telerik:GridBoundColumn DataField="UserTOSAcceptanceID" FilterControlAltText="Filter Acceptance ID" HeaderText="Acceptance ID" SortExpression="UserTOSAcceptanceID" UniqueName="UserTOSAcceptanceID" CurrentFilterFunction="Contains" AutoPostBackOnFilter="false" ReadOnly="true" FilterControlWidth="50px" HeaderStyle-Width="70px">
                                     </telerik:GridBoundColumn>
+                                    <telerik:GridBoundColumn DataField="College" FilterControlAltText="Filter College" HeaderText="College" SortExpression="College" UniqueName="College" CurrentFilterFunction="Contains" AutoPostBackOnFilter="false" ReadOnly="true" FilterControlWidth="50px" HeaderStyle-Width="70px">
+                                    </telerik:GridBoundColumn>
                                     <telerik:GridBoundColumn DataField="UserID" FilterControlAltText="Filter User ID" HeaderText="User ID" SortExpression="UserID" UniqueName="UserID" CurrentFilterFunction="Contains" AutoPostBackOnFilter="false" ReadOnly="true" FilterControlWidth="50px" HeaderStyle-Width="70px">
+                                    </telerik:GridBoundColumn>
+                                    <telerik:GridBoundColumn DataField="UserName" FilterControlAltText="Filter UserName" HeaderText="User Name" SortExpression="UserName" UniqueName="UserName" CurrentFilterFunction="Contains" AutoPostBackOnFilter="false" ReadOnly="true" FilterControlWidth="50px" HeaderStyle-Width="70px">
                                     </telerik:GridBoundColumn>
                                     <telerik:GridDateTimeColumn DataField="Timestamp" DataType="System.DateTime" FilterControlAltText="Filter Date column" HeaderText="Date/Time" SortExpression="Timestamp" UniqueName="Timestamp" DataFormatString="{0:MM/dd/yyyy HH:mm:ss}" AllowFiltering="true" AutoPostBackOnFilter="false" PickerType="DatePicker" FilterControlWidth="140px" HeaderStyle-Width="120px" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Left">
                                     </telerik:GridDateTimeColumn>
