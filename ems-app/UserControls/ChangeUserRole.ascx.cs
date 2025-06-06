@@ -25,33 +25,37 @@ namespace ems_app.UserControls
                 sqlUserAvailableRoles.DataBind();
                 rcbRoles.DataBind();
 
-                // Hide role switch UI unconditionally as per union-of-roles model
-                this.Visible = false;
+                // Store all roles assigned to the user in session for union-of-roles model
+                var roles = norco_db.spROLES_USER_GetRolesByUserID(UserID).ToList();
+                Session["UserRoles"] = roles.Select(r => new { RoleID = r.RoleID, RoleName = r.RoleName }).ToList();
 
-                // Enable manual role switching only for superusers or admins
-                if (HttpContext.Current.Session["SuperUser"] != null && (bool)HttpContext.Current.Session["SuperUser"] == true)
+                // Set active role to first role in list or keep existing active role if present
+                if (Session["RoleID"] == null && roles.Count > 0)
                 {
-                    this.Visible = true;
+                    Session["RoleID"] = roles[0].RoleID;
+                    Session["RoleName"] = roles[0].RoleName;
                 }
             }
         }
 
+        // Disable manual role switching for standard users
         protected void rcbRoles_SelectedIndexChanged(object sender, Telerik.Web.UI.RadComboBoxSelectedIndexChangedEventArgs e)
         {
-            // Enable manual role switching only for superusers or admins
-            if (HttpContext.Current.Session["SuperUser"] != null && (bool)HttpContext.Current.Session["SuperUser"] == true)
+            // Check if user is superuser or special case
+            bool isSuperUser = Session["SuperUser"] != null && (bool)Session["SuperUser"];
+            bool isDistrictAdmin = Session["DistrictAdministrator"] != null && (bool)Session["DistrictAdministrator"];
+
+            if (isSuperUser || isDistrictAdmin)
             {
+                // Allow manual role switching for superusers or district admins
                 Session["RoleName"] = rcbRoles.SelectedItem.Text;
-                Session["RoleID"] = rcbRoles.SelectedValue;
-                if (GlobalUtil.CheckMultipleRoleIsFaculty(Convert.ToInt32(Session["UserID"])) == 1)
-                {
-                    Session["reviewArticulations"] = "true";
-                }
-                else
-                {
-                    Session["reviewArticulations"] = "false";
-                }
+                Session["RoleID"] = int.Parse(rcbRoles.SelectedValue);
+                // Possibly redirect or refresh page as needed
                 Response.Redirect(Request.RawUrl);
+            }
+            else
+            {
+                // For standard users, do nothing to disable manual switching
             }
         }
     }

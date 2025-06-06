@@ -34,13 +34,30 @@ namespace ems_app.modules.dashboard
                 
                 // reset user session variables back to configured college - we use LastOrDefault because on the login screen it loops through all users with the same username so it would always be set to the last record returned.
                 UserData userData = Controllers.User.GetUserDataByUserName(Session["UserName"].ToString(), Convert.ToInt32(GlobalUtil.ReadSetting("AppID")));
-                // #1752 - clear sesssion variables when user switches colleges to prevent page-specific settings from carrying over to the new college
-                SessionManager.ClearUserSession();
-                SessionManager.InitializeUserSession(userData);
-                Session["RoleID"] = userData.RoleID;
-                Session["CollegeID"] = userData.CollegeID;
-                Session["College"] = userData.College;
-                Session["CollegeLogo"] = userData.CollegeLogo;
+                if (userData == null)
+                {
+                    // Redirect to login page or show error if userData is null
+                Response.Redirect("~/modules/security/Login.aspx", false);
+                return;
+            }
+            // #1752 - clear sesssion variables when user switches colleges to prevent page-specific settings from carrying over to the new college
+            SessionManager.ClearUserSession();
+            SessionManager.InitializeUserSession(userData);
+            Session["RoleID"] = userData.RoleID;
+            Session["CollegeID"] = userData.CollegeID;
+            Session["College"] = userData.College;
+            Session["CollegeLogo"] = userData.CollegeLogo;
+
+            // Set RoleName in session
+string roleName = userData.RoleID.HasValue ? GlobalUtil.GetRoleNameByID(userData.RoleID.Value) : "";
+            Session["RoleName"] = roleName;
+
+            string userRoleName = ""; 
+            if (Session["RoleName"] != null)
+            {
+                userRoleName = Session["RoleName"].ToString();
+            }
+            lblUserName.Text = Session["FirstName"] + " " + Session["LastName"] + (string.IsNullOrEmpty(userRoleName) ? "" : " (" + userRoleName + ")");
             }
         }
 
@@ -99,13 +116,15 @@ namespace ems_app.modules.dashboard
             var item = lbtn.NamingContainer as GridDataItem;
             int tmpRoleID = 0;
 
-            tmpRoleID = GetRoleByCollege((int)item.GetDataKeyValue("CollegeID"), (string)Session["RoleName"]);
+object collegeIdObj = item.GetDataKeyValue("CollegeID");
+int collegeId = collegeIdObj == null ? 0 : Convert.ToInt32(collegeIdObj);
+tmpRoleID = GetRoleByCollege(collegeId, (string)Session["RoleName"]);
             if(tmpRoleID > 0)
             {
                 Session["RoleID"] = tmpRoleID;
                 Session["rcRoleID"] = tmpRoleID;
-                Session["CollegeID"] = (int)item.GetDataKeyValue("CollegeID");
-                Session["rcCollegeID"] = (int)item.GetDataKeyValue("CollegeID");
+                Session["CollegeID"] = Convert.ToInt32(item.GetDataKeyValue("CollegeID"));
+                Session["rcCollegeID"] = Convert.ToInt32(item.GetDataKeyValue("CollegeID"));
                 Session["College"] = item.GetDataKeyValue("College").ToString();
                 Session["CollegeLogo"] = item.GetDataKeyValue("CollegeLogo").ToString();
                 Session["isTestCollege"] = item.GetDataKeyValue("isTestCollege").ToString();

@@ -29,6 +29,44 @@ namespace ems_app
             return FinalString;
         }
 
+        public static string GetRoleNameByID(int roleId)
+        {
+            string roleName = string.Empty;
+            using (SqlConnection connection = new SqlConnection(ConnectionString))
+            {
+                SqlCommand cmd = connection.CreateCommand();
+                cmd.CommandText = "SELECT RoleName FROM ROLES WHERE RoleID = @RoleID";
+                cmd.Parameters.AddWithValue("@RoleID", roleId);
+                connection.Open();
+                object result = cmd.ExecuteScalar();
+                if (result != null)
+                {
+                    roleName = result.ToString();
+                }
+            }
+            return roleName;
+        }
+
+        public static List<int> GetUserRoleIDs(int userId)
+        {
+            List<int> roleIDs = new List<int>();
+            using (SqlConnection connection = new SqlConnection(ConnectionString))
+            {
+                SqlCommand cmd = connection.CreateCommand();
+                cmd.CommandText = "SELECT RoleID FROM ROLES_USER WHERE UserID = @UserID";
+                cmd.Parameters.AddWithValue("@UserID", userId);
+                connection.Open();
+                using (SqlDataReader reader = cmd.ExecuteReader())
+                {
+                    while (reader.Read())
+                    {
+                        roleIDs.Add(reader.GetInt32(0));
+                    }
+                }
+            }
+            return roleIDs;
+        }
+
         public static int GetRoleIDByName(string roleName)
         {
             int roleId = -1;
@@ -46,6 +84,7 @@ namespace ems_app
             }
             return roleId;
         }
+
 
         public static string getRandColor()
         {
@@ -105,111 +144,23 @@ namespace ems_app
             return data;
         }
 
-        public static bool HaveAccessUrl(string url, int roleID)
+        // Renamed method to avoid duplicate signature error
+        public static bool HaveAccessUrlSingleRole(string url, int roleID)
         {
             NORCODataContext norco_db = new NORCODataContext();
             bool haveAccess = Convert.ToBoolean(norco_db.HaveAccesURL(url, roleID));
             return haveAccess;
         }
 
-        public static List<int> GetUserRoleIDs(int userID)
-        {
-            List<int> roleIDs = new List<int>();
-            using (SqlConnection connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
-            {
-                SqlCommand cmd = connection.CreateCommand();
-                cmd.CommandText = "SELECT RoleID FROM ROLES_USER WHERE UserID = @UserID";
-                cmd.Parameters.AddWithValue("@UserID", userID);
-                connection.Open();
-                using (SqlDataReader reader = cmd.ExecuteReader())
-                {
-                    while (reader.Read())
-                    {
-                        int roleId = reader.GetInt32(0);
-                        // Validate role assignment against user-roles table to prevent injection
-                        if (IsValidUserRole(userID, roleId))
-                        {
-                            roleIDs.Add(roleId);
-                        }
-                    }
-                }
-            }
-            return roleIDs;
-        }
-
-        public static List<string> GetAllRoles()
-        {
-            List<string> roles = new List<string>();
-            using (SqlConnection connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
-            {
-                SqlCommand cmd = connection.CreateCommand();
-                cmd.CommandText = "SELECT RoleName FROM ROLES ORDER BY RoleName";
-                connection.Open();
-                using (SqlDataReader reader = cmd.ExecuteReader())
-                {
-                    while (reader.Read())
-                    {
-                        roles.Add(reader.GetString(0));
-                    }
-                }
-            }
-            return roles;
-        }
-
-        public static List<string> GetPermissionsForRole(int roleId)
-        {
-            List<string> permissions = new List<string>();
-            using (SqlConnection connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
-            {
-                SqlCommand cmd = connection.CreateCommand();
-                cmd.CommandText = "SELECT PermissionName FROM ROLE_PERMISSIONS WHERE RoleID = @RoleID";
-                cmd.Parameters.AddWithValue("@RoleID", roleId);
-                connection.Open();
-                using (SqlDataReader reader = cmd.ExecuteReader())
-                {
-                    while (reader.Read())
-                    {
-                        permissions.Add(reader.GetString(0));
-                    }
-                }
-            }
-            return permissions;
-        }
-
-
-
-        private static bool IsValidUserRole(int userId, int roleId)
-        {
-            // Additional validation logic can be added here if needed
-            // For now, assume the DB query is authoritative
-            return true;
-        }
-
-        public static string GetRoleNameByID(int roleID)
-        {
-            string roleName = "";
-            using (SqlConnection connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
-            {
-                SqlCommand cmd = connection.CreateCommand();
-                cmd.CommandText = "SELECT RoleName FROM ROLES WHERE RoleID = @RoleID";
-                cmd.Parameters.AddWithValue("@RoleID", roleID);
-                connection.Open();
-                object result = cmd.ExecuteScalar();
-                if (result != null)
-                {
-                    roleName = result.ToString();
-                }
-            }
-            return roleName;
-        }
-
         public static bool HaveAccessUrl(string url, List<int> roleIDs)
         {
-            NORCODataContext norco_db = new NORCODataContext();
-            foreach (int roleID in roleIDs)
+            if (roleIDs == null || roleIDs.Count == 0)
             {
-                bool haveAccess = Convert.ToBoolean(norco_db.HaveAccesURL(url, roleID));
-                if (haveAccess)
+                return false;
+            }
+            foreach (var roleID in roleIDs)
+            {
+                if (HaveAccessUrlSingleRole(url, roleID))
                 {
                     return true;
                 }
@@ -239,8 +190,6 @@ namespace ems_app
                 leadInformation.Add("College", item.College);
                 leadInformation.Add("OccupationCode", item.OccupationCode);
                 leadInformation.Add("OccupationDescription", item.OccupationDescription);
-                templateText = templateText.Replace("{Recommendations}", GenerateRecommendationList(LeadId, College));
-                templateText = templateText.Replace("{ExhibitList}", GenerateExhibitList(LeadId, College));
                 collegeName = item.College;
             }
 
@@ -258,6 +207,8 @@ namespace ems_app
                 }
             }
 
+            templateText = templateText.Replace("{Recommendations}", GenerateRecommendationList(LeadId, College));
+            templateText = templateText.Replace("{ExhibitList}", GenerateExhibitList(LeadId, College));
             templateText = templateText.Replace("{VeteranFullName}", leadInformation["FullName"]);
             templateText = templateText.Replace("{VeteranFirstName}", leadInformation["FirstName"]);
             templateText = templateText.Replace("{VeteranLastName}", leadInformation["LastName"]);
