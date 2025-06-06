@@ -3,8 +3,8 @@
 </asp:Content>
 
 <asp:Content ID="cntMain" ContentPlaceHolderID="ContentPlaceHolder1" runat="server">
-    <asp:Panel ID="pnlContent" runat="server" CssClass="full-width full-height">
-        <asp:Literal ID="litContent" runat="server"></asp:Literal>
+    <asp:Panel ID="pnlContent" runat="server" CssClass="full-width full-screen">
+        <iframe id="ifrmContent" src="<%=Map3Url%>" class="full-width full-screen""></iframe>
     </asp:Panel>
 </asp:Content>
 

@@ -17,6 +17,12 @@ html, body {
     height: 100%;
 }
 
+/* makes content 100% high with no scrollbars, taking into account MAP header and footer. Needs to be changed if header and footer height change. */
+.full-screen {
+    width: 100vh;
+    height: calc(100vh - 200px);
+}
+
 main {
     padding: 10px;
 }

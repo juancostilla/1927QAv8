@@ -4436,7 +4436,6 @@
     </Compile>
     <Compile Include="Common\infrastructure\Database.cs" />
     <Compile Include="Common\infrastructure\Logger.cs" />
-    <Compile Include="Common\infrastructure\NextJs.cs" />
     <Compile Include="Common\infrastructure\Parser.cs" />
     <Compile Include="Common\infrastructure\RadGridFilterAndSortSqlBuilder.cs" />
     <Compile Include="Common\infrastructure\Security.cs" />
@@ -7112,7 +7111,7 @@
           <SaveServerSettingsInUserFile>False</SaveServerSettingsInUserFile>
         </WebProjectProperties>
       </FlavorProperties>
-      <UserProperties UseJQuerySupport="True" UseAjaxifiedTemplates="True" />
+      <UserProperties UseAjaxifiedTemplates="True" UseJQuerySupport="True" />
     </VisualStudio>
   </ProjectExtensions>
   <Import Project="..\packages\Microsoft.Bcl.Build.1.0.14\tools\Microsoft.Bcl.Build.targets" Condition="Exists('..\packages\Microsoft.Bcl.Build.1.0.14\tools\Microsoft.Bcl.Build.targets')" />

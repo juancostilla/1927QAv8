@@ -29,8 +29,8 @@
     </asp:ContentPlaceHolder>
 
     <!-- Custom Theme Style -->
-    <!-- change version when the css file changes so browser will re-cache the file -->
-    <link href="<%= this.ResolveUrl("~/Common/build/css/custom.css") %>?v=2025.06.05" rel="stylesheet"/>
+    <!-- change version when the css file changes to take advantage of caching when the file hasn't changed -->
+    <link href="<%= this.ResolveUrl("~/Common/build/css/custom.css") %>?v=2025.06.06.9" rel="stylesheet"/>
     <!-- Favicon -->
     <link rel="apple-touch-icon" sizes="57x57" href="<%= this.ResolveUrl("~/Common/images/favicon/apple-icon-57x57.png") %>" />
     <link rel="apple-touch-icon" sizes="60x60" href="<%= this.ResolveUrl("~/Common/images/favicon/apple-icon-60x60.png") %>" />
@@ -438,7 +438,8 @@
     <script src="https://unpkg.com/@popperjs/core@2.11.5/dist/umd/popper.min.js"></script>
     <script src="<%= this.ResolveUrl("~/Common/css/bootstrap-5.3.0-dist/js/bootstrap.min.js") %>"></script>
     <!-- Custom Theme Scripts -->
-    <script src="<%= this.ResolveUrl("~/Common/js/main.js") %>?ver=<%=DateTime.Now.Ticks.ToString()%>"></script>
+    <!-- change version when the js file changes to take advantage of caching when the file hasn't changed -->
+    <script src="<%= this.ResolveUrl("~/Common/js/main.js") %>?ver=2025.06.05"></script>
     <script type="text/javascript" src="<%= this.ResolveUrl("~/Common/js/Guiders-JS-master/guiders.js") %>"></script>
     <asp:ContentPlaceHolder ID="cphScripts" runat="server">
     </asp:ContentPlaceHolder>

@@ -4,6 +4,7 @@ using System.Web;
 using System.Web.Configuration;
 using System.Web.Security;
 using System.Web.SessionState;
+using static ems_app.Common.infrastructure.Security;
 using static ems_app.Controllers.User;
 
 namespace ems_app.Controllers
@@ -40,17 +41,18 @@ namespace ems_app.Controllers
             HttpContext.Current.Session["rcRoleID"] = "";
             HttpContext.Current.Session["rcCollegeID"] = "";
             HttpContext.Current.Session["isTestCollege"] = userData.IsTestCollege;
-            // New 2FA-related session variables.k
             HttpContext.Current.Session["TwoFactorAuthentication"] = userData.TwoFactorAuthentication;
             HttpContext.Current.Session["TwoFactorActivationDate"] = userData.TwoFactorActivationDate;
             HttpContext.Current.Session["Enable2FAForTesting"] = userData.Enable2FAForTesting;
             HttpContext.Current.Session["AcceptedTOS"] = userData.AcceptedTOS;
-
-            // store the user's session cookie in the database for use by the next.js application
+            
+            // store the user's encrypted session cookie in the database for use by the next.js application
             var cookie = Security.CookieHelper.GetCookie("ASP.NET_SessionId");
             if (cookie != null)
             {
-                UserToken.StoreToken(userData.UserID, 1, 0, UserToken.TokenPurpose.SessionId, cookie.Value);
+                var encryptedSessionId = Encrypt(cookie.Value, Setting.GetSessionIdEncryptionKey());
+                HttpContext.Current.Session["EncryptedSessionID"] = encryptedSessionId;
+                UserToken.StoreToken(userData.UserID, 1, 0, UserToken.TokenPurpose.SessionId, encryptedSessionId);
             }
         }
 
