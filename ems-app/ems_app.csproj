@@ -423,6 +423,7 @@
     <Content Include="modules\popups\BatchJstDownload.aspx" />
     <Content Include="modules\popups\RequestAccount.aspx" />
     <Content Include="modules\popups\OcupationExhibitsStudents.aspx" />
+    <Content Include="modules\popups\DuplicateStudents.aspx" />
     <Content Include="modules\popups\UpdateFacultyUserWithSubject.aspx" />
     <Content Include="modules\popups\UpdateUserWithArticulationOfficer.aspx" />
     <Content Include="modules\reports\NonCreditCPL.aspx" />
@@ -5105,6 +5106,13 @@
     </Compile>
     <Compile Include="modules\popups\BatchJstDownload.aspx.designer.cs">
       <DependentUpon>BatchJstDownload.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="modules\popups\DuplicateStudents.aspx.cs">
+      <DependentUpon>DuplicateStudents.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="modules\popups\DuplicateStudents.aspx.designer.cs">
+      <DependentUpon>DuplicateStudents.aspx</DependentUpon>
     </Compile>
     <Compile Include="modules\popups\TESReport.aspx.cs">
       <DependentUpon>TESReport.aspx</DependentUpon>
