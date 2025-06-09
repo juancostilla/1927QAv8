@@ -1603,6 +1603,65 @@
             </telerik:RadEditor>
         </div>
     </div>
+    <script>
+        function cleanAlabel() {
+            document.addEventListener("DOMContentLoaded", function () {
+                const elementsWithTabindex = document.querySelectorAll('[tabindex="0"], [tabindex="-1"], [tabindex="1"]');
+                const elements = Array.from(elementsWithTabindex);
+                const links = document.querySelectorAll('a');
+                const tdElements = document.querySelectorAll("td");
+                const labels = document.querySelectorAll('.k-switch-label-on');
+
+                elements.forEach((el, index) => {
+                    el.removeAttribute('tabindex');
+                });
+
+                console.log("cleaaALabel");
+
+
+                links.forEach((link, index) => {
+                    const icon = link.querySelector('i');
+                    const textVisible = link.textContent.trim();
+
+                    if (icon && textVisible === "") {
+                        const span = document.createElement('span');
+                        span.textContent = ` .`;
+                        span.style.color = 'blue';
+                        icon.after(span);
+                    } else if (!icon && textVisible === "") {
+                        const span = document.createElement('span');
+                        span.textContent = `.`;
+                        span.style.color = 'blue';
+                        span.style.fontSize = '12px';
+                        span.style.backgroundColor = '#FFFFFF';
+                        link.appendChild(span);
+                    }
+                });
+
+                tdElements.forEach(td => {
+                    const text = td.textContent.toUpperCase();
+                    if (
+                        text.includes("POTENTIAL CREDITS") ||
+                        text.includes("CREDITS IN REVIEW") ||
+                        text.includes("APPLIED CREDITS") ||
+                        text.includes("TRANSCRIBED CREDITS")
+                    ) {
+                        td.style.color = "#000000";
+                        td.style.backgroundColor = "#FFFFFF";
+                        td.style.fontWeight = "bold";
+                    }
+                });
+
+                labels.forEach(label => {
+                    label.style.color = '#000000';
+                    label.style.backgroundColor = '#FFFFFF';
+                    label.style.opacity = '1';
+                    label.style.fontSize = '14px';
+                });
+
+            });
+        }
+    </script>
 </asp:Content>
 <asp:Content ID="Content4" ContentPlaceHolderID="cphScripts" runat="server">
     <style type="text/css">
@@ -2050,60 +2109,7 @@
         window.addEventListener("scroll", centerRadWindow);
 
         //CPLPROCESS CODE===============================================================
-     function cleanAlabel() {
-            document.addEventListener("DOMContentLoaded", function () {
-                const elementsWithTabindex = document.querySelectorAll('[tabindex="0"], [tabindex="-1"], [tabindex="1"]');
-                const elements = Array.from(elementsWithTabindex);
-                const links = document.querySelectorAll('a');
-                const tdElements = document.querySelectorAll("td");
-                const labels = document.querySelectorAll('.k-switch-label-on');
-
-                elements.forEach((el, index) => {
-                    el.removeAttribute('tabindex');
-                });
-
-                links.forEach((link, index) => {
-                    const icon = link.querySelector('i');
-                    const textVisible = link.textContent.trim();
-
-                    if (icon && textVisible === "") {
-                        const span = document.createElement('span');
-                        span.textContent = ` .`;
-                        span.style.color = 'blue';
-                        icon.after(span);
-                    } else if (!icon && textVisible === "") {
-                        const span = document.createElement('span');
-                        span.textContent = `.`;
-                        span.style.color = 'blue';
-                        span.style.fontSize = '12px';
-                        span.style.backgroundColor = '#FFFFFF';
-                        link.appendChild(span);
-                    }
-                });
-
-                tdElements.forEach(td => {
-                    const text = td.textContent.toUpperCase();
-                    if (
-                        text.includes("POTENTIAL CREDITS") ||
-                        text.includes("CREDITS IN REVIEW") ||
-                        text.includes("APPLIED CREDITS") ||
-                        text.includes("TRANSCRIBED CREDITS")
-                    ) {
-                        td.style.color = "#000000";
-                        td.style.backgroundColor = "#FFFFFF";
-                        td.style.fontWeight = "bold";
-                    }
-                });
-
-                labels.forEach(label => {
-                    label.style.color = '#000000';
-                    label.style.backgroundColor = '#FFFFFF';
-                    label.style.opacity = '1';
-                    label.style.fontSize = '14px';
-                });
-
-            });
-        }
+     
     </script>
 
     <script type="text/javascript">

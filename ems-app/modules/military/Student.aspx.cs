@@ -85,6 +85,9 @@ namespace ems_app.modules.military
 
                     }
 
+                    ScriptManager.RegisterStartupScript(Page, typeof(Page), "cleanAlabel444", "cleanAlabel();", true);
+
+
                     Logger.LogException(null,
                              "Access detected",
                              "Student ID:" + hfVeteranID.Value,

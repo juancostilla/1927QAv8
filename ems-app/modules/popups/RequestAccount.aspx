@@ -2,7 +2,7 @@
 
 <!DOCTYPE html>
 
-<html xmlns="http://www.w3.org/1999/xhtml">
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en">
 <head runat="server">
     <title>Request an Account</title>
     <!-- Bootstrap -->
@@ -59,40 +59,40 @@
         <!--<div class="d-flex flex-column">
            -->
                 <div class="row login_wrapper text-center">
-                    <div class="col-xs-12 text-center">
+                    <div class="col-xs-12 text-center" style="color: #FFFFFF; background-color: #31597D;">
                         <h1>Request an Account</h1>
                     </div>
                     <div class="col-xs-12 text-center mt-2">
-                        <label class="checkbox-label">
+                        <label class="checkbox-label" style="color: #FFFFFF; background-color: #31597D;">
                             <asp:CheckBox ID="chkFields" runat="server" AutoPostBack="true" OnCheckedChanged="chkEnableTextboxes" 
                                 Text="&nbsp; I confirm that I am employed by a college within the California Community College System."></asp:CheckBox>
                         </label> 
                     </div>
                      <div class="new-user">
                         <div class="col-sm-12">
-                            <label class="d-flex justify-content-start" style="margin-top: 10px;">*First Name </label>
+                            <label for="rtFirstName" class="d-flex justify-content-start" style="margin-top: 10px; color: #FFFFFF; background-color: #31597D;">*First Name </label>
                             <asp:TextBox ID="rtFirstName" runat="server" CssClass="form-control" Width="100%" Enabled="false"></asp:TextBox>
                             <asp:RequiredFieldValidator ID="RequiredFieldValidator3" runat="server" ControlToValidate="rtFirstName" ErrorMessage="* Required" ValidationGroup="UserData" CssClass="validators" />
                         </div>
                         <div class="col-sm-12">
-                            <label class="d-flex justify-content-start">*Last Name </label>
+                            <label for="rtLastName" class="d-flex justify-content-start" style="color: #FFFFFF; background-color: #31597D;">*Last Name </label>
                             <asp:TextBox ID="rtLastName" runat="server" CssClass="form-control" Width="100%" Enabled="false"></asp:TextBox>
                             <asp:RequiredFieldValidator ID="RequiredFieldValidator4" runat="server" ControlToValidate="rtLastName" ErrorMessage="* Required" ValidationGroup="UserData" CssClass="validators" />
                         </div>
                         <div class="col-sm-12">
-                            <label class="d-flex justify-content-start">*Institutional Email </label>
+                            <label for="rtbEmail" class="d-flex justify-content-start" style="color: #FFFFFF; background-color: #31597D;">*Institutional Email </label>
                             <asp:TextBox ID="rtbEmail" InputType="Email" TextMode="Email" CssClass="form-control" runat="server" Width="100%" Enabled="false"></asp:TextBox>
                             <asp:RequiredFieldValidator ID="RequiredFieldValidator1" runat="server" ControlToValidate="rtbEmail" ErrorMessage="* Required" ValidationGroup="UserData" CssClass="validators" />
                             <asp:RegularExpressionValidator ID="RegularExpressionValidator2" runat="server" ControlToValidate="rtbEmail" ErrorMessage="* Please enter a valid email." ValidationExpression="\w+([-+.']\w+)*@\w+([-.]\w+)*\.\w+([-.]\w+)*" ValidationGroup="UserData" CssClass="validators" />
                         </div>
                         <div class="col-sm-12">
-                            <label class="d-flex justify-content-start">*Verify Email Address</label>
+                            <label for="rbtInstEmail" class="d-flex justify-content-start" style="color: #FFFFFF; background-color: #31597D;">*Verify Email Address</label>
                             <asp:TextBox ID="rbtInstEmail" InputType="Email" TextMode="Email" CssClass="form-control" runat="server" Width="100%" Enabled="false"></asp:TextBox>
                             <asp:RequiredFieldValidator ID="RequiredFieldValidator8" runat="server" ControlToValidate="rtbEmail" ErrorMessage="* Required" ValidationGroup="UserData" CssClass="validators" />
                             <asp:RegularExpressionValidator ID="RegularExpressionValidator3" runat="server" ControlToValidate="rbtInstEmail" ErrorMessage="* Please enter a valid email." ValidationExpression="\w+([-+.']\w+)*@\w+([-.]\w+)*\.\w+([-.]\w+)*" ValidationGroup="UserData" CssClass="validators" />
                         </div>
                         <div class="col-sm-12">
-                            <label class="d-flex justify-content-start mt-2">*College</label>
+                            <label class="d-flex justify-content-start mt-2" style="color: #FFFFFF; background-color: #31597D;">*College</label>
                             <asp:SqlDataSource ID="sqlColleges" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="select * from LookupColleges where collegeid not in ( 4,5,120) order by college "></asp:SqlDataSource>
                             <asp:DropDownList ID="ddlCollege" runat="server" Width="100%" DataSourceID="sqlColleges" DataTextField="College" DataValueField="CollegeID" AppendDataBoundItems="true" Enabled="false">
                                 <asp:ListItem Text="Select a College" Value=""></asp:ListItem>
@@ -100,7 +100,7 @@
                             <asp:RequiredFieldValidator ID="RequiredFieldValidator6" runat="server" ControlToValidate="ddlCollege" ErrorMessage="* Required" ValidationGroup="UserData" CssClass="validators" />
                         </div>
                         <div class="col-sm-12">
-                            <label class="d-flex justify-content-start mt-2">College Affiliation</label>
+                            <label class="d-flex justify-content-start mt-2" style="color: #FFFFFF; background-color: #31597D;">College Affiliation</label>
                             <asp:SqlDataSource ID="sqlCollegeAffiliation" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="select * from CollegeAffiliation order by description "></asp:SqlDataSource>
                             <asp:DropDownList ID="ddCollegeAffiliation" runat="server" Width="100%" DataSourceID="sqlCollegeAffiliation" DataTextField="description" DataValueField="id" AppendDataBoundItems="true" Enabled="false">
                                 <asp:ListItem Text="Select a College Affiliation" Value=""></asp:ListItem>
