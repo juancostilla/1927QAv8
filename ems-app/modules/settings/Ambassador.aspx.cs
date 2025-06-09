@@ -83,9 +83,6 @@ namespace ems_app.modules.settings
                     }
                     RadGrid2.Rebind();
                     CollegeCPLSettings.CollegeID = System.Convert.ToInt32(Session["CollegeID"]);
-                PostHogDashboard.Attributes.Add("src", GetCollegePostHogDashboard(Convert.ToInt32(Session["CollegeID"])));
-
-                PostHogDashboard.Attributes.Add("src", GetCollegePostHogDashboard(Convert.ToInt32(Session["CollegeID"])));
 
                     if (Session["SuperUser"] != null && Session["SuperUser"].ToString() == "True")
                     {
@@ -2216,27 +2213,7 @@ namespace ems_app.modules.settings
             }
         }
 
-        public static string GetCollegePostHogDashboard(int collegeID)
-        {
-            string dashboard = "";
-            string sql = "SELECT ISNULL(PostHogDashboard,'') PostHogDashboard FROM CollegeUIConfig WHERE CollegeID = @CollegeId";
-            using (SqlConnection connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
-            {
-                connection.Open();
-                using (SqlCommand command = new SqlCommand(sql, connection))
-                {
-                    command.Parameters.AddWithValue("@CollegeId", collegeID);
-                    using (SqlDataReader reader = command.ExecuteReader())
-                    {
-                        while (reader.Read())
-                        {
-                            dashboard += reader["PostHogDashboard"].ToString();
-                        }
-                    }
-                }
-            }
-            return dashboard;
-        }
+        
 
     }
 }
