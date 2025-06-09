@@ -209,6 +209,8 @@
     <telerik:RadWindowManager ID="RadWindowManager11" runat="server" OnClientClose="closeRadWindow" EnableViewState="false"  AsyncPostBackTimeout="300" OnAsyncPostBackError="RadScriptManager11_AsyncPostBackError">
 
             <Windows>
+            <telerik:RadWindow RenderMode="Lightweight" ID="modalConfirmDuplicateStudentsPopup" runat="server" Title="Action Required" Width="1100px" Height="780px" Modal="true" VisibleStatusbar="false" NavigateUrl="~/modules/popups/ConfirmDuplicateStudent.aspx" CenterIfModal="true" KeepInScreenBounds="true" OnClientClose="OnClientCloseDuplicateStudent" DestroyOnClose="true" VisibleOnPageLoad="false">
+            </telerik:RadWindow>
             <telerik:RadWindow RenderMode="Lightweight" ID="modalConfirm" runat="server" Title="" Width="550px" Height="250px" Behaviors="Close" Modal="true" VisibleStatusbar="false">
                 <ContentTemplate>
                     <div class="row">
@@ -272,9 +274,9 @@
             <h2 class="d-block w-100 m-4"><strong>Credit For Prior Learning Student Log</strong></h2>
         </div>
         <div class="row">
-            <div class="col-3">
+            <div class="col-xl-3 col-md-1 col-sm-1">
             </div>
-            <div class="col-6" style="display:flex; justify-content:center; align-items:center; gap:5px;">
+            <div class="col-xl-6 col-md-10 col-sm-10" style="display:flex; justify-content:center; align-items:center; gap:5px;">
                 <telerik:RadButton RenderMode="Lightweight" runat="server" Width="220px" ID="rbUploadCPLDoc" OnClick="rbUploadCPLDoc_Click" Primary="true" Text="" ToolTip="">
                     <ContentTemplate>
                         <i class='fa fa-upload'></i> Upload JSTs 
@@ -291,7 +293,7 @@
                     </ContentTemplate>
                 </telerik:RadButton>
             </div>
-            <div class="col-3">
+            <div class="col-xl-3 col-md-1 col-sm-1">
             </div>
         </div>
         <%--<div class="row text-center" style="padding-top:10px !important;">
@@ -437,9 +439,9 @@ SELECT 0, 'All', '',0 ) A order by SortOrder"></asp:SqlDataSource>
             <MasterTableView>
                 <PagerStyle AlwaysVisible="true" PageSizes="int[] { 10,20,50 }" EnableAllOptionInPagerComboBox="true" />
             </MasterTableView>
-            <ClientSettings AllowKeyboardNavigation="true" Resizing-AllowColumnResize="true">
-                <Scrolling />
+            <ClientSettings AllowKeyboardNavigation="true" Resizing-AllowColumnResize="true">                
                 <Selecting AllowRowSelect="True" EnableDragToSelectRows="False"/>
+                <Scrolling AllowScroll="True" ScrollHeight=""/>
                 <ClientEvents />
             </ClientSettings>
             <ExportSettings ExportOnlyData="true" FileName="Credit For Prior Learning Student Log" IgnorePaging="true" Excel-DefaultCellAlignment="Left" Excel-FileExtension="xls" Excel-Format="Biff" OpenInNewWindow="true" Excel-AutoFitColumnWidth="AutoFitAll" UseItemStyles="false" HideStructureColumns="true">
@@ -594,7 +596,7 @@ SA:  Standarized Assessment	">
                     </telerik:GridNumericColumn>
                     <%--<telerik:GridBoundColumn DataField="AppliedCreditsColor" UniqueName="AppliedCreditsColor" HeaderText="Applied Credits Color" HeaderStyle-Font-Bold="true" Display="false">
                     </telerik:GridBoundColumn>--%>
-                    <telerik:GridBoundColumn ReadOnly="true" DataField="Email" UniqueName="Email" HeaderStyle-Width="160px" HeaderText="Email" HeaderStyle-Font-Bold="true" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains" EnableHeaderContextMenu="true" HeaderStyle-Font-Underline="true">
+                    <telerik:GridBoundColumn ReadOnly="true" DataField="Email" UniqueName="Email" HeaderStyle-Width="120px" HeaderText="Email" HeaderStyle-Font-Bold="true" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains" EnableHeaderContextMenu="true" HeaderStyle-Font-Underline="true">
                     </telerik:GridBoundColumn>
                     <telerik:GridBoundColumn DataField="MobilePhone" UniqueName="MobilePhone" HeaderText="Phone" HeaderStyle-Width="110px" HeaderStyle-Font-Bold="true" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains" Display="false" EnableHeaderContextMenu="true" HeaderStyle-Font-Underline="true">
                     </telerik:GridBoundColumn>
@@ -1179,9 +1181,9 @@ SA:  Standarized Assessment	">
         }
 
         window.addEventListener("resize", centerRadWindow);
-        window.addEventListener("scroll", centerRadWindow);
+        window.addEventListener("scroll", centerRadWindow);--%>
 
-
+  
         //CPLPROCESS CODE===============================================================
     </script>
 </asp:Content>
