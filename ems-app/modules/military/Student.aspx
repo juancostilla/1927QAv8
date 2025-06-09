@@ -1298,7 +1298,7 @@
             <ClientSettings Resizing-AllowColumnResize="true" Resizing-ResizeGridOnColumnResize="true">
                 <Scrolling AllowScroll="True" UseStaticHeaders="True" ScrollHeight=""/>
             </ClientSettings>
-            <MasterTableView AutoGenerateColumns="False" DataSourceID="sqlMilitaryCredits" CommandItemDisplay="Top" PageSize="50" NoMasterRecordsText="No records to display" EnableNoRecordsTemplate="true" ShowHeadersWhenNoRecords="true" Column="false" AllowPaging="true" AlternateRowColor=true AlternatingItemStyle-BackColor="#CFD8DC" AllowMultiColumnSorting="true">
+            <MasterTableView AutoGenerateColumns="False" DataSourceID="sqlMilitaryCredits" CommandItemDisplay="Top" PageSize="50" NoMasterRecordsText="No records to display" EnableNoRecordsTemplate="true" ShowHeadersWhenNoRecords="true" Column="false" AllowPaging="true" AlternateRowColor=true AlternatingItemStyle-BackColor="#CFD8DC" AllowMultiColumnSorting="true" PagerStyle-EnableAllOptionInPagerComboBox="true">
                 <CommandItemTemplate>
 
                     <div class="commandItems commandItemsEligibleCredits">
