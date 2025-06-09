@@ -12,6 +12,8 @@ using System.Configuration;
 using System.IO;
 using System.Collections;
 using System.Diagnostics;
+using ems_app.Common.infrastructure;
+using System.Threading;
 
 namespace ems_app.modules.popups
 {
@@ -21,6 +23,7 @@ namespace ems_app.modules.popups
 
         Dictionary<int, int> articulations = new Dictionary<int, int>();
 
+        static int _MenuID = 60;
         private void disableButtons()
         {
             rbAssign.Enabled = false;
@@ -392,15 +395,24 @@ namespace ems_app.modules.popups
 
         protected void rbAssign_Click(object sender, EventArgs e)
         {
-
-            AssignArticulation();
-            LoadArticulation();
-            Response.Redirect(Request.RawUrl);
-            //If Initiator, submit to Faculty
-            //if (hvUserStageID.Value == hvFirstStage.Value)
-            //{
-            //    Submit(1);
-            //}
+            try { 
+                AssignArticulation();
+                LoadArticulation();
+                Response.Redirect(Request.RawUrl);
+                    //If Initiator, submit to Faculty
+                    //if (hvUserStageID.Value == hvFirstStage.Value)
+                    //{
+                    //    Submit(1);
+                    //}
+            }
+            catch (ThreadAbortException)
+            {
+                // ignore this exception which is thrown by the Response.Redirect method
+            }
+            catch (Exception ex)
+            {
+                Logger.LogException_Page(ex, "Save Articulation button", Logger.GetStandardErrorMessageEnding().ToString(), Response, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
+            }
         }
 
         protected void rbDelete_Click(object sender, EventArgs e)
@@ -418,6 +430,8 @@ namespace ems_app.modules.popups
             }
             catch (Exception ex1)
             {
+                Logger.LogException_Page(ex1, "Delete Articulation button", Logger.GetStandardErrorMessageEnding().ToString(), Response, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
+
                 DisplayMessagesControl.DisplayMessage(true, ex1.Message.ToString());
                 throw;
             }
@@ -460,6 +474,8 @@ namespace ems_app.modules.popups
             }
             catch (Exception ex1)
             {
+                Logger.LogException_Page(ex1, "Deny Articulation button", Logger.GetStandardErrorMessageEnding().ToString(), Response, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
+
                 DisplayMessagesControl.DisplayMessage(true, ex1.Message.ToString());
                 throw;
             }
@@ -555,6 +571,8 @@ namespace ems_app.modules.popups
             }
             catch (Exception ex)
             {
+                Logger.LogException_Page(ex, "Publish button", Logger.GetStandardErrorMessageEnding().ToString(), Response, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
+
                 DisplayMessagesControl.DisplayMessage(true, ex.ToString());
             }
         }
@@ -645,9 +663,15 @@ namespace ems_app.modules.popups
 
         protected void rbSubmitPrevious_Click(object sender, EventArgs e)
         {
-            Submit(-1);
-            pnlPrevious.Visible = false;
-            LoadArticulation();
+            try { 
+                Submit(-1);
+                pnlPrevious.Visible = false;
+                LoadArticulation();
+            }
+            catch (Exception ex)
+            {
+                Logger.LogException_Page(ex, "Summit revious button", Logger.GetStandardErrorMessageEnding().ToString(), Response, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
+            }
         }
 
         protected void rbCancel_Click(object sender, EventArgs e)
@@ -738,6 +762,8 @@ namespace ems_app.modules.popups
             }
             catch (Exception ex)
             {
+                Logger.LogException_Page(ex, "Adopt Articulation button", Logger.GetStandardErrorMessageEnding().ToString(), Response, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
+
                 DisplayMessagesControl.DisplayMessage(false, ex.Message.ToString());
             }
 }
@@ -750,6 +776,8 @@ namespace ems_app.modules.popups
             }
             catch (Exception ex)
             {
+                Logger.LogException_Page(ex, "Archive button", Logger.GetStandardErrorMessageEnding().ToString(), Response, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
+
                 DisplayMessagesControl.DisplayMessage(false, ex.Message.ToString());
             }
         }

@@ -35,6 +35,20 @@ namespace ems_app
             MyMessages.IsFaculty = Convert.ToBoolean(Session["reviewArticulations"].ToString());
             lblMyNotifications.Text = string.Format("{0} Notifications", Session["RoleName"].ToString());
 
+            if (Request.Cookies["VeteranID"] != null)
+            {
+                string vetId = Request.Cookies["VeteranID"].Value;
+                Session["VeteranID"] = DecryptDB(vetId);
+                string url = "";
+                string href = "";
+                string host = GlobalUtil.GetDatabaseSetting("SiteName");
+                url = $"{host}/modules/military/CPLSummaryReport.aspx";
+                href = $"{url}";
+                Response.Redirect(href);
+
+            }
+
+
             if (!IsPostBack)
             {
                 //User Information
@@ -146,7 +160,7 @@ namespace ems_app
                             rlbStudentIntake.Visible = false;
                         }
                     }
-                    // Check if active user role is the first role, then grant access to Adopt Articulations and Student Intake buttons
+                    // Check if active user role is the first role, then grant access to Adopt Articulations and Student/CPL Intake buttons
                     else if ( norco_db.GetStageOrderByRoleId(Convert.ToInt32(Session["CollegeID"]), Convert.ToInt32(Session["RoleID"])) == 1 )
                     {
                         //rlbAdopt.Enabled = true;
@@ -268,7 +282,15 @@ namespace ems_app
                                 }
                             }
 
-							rgArticulationCourses.DataBind();								 
+                            Logger.LogTrackingEvent(null,
+                                 "Delete Articulations",
+                                 null,
+                                 Logger.ApplicationLogType.DeleteArticulation,
+                                 _MenuID,
+                                 Int32.Parse(Session["UserID"].ToString()),
+                                 "Delete Articulations");
+
+                            rgArticulationCourses.DataBind();								 
                             DisplayMessage(false, "Articulation successfully deleted");
                             Response.Redirect(Request.RawUrl);
                         }
@@ -278,12 +300,26 @@ namespace ems_app
                         {
                             case "MoveForward":
                                 NotifyPopup("MoveForward", user_stage_id, user_name, user_id, college_id, 1000, 700);
+                                Logger.LogTrackingEvent(null,
+                                     "Approve Articulations",
+                                     null,
+                                     Logger.ApplicationLogType.ApproveArticulation,
+                                     _MenuID,
+                                     Int32.Parse(Session["UserID"].ToString()),
+                                     "Approve Articulations");
                                 break;
                             case "Return":
                                 NotifyPopup("Return", user_stage_id, user_name, user_id, college_id, 1000, 700);
                                 break;
                             case "Denied":
                                 NotifyPopup("Denied", user_stage_id, user_name, user_id, college_id, 1000, 700);
+                                Logger.LogTrackingEvent(null,
+                                     "Denied Articulations",
+                                     null,
+                                     Logger.ApplicationLogType.DenyArticulation,
+                                     _MenuID,
+                                     Int32.Parse(Session["UserID"].ToString()),
+                                     "Deny Articulations");
                                 break;
                             case "Archive":
                                 NotifyPopup("Archive", user_stage_id, user_name, user_id, college_id, 1000, 700);
@@ -418,6 +454,14 @@ namespace ems_app
                     {
                         showAssignOccupationArticulation(Convert.ToInt32(itemDetail["id"].Text), Convert.ToInt32(itemDetail["outline_id"].Text), itemDetail["AceID"].Text, itemDetail["Title"].Text, Convert.ToDateTime(itemDetail["TeamRevd"].Text), false, Convert.ToInt32(itemDetail["ExhibitID"].Text));
                     }
+
+                    Logger.LogTrackingEvent(null,
+                             "ViewDetails Articulation",
+                             $"ArticulationID= {itemDetail["id"].Text}, ExhibitID= {itemDetail["ExhibitID"].Text}",
+                             Logger.ApplicationLogType.ViewDetailsArticulation,
+                             _MenuID,
+                             Int32.Parse(Session["UserID"].ToString()),
+                             "ViewDetails Articulation");
                 }
             }
 
@@ -480,6 +524,16 @@ namespace ems_app
                         }
                     }
                 }
+            }
+            if (e.CommandName == "PrintExport")
+            {
+                Logger.LogTrackingEvent(null,
+                             "Print Articulations",
+                             null,
+                             Logger.ApplicationLogType.PrintArticulation,
+                             _MenuID,
+                             Int32.Parse(Session["UserID"].ToString()),
+                             "Print Articulations");
             }
             //RecentUserActivity.DataBind();
             //grid.DataBind(); Commented on 4/25/22
@@ -961,6 +1015,30 @@ namespace ems_app
         private bool IsFacultyOrAO()
         {
             return Session["RoleName"].ToString() == "Faculty" || Session["RoleName"].ToString() == "Articulation Officer";
+        }
+
+        private static string DecryptDB(string encText)
+        {
+            string cipherText = "";
+            using (SqlConnection connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+            {
+                SqlCommand cmd = connection.CreateCommand();
+                connection.Open();
+                try
+                {
+                    SqlCommand command = new SqlCommand("Decryt_DB_Email", connection);
+                    command.CommandType = CommandType.StoredProcedure;
+                    command.Parameters.AddWithValue("inputText", encText);
+                    SqlDataReader reader = command.ExecuteReader();
+                    reader.Read();
+                    cipherText = (string)reader["Decrypted"];
+                }
+                finally
+                {
+                    connection.Close();
+                }
+            }
+            return cipherText;
         }
     }
 }

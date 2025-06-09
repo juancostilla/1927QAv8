@@ -252,6 +252,7 @@
                 </div>
             </div>
             <br />
+            <asp:Panel ID="pnlAppliedMapCredits" runat="server">
             <h2 class="section-header p-2 text-center">Applied MAP Credits</h2>
             <br />
             <div class="d-flex justify-content-center">
@@ -293,14 +294,24 @@
                 </telerik:RadGrid>
                 <br />
             </div>
-            <div class="container d-flex justify-content-end mt-2">
-                <telerik:RadLabel ID="rlAppliedCredits" CssClass="shadow p-2 mt-3 bg-light rounded" runat="server"></telerik:RadLabel>
-            </div>
+                </asp:Panel>
+            <asp:Panel ID="pnlAppliedCreditsLabel" runat="server">
+                <div class="container d-flex justify-content-end mt-2">
+                    <telerik:RadLabel ID="rlAppliedCredits" CssClass="shadow p-2 mt-3 bg-light rounded" runat="server"></telerik:RadLabel>
+                </div>
+            </asp:Panel>
+
             <br />
             <br />
             <br />
             <h2 class="section-header p-2 text-center">Credit Recommendations Not Applied</h2>
-            <p>Note: The credits below are currently not approved for transcription. If you believe that any of these CPL credits need to be applied, please contact the CPL Counselor at your institution: <telerik:RadLabel ID="rlCounselorEmail" runat="server" Text="" Font-Bold="true"></telerik:RadLabel></p>
+            <asp:Panel ID="pnlTranscriptionNote" runat="server">
+                <p>
+                    Note: The credits below are currently not approved for transcription. If you believe that any of these CPL credits need to be applied, please contact the CPL Counselor at your institution:
+                    <telerik:RadLabel ID="rlCounselorEmail" runat="server" Text="" Font-Bold="true"></telerik:RadLabel>
+                </p>
+            </asp:Panel>
+
             <br />
             <div class="d-flex justify-content-center">
                 <asp:SqlDataSource ID="sqlApprovedCredits" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="GetCPLSummaryCredits" SelectCommandType="StoredProcedure">
@@ -323,6 +334,10 @@
                             <p>No records to display</p>
                         </NoRecordsTemplate>
                         <Columns>
+                            <telerik:GridBoundColumn SortExpression="PotentialColleges" HeaderStyle-Width="280px" HeaderText="Articulating Colleges" DataField="PotentialColleges" UniqueName="PotentialColleges" HeaderStyle-Font-Bold="true" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center">
+                            </telerik:GridBoundColumn>
+                            <telerik:GridBoundColumn SortExpression="HighestPotentialCredits" HeaderText="Highest Potential Credits" DataField="HighestPotentialCredits" HeaderStyle-Width="120px" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" UniqueName="HighestPotentialCredits" HeaderStyle-Font-Bold="true">
+                            </telerik:GridBoundColumn>
                             <telerik:GridBoundColumn SortExpression="Criteria" HeaderText="Credit Recommendations" DataField="Criteria" UniqueName="Criteria" AllowFiltering="False" HeaderStyle-Font-Bold="true" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains" FilterControlWidth="150px">
                             </telerik:GridBoundColumn>
                             <telerik:GridBoundColumn DataField="AceID" UniqueName="AceID" HeaderStyle-Width="150px" HeaderText="Exhibit ID" HeaderStyle-Font-Bold="true">
@@ -335,6 +350,10 @@
                             </telerik:GridBoundColumn>
                             <telerik:GridBoundColumn SortExpression="Level" HeaderStyle-Width="120px" HeaderText="Status" DataField="Level" UniqueName="Level" HeaderStyle-Font-Bold="true" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center">
                             </telerik:GridBoundColumn>
+                            <telerik:GridBoundColumn SortExpression="Source" HeaderText="Source" DataField="Source" HeaderStyle-Width="120px" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" UniqueName="Source" HeaderStyle-Font-Bold="true">
+                            </telerik:GridBoundColumn>
+                            
+                            
                         </Columns>
                     </MasterTableView>
                 </telerik:RadGrid>

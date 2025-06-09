@@ -220,7 +220,7 @@
                     <asp:HiddenField ID="hfShowDenied" runat="server" ClientIDMode="Static" Value="" />
                     <asp:HiddenField ID="hfAceIDs" runat="server" ClientIDMode="Static" Value="" />
                     <div class="row m-5 d-flex justify-content-center" id="panelVCRStaff" runat="server" visible="false">
-                        <telerik:RadLinkButton CssClass="m-5" Primary="true" Width="200px" ID="rlbGoStudentIntake" runat="server" Text="Go to Student Intake" NavigateUrl="~/modules/military/StudentList.aspx"></telerik:RadLinkButton>
+                        <telerik:RadLinkButton CssClass="m-5" Primary="true" Width="200px" ID="rlbGoStudentIntake" runat="server" Text="Go to Student/CPL Intake" NavigateUrl="~/modules/military/StudentList.aspx"></telerik:RadLinkButton>
                     </div>
                     <telerik:RadPanelBar RenderMode="Lightweight" runat="server" ID="rpbMyNotifications" Width="100%" CssClass="mb-2">
                         <Items>
@@ -359,7 +359,7 @@
                                                 <i class='fa fa-file-excel-o'></i> Export to Excel
                                             </ContentTemplate>
                                         </telerik:RadButton>
-                                        <telerik:RadButton ID="btnPrint" runat="server" Text="Print" ButtonType="StandardButton" CausesValidation="false" OnClientClicked="showArticulationsReport" AutoPostBack="false">
+                                        <telerik:RadButton ID="btnPrint" runat="server" Text="Print" ButtonType="StandardButton" CommandName="PrintExport" CausesValidation="false" OnClientClicked="showArticulationsReport" AutoPostBack="true">
                                             <ContentTemplate>
                                                 <i class='fa fa-print'></i> Print / Export
                                             </ContentTemplate>

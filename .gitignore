@@ -361,3 +361,7 @@ MigrationBackup/
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
 /ems-app/Common/images/college-logos
+
+# Terms of Service Files
+/ems-app/Common/TOS
+/ems-app/telerik-license.txt

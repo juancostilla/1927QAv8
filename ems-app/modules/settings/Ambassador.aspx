@@ -52,6 +52,22 @@
             max-width: 30px !important;
             overflow: hidden;
         }
+
+        .alert {
+            border: none;
+        }
+        .iframe {
+            border: 0;
+            /* width: 100px; */
+            width: 100% !important;
+        }
+
+        .col-7 {
+            display: flex;
+	        flex: 1 1 auto !important;
+	        width: auto !important;
+        }
+
     </style>
 </asp:Content>
 <asp:Content ID="Content2" ContentPlaceHolderID="ContentPlaceHolder2" runat="server">
@@ -203,7 +219,7 @@
                                 <div class="col-8">
                                     <telerik:RadTextBox ID="rtbVRCOfficial" runat="server" Width="90%" CssClass="mt-1 mb-1" OnTextChanged="rtChangeManager_Changed" AutoPostBack="true"></telerik:RadTextBox>
                                     <asp:Label runat="server" ID="iconVetRep" Text="<i class='fa fa-question-circle'></i>" />
-                                    <telerik:RadToolTip ManualClose="true" ID="rttVetRep" TargetControlID="iconVetRep" runat="server" Text="The JST Recipient will be notified when a potential student performs a search from the public <a href='https://veteransmapsearch.azurewebsites.net/default.aspx' target='_blank' style='text-decoration:underline;'>MAP Search Tool</a>. This user will require access to JST records within the Student Intake and should therefore be assigned the Ambassador or Initiator role. This person should work closely with the veteran population on your campus (i.e. Veterans Counselor or School Certifying Official)." Width="500px"></telerik:RadToolTip>
+                                    <telerik:RadToolTip ManualClose="true" ID="rttVetRep" TargetControlID="iconVetRep" runat="server" Text="The JST Recipient will be notified when a potential student performs a search from the public <a href='https://veteransmapsearch.azurewebsites.net/default.aspx' target='_blank' style='text-decoration:underline;'>MAP Search Tool</a>. This user will require access to JST records within the Student/CPL Intake and should therefore be assigned the Ambassador or Initiator role. This person should work closely with the veteran population on your campus (i.e. Veterans Counselor or School Certifying Official)." Width="500px"></telerik:RadToolTip>
                                 </div>
                             </div>
                             <div class="row">
@@ -468,11 +484,11 @@
                             </telerik:GridTemplateColumn>--%>
                             
 
-<telerik:GridTemplateColumn HeaderText="Sent" UniqueName="StatusIcon" AllowFiltering="False">
-    <ItemTemplate>
-        <asp:Image ID="imgStatus" runat="server" Width="20px" />
-    </ItemTemplate>
-</telerik:GridTemplateColumn>
+                            <telerik:GridTemplateColumn HeaderText="Sent" UniqueName="StatusIcon" AllowFiltering="False">
+                                <ItemTemplate>
+                                    <asp:Image ID="imgStatus" runat="server" Width="20px" />
+                                </ItemTemplate>
+                            </telerik:GridTemplateColumn>
 
 
                             <telerik:GridBoundColumn DataField="MessageID" HeaderText="Message ID" UniqueName="MessageID" Visible="false" />
@@ -1210,7 +1226,7 @@
             </telerik:RadWizardStep>
             <telerik:RadWizardStep Title="Metrics" ValidationGroup="Metrics" CausesValidation="false" CssClass="">
                 <iframe width="100%" height="800" id="PostHogDashboard" runat="server" frameborder="0" allowfullscreen src="https://us.posthog.com/embedded/Hbh8o6EH4gGIqI1Jcpgggtq1xHnJ5Q"></iframe>
-            </telerik:RadWizardStep>             
+            </telerik:RadWizardStep>            
             <telerik:RadWizardStep runat="server" StepType="Complete" CssClass="complete">
                 <%--              <p>MAP Cohort 2022 registration form completed.</p>
                 <telerik:RadButton ID="rbBack" runat="server" Text="Back" Width="120px" Primary="true" OnClick="rbBack_Click" AutoPostBack="true" CssClass="m-3"></telerik:RadButton>--%>

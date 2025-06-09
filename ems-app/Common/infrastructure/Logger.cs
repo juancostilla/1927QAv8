@@ -1,6 +1,5 @@
 ﻿using log4net;
 using System;
-using System.Diagnostics;
 using System.Runtime.CompilerServices;
 using System.Web;
 using Telerik.Web.UI;
@@ -10,23 +9,53 @@ namespace ems_app.Common.infrastructure
 {
     public static class Logger
     {
+        public enum ApplicationLogType
+        {
+            Error = 1,
+            Login = 2,
+            UploadedDocument = 3,
+            AccessToModule = 4,
+            EmailSent = 5,
+            UpdateOrDeleteStudent = 6,
+            UpdateUserPassword = 7,
+            ViewDetailsArticulation = 8,
+            PrintArticulation = 9,
+            DeleteArticulation = 10,
+            ApproveArticulation = 11,
+            DenyArticulation = 12,
+            UploadMultipleStudents = 13,
+            InsertManuallyStudent = 14
+        }
+
         private static readonly log4net.ILog _log = LogManager.GetLogger(System.Reflection.MethodBase.GetCurrentMethod().DeclaringType);
 
-        public static void LogException_Page(Exception exception, string process, string additionalInfo, HttpResponse response, int Type, int MenuID, int UserId, [CallerMemberName] string callerMethod = "")
+        public static void LogException_Page(Exception exception, string process, string additionalInfo, HttpResponse response, ApplicationLogType type, int menuID, int userId, [CallerMemberName] string callerMethod = "")
         {
             string userMessage = "An error has occurred when " + process + ".";
-            LogException(exception, userMessage, additionalInfo, Type, MenuID, UserId, process, callerMethod);
+            LogException(exception, userMessage, additionalInfo, type, menuID, userId, process, callerMethod);
             response.Redirect("~/modules/messages/Error.aspx?message=" + userMessage + "&support=" + additionalInfo);
         }
 
-        public static void LogException_Popup(Exception exception, string process, string additionalInfo, RadWindowManager radWindowManager, int Type, int MenuID, int UserId, [CallerMemberName] string callerMethod = "")
+        // deprecated - use overload with enum ApplicationLogType
+        public static void LogException_Page(Exception exception, string process, string additionalInfo, HttpResponse response, int type, int menuID, int userId, [CallerMemberName] string callerMethod = "")
+        {
+            LogException_Page(exception, process, additionalInfo, response, (ApplicationLogType)type, menuID, userId, callerMethod);
+        }
+
+        public static void LogException_Popup(Exception exception, string process, string additionalInfo, RadWindowManager radWindowManager, ApplicationLogType type, int menuID, int userId, [CallerMemberName] string callerMethod = "")
         {
             string userMessage = "An error has ocurred while working on " + process + ".";
-            LogException(exception, userMessage, additionalInfo, Type, MenuID, UserId, process, callerMethod);
+            LogException(exception, userMessage, additionalInfo, type, menuID, userId, process, callerMethod);
             ShowErrorMessagePopup(userMessage, additionalInfo, radWindowManager);
         }
 
-        public static void LogException(Exception exception, string userMessage, string additionalInfo, int Type, int MenuID, int UserId, string actionTaken = "",[CallerMemberName] string callerMethod = "")
+        // deprecated - use overload with enum ApplicationLogType
+        public static void LogException_Popup(Exception exception, string process, string additionalInfo, RadWindowManager radWindowManager, int type, int menuID, int userId, [CallerMemberName] string callerMethod = "")
+        {
+            LogException_Popup(exception, process, additionalInfo, radWindowManager, (ApplicationLogType)type, menuID, userId, callerMethod);
+        }
+
+        public static void LogException(Exception exception, string userMessage, string additionalInfo, ApplicationLogType type, int menuID, int userId, string actionTaken = "", [CallerMemberName] string callerMethod = "")
         {
             string userName = "";
             string userEmail = "";
@@ -37,9 +66,10 @@ namespace ems_app.Common.infrastructure
             additionalInfo = additionalInfo ?? "";
 
             UserData userData = HttpContext.Current.Session["TempUserData"] as UserData;
-            if(userData == null) { 
-                userData = Controllers.User.GetUserDataById(UserId);
-                isTestCollege = HttpContext.Current.Session["IsTestCollege"]==null?false:bool.Parse(HttpContext.Current.Session["IsTestCollege"].ToString());
+            if (userData == null)
+            {
+                userData = Controllers.User.GetUserDataById(userId);
+                isTestCollege = HttpContext.Current.Session["IsTestCollege"] == null ? false : bool.Parse(HttpContext.Current.Session["IsTestCollege"].ToString());
             }
             else
             {
@@ -51,13 +81,13 @@ namespace ems_app.Common.infrastructure
                 userName = userData.UserName;
                 userEmail = userData.Email;
             }
-         
+
             collegeID = Convert.ToInt32(HttpContext.Current.Session["CollegeID"]);
 
-            if (Type == 3)
+            if (type == ApplicationLogType.UploadedDocument)
             {
                 additionalInfo = additionalInfo.Trim() == "" ? "0" : additionalInfo.Trim();
-                isTestCollegeUpload = Int32.Parse(additionalInfo)==0?false:Controllers.College.GetIsTestCollegeByCollegeID(Int32.Parse(additionalInfo));
+                isTestCollegeUpload = Int32.Parse(additionalInfo) == 0 ? false : Controllers.College.GetIsTestCollegeByCollegeID(Int32.Parse(additionalInfo));
 
                 if (isTestCollegeUpload || isTestCollege)
                 {
@@ -71,21 +101,26 @@ namespace ems_app.Common.infrastructure
 
                 if (additionalInfo.Trim() != collegeID.ToString().Trim())
                 {
-                    Type = 1;
+                    type = ApplicationLogType.Error;
                 }
             }
-          
 
-            log4net.LogicalThreadContext.Properties["Type"] = Type;
-            log4net.LogicalThreadContext.Properties["MenuID"] = MenuID;
-            log4net.LogicalThreadContext.Properties["UserID"] = UserId;
+            log4net.LogicalThreadContext.Properties["Type"] = (int)type;
+            log4net.LogicalThreadContext.Properties["MenuID"] = menuID;
+            log4net.LogicalThreadContext.Properties["UserID"] = userId;
             log4net.LogicalThreadContext.Properties["UserName"] = userName;
             log4net.LogicalThreadContext.Properties["UserEmail"] = userEmail;
             log4net.LogicalThreadContext.Properties["CollegeID"] = collegeID;
-            log4net.LogicalThreadContext.Properties["ActionTaken"] = actionTaken is null?"": actionTaken;
+            log4net.LogicalThreadContext.Properties["ActionTaken"] = actionTaken is null ? "" : actionTaken;
             string callerUrl = HttpContext.Current.Request.Url.PathAndQuery;
-            string message = string.Format("Page: {0}; Method: {1}; User Message: {2}; Additional Info: {3}", callerUrl, callerMethod, userMessage, (Type == 3 ? "College loaded in MAP: " + collegeName : additionalInfo));
+            string message = string.Format("Page: {0}; Method: {1}; User Message: {2}; Additional Info: {3}", callerUrl, callerMethod, userMessage, (type == ApplicationLogType.UploadedDocument ? "College loaded in MAP: " + collegeName : additionalInfo));
             _log.Error(message, exception);
+        }
+
+        // deprecated - use overload with enum ApplicationLogType
+        public static void LogException(Exception exception, string userMessage, string additionalInfo, int type, int menuID, int userId, string actionTaken = "", [CallerMemberName] string callerMethod = "")
+        {
+            LogException(exception, userMessage, additionalInfo, (ApplicationLogType)type, menuID, userId, actionTaken, callerMethod);
         }
 
         public static void ShowErrorMessagePopup(string userMessage, string additionalInfo, RadWindowManager radWindowManager)
@@ -93,7 +128,6 @@ namespace ems_app.Common.infrastructure
             var url = String.Format("../popups/InternalErrorMessage.aspx?message={0}&support={1}", userMessage, additionalInfo);
             radWindowManager.Windows.Add(GlobalUtil.CreateRadWindow(url, true, true, false, 500, 500));
         }
-
 
         public static void LogExceptionManual(Exception exception, string message)
         {
@@ -109,11 +143,75 @@ namespace ems_app.Common.infrastructure
         {
             _log.Debug(messsage);
         }
+
         public static string GetStandardErrorMessageEnding()
         {
             var trackingId = Guid.NewGuid();
             var message = "Please contact MAP Customer Support for assistance and provide the following tracking ID: " + trackingId.ToString();
             return message;
+        }
+
+        public static void LogTrackingEvent(Exception exception, string userMessage, string additionalInfo, ApplicationLogType type, int menuID, int userId, string actionTaken = "", [CallerMemberName] string callerMethod = "")
+        {
+            string userName = "";
+            string userEmail = "";
+            bool isTestCollege = false;
+            bool isTestCollegeUpload = false;
+            int collegeID = 0;
+            string collegeName = "";
+            additionalInfo = additionalInfo ?? "";
+
+            UserData userData = HttpContext.Current.Session["TempUserData"] as UserData;
+            if (userData == null)
+            {
+                userData = Controllers.User.GetUserDataById(userId);
+                isTestCollege = HttpContext.Current.Session["IsTestCollege"] == null ? false : bool.Parse(HttpContext.Current.Session["IsTestCollege"].ToString());
+            }
+            else
+            {
+                isTestCollege = userData.IsTestCollege;
+            }
+
+            if (userData != null)
+            {
+                userName = userData.UserName;
+                userEmail = userData.Email;
+            }
+
+            collegeID = Convert.ToInt32(HttpContext.Current.Session["CollegeID"]);
+
+            if (type == ApplicationLogType.UploadedDocument)
+            {
+                additionalInfo = additionalInfo.Trim() == "" ? "0" : additionalInfo.Trim();
+                isTestCollegeUpload = Int32.Parse(additionalInfo) == 0 ? false : Controllers.College.GetIsTestCollegeByCollegeID(Int32.Parse(additionalInfo));
+
+                if (isTestCollegeUpload || isTestCollege)
+                {
+                    return;
+                }
+
+                if (HttpContext.Current.Session["College"] is null == false)
+                {
+                    collegeName = HttpContext.Current.Session["College"].ToString();
+                }
+
+                if (additionalInfo.Trim() != collegeID.ToString().Trim())
+                {
+                    type = ApplicationLogType.Error;
+                }
+            }
+
+
+            log4net.LogicalThreadContext.Properties["Type"] = (int)type;
+            log4net.LogicalThreadContext.Properties["MenuID"] = menuID;
+            log4net.LogicalThreadContext.Properties["UserID"] = userId;
+            log4net.LogicalThreadContext.Properties["UserName"] = userName;
+            log4net.LogicalThreadContext.Properties["UserEmail"] = userEmail;
+            log4net.LogicalThreadContext.Properties["CollegeID"] = collegeID;
+            log4net.LogicalThreadContext.Properties["ActionTaken"] = actionTaken;
+            string callerUrl = HttpContext.Current.Request.Url.PathAndQuery;
+            string message = string.Format("Page: {0}; Method: {1}; User Message: {2}; Additional Info: {3}", callerUrl, callerMethod, userMessage, (type == ApplicationLogType.UploadedDocument ? "College loaded in MAP: " + collegeName : additionalInfo));
+            _log.Info(message, exception);
         }
     }
 }

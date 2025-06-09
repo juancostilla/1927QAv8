@@ -1,15 +1,11 @@
-﻿using System;
-using System.Collections;
+﻿using SendGrid.Helpers.Mail;
+using System;
 using System.Collections.Generic;
 using System.Configuration;
 using System.Data;
 using System.Data.SqlClient;
-using System.Drawing;
 using System.IO;
 using System.Linq;
-using System.Net.Mail;
-using System.Web;
-using System.Web.UI;
 using System.Web.UI.HtmlControls;
 using System.Web.UI.WebControls;
 using Telerik.Web.UI;
@@ -33,11 +29,31 @@ namespace ems_app.modules.military
                 hfOccupational.Value = GetDataOccupational();
                 hfOccupationalElectives.Value = GetDataOccupationalElectives();
                 hfTotal.Value = total.ToString();
-                var url = $"'../reports/MilitaryCredits.aspx?VeteranID={hfVeteranID.Value}&CollegeID={hfCollege.Value}&CounselorEmail={GetMAPCohortInformation()}'";
-                btnPrintMilitaryCredits.OnClientClick = $"javascript:OpenPopupWindow({url},1000,600,false)";
+      
+                
 
                 GetStudentCredits();
                 GetStatusStudent();
+
+                string collegeType = null;
+
+                using (SqlConnection conn = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+                {
+                    string sql = "SELECT CreditCollegeType FROM LookupColleges WHERE CollegeID = @CollegeID";
+                    SqlCommand cmd = new SqlCommand(sql, conn);
+                    cmd.Parameters.AddWithValue("@CollegeID", Convert.ToInt32(hfCollege.Value));
+
+                    conn.Open();
+                    var result = cmd.ExecuteScalar();
+                    collegeType = result != null ? result.ToString() : null;
+                }
+
+                bool isNonCredit = collegeType != null && collegeType.Equals("Non-Credit", StringComparison.OrdinalIgnoreCase);
+
+                string reportName = isNonCredit ? "NonCreditCPL" : "MilitaryCredits";
+
+                var url = $"'../reports/{reportName}.aspx?VeteranID={hfVeteranID.Value}&CollegeID={hfCollege.Value}&CounselorEmail={GetMAPCohortInformation()}'";
+                btnPrintMilitaryCredits.OnClientClick = $"javascript:OpenPopupWindow({url},1000,600,false)";
             }
         }
         private void RemoveCssClass(HtmlGenericControl control, string classToRemove)
@@ -321,11 +337,30 @@ namespace ems_app.modules.military
                 }
             }
 
+            //  Determine if college is Non-Credit
+            string creditCollegeType = "";
+            using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+            {
+                connection.Open();
+                using (var cmd = new SqlCommand("SELECT CreditCollegeType FROM LookupColleges WHERE CollegeID = @CollegeID", connection))
+                {
+                    cmd.Parameters.AddWithValue("@CollegeID", hfCollege.Value);
+                    var typeResult = cmd.ExecuteScalar();
+                    creditCollegeType = typeResult != null ? typeResult.ToString() : "";
+                }
+            }
+
+            // 📄 Choose report file path
+            string reportPath = creditCollegeType != null && creditCollegeType.Equals("Non-Credit", StringComparison.OrdinalIgnoreCase)
+                ? "reports\\NonCreditCPL.trdp"
+                : "reports\\MilitaryCredits.trdp";
+
             var reportProcessor = new Telerik.Reporting.Processing.ReportProcessor();
             var deviceInfo = new System.Collections.Hashtable();
-            var reportSource = new Telerik.Reporting.UriReportSource();
-
-            reportSource.Uri = "reports\\MilitaryCredits.trdp";
+            var reportSource = new Telerik.Reporting.UriReportSource
+            {
+                Uri = reportPath
+            };
             reportSource.Parameters.Add("CollegeID", hfCollege.Value);
             reportSource.Parameters.Add("VeteranID", hfVeteranID.Value);
             reportSource.Parameters.Add("CounselorEmail", GetMAPCohortInformation());
@@ -334,7 +369,14 @@ namespace ems_app.modules.military
 
             if (!result.HasErrors)
             {
-                Attachment att = new Attachment(new MemoryStream(result.DocumentBytes), "MilitaryCredits.pdf");
+                var att = new Attachment
+                {
+                    Content = Convert.ToBase64String(result.DocumentBytes),
+                    Filename = "MilitaryCredits.pdf",
+                    Type = "application/pdf",
+                    Disposition = "attachment"
+                };
+
                 if (GlobalUtil.SendEmail("Notification from MAP CPL Search", "<p>Attached is your Credit for Prior Learning Plan</p>", "mapadmin@mappingarticulatedpathways.org", txtSendEmail.Text, "", true, att))
                 {
                     rnMessages.Text = "Email sent successfully";

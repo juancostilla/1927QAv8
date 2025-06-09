@@ -46,6 +46,7 @@ namespace ems_app.Controllers
             public TwoFactorAuthentication.TwoFactorAuthenticationMethod? TwoFactorAuthenticationMethodID { get; set; }
             public bool IsTestCollege { get; set; }
             public bool SystemMaintenanceAccess { get; set; }
+            public bool AcceptedTOS { get; set; }
         }
         public static int CheckPassword(string user_name, string pwd)
         {
@@ -210,7 +211,8 @@ namespace ems_app.Controllers
                 TwoFactorRememberThisDevice = GetSafeValue<bool>(reader, "TwoFactorRememberThisDevice"),
                 TwoFactorAuthenticationMethodID = (TwoFactorAuthentication.TwoFactorAuthenticationMethod?)GetSafeValue<int>(reader, "TwoFactorAuthenticationMethodID"),
                 IsTestCollege = GetSafeValue<bool>(reader, "isTestCollege"),
-                SystemMaintenanceAccess = GetSafeValue<bool>(reader, "SystemMaintenanceAccess")
+                SystemMaintenanceAccess = GetSafeValue<bool>(reader, "SystemMaintenanceAccess"),
+                AcceptedTOS = GetSafeValue<bool>(reader, "AcceptedTOS")
             };
         }
 
