@@ -100,6 +100,8 @@ namespace ems_app.modules.military
                     var excludedColumns = new string[] { "EligibleCredits", "CreditsInReview", "AppliedCredits", "TranscribedCredits" };
                     ViewState["FilterAndSortBuilder"] = new RadGridFilterAndSortSqlBuilder(excludedColumns);
 
+                    ScriptManager.RegisterStartupScript(Page, typeof(Page), "cleanAlabel333", "cleanAlabel();", true);
+
                     Logger.LogException(null,
                              "Access detected",
                              "",

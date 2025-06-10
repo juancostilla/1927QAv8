@@ -13,6 +13,7 @@ using System.IO;
 using System.Collections;
 using System.Diagnostics;
 using ems_app.Common.infrastructure;
+using System.Threading;
 
 namespace ems_app.modules.popups
 {
@@ -403,6 +404,10 @@ namespace ems_app.modules.popups
                     //{
                     //    Submit(1);
                     //}
+            }
+            catch (ThreadAbortException)
+            {
+                // ignore this exception which is thrown by the Response.Redirect method
             }
             catch (Exception ex)
             {
