@@ -36,6 +36,7 @@ namespace ems_app.modules.popups
                 {
                     var veteranID = DecryptVetID_SI(Request["VeteranID"]);
                     hfVeteranID.Value = veteranID;
+                    Session["VeteranID"] = veteranID;
                 }
             }
             catch (Exception ex)
@@ -53,10 +54,6 @@ namespace ems_app.modules.popups
                 new DataColumn("PotentialDuplicate", typeof(string)),
                 new DataColumn("SelectedStudent", typeof(string))
             });
-
-            // 1. Get list of all potential duplicates (sql)
-            // 2. Get HTML data for selected Students and all potential Duplicates (iterate through all potential duplicates)
-            // 3. Add VeteranID of potential duplicate, HTML data for Potential Duplicate, and HTML data for Selected student to dt (if first row) to dt
 
             List<int> duplicateIDs = GetPotentialDuplicateIDs();
 
@@ -376,8 +373,8 @@ namespace ems_app.modules.popups
                     html.Append($"<div class=\"document-title\">{label}:</div>");
                     foreach (DataRow row in dt.Rows)
                     {
-                        html.Append($"<div class=\"document-item\">Type: {row["documenttypeDescription"]}</div>");
-                        html.Append($"<div class=\"document-item\">Name: {row["Filename"]}</div>");
+                        html.Append($"<div class=\"document-item\"><strong>Type:</strong> {row["documenttypeDescription"]}</div>");
+                        html.Append($"<div class=\"document-item\"><strong>Name:</strong> {row["Filename"]}</div>");
                     }
                     html.Append($"</div>");
                     break;
@@ -452,6 +449,11 @@ namespace ems_app.modules.popups
                     break;
                 case "rbtnCombine":
                     // Show new screen for combining students - most likely will just update old student
+                    Session["PotentialDuplicateID"] = selectedItem["veteranID"].Text;
+                    rwDuplicateStudentPresubmission.NavigateUrl = $"~/modules/popups/DuplicateStudentsPresubmission.aspx";
+
+                    var script = @"function f(){$find('" + rwDuplicateStudentPresubmission.ClientID + @"').show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
+                    ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
                     break;
                 case "rbtnDeletePotentialDuplicate":
                     DeleteSelectedStudent(System.Convert.ToInt32(selectedItem["veteranID"].Text));
@@ -467,7 +469,7 @@ namespace ems_app.modules.popups
                 case "rbtnDeleteSelectedStudent":
                     // Remove current student and close page
                     DeleteSelectedStudent(System.Convert.ToInt32(hfVeteranID.Value));
-                    ScriptManager.RegisterStartupScript(this, GetType(), "close", "CloseModalWithRefresh();", true);
+                    ScriptManager.RegisterStartupScript(this, GetType(), "close", "CloseParentWindow();", true);
                     break;
                 default:
                     break;
@@ -539,6 +541,30 @@ namespace ems_app.modules.popups
                     SqlDataReader reader = command.ExecuteReader();
                     reader.Read();
                     cipherVetID = (string)reader["Decrypted"];
+                }
+                finally
+                {
+                    connection.Close();
+                }
+            }
+            return cipherVetID;
+        }
+
+        private static string EncryptVetID_SI(string veteranID)
+        {
+            string cipherVetID = "";
+            using (SqlConnection connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+            {
+                SqlCommand cmd = connection.CreateCommand();
+                connection.Open();
+                try
+                {
+                    SqlCommand command = new SqlCommand("Encrypt_VeteranID_Student_Intake", connection);
+                    command.CommandType = CommandType.StoredProcedure;
+                    command.Parameters.AddWithValue("inputText", veteranID);
+                    SqlDataReader reader = command.ExecuteReader();
+                    reader.Read();
+                    cipherVetID = (string)reader["Encrypted"];
                 }
                 finally
                 {

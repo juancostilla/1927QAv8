@@ -101,6 +101,8 @@
             </div>
         </telerik:RadAjaxPanel>
         <telerik:RadAjaxLoadingPanel ID="RadAjaxLoadingPanel1" runat="server"></telerik:RadAjaxLoadingPanel>
+
+        <telerik:RadWindow ID="rwDuplicateStudentPresubmission" runat="server" Title="Conflicts Found" Width="800px" Behaviors="Move, Resize" Height="650px" Modal="true" VisibleStatusbar="false" CenterIfModal="true" KeepInScreenBounds="true" VisibleOnPageLoad="False" NavigateUrl="~/modules/popups/DuplicateStudentsPresubmission.aspx"/>
     </form>
     
     <script type="text/javascript">
