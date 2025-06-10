@@ -56,16 +56,22 @@ namespace ems_app.modules.military
 
                     var grid = rgApprovedCredits.MasterTableView;
 
-                    grid.GetColumn("VersionNumber").Visible = !isNonCredit;
-                    grid.GetColumn("Level").Visible = !isNonCredit;
+                    litHeader.Text = isNonCredit
+                       ? "<h2 class='section-header p-2 text-center'>Potential Credits at Credit-Bearing Colleges</h2>"
+                       : "<h2 class='section-header p-2 text-center'>Credit Recommendations Not Applied</h2>";
 
-                    grid.GetColumn("HighestPotentialCredits").Visible = isNonCredit;
+                    // Show columns for Non-Credit Colleges
                     grid.GetColumn("PotentialColleges").Visible = isNonCredit;
+                    grid.GetColumn("PotentialCredits").Visible = isNonCredit;
+                    grid.GetColumn("Course").Visible = isNonCredit;
                     grid.GetColumn("Source").Visible = isNonCredit;
 
+                    // Hide Columns for Non-Credit Colleges
                     pnlAppliedMapCredits.Visible = !isNonCredit;
                     pnlTranscriptionNote.Visible = !isNonCredit;
                     pnlAppliedCreditsLabel.Visible = !isNonCredit;
+                    grid.GetColumn("Level").Visible = !isNonCredit;
+                    grid.GetColumn("VersionNumber").Visible = !isNonCredit;
 
 
 
