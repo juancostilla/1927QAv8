@@ -436,7 +436,7 @@
                                                         </telerik:GridBoundColumn>
                                                         <%--<telerik:GridBoundColumn DataField="Notes" HeaderText="Notes" UniqueName="Notes" EmptyDataText="Enter any detail that might be used for this credit recommendation">
                                                             </telerik:GridBoundColumn>--%>
-                                                        <telerik:GridHTMLEditorColumn UniqueName="Notes" DataField="Notes" HeaderText="Required Evidence and Notes">
+                                                        <telerik:GridHTMLEditorColumn UniqueName="Notes" DataField="Notes" HeaderText="Skills, Competencies, and Notes">
                                                         </telerik:GridHTMLEditorColumn>
                                                         <telerik:GridButtonColumn ButtonType="FontIconButton" CommandName="Delete" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" ConfirmDialogType="RadWindow" ConfirmText="Delete this credit recommendation ?" ConfirmTitle="Delete" HeaderStyle-Width="50px" HeaderText="Delete" Text="Delete" UniqueName="DeleteColumn">
                                                             <HeaderStyle Width="50px" />
@@ -789,11 +789,11 @@
                     </telerik:RadPanelBar>
                     <telerik:RadPanelBar RenderMode="Lightweight" runat="server" ID="rpbEvidenceCompetency" Width="100%" CssClass="mb-2">
                         <Items>
-                            <telerik:RadPanelItem Text="Evidence of Competency" Expanded="false" EnableTheming="false" ToolTip="" CssClass="bg-light">
+                            <telerik:RadPanelItem Text="Required Evidence" Expanded="false" EnableTheming="false" ToolTip="" CssClass="bg-light">
                                 <HeaderTemplate>
                                     <div class="d-flex justify-content-between align-items-center">
                                         <div class="col-3" style="font-weight: bold;">
-                                            Evidence of Competency
+                                            Required Evidence
                                         </div>
                                         <div class="col-8 d-flex justify-content-end fs-6 gap-3">
                                         </div>
@@ -838,7 +838,7 @@
                                             <ClientEvents OnRowClick="OnRowClickEvidence" />
                                         </ClientSettings>
 
-                                        <MasterTableView DataSourceID="sqlCPLEvidenceCompetency" DataKeyNames="ExhibitEvidenceID" CommandItemDisplay="Top" PageSize="12" AllowMultiColumnSorting="true" EnableHeaderContextMenu="true" CommandItemSettings-SaveChangesText="Save" EditFormSettings-EditColumn-EditText="Save" EditFormSettings-PopUpSettings-Modal="true" CommandItemSettings-AddNewRecordText="Add Evidence of Competency" AllowAutomaticInserts="true" AllowAutomaticDeletes="true" EditFormSettings-FormCaptionStyle-Width="300px">
+                                        <MasterTableView DataSourceID="sqlCPLEvidenceCompetency" DataKeyNames="ExhibitEvidenceID" CommandItemDisplay="Top" PageSize="12" AllowMultiColumnSorting="true" EnableHeaderContextMenu="true" CommandItemSettings-SaveChangesText="Save" EditFormSettings-EditColumn-EditText="Save" EditFormSettings-PopUpSettings-Modal="true" CommandItemSettings-AddNewRecordText="Add Required Evidence" AllowAutomaticInserts="true" AllowAutomaticDeletes="true" EditFormSettings-FormCaptionStyle-Width="300px">
                                             <CommandItemSettings ShowExportToExcelButton="false" ShowAddNewRecordButton="true" ShowRefreshButton="false" />
                                             <NoRecordsTemplate>
                                                 <p>No records to display</p>
@@ -847,7 +847,7 @@
                                             <Columns>
                                                 <telerik:GridBoundColumn DataField="ExhibitEvidenceID" UniqueName="ExhibitEvidenceID" Display="false" ReadOnly="true">
                                                 </telerik:GridBoundColumn>
-                                                <telerik:GridDropDownColumn DataField="EvidenceTypeID" FilterControlAltText="Filter EvidenceTypeID column" HeaderText="Evidence of Competency" SortExpression="EvidenceTypeID" UniqueName="EvidenceTypeID" DataSourceID="sqlEvidence" ListTextField="Description" ListValueField="EvidenceTypeID" HeaderStyle-Width="450px" AllowFiltering="false" EnableHeaderContextMenu="false" EnableEmptyListItem="true">
+                                                <telerik:GridDropDownColumn DataField="EvidenceTypeID" FilterControlAltText="Filter EvidenceTypeID column" HeaderText="Required Evidence Type" SortExpression="EvidenceTypeID" UniqueName="EvidenceTypeID" DataSourceID="sqlEvidence" ListTextField="Description" ListValueField="EvidenceTypeID" HeaderStyle-Width="450px" AllowFiltering="false" EnableHeaderContextMenu="false" EnableEmptyListItem="true">
                                                     <ColumnValidationSettings EnableRequiredFieldValidation="true">
                                                         <RequiredFieldValidator ForeColor="Red" Text="*required" Display="Dynamic" />
                                                     </ColumnValidationSettings>
