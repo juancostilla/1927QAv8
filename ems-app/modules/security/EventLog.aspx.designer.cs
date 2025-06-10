@@ -187,7 +187,6 @@ namespace ems_app.modules.security
 
         /// <summary>
         /// rcbColleges control.
-        /// Control rcbColleges.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
@@ -383,6 +382,24 @@ namespace ems_app.modules.security
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
         protected global::System.Web.UI.WebControls.Repeater rptEmailsSentByUsers;
+
+        /// <summary>
+        /// rpvTab4 control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::Telerik.Web.UI.RadPageView rpvTab4;
+
+        /// <summary>
+        /// PostHogDashboard control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.HtmlControls.HtmlIframe PostHogDashboard;
 
         /// <summary>
         /// RadAjaxLoadingPanel1 control.
