@@ -1325,24 +1325,20 @@
                             </telerik:RadDropDownList>
                         </ItemTemplate>
                     </telerik:GridTemplateColumn>
-                    <telerik:GridTemplateColumn DataField="CollegeCount" UniqueName="CollegeCount" HeaderText="Articulating Colleges" HeaderStyle-Width="140px" HeaderStyle-Font-Bold="true" ItemStyle-HorizontalAlign="Center" HeaderStyle-HorizontalAlign="Center">
-                        <ItemTemplate>
-                            <telerik:RadLabel ID="lblCollegeCount" runat="server"
-                                              Text='<%# Eval("CollegeCount", "{0:N0}") %>' />
-        
-                            <telerik:RadToolTip ID="rtCollegeTooltip" runat="server"
-                                                RenderMode="Lightweight"
-                                                TargetControlID="lblCollegeCount"
-                                                RelativeTo="Element"
-                                                Position="MiddleRight"
-                                                RenderInPageRoot="true"
-                                                ShowEvent="OnMouseOver"
-                                                HideEvent="LeaveTargetAndToolTip"
-                                                AutoCloseDelay="0"
-                                                Html="true"
-                                                Text='<%# "Implemented by " + Eval("PotentialColleges") %>' />
-                        </ItemTemplate>
-                    </telerik:GridTemplateColumn>
+                    <telerik:GridTemplateColumn DataField="CollegeCount" UniqueName="CollegeCount" HeaderText="ARTICULATING COLLEGES" 
+                            HeaderStyle-Width="140px" HeaderStyle-Font-Bold="true" ItemStyle-HorizontalAlign="Center" HeaderStyle-HorizontalAlign="Center">
+                            <ItemTemplate>
+                                <telerik:RadLabel ID="rlCollegeCount" runat="server" 
+                                    Text='<%# Eval("CollegeCount", "{0:N0}") %>' />
+
+                                <telerik:RadToolTip RenderMode="Lightweight" ID="rttCollegeTooltip" runat="server" 
+                                    TargetControlID="rlCollegeCount" RelativeTo="Element" Position="MiddleRight" 
+                                    RenderInPageRoot="true" ShowEvent="OnMouseOver" HideEvent="LeaveTargetAndToolTip" AutoCloseDelay="0" Html="true" 
+                                    Text='<%# DataBinder.Eval(Container, "DataItem.PotentialColleges") %>'>
+                                </telerik:RadToolTip>
+                            </ItemTemplate>
+                        </telerik:GridTemplateColumn>
+
                     <telerik:GridBoundColumn DataField="HighestPotentialCredits" HeaderText="HIGHEST POTENTIAL CREDITS" UniqueName="HighestPotentialCredits" DataFormatString="{0:N2}" AllowFiltering="False" HeaderStyle-Width="140px" HeaderStyle-Font-Bold="true" FilterControlWidth="40px" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" HeaderTooltip="Highest Potential Credits"/>
                     <telerik:GridBoundColumn UniqueName="CourseType" DataField="CourseType" SortExpression="CourseType" HeaderText="TYPE" AllowFiltering="False" HeaderStyle-Font-Bold="true" HeaderStyle-Width="120px" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains" FilterControlWidth="150px" DefaultInsertValue="">
                     </telerik:GridBoundColumn>
@@ -1360,7 +1356,9 @@
                     </telerik:GridTemplateColumn>
                     <telerik:GridBoundColumn UniqueName="Course" DataField="Course" SortExpression="Course" HeaderText="COLLEGE COURSE" AllowFiltering="False" HeaderStyle-Font-Bold="true" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains" FilterControlWidth="150px" HeaderStyle-Width="200px" >
                     </telerik:GridBoundColumn>
-                    <telerik:GridBoundColumn SortExpression="AceExhibit" HeaderText="AceExhibit" DataField="AceExhibit"  UniqueName="AceExhibit" AllowFiltering="False" HeaderStyle-Width="200px" HeaderStyle-Font-Bold="true" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains" FilterControlWidth="150px" DefaultInsertValue="" ReadOnly="true" Display="false">
+                    <telerik:GridBoundColumn SortExpression="ExhibitTitle" HeaderText="EXHIBIT TITLE" DataField="ExhibitTitle"  UniqueName="ExhibitTitle" AllowFiltering="False" HeaderStyle-Width="200px" HeaderStyle-Font-Bold="true" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains" FilterControlWidth="150px" DefaultInsertValue="" ReadOnly="true">
+                    </telerik:GridBoundColumn>
+                    <telerik:GridBoundColumn SortExpression="ExhibitTitle" HeaderText="AceExhibit" DataField="AceExhibit"  UniqueName="AceExhibit" AllowFiltering="False" HeaderStyle-Width="200px" HeaderStyle-Font-Bold="true" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains" FilterControlWidth="150px" DefaultInsertValue="" ReadOnly="true" Display="false">
                     </telerik:GridBoundColumn>
                     <telerik:GridTemplateColumn UniqueName="ExhibitLink" SortExpression="AceExhibit" HeaderText="EXHIBIT" AllowFiltering="False" HeaderStyle-Font-Bold="true" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains" FilterControlWidth="150px" HeaderStyle-Width="150px">
                         <ItemTemplate>
@@ -1571,6 +1569,65 @@
             </telerik:RadEditor>
         </div>
     </div>
+    <script>
+        //CPLPROCESS CODE===============================================================
+        function cleanAlabel() {
+            
+            document.addEventListener("DOMContentLoaded", function () {
+                console.log("Executing cleanAlabel for wave");
+                const elementsWithTabindex = document.querySelectorAll('[tabindex="0"], [tabindex="-1"], [tabindex="1"]');
+                const elements = Array.from(elementsWithTabindex);
+                const links = document.querySelectorAll('a');
+                const tdElements = document.querySelectorAll("td");
+                const labels = document.querySelectorAll('.k-switch-label-on');
+
+                elements.forEach((el, index) => {
+                    el.removeAttribute('tabindex');
+                });
+
+                links.forEach((link, index) => {
+                    const icon = link.querySelector('i');
+                    const textVisible = link.textContent.trim();
+
+                    if (icon && textVisible === "") {
+                        const span = document.createElement('span');
+                        span.textContent = ` .`;
+                        span.style.color = 'blue';
+                        icon.after(span);
+                    } else if (!icon && textVisible === "") {
+                        const span = document.createElement('span');
+                        span.textContent = `.`;
+                        span.style.color = 'blue';
+                        span.style.fontSize = '12px';
+                        span.style.backgroundColor = '#FFFFFF';
+                        link.appendChild(span);
+                    }
+                });
+
+                tdElements.forEach(td => {
+                    const text = td.textContent.toUpperCase();
+                    if (
+                        text.includes("POTENTIAL CREDITS") ||
+                        text.includes("CREDITS IN REVIEW") ||
+                        text.includes("APPLIED CREDITS") ||
+                        text.includes("TRANSCRIBED CREDITS")
+                    ) {
+                        td.style.color = "#000000";
+                        td.style.backgroundColor = "#FFFFFF";
+                        td.style.fontWeight = "bold";
+                    }
+                });
+
+                labels.forEach(label => {
+                    label.style.color = '#000000';
+                    label.style.backgroundColor = '#FFFFFF';
+                    label.style.opacity = '1';
+                    label.style.fontSize = '14px';
+                });
+
+            });
+        }
+    </script>
 </asp:Content>
 <asp:Content ID="Content4" ContentPlaceHolderID="cphScripts" runat="server">
     <style type="text/css">
@@ -2144,61 +2201,6 @@
         window.addEventListener("resize", centerRadWindow);
         window.addEventListener("scroll", centerRadWindow);
 
-        //CPLPROCESS CODE===============================================================
-     function cleanAlabel() {
-            document.addEventListener("DOMContentLoaded", function () {
-                const elementsWithTabindex = document.querySelectorAll('[tabindex="0"], [tabindex="-1"], [tabindex="1"]');
-                const elements = Array.from(elementsWithTabindex);
-                const links = document.querySelectorAll('a');
-                const tdElements = document.querySelectorAll("td");
-                const labels = document.querySelectorAll('.k-switch-label-on');
-
-                elements.forEach((el, index) => {
-                    el.removeAttribute('tabindex');
-                });
-
-                links.forEach((link, index) => {
-                    const icon = link.querySelector('i');
-                    const textVisible = link.textContent.trim();
-
-                    if (icon && textVisible === "") {
-                        const span = document.createElement('span');
-                        span.textContent = ` .`;
-                        span.style.color = 'blue';
-                        icon.after(span);
-                    } else if (!icon && textVisible === "") {
-                        const span = document.createElement('span');
-                        span.textContent = `.`;
-                        span.style.color = 'blue';
-                        span.style.fontSize = '12px';
-                        span.style.backgroundColor = '#FFFFFF';
-                        link.appendChild(span);
-                    }
-                });
-
-                tdElements.forEach(td => {
-                    const text = td.textContent.toUpperCase();
-                    if (
-                        text.includes("POTENTIAL CREDITS") ||
-                        text.includes("CREDITS IN REVIEW") ||
-                        text.includes("APPLIED CREDITS") ||
-                        text.includes("TRANSCRIBED CREDITS")
-                    ) {
-                        td.style.color = "#000000";
-                        td.style.backgroundColor = "#FFFFFF";
-                        td.style.fontWeight = "bold";
-                    }
-                });
-
-                labels.forEach(label => {
-                    label.style.color = '#000000';
-                    label.style.backgroundColor = '#FFFFFF';
-                    label.style.opacity = '1';
-                    label.style.fontSize = '14px';
-                });
-
-            });
-        }
     </script>
 
     <script type="text/javascript">

@@ -304,7 +304,7 @@
             <br />
             <br />
             <br />
-            <h2 class="section-header p-2 text-center">Credit Recommendations Not Applied</h2>
+            <asp:Literal ID="litHeader" runat="server" />
             <asp:Panel ID="pnlTranscriptionNote" runat="server">
                 <p>
                     Note: The credits below are currently not approved for transcription. If you believe that any of these CPL credits need to be applied, please contact the CPL Counselor at your institution:
@@ -334,13 +334,15 @@
                             <p>No records to display</p>
                         </NoRecordsTemplate>
                         <Columns>
-                            <telerik:GridBoundColumn SortExpression="PotentialColleges" HeaderStyle-Width="280px" HeaderText="Articulating Colleges" DataField="PotentialColleges" UniqueName="PotentialColleges" HeaderStyle-Font-Bold="true" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center">
+                            <telerik:GridBoundColumn SortExpression="PotentialColleges" HeaderStyle-Width="180px" HeaderText="College" DataField="PotentialColleges" UniqueName="PotentialColleges" HeaderStyle-Font-Bold="true" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center">
                             </telerik:GridBoundColumn>
-                            <telerik:GridBoundColumn SortExpression="HighestPotentialCredits" HeaderText="Highest Potential Credits" DataField="HighestPotentialCredits" HeaderStyle-Width="120px" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" UniqueName="HighestPotentialCredits" HeaderStyle-Font-Bold="true">
+                            <telerik:GridBoundColumn SortExpression="Course_Name" HeaderStyle-Width="220px" HeaderText="Course Name" DataField="Course_Name" UniqueName="Course" HeaderStyle-Font-Bold="true" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center">
+                            </telerik:GridBoundColumn>
+                            <telerik:GridBoundColumn SortExpression="PotentialCredits" HeaderText="Credits" DataField="PotentialCredits" HeaderStyle-Width="120px" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" UniqueName="PotentialCredits" HeaderStyle-Font-Bold="true">
                             </telerik:GridBoundColumn>
                             <telerik:GridBoundColumn SortExpression="Criteria" HeaderText="Credit Recommendations" DataField="Criteria" UniqueName="Criteria" AllowFiltering="False" HeaderStyle-Font-Bold="true" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains" FilterControlWidth="150px">
                             </telerik:GridBoundColumn>
-                            <telerik:GridBoundColumn DataField="AceID" UniqueName="AceID" HeaderStyle-Width="150px" HeaderText="Exhibit ID" HeaderStyle-Font-Bold="true">
+                            <telerik:GridBoundColumn DataField="AceID" UniqueName="AceID" HeaderStyle-Width="180px" HeaderText="Exhibit" HeaderStyle-Font-Bold="true">
                             </telerik:GridBoundColumn>
                             <telerik:GridNumericColumn SortExpression="Units" HeaderText="Units" DataField="Units" UniqueName="Units" AllowFiltering="False" HeaderStyle-Width="80px" HeaderStyle-Font-Bold="true" FilterControlWidth="40px" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" DecimalDigits="1" DataType="System.Double" DataFormatString="{0:### ##0.0}" EmptyDataText="" ReadOnly="true" Display="false">
                             </telerik:GridNumericColumn>
