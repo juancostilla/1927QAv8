@@ -76,6 +76,7 @@
                         <telerik:RadTab Text="Error Tracking" Value="Tab1" PageViewID="rpvTab1"></telerik:RadTab>
                         <telerik:RadTab Text="metric Tracking" Value="Tab2" PageViewID="rpvTab2"></telerik:RadTab>
                         <telerik:RadTab Text="Map Reports" Value="Tab3" PageViewID="rpvTab3"></telerik:RadTab>
+                        <telerik:RadTab Text="College Landing Page Analytics" Value="Tab4" PageViewID="rpvTab4"></telerik:RadTab>
                     </Tabs>
                 </telerik:RadTabStrip>
                 <telerik:RadMultiPage ID="RadMultiPage2" runat="server" CssClass="RadMultiPage" SelectedIndex="0">
@@ -473,6 +474,9 @@
 
                         </div>
 
+                    </telerik:RadPageView>
+                    <telerik:RadPageView ID="rpvTab4" runat="server" Height="800px">
+                        <iframe width="100%" height="800" id="PostHogDashboard" runat="server" frameborder="0" allowfullscreen src="https://us.posthog.com/embedded/Hbh8o6EH4gGIqI1Jcpgggtq1xHnJ5Q"></iframe>
                     </telerik:RadPageView>
                 </telerik:RadMultiPage>
 
