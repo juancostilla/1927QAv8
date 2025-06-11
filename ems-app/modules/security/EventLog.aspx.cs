@@ -181,6 +181,8 @@ namespace ems_app.modules.security
 
         private void ConfigureAmbassadorView()
         {
+            if (HttpContext.Current.Session["SuperUser"].ToString() == "True") return;
+
             // Check if the user is an Ambassador and not a SuperUser
             if (HttpContext.Current.Session["SuperUser"].ToString() == "False" && Session["RoleName"].ToString().Equals("Ambassador"))
             {
@@ -204,6 +206,10 @@ namespace ems_app.modules.security
                 {
                     LoadTab3Data();
                 }
+            }
+            else
+            {
+                Response.Redirect("~/modules/dashboard/Default.aspx");
             }
         }
 
