@@ -1604,11 +1604,8 @@
         </div>
     </div>
     <script>
-        //CPLPROCESS CODE===============================================================
         function cleanAlabel() {
-            
             document.addEventListener("DOMContentLoaded", function () {
-                console.log("Executing cleanAlabel for wave");
                 const elementsWithTabindex = document.querySelectorAll('[tabindex="0"], [tabindex="-1"], [tabindex="1"]');
                 const elements = Array.from(elementsWithTabindex);
                 const links = document.querySelectorAll('a');
@@ -1618,6 +1615,9 @@
                 elements.forEach((el, index) => {
                     el.removeAttribute('tabindex');
                 });
+
+                console.log("cleaaALabel");
+
 
                 links.forEach((link, index) => {
                     const icon = link.querySelector('i');
@@ -2107,7 +2107,7 @@
 
         window.addEventListener("resize", centerRadWindow);
         window.addEventListener("scroll", centerRadWindow);
-
+        //CPLPROCESS CODE===============================================================
     </script>
 
     <script type="text/javascript">

@@ -53,11 +53,12 @@
         <telerik:RadScriptManager ID="RadScriptManager1" runat="server"></telerik:RadScriptManager>
         <telerik:RadAjaxLoadingPanel ID="RadAjaxLoadingPanel1" runat="server"></telerik:RadAjaxLoadingPanel>
         <telerik:RadAjaxPanel ID="RadAjaxPanel1" runat="server" Width="100%" LoadingPanelID="RadAjaxLoadingPanel1" CssClass="fitContent">
-          <telerik:RadWindowManager ID="RadWindowManager1" runat="server" EnableViewState="false" Modal="false" Left="500px" Top="50px"> </telerik:RadWindowManager>
+        <telerik:RadWindowManager ID="RadWindowManager1" runat="server" EnableViewState="false" Modal="false" Left="500px" Top="50px"> </telerik:RadWindowManager>
+        <telerik:RadWindowManager ID="RadWindowManager11" runat="server" EnableViewState="false"></telerik:RadWindowManager>
             <div class="d-flex flex-column">
                 <div class="logo d-flex justify-content-center">
                     <a href="https://map.rccd.edu/">
-                       <img src="../../Common/images/MAP-Logo-White-Transparent.png" title="MAP articulates college courses with ACE military credit recommendations and allows colleges to reach out to regional veterans, offering up to one year of credit in programs leading to high wage jobs and transfer." width="250" style="padding-top: 80px;" />
+                       <img src="../../Common/images/MAP-Logo-White-Transparent.png" title="MAP articulates college courses with ACE military credit recommendations and allows colleges to reach out to regional veterans, offering up to one year of credit in programs leading to high wage jobs and transfer." alt="MAP articulates college courses with ACE military credit recommendations" width="250" style="padding-top: 80px;" />
                     </a>
                 </div>
                 <div class="map">
@@ -67,9 +68,6 @@
 
                 </div>
                 <div class="login_wrapper text-center">
-                    <h3 class="d-flex justify-content-start mt-3">
-                        <!--<asp:Label ID="lblAppName" runat="server" Text=""></asp:Label>-->
-                    </h3>
                     <!--<div class="separator"></div>-->
                     <br />
                     <telerik:RadNotification RenderMode="Lightweight" ID="rnSystemNotification" ClientIDMode="Static" runat="server" Text="System Maintenance is scheduled for Sunday January 7, 2024 04:00PM PST" Position="Center" AutoCloseDelay="0" Width="450" Height="220" Title="System Maintenance Notice" EnableRoundedCorners="true" Visible="false">
@@ -111,15 +109,15 @@
                             <asp:Login ID="Login1" runat="server" OnAuthenticate="Login1_Authenticate" TitleText="" DisplayRememberMe="false" LoginButtonType="Button" UserNameLabelText="User : " LoginButtonStyle-Width="100%" FailureTextStyle-CssClass="alert alert-warning" Width="250px" LabelStyle-Width="70px">
                                 <LayoutTemplate>
                                     <div>
-                                        <h3 class=" d-flex justify-content-start">Login</h3>
+                                        <h1 class=" d-flex justify-content-start" style="color: #FFFFFF; background-color: #31597D; font-size: 14px;">Login</h1>
                                         <br />
                                         <div class="mb-3">
-                                            <label for="UserName" class="form-label d-flex justify-content-start">Username:</label>
+                                            <label for="Login1_UserName" class="form-label d-flex justify-content-start" style="color: #FFFFFF; background-color: #31597D;">Username:</label>
                                             <asp:TextBox ID="UserName" CssClass="form-control" runat="server" placeholder="Username" BackColor="LightYellow"></asp:TextBox>
                                             <asp:RequiredFieldValidator ID="UserNameRequired" runat="server" CssClass="validators" ControlToValidate="UserName" Text="*"></asp:RequiredFieldValidator>
                                         </div>
                                         <div class="mb-3">
-                                            <label for="exampleInputPassword1" class="form-label d-flex justify-content-start">Password:</label>
+                                            <label for="Login1_Password" class="form-label d-flex justify-content-start" style="color: #FFFFFF; background-color: #31597D;">Password:</label>
                                             <asp:TextBox ID="Password" CssClass="form-control" runat="server" TextMode="Password" placeholder="Password" BackColor="LightYellow"></asp:TextBox>
                                             <asp:RequiredFieldValidator ID="PasswordRequired" runat="server" CssClass="validators" ControlToValidate="Password" Text="*"></asp:RequiredFieldValidator>
                                         </div>
@@ -136,25 +134,26 @@
                     </div>
                     <div class="clearfix"></div>
                     <div class="row">
-                        <div class="col-md-6">
+                        <div class="col-md-6" style="color: #FFFFFF; background-color: #31597D;">
                             <br />
                             <asp:LinkButton runat="server" ID="btnForgotPassword" CausesValidation="false" Text="Forgot username or password?" OnClick="btnForgotPassword_Click" />
                         </div>
-                        <div class="col-md-6">
+                        <div class="col-md-6" style="color: #FFFFFF; background-color: #31597D;">
                             <br />
                             <asp:LinkButton runat="server" ID="btnNewUser" CausesValidation="false" Text="Request an Account" OnClick="btnNewUser_Click" />
                         </div>
                     </div>
                     <br />
                     <div class="new-user" id="divForgotPassword" runat="server">
-                        <div class="col-md-12">
+                        <div class="col-md-12" style="color: #FFFFFF; background-color: #31597D;">
                             <h2>Recover your password</h2>
                         </div>
-                        <div class="col-md-12">
+                        <div class="col-md-12" style="color: #FFFFFF; background-color: #31597D;">
                             We can help you recover your username or password. Enter your email and you will receive instructions.
                         </div>
                         <asp:Panel ID="pnlLogin" runat="server" DefaultButton="btnSend">
                             <div class="col-md-12">
+                                <label for="rtbUsername" class="form-label d-flex justify-content-start" style="color: #FFFFFF; background-color: #31597D;">Username:</label>
                                 <asp:TextBox runat="server" ID="rtbUsername" CssClass="form-control" Width="100%"></asp:TextBox>
                                 <asp:RequiredFieldValidator ID="RequiredFieldValidator2" runat="server" ControlToValidate="rtbUsername" ErrorMessage="* Required" ValidationGroup="ValidateForgotPassword" CssClass="validators" />
                                 <asp:RegularExpressionValidator ID="RegularExpressionValidator1" runat="server" ControlToValidate="rtbUsername" ErrorMessage="* Please enter a valid email." ValidationExpression="\w+([-+.']\w+)*@\w+([-.]\w+)*\.\w+([-.]\w+)*" ValidationGroup="ValidateForgotPassword" CssClass="validators" />
@@ -172,16 +171,16 @@
 
                     <div class="row login-footer">
                         <div class="col-12 text-center">
-                            <img src="../../Common/images/Firefox-logo.png" alt="Firefox" style="width: 32px; height: 30px; display: none;" />
-                            <p>Mozilla Firefox recommended browser.</p>
+                            <img src="../../Common/images/Firefox-logo.png" alt="representing the Firefox Logo web browser" style="width: 32px; height: 30px; display: none;" />
+                            <p style="color: #FFFFFF; background-color: #31597D; font-size: 14px;">Mozilla Firefox recommended browser.</p>
                         </div>
                         <div class="col-12 text-center">
-                            <h3 style="display: none;">
-                                <asp:Label ID="lblBussinesName" runat="server" Text=""></asp:Label></h3>
-                            <p>© 2017-2024 California MAP Initiative. All Rights Reserved.</p>
+                            <h2 style="display: none;">
+                                <asp:Label ID="lblBussinesName" runat="server" Text=""></asp:Label></h2>
+                            <p style="color: #FFFFFF; background-color: #31597D; font-size: 14px;">© 2017-2024 California MAP Initiative. All Rights Reserved.</p>
                             <div style="width: 590px; margin: 0 auto;">    
                                 <div class="d-flex flex-column">
-                                    <p>MAP Initiative technology, training, and support services are provided at no cost to colleges and are made possible by the:<br />
+                                    <p style="color: #FFFFFF; background-color: #31597D; font-size: 14px;">MAP Initiative technology, training, and support services are provided at no cost to colleges and are made possible by the:<br />
                                         California Community College <a href="https://www.cccco.edu/About-Us/Vision-2030/vision-2030-demonstration-projects/common-cloud-data-platform" target="_blank">Chancellor’s Office</a><br />
                                         <a href="https://sd31.senate.ca.gov/" target="_blank">and funding sponsored by Senator Sabrina Cervantes</a>, District 31, and The <a href="https://latinocaucus.legislature.ca.gov/" target="_blank">California Latino Legislative Caucus</a> (Prop 98 Appropriations)<br />
                                         U.S. Representative <a href="https://calvert.house.gov/" target="_blank">Ken Calvert</a>, 41st District (2023 FIPSE grant)<br />
@@ -193,7 +192,7 @@
                                         <telerik:RadPanelItem Text="Security Statement" Expanded="false" EnableTheming="false" ToolTip="Click here to collapse/expand this area">
                                             <HeaderTemplate>
                                                 <div class="d-flex justify-content-between align-items-center">
-                                                    <div class="col-11 text-center" style="font-weight: bold;">
+                                                    <div class="col-11 text-center" style="font-weight: bold; color: #FFFFFF; background-color: #31597D;">
                                                         Security Statement
                                                     </div>
                                                     <div class="col-1">
@@ -205,7 +204,7 @@
                                             </HeaderTemplate>
                                             <ContentTemplate>
                                                 <div style="padding: 10px;">
-                                                    <p style="text-align: left;">We are dedicated to safeguarding the information within our systems by adhering to industry best practices and guidelines, including those set by the National Institute of Standards and Technology (NIST) and the Center for Internet Security. Our security measures encompass robust encryption protocols, continuous monitoring, and regular assessments (the latest of which was conducted by an independent agency in 2024) to ensure the integrity, confidentiality, and availability of our data. We are committed to maintaining the highest level of security to protect against emerging threats and ensure the safety of  the institutions' and their students' information.</p>
+                                                    <p style="text-align: left; font-size: 14px;">We are dedicated to safeguarding the information within our systems by adhering to industry best practices and guidelines, including those set by the National Institute of Standards and Technology (NIST) and the Center for Internet Security. Our security measures encompass robust encryption protocols, continuous monitoring, and regular assessments (the latest of which was conducted by an independent agency in 2024) to ensure the integrity, confidentiality, and availability of our data. We are committed to maintaining the highest level of security to protect against emerging threats and ensure the safety of  the institutions' and their students' information.</p>
                                                 </div>
                                             </ContentTemplate>
                                         </telerik:RadPanelItem>
@@ -216,7 +215,7 @@
                                         <telerik:RadPanelItem Text="My Notifications" Expanded="false" EnableTheming="false" ToolTip="Click here to collapse/expand this area">
                                             <HeaderTemplate>
                                                 <div class="d-flex justify-content-between align-items-center">
-                                                    <div class="col-11 text-center" style="font-weight: bold;">
+                                                    <div class="col-11 text-center" style="font-weight: bold; color: #FFFFFF; background-color: #31597D;">
                                                         FERPA Compliance
                                                     </div>
                                                     <div class="col-1">
@@ -228,7 +227,7 @@
                                             </HeaderTemplate>
                                             <ContentTemplate>
                                                 <div style="padding: 10px;">
-                                                    <p style="text-align: left;">The MAP platform is hosted in a secure FERPA-compliant, Microsoft Azure cloud environment, and the following best practices for data governance are in place:</p>
+                                                    <p style="text-align: left; font-size: 14px;">The MAP platform is hosted in a secure FERPA-compliant, Microsoft Azure cloud environment, and the following best practices for data governance are in place:</p>
                                                     <ul style="text-align: left;">
                                                         <li>Security protocols are utilized, and MAP SSL certificate and data encryption routines protect all student personal identifiable information (PII).</li>
                                                         <li>The Server Firewall has been configured to secure both the QA Training and Production platforms; database and network security access have been configured.</li>
@@ -247,7 +246,7 @@
                                         <telerik:RadPanelItem Text="MAP Privacy Notice" Expanded="false" EnableTheming="false" ToolTip="Click here to collapse/expand this area">
                                             <HeaderTemplate>
                                                 <div class="d-flex justify-content-between align-items-center">
-                                                    <div class="col-11 text-center" style="font-weight: bold;">
+                                                    <div class="col-11 text-center" style="font-weight: bold; color: #FFFFFF; background-color: #31597D;">
                                                         Privacy Notice
                                                     </div>
                                                     <div class="col-1">
@@ -258,7 +257,7 @@
                                                 </div>
                                             </HeaderTemplate>
                                             <ContentTemplate>
-                                                <div style="padding: 10px;overflow-y:auto;height:300px;">
+                                                <div style="padding: 10px;overflow-y:auto;height:300px; font-size: 14px;">
 													<p style="text-align: left;">Mapping Articulated Pathways (MAP)</p>
 													<p style="text-align: left;"></p>
 													<p style="text-align: left;">Last Updated: 02/28/2025</p>
@@ -388,6 +387,50 @@
                 </div>
 
             </div>
+
+
+            <script>
+                function cleanPage() {
+                    document.addEventListener("DOMContentLoaded", function () {
+                        const headings = document.querySelectorAll("h1");
+                        const labels = document.querySelectorAll("label[for='Login1_UserName']");
+                        const label = document.querySelector("label[for='Login1_Password']");
+                        const link = document.getElementById("btnForgotPassword");
+                        const btnNewUser = document.getElementById("btnNewUser");
+                        const input = document.querySelector('.rwStatusBar input[type="text"], .rwStatusBar input');
+
+                        if (btnNewUser) {
+                            btnNewUser.style.color = "#FFFFFF";
+                            btnNewUser.style.backgroundColor = "#31597D";
+                        }
+
+                        if (link) {
+                            link.style.color = "#FFFFFF";
+                            link.style.backgroundColor = "#31597D";
+                        }
+
+                        if (label) {
+                            label.style.color = "#FFFFFF";
+                            label.style.backgroundColor = "#31597D";
+                        }
+
+                        headings.forEach(h3 => {
+                            const text = h3.textContent.trim().toLowerCase();
+                            if (text === "login") {
+                                h3.style.color = "#FFFFFF";
+                                h3.style.backgroundColor = "#31597D";
+                            }
+                        });
+                        labels.forEach(label => {
+                            label.style.color = "#FFFFFF";
+                            label.style.backgroundColor = "#31597D";
+                        });
+
+                    });
+                }
+            </script>
+
+
         </telerik:RadAjaxPanel>
     </form>
     <!-- jQuery -->
@@ -397,7 +440,6 @@
 
 
     <script type="text/javascript">
-
         //$(function () {
         //    let dsh = getCookie("dialogShown");
         //    alert(dsh);
