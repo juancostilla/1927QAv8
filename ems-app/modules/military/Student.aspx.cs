@@ -105,6 +105,7 @@ namespace ems_app.modules.military
                 // set default error message for student information custom validator
                 cvStudentInformation.ErrorMessage = ValidationErrorMessageForErrorsDisplayedOnScreen;
                 hfSaveClicked.Value = "0";
+
             }
             catch (Exception ex)
             {
@@ -205,6 +206,21 @@ namespace ems_app.modules.military
             // Ensures that the notifications are updated when the page is loaded
             rlvNotifications.Rebind();
             rgMilitaryCredits.Rebind();
+
+            if (Session["Saved"] != null)
+            {
+                if ((bool)Session["Saved"] == true)
+                {
+                    rnSaveToast.Text = "Saved successfully";
+                    rnSaveToast.Visible = true;
+                }
+                Session.Remove("Saved");
+            }
+            else
+            {
+                rnSaveToast.Visible = false;
+                Session.Remove("Saved");
+            }
         }
 
         public void togglePanels(bool enable)
@@ -711,7 +727,7 @@ namespace ems_app.modules.military
                     if (updated)
                     {
                         Update();
-
+                        Session["Saved"] = true;
                         Logger.LogException(null,
                         "Student Updated",
                         "VeteranID= " + hfVeteranID.Value,
@@ -724,7 +740,8 @@ namespace ems_app.modules.military
                     else
                     {
                         Save();
-                        SaveNotification("Student updated successfully<br><br>", false, true, false);
+                        Session["Saved"] = true;
+                        //SaveNotification("Student updated successfully<br><br>", false, true, false);
 
                         Logger.LogException(null,
                              "Manually add Student",
@@ -739,15 +756,11 @@ namespace ems_app.modules.military
                 }
                 else if (ExistName(txtFirstName.Text.Trim(), txtLastName.Text.Trim(), updated))
                 {
-                    if (updated)
-                    {
-                        // ask what to do if user is updating an existing user to have a duplicate name
-                    }
-                    else
+                    if (!updated)
                     {
                         // New Student that is a potential duplicate
                         Save();
-                        SaveNotification("Student updated successfully<br>Student is a potential duplicate and will require further action<br>", false, true, false);
+                        ScriptManager.RegisterStartupScript(this, GetType(), "refresh", "refreshPageManuallyAdded();", true);
 
                         Logger.LogException(null,
                              "Manually add Student",
@@ -757,7 +770,6 @@ namespace ems_app.modules.military
                              Int32.Parse(Session["UserID"].ToString()),
                              null);
                     }
-                    
                 }
                 GetStudent(hfVeteranID.Value);
                 rgMilitaryCredits.Rebind();
@@ -1001,7 +1013,6 @@ namespace ems_app.modules.military
                     }
 
                     togglePanels(true);
-
                 }
             }
             catch (Exception ex)
@@ -1116,11 +1127,11 @@ namespace ems_app.modules.military
                     }
                 }
 
-                if (allowPopups)
-                {
-                    SaveNotification("Student updated successfully<br><br>", exists, false, true);
-                }
-
+                //if (allowPopups)
+                //{
+                //    SaveNotification("Student updated successfully<br><br>", exists, false, true);
+                //}
+                
             }
             catch (Exception ex)
             {

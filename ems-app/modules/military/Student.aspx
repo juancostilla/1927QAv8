@@ -109,6 +109,44 @@
         .text-right {
             text-align: right;
         }
+
+        .custom-success-notification .RadNotification {
+            background-color: #d4edda !important;
+            border: 1px solid #c3e6cb !important;
+            border-radius: 8px !important;
+            color: #155724 !important;
+        }
+
+        .custom-success-notification .rnContent {
+            padding: 12px 16px !important;
+            display: flex !important;
+            justify-content: center !important;
+            align-items: center !important;
+            line-height: 1.4 !important;
+            border-radius: 6px !important;
+        }
+
+        .custom-success-notification .rnIcon {
+            background-color: #28a745 !important;
+            border-radius: 50% !important;
+            width: 24px !important;
+            height: 24px !important;
+            display: inline-flex !important;
+            margin-right: 12px !important;
+            flex-shrink: 0 !important;
+            font-size: 12px !important;
+        }
+
+        .custom-success-notification .rnIcon:before {
+            content: "✓" !important;
+            font-weight: bold !important;
+            font-size: 14px !important;
+            color: white !important;
+        }
+        
+        .custom-success-notification .rnTitleBar {
+            display: none !important;
+        }
     </style>
 </asp:Content>
 <asp:Content ID="Content2" ContentPlaceHolderID="ContentPlaceHolder2" runat="server">
@@ -742,6 +780,7 @@
             <asp:PlaceHolder ID="PlaceHolder1" runat="server"></asp:PlaceHolder>
         </ContentTemplate>
     </telerik:RadNotification>
+    <telerik:RadNotification ID="rnSaveToast" runat="server" Position="TopRight" Width="250px" Height="50px" AutoCloseDelay="5000" EnableRoundedCorners="true" VisibleOnPageLoad="True" LoadContentOn="PageLoad" Animation="Fade" Skin="Default" ShowCloseButton="false" ContentIcon="ok" TitleIcon="" CssClass="custom-success-notification" OffsetX="-20" OffsetY="20"></telerik:RadNotification>
     <div class="row">
         <div class="col-12">
             <asp:Label ID="lblError" runat="server" Visible="false" CssClass="alert alert-danger"></asp:Label>
@@ -1891,6 +1930,7 @@
             refreshGrid();
         }
         function refreshPageManuallyAdded(sender, args) {
+            window.onbeforeunload = null;
             var hiddenFieldValue = document.getElementById('encrypVeteranID').value;
             var currentUrl = new URL(window.location.href);
             var searchParams = new URLSearchParams(currentUrl.search);

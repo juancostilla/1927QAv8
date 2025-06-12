@@ -441,6 +441,7 @@ namespace ems_app.modules.popups
                 selectedItem = DuplicateStudentsGrid.MasterTableView.Items[0];
             }
 
+            Session["Saved"] = true;
             switch (value)
             {
                 case "rbtnKeep":
@@ -448,7 +449,6 @@ namespace ems_app.modules.popups
                     ScriptManager.RegisterStartupScript(this, GetType(), "refresh", "window.parent.location.href = window.parent.location.href;", true);
                     break;
                 case "rbtnCombine":
-                    // Show new screen for combining students - most likely will just update old student
                     Session["PotentialDuplicateID"] = selectedItem["veteranID"].Text;
                     rwDuplicateStudentPresubmission.NavigateUrl = $"~/modules/popups/DuplicateStudentsPresubmission.aspx";
 
@@ -462,12 +462,9 @@ namespace ems_app.modules.popups
                         SetPotentialDuplicateFlag(false);
                     }
                     ScriptManager.RegisterStartupScript(this, GetType(), "refresh", "window.parent.location.href = window.parent.location.href;", true);
-                    // Check for other potential duplicates
-                    // If there are other potential duplicates, keep popup
-                    // If there are no other potential duplicates, set IsPotentialDuplicate to 0
                     break;
                 case "rbtnDeleteSelectedStudent":
-                    // Remove current student and close page
+                    Session.Remove("Saved");
                     DeleteSelectedStudent(System.Convert.ToInt32(hfVeteranID.Value));
                     ScriptManager.RegisterStartupScript(this, GetType(), "close", "CloseParentWindow();", true);
                     break;
