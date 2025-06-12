@@ -4800,6 +4800,7 @@
     </Compile>
     <Compile Include="modules\popups\CheckCPLProcessWorkFlow.aspx.cs">
       <DependentUpon>CheckCPLProcessWorkFlow.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
     </Compile>
     <Compile Include="modules\popups\CheckCPLProcessWorkFlow.aspx.designer.cs">
       <DependentUpon>CheckCPLProcessWorkFlow.aspx</DependentUpon>
@@ -7049,7 +7050,7 @@
           <SaveServerSettingsInUserFile>False</SaveServerSettingsInUserFile>
         </WebProjectProperties>
       </FlavorProperties>
-      <UserProperties UseJQuerySupport="True" UseAjaxifiedTemplates="True" />
+      <UserProperties UseAjaxifiedTemplates="True" UseJQuerySupport="True" />
     </VisualStudio>
   </ProjectExtensions>
   <Import Project="..\packages\Microsoft.Bcl.Build.1.0.14\tools\Microsoft.Bcl.Build.targets" Condition="Exists('..\packages\Microsoft.Bcl.Build.1.0.14\tools\Microsoft.Bcl.Build.targets')" />
