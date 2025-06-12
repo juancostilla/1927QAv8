@@ -85,7 +85,10 @@ namespace ems_app.modules.military
 
                     }
 
-                    ScriptManager.RegisterStartupScript(Page, typeof(Page), "cleanAlabel444", "cleanAlabel();", true);
+                    if(IsPotentialDuplicate())
+                    {
+                        showDuplicateStudentPopup();
+                    }
 
 
                     Logger.LogException(null,
@@ -103,6 +106,7 @@ namespace ems_app.modules.military
                 // set default error message for student information custom validator
                 cvStudentInformation.ErrorMessage = ValidationErrorMessageForErrorsDisplayedOnScreen;
                 hfSaveClicked.Value = "0";
+
             }
             catch (Exception ex)
             {
@@ -203,6 +207,21 @@ namespace ems_app.modules.military
             // Ensures that the notifications are updated when the page is loaded
             rlvNotifications.Rebind();
             rgMilitaryCredits.Rebind();
+
+            if (Session["Saved"] != null)
+            {
+                if ((bool)Session["Saved"] == true)
+                {
+                    rnSaveToast.Text = "Saved successfully";
+                    rnSaveToast.Visible = true;
+                }
+                Session.Remove("Saved");
+            }
+            else
+            {
+                rnSaveToast.Visible = false;
+                Session.Remove("Saved");
+            }
         }
 
         public void togglePanels(bool enable)
@@ -703,13 +722,13 @@ namespace ems_app.modules.military
 
                 //Validate if it's update or new veteran
                 bool updated = !IsNewStudent();
-
+                bool validated = ValidateStudentInformation();
                 if (ValidateStudentInformation())
                 {
                     if (updated)
                     {
                         Update();
-
+                        Session["Saved"] = true;
                         Logger.LogException(null,
                         "Student Updated",
                         "VeteranID= " + hfVeteranID.Value,
@@ -722,7 +741,8 @@ namespace ems_app.modules.military
                     else
                     {
                         Save();
-                        SaveNotification("Student updated successfully<br><br>", false, true, false);
+                        Session["Saved"] = true;
+                        //SaveNotification("Student updated successfully<br><br>", false, true, false);
 
                         Logger.LogException(null,
                              "Manually add Student",
@@ -734,6 +754,23 @@ namespace ems_app.modules.military
 
                     }
                     hfHasChanges.Value = "0";
+                }
+                else if (ExistName(txtFirstName.Text.Trim(), txtLastName.Text.Trim(), updated))
+                {
+                    if (!updated)
+                    {
+                        // New Student that is a potential duplicate
+                        Save();
+                        ScriptManager.RegisterStartupScript(this, GetType(), "refresh", "refreshPageManuallyAdded();", true);
+
+                        Logger.LogException(null,
+                             "Manually add Student",
+                             "VeteranID= " + hfVeteranID.Value.Trim() + ", Full Name= " + txtName.Text + " " + txtLastName.Text,
+                             Logger.ApplicationLogType.InsertManuallyStudent,
+                             _MenuID,
+                             Int32.Parse(Session["UserID"].ToString()),
+                             null);
+                    }
                 }
                 GetStudent(hfVeteranID.Value);
                 rgMilitaryCredits.Rebind();
@@ -754,42 +791,8 @@ namespace ems_app.modules.military
 
         private void showDuplicateStudentPopup()
         {
-            string cplIds = string.Empty;
-            
-            foreach (RadComboBoxItem item in ddlCPLType.CheckedItems)
-            {
-                var startIndex = ddlCPLType.Items.FindItemByValue(item.Value).Text.IndexOf("(");
-                var endIndex = ddlCPLType.Items.FindItemByValue(item.Value).Text.IndexOf(")");
-                cplIds = cplIds + ddlCPLType.Items.FindItemByValue(item.Value).Text.Substring(startIndex + 1, endIndex - startIndex - 1) + ", ";
-            }
-            if (cplIds.Length > 0)
-            {
-                cplIds = cplIds.Substring(0, cplIds.Length - 2);
-            }
-            var newStudents = new List<Dictionary<string, object>>();
-            var newStudentInfo = new Dictionary<string, object> {
-                { "FirstName", txtFirstName.Text } ,
-                { "LastName", txtLastName.Text },
-                { "Email", txtEmail.Text },
-                { "CPLIds", cplIds },
-                { "StudentID", txtID.Text },
-                { "Branch", ddlBranch.SelectedText },
-                { "BranchID", ddlBranch.SelectedValue },
-                { "CollegeID", hfCollegeID.Value },
-                { "ACEIDs", string.Empty },
-                { "MobilePhone", txtPhone.Text},
-                { "CatalogYear", ddlCatalogYear.SelectedValue },
-                { "TransferDestination", rtbTransferDestination.Text},
-                { "CreatedBy", hfUserID.Value },
-                { "Notes", txtNotes.Text },
-                { "DDLGoals", ddlGoals.CheckedItems },
-                { "DDLCPLType", ddlCPLType.CheckedItems},
-                { "RCBModelLearning", rcbModelLearning.CheckedItems },
-                { "DDLProgram", ddlProgram.CheckedItems }
-            };
-            newStudents.Add(newStudentInfo);
-            Session["NewStudents"] = newStudents;
-            var script = "function f(){$find(\"" + modalConfirmDuplicateStudentsPopup.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
+            modalDuplicateStudents.NavigateUrl += string.Format("?VeteranID={0}", Request["VeteranID"]);
+            var script = @"function f(){$find('" + modalDuplicateStudents.ClientID + @"').show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
             ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
         }
 
@@ -825,7 +828,7 @@ namespace ems_app.modules.military
                     {
                         if (allowPopups)
                         {
-                            showDuplicateStudentPopup();
+                            //showDuplicateStudentPopup();
                             //RadWindowManager1.RadConfirm("There is an existing student with the same first name and last name! Do you want to proceed?", "confirmCallbackFn", 400, 200, null, "Confirm");
                             //hfExistVeteran.Value = "1";
                             hfDisplayingValidationPopup.Value = "1";
@@ -1011,7 +1014,6 @@ namespace ems_app.modules.military
                     }
 
                     togglePanels(true);
-
                 }
             }
             catch (Exception ex)
@@ -1126,11 +1128,11 @@ namespace ems_app.modules.military
                     }
                 }
 
-                if (allowPopups)
-                {
-                    SaveNotification("Student updated successfully<br><br>", exists, false, true);
-                }
-
+                //if (allowPopups)
+                //{
+                //    SaveNotification("Student updated successfully<br><br>", exists, false, true);
+                //}
+                
             }
             catch (Exception ex)
             {
@@ -4216,5 +4218,38 @@ namespace ems_app.modules.military
             GetStatusStudent();
         }
 
+        private bool IsPotentialDuplicate()
+        {
+            bool result = false;
+            using (SqlConnection connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+            {
+                SqlCommand cmd = connection.CreateCommand();
+                connection.Open();
+                try
+                {
+                    SqlCommand command = new SqlCommand("CheckVeteranPotentialDuplicate", connection);
+                    command.CommandType = CommandType.StoredProcedure;
+                    command.Parameters.AddWithValue("@VeteranID", hfVeteranID.Value);
+                    SqlDataReader reader = command.ExecuteReader();
+                    reader.Read();
+                    if (reader.HasRows)
+                    {
+                        if (reader["IsPotentialDuplicate"] is bool)
+                        {
+                            result = (bool)reader["IsPotentialDuplicate"];
+                        }
+                        else
+                        {
+                            result = false;
+                        }
+                    }
+                }
+                finally
+                {
+                    connection.Close();
+                }
+            }
+            return result;
+        }
     }
 }

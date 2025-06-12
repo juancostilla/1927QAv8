@@ -99,15 +99,58 @@
             padding:10px !important;
         }
 
-         .checkbox-inline {
-        display: flex;
-        align-items: center;
+        .checkbox-inline {
+            display: flex;
+            align-items: center;
         }
         .checkbox-inline input[type="checkbox"] {
             margin-right: 10px;
         }
         .text-right {
             text-align: right;
+        }
+
+        .custom-success-notification {
+            background-color:  #d4edda !important;
+            background-color: #d4edda !important;
+            border: 1px solid #c3e6cb !important;
+            border-radius: 8px !important;
+        }
+
+        .custom-success-notification .rnContent {
+            background-color: transparent !important;
+            color: #155724 !important;
+            padding: 12px 16px !important;
+            display: flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            line-height: 1.4 !important;
+            border-radius: 6px !important;
+        }
+
+        .custom-success-notification .rnIcon {
+            background-color: #28a745 !important;
+            border-radius: 50% !important;
+            color: white !important;
+            width: 24px !important;
+            height: 24px !important;
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            margin-right: 12px !important;
+            flex-shrink: 0 !important;
+            font-size: 12px !important;
+        }
+
+        .custom-success-notification .rnIcon:before {
+            content: "✓" !important;
+            font-weight: bold !important;
+            font-size: 14px !important;
+            color: white !important;
+        }
+        
+        .custom-success-notification .rnTitleBar {
+            display: none !important;
         }
     </style>
 </asp:Content>
@@ -184,7 +227,7 @@
     <telerik:RadWindowManager RenderMode="Lightweight" ID="RadWindowManager1" runat="server" DestroyOnClose="true" EnableViewState="false" EnableShadow="true" InitialBehaviors="Close" OnClientClose="closeRadWindow" AsyncPostBackTimeout="300" OnAsyncPostBackError="RadScriptManager1_AsyncPostBackError">
         <Windows>
             <telerik:RadWindow ID="modalViewFile" runat="server" Modal="true" Width="1100px" Height="700px" KeepInScreenBounds="true" OnClientClose="onClientCloseHandler" VisibleStatusbar="false"/>
-            <telerik:RadWindow RenderMode="Lightweight" ID="modalConfirmDuplicateStudentsPopup" runat="server" Title="Action Required" Width="1100px" Height="780px" Modal="true" VisibleStatusbar="false" NavigateUrl="~/modules/popups/ConfirmDuplicateStudent.aspx" CenterIfModal="true" KeepInScreenBounds="true" VisibleOnPageLoad="False"></telerik:RadWindow>
+            <telerik:RadWindow RenderMode="Lightweight" ID="modalDuplicateStudents" runat="server" Title="Action Required" Width="1100px" Height="780px" Modal="true" VisibleStatusbar="false" NavigateUrl="~/modules/popups/DuplicateStudents.aspx" CenterIfModal="true" KeepInScreenBounds="true" VisibleOnPageLoad="False" OnClientClose="onClientCloseDuplicateStudentPopup" Behaviors="Move, Resize"></telerik:RadWindow>
             <telerik:RadWindow RenderMode="Lightweight" ID="modalUpload" runat="server" Width="720px" Height="240px" Behaviors="Close" Modal="true" OffsetElementID="main" Title="Upload Files" OnClientClose="OnClientCloseExclude" OnClientShow="onPopupShow">
             <ContentTemplate>
                 <div class="row">
@@ -742,6 +785,7 @@
             <asp:PlaceHolder ID="PlaceHolder1" runat="server"></asp:PlaceHolder>
         </ContentTemplate>
     </telerik:RadNotification>
+    <telerik:RadNotification ID="rnSaveToast" runat="server" Position="TopRight" Width="250px" Height="50px" AutoCloseDelay="5000" EnableRoundedCorners="true" VisibleOnPageLoad="True" LoadContentOn="PageLoad" Animation="Fade" Skin="Default" ShowCloseButton="false" ContentIcon="ok" TitleIcon="" CssClass="custom-success-notification" OffsetX="-20" OffsetY="20"></telerik:RadNotification>
     <div class="row">
         <div class="col-12">
             <asp:Label ID="lblError" runat="server" Visible="false" CssClass="alert alert-danger"></asp:Label>
@@ -1833,6 +1877,9 @@
             var radGrid = $find("<%= rgMilitaryCredits.ClientID %>");
             radGrid.get_masterTableView().rebind();
         }
+        function onClientCloseDuplicateStudentPopup(sender, args) {
+            window.close();
+        }
 
         function refreshGrid() {
             var radGrid = $find("<%= rgMilitaryCredits.ClientID %>");
@@ -1947,6 +1994,7 @@
             refreshGrid();
         }
         function refreshPageManuallyAdded(sender, args) {
+            window.onbeforeunload = null;
             var hiddenFieldValue = document.getElementById('encrypVeteranID').value;
             var currentUrl = new URL(window.location.href);
             var searchParams = new URLSearchParams(currentUrl.search);

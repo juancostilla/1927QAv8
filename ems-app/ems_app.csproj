@@ -416,12 +416,14 @@
     <Content Include="modules\popups\CreateFacultyUserWithSubject.aspx" />
     <Content Include="modules\popups\CreateSystemNotification.aspx" />
     <Content Include="modules\popups\CheckCPLProcessWorkFlow.aspx" />
+    <Content Include="modules\popups\DuplicateStudentsPresubmission.aspx" />
     <Content Include="modules\popups\EditSystemNotification.aspx" />
     <Content Include="modules\popups\HistoryUpdateSystemNotification.aspx" />
     <Content Include="modules\popups\InternalErrorMessage.aspx" />
     <Content Include="modules\popups\BatchJstDownload.aspx" />
     <Content Include="modules\popups\RequestAccount.aspx" />
     <Content Include="modules\popups\OcupationExhibitsStudents.aspx" />
+    <Content Include="modules\popups\DuplicateStudents.aspx" />
     <Content Include="modules\popups\UpdateFacultyUserWithSubject.aspx" />
     <Content Include="modules\popups\UpdateUserWithArticulationOfficer.aspx" />
     <Content Include="modules\reports\NonCreditCPL.aspx" />
@@ -4909,6 +4911,13 @@
     <Compile Include="modules\popups\CreditRecommendationsMultipleNA.aspx.designer.cs">
       <DependentUpon>CreditRecommendationsMultipleNA.aspx</DependentUpon>
     </Compile>
+    <Compile Include="modules\popups\DuplicateStudentsPresubmission.aspx.cs">
+      <DependentUpon>DuplicateStudentsPresubmission.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="modules\popups\DuplicateStudentsPresubmission.aspx.designer.cs">
+      <DependentUpon>DuplicateStudentsPresubmission.aspx</DependentUpon>
+    </Compile>
     <Compile Include="modules\popups\EditSystemNotification.aspx.cs">
       <DependentUpon>EditSystemNotification.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
@@ -5104,6 +5113,13 @@
     </Compile>
     <Compile Include="modules\popups\BatchJstDownload.aspx.designer.cs">
       <DependentUpon>BatchJstDownload.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="modules\popups\DuplicateStudents.aspx.cs">
+      <DependentUpon>DuplicateStudents.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="modules\popups\DuplicateStudents.aspx.designer.cs">
+      <DependentUpon>DuplicateStudents.aspx</DependentUpon>
     </Compile>
     <Compile Include="modules\popups\TESReport.aspx.cs">
       <DependentUpon>TESReport.aspx</DependentUpon>
