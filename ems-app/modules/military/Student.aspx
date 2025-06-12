@@ -1337,7 +1337,7 @@
             <ClientSettings Resizing-AllowColumnResize="true" Resizing-ResizeGridOnColumnResize="true">
                 <Scrolling AllowScroll="True" UseStaticHeaders="True" ScrollHeight=""/>
             </ClientSettings>
-            <MasterTableView AutoGenerateColumns="False" DataSourceID="sqlMilitaryCredits" CommandItemDisplay="Top" PageSize="100" NoMasterRecordsText="No records to display" EnableNoRecordsTemplate="true" ShowHeadersWhenNoRecords="true" Column="false" AllowPaging="true" AlternateRowColor=true AlternatingItemStyle-BackColor="#CFD8DC" AllowMultiColumnSorting="true">
+            <MasterTableView AutoGenerateColumns="False" DataSourceID="sqlMilitaryCredits" CommandItemDisplay="Top" PageSize="50" NoMasterRecordsText="No records to display" EnableNoRecordsTemplate="true" ShowHeadersWhenNoRecords="true" Column="false" AllowPaging="true" AlternateRowColor=true AlternatingItemStyle-BackColor="#CFD8DC" AllowMultiColumnSorting="true" PagerStyle-EnableAllOptionInPagerComboBox="true">
                 <CommandItemTemplate>
 
                     <div class="commandItems commandItemsEligibleCredits">
@@ -1394,22 +1394,7 @@
                             </telerik:RadDropDownList>
                         </ItemTemplate>
                     </telerik:GridTemplateColumn>
-                    <telerik:GridTemplateColumn DataField="CollegeCount" UniqueName="CollegeCount" HeaderText="ARTICULATING COLLEGES" 
-                            HeaderStyle-Width="140px" HeaderStyle-Font-Bold="true" ItemStyle-HorizontalAlign="Center" HeaderStyle-HorizontalAlign="Center">
-                            <ItemTemplate>
-                                <telerik:RadLabel ID="rlCollegeCount" runat="server" 
-                                    Text='<%# Eval("CollegeCount", "{0:N0}") %>' />
-
-                                <telerik:RadToolTip RenderMode="Lightweight" ID="rttCollegeTooltip" runat="server" 
-                                    TargetControlID="rlCollegeCount" RelativeTo="Element" Position="MiddleRight" 
-                                    RenderInPageRoot="true" ShowEvent="OnMouseOver" HideEvent="LeaveTargetAndToolTip" AutoCloseDelay="0" Html="true" 
-                                    Text='<%# DataBinder.Eval(Container, "DataItem.PotentialColleges") %>'>
-                                </telerik:RadToolTip>
-                            </ItemTemplate>
-                        </telerik:GridTemplateColumn>
-
-                    <telerik:GridBoundColumn DataField="HighestPotentialCredits" HeaderText="HIGHEST POTENTIAL CREDITS" UniqueName="HighestPotentialCredits" DataFormatString="{0:N2}" AllowFiltering="False" HeaderStyle-Width="140px" HeaderStyle-Font-Bold="true" FilterControlWidth="40px" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" HeaderTooltip="Highest Potential Credits"/>
-                    <telerik:GridBoundColumn UniqueName="CourseType" DataField="CourseType" SortExpression="CourseType" HeaderText="TYPE" AllowFiltering="False" HeaderStyle-Font-Bold="true" HeaderStyle-Width="120px" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains" FilterControlWidth="150px" DefaultInsertValue="">
+                     <telerik:GridBoundColumn UniqueName="CourseType" DataField="CourseType" SortExpression="CourseType" HeaderText="TYPE" AllowFiltering="False" HeaderStyle-Font-Bold="true" HeaderStyle-Width="120px" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains" FilterControlWidth="150px" DefaultInsertValue="">
                     </telerik:GridBoundColumn>
                     <telerik:GridBoundColumn UniqueName="RoleName" DataField="RoleName" SortExpression="RoleName" HeaderText="STATUS" AllowFiltering="False" HeaderStyle-Width="120px" HeaderStyle-Font-Bold="true" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains" FilterControlWidth="150px" DefaultInsertValue="">
                     </telerik:GridBoundColumn>
@@ -1434,6 +1419,23 @@
                             <%--<asp:HyperLink NavigateUrl="javascript:showExhibitInfo();" runat="server" ID="hlExhibit" Text="" Font-Underline="true"></asp:HyperLink>--%>
                         </ItemTemplate>
                     </telerik:GridTemplateColumn>
+                    
+                    <telerik:GridTemplateColumn DataField="CollegeCount" UniqueName="CollegeCount" HeaderText="ARTICULATING COLLEGES" 
+                            HeaderStyle-Width="140px" HeaderStyle-Font-Bold="true" ItemStyle-HorizontalAlign="Center" HeaderStyle-HorizontalAlign="Center">
+                            <ItemTemplate>
+                                <telerik:RadLabel ID="rlCollegeCount" runat="server" 
+                                    Text='<%# Eval("CollegeCount", "{0:N0}") %>' />
+
+                                <telerik:RadToolTip RenderMode="Lightweight" ID="rttCollegeTooltip" runat="server" 
+                                    TargetControlID="rlCollegeCount" RelativeTo="Element" Position="MiddleRight" 
+                                    RenderInPageRoot="true" ShowEvent="OnMouseOver" HideEvent="LeaveTargetAndToolTip" AutoCloseDelay="0" Html="true" 
+                                    Text='<%# DataBinder.Eval(Container, "DataItem.PotentialColleges") %>'>
+                                </telerik:RadToolTip>
+                            </ItemTemplate>
+                        </telerik:GridTemplateColumn>
+
+                    <telerik:GridBoundColumn DataField="HighestPotentialCredits" HeaderText="HIGHEST POTENTIAL CREDITS" UniqueName="HighestPotentialCredits" DataFormatString="{0:N2}" AllowFiltering="False" HeaderStyle-Width="140px" HeaderStyle-Font-Bold="true" FilterControlWidth="40px" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" HeaderTooltip="Highest Potential Credits"/>
+                   
                     <telerik:GridBoundColumn UniqueName="Source" DataField="Source" SortExpression="Source" HeaderText="SOURCE" AllowFiltering="False" HeaderStyle-Font-Bold="true" HeaderStyle-Width="150px" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains" FilterControlWidth="150px">
                     </telerik:GridBoundColumn>
                     <telerik:GridBoundColumn UniqueName="Level" DataField="Level" HeaderText="LEVEL" AllowFiltering="false" HeaderStyle-Width="70px" EnableHeaderContextMenu="false" HeaderStyle-Font-Bold="true" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" Display="false">
@@ -1641,11 +1643,8 @@
         </div>
     </div>
     <script>
-        //CPLPROCESS CODE===============================================================
         function cleanAlabel() {
-            
             document.addEventListener("DOMContentLoaded", function () {
-                console.log("Executing cleanAlabel for wave");
                 const elementsWithTabindex = document.querySelectorAll('[tabindex="0"], [tabindex="-1"], [tabindex="1"]');
                 const elements = Array.from(elementsWithTabindex);
                 const links = document.querySelectorAll('a');
@@ -1655,6 +1654,9 @@
                 elements.forEach((el, index) => {
                     el.removeAttribute('tabindex');
                 });
+
+                console.log("cleaaALabel");
+
 
                 links.forEach((link, index) => {
                     const icon = link.querySelector('i');
@@ -2148,7 +2150,7 @@
 
         window.addEventListener("resize", centerRadWindow);
         window.addEventListener("scroll", centerRadWindow);
-
+        //CPLPROCESS CODE===============================================================
     </script>
 
     <script type="text/javascript">

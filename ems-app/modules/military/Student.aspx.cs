@@ -90,6 +90,7 @@ namespace ems_app.modules.military
                         showDuplicateStudentPopup();
                     }
 
+
                     Logger.LogException(null,
                              "Access detected",
                              "Student ID:" + hfVeteranID.Value,
