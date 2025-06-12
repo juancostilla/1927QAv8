@@ -99,9 +99,9 @@
             padding:10px !important;
         }
 
-         .checkbox-inline {
-        display: flex;
-        align-items: center;
+        .checkbox-inline {
+            display: flex;
+            align-items: center;
         }
         .checkbox-inline input[type="checkbox"] {
             margin-right: 10px;
@@ -110,18 +110,20 @@
             text-align: right;
         }
 
-        .custom-success-notification .RadNotification {
+        .custom-success-notification {
+            background-color:  #d4edda !important;
             background-color: #d4edda !important;
             border: 1px solid #c3e6cb !important;
             border-radius: 8px !important;
-            color: #155724 !important;
         }
 
         .custom-success-notification .rnContent {
+            background-color: transparent !important;
+            color: #155724 !important;
             padding: 12px 16px !important;
             display: flex !important;
-            justify-content: center !important;
             align-items: center !important;
+            justify-content: center !important;
             line-height: 1.4 !important;
             border-radius: 6px !important;
         }
@@ -129,9 +131,12 @@
         .custom-success-notification .rnIcon {
             background-color: #28a745 !important;
             border-radius: 50% !important;
+            color: white !important;
             width: 24px !important;
             height: 24px !important;
             display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
             margin-right: 12px !important;
             flex-shrink: 0 !important;
             font-size: 12px !important;
