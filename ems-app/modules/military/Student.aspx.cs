@@ -2024,14 +2024,8 @@ namespace ems_app.modules.military
 
                     object tooltipValue = DataBinder.Eval(dataBoundItem.DataItem, "PotentialColleges");
 
-                    if (tooltipValue != null && !string.IsNullOrWhiteSpace(tooltipValue.ToString()))
-                    {
-                        dataBoundItem["CollegeCount"].ToolTip = "";
-                    }
-                    else
-                    {
-                        dataBoundItem["CollegeCount"].ToolTip = "No articulating colleges found";
-                    }
+                    
+                   
 
 
 
@@ -2482,6 +2476,7 @@ namespace ems_app.modules.military
             // Show these only for Non-Credit colleges
             grid.GetColumn("HighestPotentialCredits").Visible = isNonCredit;
             grid.GetColumn("CollegeCount").Visible = isNonCredit;
+            grid.GetColumn("ExhibitTitle").Visible = isNonCredit;
 
             // Hide these coulmns for Non-Credit colleges
             bool isCredit = !isNonCredit;
@@ -2494,6 +2489,8 @@ namespace ems_app.modules.military
             grid.GetColumn("Course").Visible = isCredit;
             grid.GetColumn("Notes").Visible = isCredit;
             grid.GetColumn("CourseType").Visible = isCredit;
+            grid.GetColumn("AceExhibit").Visible = isCredit;
+            grid.GetColumn("ExhibitLink").Visible = isCredit;
 
 
 

@@ -82,7 +82,7 @@
                         </telerik:GridBoundColumn>
                         <telerik:GridBoundColumn SortExpression="CIDNumber" HeaderText="CID Number" DataField="CIDNumber" UniqueName="CIDNumber" AllowFiltering="false" HeaderStyle-Width="120px" CurrentFilterFunction="Contains" EnableHeaderContextMenu="false">
                         </telerik:GridBoundColumn>
-                        <telerik:GridHTMLEditorColumn UniqueName="Notes" DataField="Notes" HeaderText="Required Evidence and Notes" HeaderStyle-Width="700px">
+                        <telerik:GridHTMLEditorColumn UniqueName="Notes" DataField="Notes" HeaderText="Skills, Competencies, and Notes" HeaderStyle-Width="700px">
                         </telerik:GridHTMLEditorColumn>
                         <telerik:GridButtonColumn ButtonType="FontIconButton" CommandName="Delete" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" ConfirmDialogType="RadWindow" ConfirmText="Delete this credit recommendation ?" ConfirmTitle="Delete" HeaderStyle-Width="50px" HeaderText="Delete" Text="Delete" UniqueName="DeleteColumn">
                             <HeaderStyle Width="50px" />
@@ -96,7 +96,7 @@
 
         </div>
         <div id="evidenceCompetency" runat="server">
-            <h2>Evidence of Competency</h2>
+            <h2>Required Evidence</h2>
             <asp:SqlDataSource ID="sqlEvidence" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="SELECT * FROM [EvidenceType] WHERE Active = 1 ORDER BY SortOrder"></asp:SqlDataSource>
             <asp:SqlDataSource ID="sqlCPLEvidenceCompetency" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="SELECT * FROM [ExhibitEvidence] WHERE ExhibitID = @ExhibitID" InsertCommand="INSERT INTO [dbo].[ExhibitEvidence] ([ExhibitID], [EvidenceTypeID], [Description], [SubmissionGuidelines], [CreatedBy] ,[CreatedOn], [Active]) VALUES (@ExhibitID, @EvidenceTypeID, (SELECT [Description] FROM EvidenceType WHERE EvidenceTypeID = @EvidenceTypeID), @SubmissionGuidelines, @CreatedBy ,GETDATE(), @Active)" InsertCommandType="Text" UpdateCommand="UPDATE [dbo].[ExhibitEvidence]  SET [EvidenceTypeID] = @EvidenceTypeID, [Description] = (SELECT [Description] FROM EvidenceType WHERE EvidenceTypeID = @EvidenceTypeID), [SubmissionGuidelines] = @SubmissionGuidelines, Active = @Active, [UpdatedBy] = @UpdatedBy, [UpdatedOn] = GETDATE() WHERE ExhibitEvidenceID = @ExhibitEvidenceID" UpdateCommandType="Text" DeleteCommand="DELETE FROM [ExhibitEvidence] WHERE ExhibitEvidenceID = @ExhibitEvidenceID" DeleteCommandType="Text">
                 <SelectParameters>
@@ -130,7 +130,7 @@
                     <ClientEvents OnRowClick="OnRowClickEvidence" />
                 </ClientSettings>
                             
-                <MasterTableView DataSourceID="sqlCPLEvidenceCompetency" DataKeyNames="ExhibitEvidenceID" CommandItemDisplay="Top" PageSize="12" AllowMultiColumnSorting="true" EnableHeaderContextMenu="true" CommandItemSettings-SaveChangesText="Save" EditFormSettings-EditColumn-EditText="Save" EditFormSettings-PopUpSettings-Modal="true" CommandItemSettings-AddNewRecordText="Add Evidence of Competency" AllowAutomaticInserts="true" AllowAutomaticDeletes="true" EditFormSettings-FormCaptionStyle-Width="300px">
+                <MasterTableView DataSourceID="sqlCPLEvidenceCompetency" DataKeyNames="ExhibitEvidenceID" CommandItemDisplay="Top" PageSize="12" AllowMultiColumnSorting="true" EnableHeaderContextMenu="true" CommandItemSettings-SaveChangesText="Save" EditFormSettings-EditColumn-EditText="Save" EditFormSettings-PopUpSettings-Modal="true" CommandItemSettings-AddNewRecordText="Add Required Evidence" AllowAutomaticInserts="true" AllowAutomaticDeletes="true" EditFormSettings-FormCaptionStyle-Width="300px">
                     <CommandItemSettings ShowExportToExcelButton="false" ShowAddNewRecordButton="true"  ShowRefreshButton="false" />
                     <NoRecordsTemplate>
                         <p>No records to display</p>
@@ -139,7 +139,7 @@
                     <Columns>
                         <telerik:GridBoundColumn DataField="ExhibitEvidenceID" UniqueName="ExhibitEvidenceID" Display="false" ReadOnly="true">
                         </telerik:GridBoundColumn>
-                        <telerik:GridDropDownColumn DataField="EvidenceTypeID" FilterControlAltText="Filter EvidenceTypeID column" HeaderText="Evidence of Competency" SortExpression="EvidenceTypeID" UniqueName="EvidenceTypeID" DataSourceID="sqlEvidence" ListTextField="Description" ListValueField="EvidenceTypeID" HeaderStyle-Width="450px" AllowFiltering="false" EnableHeaderContextMenu="false" EnableEmptyListItem="true">
+                        <telerik:GridDropDownColumn DataField="EvidenceTypeID" FilterControlAltText="Filter EvidenceTypeID column" HeaderText="Required Evidence Type" SortExpression="EvidenceTypeID" UniqueName="EvidenceTypeID" DataSourceID="sqlEvidence" ListTextField="Description" ListValueField="EvidenceTypeID" HeaderStyle-Width="450px" AllowFiltering="false" EnableHeaderContextMenu="false" EnableEmptyListItem="true">
                             <ColumnValidationSettings EnableRequiredFieldValidation="false">
                                 <RequiredFieldValidator ForeColor="Red" Text="*This field is required" Display="Dynamic" />
                             </ColumnValidationSettings>
