@@ -992,6 +992,51 @@ SA:  Standarized Assessment	">
     </script>
 </asp:Content>
 <asp:Content ID="Content4" ContentPlaceHolderID="cphScripts" runat="server">
+   <style type="text/css">
+         .toast-top-cancel {
+            background: #f8d7da;           
+            color: #721c24;                 
+            padding: 18px 24px !important;
+            font-size: 16px;
+            font-weight: 500;
+            border-radius: 8px;  
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            border-left: 5px solid #dc3545;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-family: sans-serif;
+
+            max-width: 300px;
+            width: fit-content;
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 9999;
+        }
+         .toast-top-success {
+             background: #d4edda;         
+             color: #155724;                
+             padding: 18px 24px !important;
+             font-size: 16px;
+             font-weight: 500;
+             border-radius: 0px !important;   
+             box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+             border-left: 5px solid #28a745;   
+             display: flex;
+             align-items: center;
+             gap: 10px;
+             font-family: sans-serif;
+
+             max-width: 300px;
+             width: fit-content;
+             position: fixed;
+             top: 20px;
+             right: 20px;
+             z-index: 9999;
+        }
+    </style>
+    <script type="text/jscript" src="https://cdn.jsdelivr.net/npm/toastify-js"></script>
     <script type="text/javascript">
         //var blurred = false;
         //window.onblur = function () { blurred = true; };
@@ -1158,15 +1203,77 @@ SA:  Standarized Assessment	">
         //CPLPROCESS CODE===============================================================
 
         function openCPLWindow(veteranIDStep, CompletedStep, processValidateColumn) {
-            var oWnd = $find("<%= modalCPLProcess.ClientID %>");
-            oWnd.setSize(600, 550);
-            oWnd.setUrl("../popups/CheckCPLProcessWorkFlow.aspx?veteranIDStep=" + veteranIDStep + "&CompletedStep=" + CompletedStep + "&processValidateColumn=" + processValidateColumn);
-            oWnd.show();
-            return false;
+            sessionStorage.setItem('CPLProcessAction', 'False');
+            if (processValidateColumn == "False") {
+                var oWnd = $find("<%= modalCPLProcess.ClientID %>");
+                oWnd.setSize(600, 550);
+                oWnd.setUrl("../popups/CheckCPLProcessWorkFlow.aspx?veteranIDStep=" + veteranIDStep + "&CompletedStep=" + CompletedStep + "&processValidateColumn=" + processValidateColumn);
+                oWnd.show();
+                return false;
+            } else {
+                showCancelToast_Process();
+            }
+        }
+
+        function showSuccessToast_Process() {
+            setTimeout(() => {
+                showSuccessToast();
+            }, 3000);
+        }
+
+        function showCancelToast_Process() {
+            setTimeout(() => {
+                showCancelToast();
+            }, 3000);
+        }
+
+        function showSuccessToast() {
+            const duration = 5000;
+            Toastify({
+                node: createToast("✅", "Successfully confirmed!"),
+                duration: duration,
+                gravity: "top",
+                position: "right",
+                className: "toast-top-success"
+
+            }).showToast();
+        }
+
+        function showCancelToast(){
+            const duration = 5000;
+            Toastify({
+                node: createToast("❌", "Canceled confirmation."),
+                duration: duration,
+                gravity: "top",
+                position: "right",
+                className: "toast-top-cancel"
+
+            }).showToast();
+        }
+
+        function createToast(icon, message) {
+            const container = document.createElement("div");
+
+            const iconEl = document.createElement("span");
+            iconEl.textContent = icon;
+            iconEl.style.fontSize = "20px";
+
+            const textEl = document.createElement("span");
+            textEl.textContent = message;
+
+            container.appendChild(iconEl);
+            container.appendChild(textEl);
+            return container;
         }
 
         function onModalClose(sender, args) {
             document.getElementById('<%= btnHiddenPostback.ClientID %>').click();
+
+            const CPLProcessAction = sessionStorage.getItem('CPLProcessAction');
+
+            if (CPLProcessAction == "True") {
+                showSuccessToast_Process();
+            }
         }
 
   <%--   function centerModalAndShowLoader(sender, args) {
