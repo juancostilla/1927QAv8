@@ -1,0 +1,100 @@
+﻿<%@ Page Language="C#" AutoEventWireup="true" CodeBehind="DuplicateStudentsPresubmission.aspx.cs" Inherits="ems_app.modules.popups.DuplicateStudentsPresubmission" %>
+
+<!DOCTYPE HTML>
+
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+    <title>Action Required</title>
+    <!-- Bootstrap -->
+    <link href="<%= this.ResolveUrl("~/Common/vendors/bootstrap/dist/css/bootstrap.min.css") %>" rel="stylesheet" />
+    <!-- Font Awesome -->
+    <link href="<%= this.ResolveUrl("~/Common/vendors/font-awesome/css/font-awesome.min.css") %>" rel="stylesheet" />
+    <!-- Custom Theme Style -->
+    <link href="<%= this.ResolveUrl("~/Common/build/css/custom.css") %>?v=<%=DateTime.Now.Ticks.ToString()%>" rel="stylesheet" />
+
+    <script>
+        function closeWindowWithoutReload() {
+            GetRadWindow().close();
+        }
+
+        function GetRadWindow() {
+            var oWindow = null;
+            if (window.radWindow)
+                oWindow = window.radWindow;
+            else if (window.frameElement && window.frameElement.radWindow)
+                oWindow = window.frameElement.radWindow;
+            return oWindow;
+        }
+    </script>
+    <telerik:RadStyleSheetManager id="RadStyleSheetManager1" runat="server" />
+</head>
+<body>
+    <form id="form1" runat="server">
+        <telerik:RadScriptManager ID="RadScriptManager1" runat="server"></telerik:RadScriptManager>
+        <telerik:RadAjaxManager ID="RadAjaxManager1" runat="server"></telerik:RadAjaxManager>
+
+        <asp:HiddenField ID="hfVeteranID" runat="server" ClientIDMode="Static" />
+        <asp:HiddenField ID="hfDuplicateVeteranID" runat="server" ClientIDMode="Static" />
+
+        <telerik:RadGrid ID="rgConflicts" runat="server" 
+            AutoGenerateColumns="false"
+            OnNeedDataSource="rgConflicts_NeedDataSource"
+            OnItemDataBound="rgConflicts_ItemDataBound">
+            <MasterTableView>
+                <Columns>
+                    <telerik:GridBoundColumn DataField="Field" UniqueName="Field" Display="true" HeaderText="Field"></telerik:GridBoundColumn>
+
+                    <telerik:GridTemplateColumn UniqueName="DuplicateStudent">
+                        <ItemTemplate>
+                            <div class="field-value">
+                                <%# Eval("DuplicateStudent") %>
+                            </div>
+                            <div class="field-radio-button">
+                                <asp:RadioButton ID="DuplicateFieldGroup" runat="server" GroupName="FieldGroup" />
+                            </div>
+                        </ItemTemplate>
+                    </telerik:GridTemplateColumn>
+                    
+                    <telerik:GridTemplateColumn UniqueName="SelectedStudent">
+                        <ItemTemplate>
+                            <div class="field-value">
+                                <%# Eval("SelectedStudent") %>
+                            </div>
+                            <div class="field-radio-button">
+                                <asp:RadioButton ID="SelectedFieldGroup" runat="server" GroupName="FieldGroup" />
+                            </div>
+                        </ItemTemplate>
+                    </telerik:GridTemplateColumn>
+                </Columns>
+            </MasterTableView>
+
+            <ClientSettings>
+
+            </ClientSettings>
+        </telerik:RadGrid>
+
+        <div class="notes">
+            *Note: Documents from both students will be added into the combined profile.
+        </div>
+        <div class="action-buttons">
+            <telerik:RadButton ID="rbCancel" runat="server" Text="Cancel" ButtonType="StandardButton" onClick="rbCancel_Click" CausesValidation="false" AutoPostBack="true"/>
+            <telerik:RadButton ID="rbApply" runat="server" Text="Update" ButtonType="StandardButton" Primary="true" onClick="rbApply_Click" CausesValidation="false" AutoPostBack="true"/>
+        </div>
+
+    </form>
+    <script type="text/javascript">
+        
+    </script>
+    <style>
+        .action-buttons {
+            display: flex !important;
+            justify-content: flex-end !important;
+            padding: 0 20px !important;
+        }
+        .field-radio-button {
+            text-align: center;
+        }
+    </style>
+</body>
+</html>
