@@ -1449,37 +1449,6 @@ namespace ems_app.modules.military
 
                 HtmlGenericControl linkIconCPLDoc = (HtmlGenericControl)dataItem.FindControl("linkIconCPLDoc");
 
-                //if (((DataRowView)e.Item.DataItem)["CPLDoc"].ToString() == "True")
-                //{
-                //    linkIconCPLDoc.Style.Add("color", "green");
-                //    linkIconCPLDoc.Attributes.Add("class", "fa fa-check-circle fa-2xl");
-                //    linkIconCPLDoc.Attributes.Add("title", "CPL documents successfully verified");
-                //}
-                //else
-                //{
-                //    if (((DataRowView)e.Item.DataItem)["NeedsFurtherReview"].ToString() == "True")
-                //    {
-                //        linkIconCPLDoc.Style.Add("color", "orange");
-                //        linkIconCPLDoc.Attributes.Add("class", "fa fa-check-circle fa-2xl");
-                //        linkIconCPLDoc.Attributes.Add("title", "This JST from the Marine Corps includes multiple ranks. Please verify your student's rank on their JST and review the credit recommendations in the student profile to ensure CPL is properly awarded based on rank");
-                //    }
-                //    else
-                //    {
-                //        if (((DataRowView)e.Item.DataItem)["IsValidPDFFormat"].ToString() == "False")
-                //        {
-                //            RemoveCssClass(linkIconCPLDoc, "fa-check-circle");
-                //            linkIconCPLDoc.Style.Add("color", "orange");
-                //            linkIconCPLDoc.Attributes.Add("class", "fa-solid fa-triangle-exclamation fa-2xl");
-                //            linkIconCPLDoc.Attributes.Add("title", "This JST is not the original version from jst.doded.mil. Please review the eligible credits and add any missing credit recommendations manually, or upload an original JST");
-                //        }
-                //        else
-                //        {
-                //            linkIconCPLDoc.Attributes.Add("class", "fa fa-check-circle fa-2xl");
-                //            linkIconCPLDoc.Attributes.Add("title", "CPL documents not verified");
-                //        }
-                //    }
-                //}
-
                 if (((DataRowView)e.Item.DataItem)["CPLDocsStatus"].ToString() == "1")  // Verified
                 {
                     linkIconCPLDoc.Style.Add("color", "green");
@@ -1561,13 +1530,6 @@ namespace ems_app.modules.military
                     ViewState["rsPublicUpload"] = publicUploadedToggle.Checked;
                 }
 
-                //var uploadedToggle = (Telerik.Web.UI.RadSwitch)filterItem.FindControl("rsUploaded");
-                //if (uploadedToggle != null)
-                //{
-                //    uploadedToggle.Checked = false;
-                //    ViewState["rsUploaded"] = uploadedToggle.Checked;
-                //}
-
                 // Uploaded RadComboBox
                 var uploadedComboBox = (Telerik.Web.UI.RadComboBox)filterItem.FindControl("rcbUploaded");
                 if (uploadedComboBox != null)
@@ -1575,13 +1537,6 @@ namespace ems_app.modules.military
                     uploadedComboBox.SelectedValue = String.Empty;
                     ViewState["rsUploaded"] = String.Empty;
                 }
-
-                //var edPlanToggle = (Telerik.Web.UI.RadSwitch)filterItem.FindControl("rsEdPlan");
-                //if (edPlanToggle != null)
-                //{
-                //    edPlanToggle.Checked = false;
-                //    ViewState["rsEdPlan"] = edPlanToggle.Checked;
-                //}
 
                 // Ed Plan RadComboBox
                 var edPlanComboBox = (Telerik.Web.UI.RadComboBox)filterItem.FindControl("rcbEdPlan");
@@ -1591,13 +1546,6 @@ namespace ems_app.modules.military
                     ViewState["rsEdPlan"] = String.Empty;
                 }
 
-                //var analysisToggle = (Telerik.Web.UI.RadSwitch)filterItem.FindControl("rsAnalysis");
-                //if (analysisToggle != null)
-                //{
-                //    analysisToggle.Checked = false;
-                //    ViewState["rsAnalysis"] = analysisToggle.Checked;
-                //}
-
                 // Analysis RadComboBox
                 var analysisComboBox = (Telerik.Web.UI.RadComboBox)filterItem.FindControl("rcbAnalysis");
                 if (analysisComboBox != null)
@@ -1605,13 +1553,6 @@ namespace ems_app.modules.military
                     analysisComboBox.SelectedValue = String.Empty;
                     ViewState["rsAnalysis"] = String.Empty;
                 }
-
-                //var counselorToggle = (Telerik.Web.UI.RadSwitch)filterItem.FindControl("rsCounselor");
-                //if (counselorToggle != null)
-                //{
-                //    counselorToggle.Checked = false;
-                //    ViewState["rsCounselor"] = counselorToggle.Checked;
-                //}
 
                 // Counselor RadComboBox
                 var counselorComboBox = (Telerik.Web.UI.RadComboBox)filterItem.FindControl("rcbCounselor");
@@ -1621,13 +1562,6 @@ namespace ems_app.modules.military
                     ViewState["rsCounselor"] = String.Empty;
                 }
 
-                //var studentToggle = (Telerik.Web.UI.RadSwitch)filterItem.FindControl("rsStudent");
-                //if (studentToggle != null)
-                //{
-                //    studentToggle.Checked = false;
-                //    ViewState["rsStudent"] = studentToggle.Checked;
-                //}
-
                 // Counselor RadComboBox
                 var studentComboBox = (Telerik.Web.UI.RadComboBox)filterItem.FindControl("rcbStudent");
                 if (studentComboBox != null)
@@ -1635,13 +1569,6 @@ namespace ems_app.modules.military
                     studentComboBox.SelectedValue = String.Empty;
                     ViewState["rsStudent"] = String.Empty;
                 }
-
-                //var transcribedToggle = (Telerik.Web.UI.RadSwitch)filterItem.FindControl("rsTranscribed");
-                //if (transcribedToggle != null)
-                //{
-                //    transcribedToggle.Checked = false;
-                //    ViewState["rsTranscribed"] = transcribedToggle.Checked;
-                //}
 
                 // Transcribed RadComboBox
                 var transcribedComboBox = (Telerik.Web.UI.RadComboBox)filterItem.FindControl("rcbTranscribed");
@@ -1980,40 +1907,6 @@ namespace ems_app.modules.military
                 }
             }
 
-            //RadSwitch changedSwitch = sender as RadSwitch;
-            //if(changedSwitch != null) {
-            //    string switchId = changedSwitch.ID;
-            //    Boolean isChecked = (bool)changedSwitch.Checked;
-            //    switch (switchId)
-            //    {
-            //        case "rsUploaded":
-            //            _Uploaded.Value = isChecked.ToString();
-            //            ViewState["rsUploaded"] = isChecked;
-            //            break;
-            //        case "rsEdPlan":
-            //            _EdPlan.Value = isChecked.ToString();
-            //            ViewState["rsEdPlan"] = isChecked;
-            //            break;
-            //        case "rsAnalysis":
-            //            _Analysis.Value = isChecked.ToString();
-            //            ViewState["rsAnalysis"] = isChecked;
-            //            break;
-            //        case "rsCounselor":
-            //            _Counselor.Value = isChecked.ToString();
-            //            ViewState["rsCounselor"] = isChecked;
-            //            break;
-            //        case "rsStudent":
-            //            _Student.Value = isChecked.ToString();
-            //            ViewState["rsStudent"] = isChecked;
-            //            break;
-            //        case "rsTranscribed":
-            //            _Transcribed.Value = isChecked.ToString();
-            //            ViewState["rsTranscribed"] = isChecked;
-            //            break;
-            //        default:
-            //            break;
-            //    }
-            //}
             rgStudents.Rebind();
         }
 
@@ -2105,16 +1998,6 @@ namespace ems_app.modules.military
                         publicUploadToggle.Checked = (bool)ViewState["rsPublicUpload"];
                     }
                 }
-                //// Uploaded CPL Doc Toggle
-                //var uploadedCPLDocToggle = (Telerik.Web.UI.RadSwitch)filterItem.FindControl("rsUploaded");
-                //if (uploadedCPLDocToggle != null)
-                //{
-                //    // Restore the RadSwitch state from ViewState
-                //    if (ViewState["rsUploaded"] != null)
-                //    {
-                //        uploadedCPLDocToggle.Checked = (bool)ViewState["rsUploaded"];
-                //    }
-                //}
 
                 // Uploaded CPL Doc RadComboBox
                 var uploadedCPLDocComboBox = (Telerik.Web.UI.RadComboBox)filterItem.FindControl("rcbUploaded");
@@ -2127,17 +2010,6 @@ namespace ems_app.modules.military
                     }
                 }
 
-                //// Ed Plan Toggle
-                //var edPlanToggle = (Telerik.Web.UI.RadSwitch)filterItem.FindControl("rsEdPlan");
-                //if (edPlanToggle != null)
-                //{
-                //    // Restore the RadSwitch state from ViewState
-                //    if (ViewState["rsEdPlan"] != null)
-                //    {
-                //        edPlanToggle.Checked = (bool)ViewState["rsEdPlan"];
-                //    }
-                //}
-
                 // Ed Plan RadComboBox
                 var edPlanComboBox = (Telerik.Web.UI.RadComboBox)filterItem.FindControl("rcbEdPlan");
                 if (edPlanComboBox != null)
@@ -2148,17 +2020,6 @@ namespace ems_app.modules.military
                         edPlanComboBox.SelectedValue = ViewState["rsEdPlan"].ToString().ToLower();
                     }
                 }
-
-                //// Analysis Toggle
-                //var analysisToggle = (Telerik.Web.UI.RadSwitch)filterItem.FindControl("rsAnalysis");
-                //if (analysisToggle != null)
-                //{
-                //    // Restore the RadSwitch state from ViewState
-                //    if (ViewState["rsAnalysis"] != null)
-                //    {
-                //        analysisToggle.Checked = (bool)ViewState["rsAnalysis"];
-                //    }
-                //}
 
                 // Analysis RadComboBox
                 var analysisComboBox = (Telerik.Web.UI.RadComboBox)filterItem.FindControl("rcbAnalysis");
@@ -2171,17 +2032,6 @@ namespace ems_app.modules.military
                     }
                 }
 
-                //// Counselor Toggle
-                //var counselorToggle = (Telerik.Web.UI.RadSwitch)filterItem.FindControl("rsCounselor");
-                //if (counselorToggle != null)
-                //{
-                //    // Restore the RadSwitch state from ViewState
-                //    if (ViewState["rsCounselor"] != null)
-                //    {
-                //        counselorToggle.Checked = (bool)ViewState["rsCounselor"];
-                //    }
-                //}
-
                 // Counselor RadComboBox
                 var counselorComboBox = (Telerik.Web.UI.RadComboBox)filterItem.FindControl("rcbCounselor");
                 if (counselorComboBox != null)
@@ -2193,17 +2043,6 @@ namespace ems_app.modules.military
                     }
                 }
 
-                //// Student Toggle
-                //var studentToggle = (Telerik.Web.UI.RadSwitch)filterItem.FindControl("rsStudent");
-                //if (studentToggle != null)
-                //{
-                //    // Restore the RadSwitch state from ViewState
-                //    if (ViewState["rsStudent"] != null)
-                //    {
-                //        studentToggle.Checked = (bool)ViewState["rsStudent"];
-                //    }
-                //}
-
                 // Student RadComboBox
                 var studentComboBox = (Telerik.Web.UI.RadComboBox)filterItem.FindControl("rcbStudent");
                 if (studentComboBox != null)
@@ -2214,17 +2053,6 @@ namespace ems_app.modules.military
                         studentComboBox.SelectedValue = ViewState["rsStudent"].ToString().ToLower();
                     }
                 }
-
-                //// Transcribed Toggle
-                //var transcribedToggle = (Telerik.Web.UI.RadSwitch)filterItem.FindControl("rsTranscribed");
-                //if (transcribedToggle != null)
-                //{
-                //    // Restore the RadSwitch state from ViewState
-                //    if (ViewState["rsTranscribed"] != null)
-                //    {
-                //        transcribedToggle.Checked = (bool)ViewState["rsTranscribed"];
-                //    }
-                //}
 
                 // Transcribed RadComboBox
                 var transcribedComboBox = (Telerik.Web.UI.RadComboBox)filterItem.FindControl("rcbTranscribed");
@@ -2492,9 +2320,6 @@ namespace ems_app.modules.military
         private void GetStudentListDetails()
         {
             var queryInfo = GetStudentListQueryInfo(StudentListResultsetType.Details);
-            string execSql = BuildExecCommand("GetStudentList", queryInfo.Parameters);
-            // Puedes hacer un Debug.WriteLine, log, o verlo en el Output de Visual Studio
-            Debug.WriteLine(execSql);
 
             var studentListDetails = Database.ExecuteStoredProcedure("GetStudentList", queryInfo.Parameters);
 
@@ -2793,25 +2618,6 @@ namespace ems_app.modules.military
         protected void btnHiddenPostback_Click(object sender, EventArgs e)
         {
             RebindStudentList();
-        }
-
-        private string BuildExecCommand(string spName, SqlParameter[] parameters)
-        {
-            var parts = new List<string>();
-            foreach (var p in parameters)
-            {
-                string value;
-                if (p.Value == null || p.Value == DBNull.Value)
-                    value = "NULL";
-                else if (p.Value is bool)
-                    value = ((bool)p.Value) ? "1" : "0";
-                else if (p.DbType == DbType.String || p.DbType == DbType.DateTime)
-                    value = $"'{p.Value}'";
-                else
-                    value = p.Value.ToString();
-                parts.Add($"{p.ParameterName} = {value}");
-            }
-            return $"EXEC {spName} {string.Join(", ", parts)}";
         }
 
     }
