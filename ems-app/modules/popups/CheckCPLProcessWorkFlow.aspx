@@ -223,7 +223,13 @@
         }
     }
 
-
+   function closeWindowAction() {
+      sessionStorage.setItem('CPLProcessAction','True');
+      var wnd = GetRadWindow();
+      if (wnd) {
+          wnd.close();
+      }
+  }
       
     function toggleNewUserPanel() {
         var wnd = GetRadWindow();
@@ -304,9 +310,7 @@
         }
     }
     function confirmWSending() {
-        if (validEntryData()) {
-            confirmWSendingPostBack();
-        }
+        confirmWSendingPostBack();
     }
 
     function confirmSendingPostBack() {

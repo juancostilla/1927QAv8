@@ -865,7 +865,7 @@
                 <asp:Button runat="server" ID="btnTranscribed" ClientIDMode="Static" Style="display: none" OnClick="btnTranscribed_Click" />
                 <div id="divTranscribed" runat="server">
                     <asp:HiddenField ID="hTranscribed" runat="server" Value="0" ClientIDMode="Static"/>
-                    <i class="fa fa-check-circle" aria-hidden="true" style="font-size: 2.5em; cursor: pointer;" onclick="openCPLWindow(document.getElementById('hfVeteranID').value,'Transcribed',document.getElementById('hTranscribed').value)"></i>
+                    <i class="fa fa-check-circle" aria-hidden="true" style="font-size: 2.5em; cursor: pointer;" onclick="document.getElementById('btnTranscribed').click()"></i>
                 </div>
                 <telerik:RadLabel ID="rlTranscribed" runat="server" Text=""></telerik:RadLabel>
             </div>
@@ -1709,10 +1709,53 @@
 </asp:Content>
 <asp:Content ID="Content4" ContentPlaceHolderID="cphScripts" runat="server">
     <style type="text/css">
+     .toast-top-cancel {
+        background: #f8d7da;           
+        color: #721c24;                 
+        padding: 18px 24px !important;
+        font-size: 16px;
+        font-weight: 500;
+        border-radius: 8px;  
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        border-left: 5px solid #dc3545;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-family: sans-serif;
+
+        max-width: 300px;
+        width: fit-content;
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        z-index: 9999;
+    }
+    .toast-top-success {
+       background: #d4edda;         
+       color: #155724;                
+       padding: 18px 24px !important;
+       font-size: 16px;
+       font-weight: 500;
+       border-radius: 0px !important;   
+       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+       border-left: 5px solid #28a745;   
+       display: flex;
+       align-items: center;
+       gap: 10px;
+       font-family: sans-serif;
+
+       max-width: 300px;
+       width: fit-content;
+       position: fixed;
+       top: 20px;
+       right: 20px;
+       z-index: 9999;
+    }
     .urlStyle {
          color: red !important; 
     }
     </style>
+    <script type="text/jscript" src="https://cdn.jsdelivr.net/npm/toastify-js"></script>
     <script type="text/javascript">
 
         // #1253 - warn user if there are unsaved changes before leaving the page
@@ -2128,25 +2171,109 @@
 
         function openCPLWindow(veteranIDStep, CompletedStep, processValidateColumn) {
 
+            sessionStorage.setItem('CPLProcessAction', 'False');
             var processValidate = processValidateColumn == "1" ? "True" : "False";
-            var oWnd = $find("<%= modalCPLProcess.ClientID %>");
-            oWnd.setSize(600, 550);
-            oWnd.setUrl("../popups/CheckCPLProcessWorkFlow.aspx?veteranIDStep=" + veteranIDStep + "&CompletedStep=" + CompletedStep + "&processValidateColumn=" + processValidate);
-            oWnd.show();
-            return false;
+            if (processValidate == "False") {
+                var oWnd = $find("<%= modalCPLProcess.ClientID %>");
+                oWnd.setSize(600, 550);
+                oWnd.setUrl("../popups/CheckCPLProcessWorkFlow.aspx?veteranIDStep=" + veteranIDStep + "&CompletedStep=" + CompletedStep + "&processValidateColumn=" + processValidate);
+                oWnd.show();
+                return false;
+            } else {
+                switch (CompletedStep) {
+                    case "CPLDoc":
+                        document.getElementById('btnCPLDoc').click();
+                        break;
+                    case "EdPlan":
+                        document.getElementById('btnEdPlan').click();
+                        break;
+                    case "Analysis":
+                        document.getElementById('btnAnalysis').click();
+                        break;
+                    case "Applied":
+                        document.getElementById('btnApplied').click();
+                        break;
+                    case "Counselor":
+                        document.getElementById('btnCounselor').click();
+                        break;
+                    case "Student":
+                        document.getElementById('btnStudent').click();
+                        break;
+                }
+
+                const duration = 3000;
+                setTimeout(() => {
+                    showCancelToast();
+                }, duration);
+            }
         }
 
+        function createToast(icon, message) {
+            const container = document.createElement("div");
+
+            const iconEl = document.createElement("span");
+            iconEl.textContent = icon;
+            iconEl.style.fontSize = "20px";
+
+            const textEl = document.createElement("span");
+            textEl.textContent = message;
+
+            container.appendChild(iconEl);
+            container.appendChild(textEl);
+            return container;
+        }
     
         function onModalClose(sender, args) {
             document.getElementById('<%= btnHiddenPostback.ClientID %>').click();
+            const CPLProcessAction = sessionStorage.getItem('CPLProcessAction');
+            if (CPLProcessAction == "True") {
+                setTimeout(() => {
+                    showSuccessToast();
+                }, 2000);
+            }
         }
 
-         function centerModalAndShowLoader(sender, args) {
-             sender.center(); 
-   
-         }
 
-     function centerRadWindow() {
+        function showCancelToast() {
+            const duration = 3000;
+            Toastify({
+                node: createToast("❌", "Canceled confirmation."),
+                duration: duration,
+                gravity: "top",
+                position: "right",
+                className: "toast-top-cancel"
+
+            }).showToast();
+        }
+
+        function showSuccessToast() {
+            const duration = 3000;
+            Toastify({
+                node: createToast("✅", "Successfully confirmed!"),
+                duration: duration,
+                gravity: "top",
+                position: "right",
+                className: "toast-top-success"
+            }).showToast();
+        }
+
+        function showSuccessToast_Process() {
+            setTimeout(() => {
+                showSuccessToast();
+            }, 1000);
+        }
+
+        function showCancelToast_Process() {
+            setTimeout(() => {
+                showCancelToast();
+            }, 1000);
+        }
+
+        function centerModalAndShowLoader(sender, args) {
+            sender.center(); 
+        }
+
+        function centerRadWindow() {
             var wnd = $find("<%= modalCPLProcess.ClientID %>");
             if (wnd && wnd.isVisible()) {
                 wnd.center();

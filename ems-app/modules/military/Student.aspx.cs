@@ -493,18 +493,23 @@ namespace ems_app.modules.military
         }
         protected void btnTranscribed_Click(object sender, EventArgs e)
         {
+            string toastStatus = "";
             if (hTranscribed.Value == "0")
             {
                 UpdateStudentStatus(8, 1);
                 hTranscribed.Value = "1";
                 divTranscribed.Style.Add("color", "green");
+                toastStatus = "showSuccessToast_Process()";
             }
             else
             {
                 UpdateStudentStatus(8, 0);
                 hTranscribed.Value = "0";
                 divTranscribed.Style.Remove("color");
+                toastStatus = "showCancelToast_Process()";
             }
+            ScriptManager.RegisterStartupScript(Page, Page.GetType(), "OpenToast", toastStatus, true);
+
             rgMilitaryCredits.DataBind();
         }
         private void UpdateStudentStatus(int nroStatus, int swStatus)
