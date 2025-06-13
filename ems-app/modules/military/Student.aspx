@@ -99,15 +99,58 @@
             padding:10px !important;
         }
 
-         .checkbox-inline {
-        display: flex;
-        align-items: center;
+        .checkbox-inline {
+            display: flex;
+            align-items: center;
         }
         .checkbox-inline input[type="checkbox"] {
             margin-right: 10px;
         }
         .text-right {
             text-align: right;
+        }
+
+        .custom-success-notification {
+            background-color:  #d4edda !important;
+            background-color: #d4edda !important;
+            border: 1px solid #c3e6cb !important;
+            border-radius: 8px !important;
+        }
+
+        .custom-success-notification .rnContent {
+            background-color: transparent !important;
+            color: #155724 !important;
+            padding: 12px 16px !important;
+            display: flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            line-height: 1.4 !important;
+            border-radius: 6px !important;
+        }
+
+        .custom-success-notification .rnIcon {
+            background-color: #28a745 !important;
+            border-radius: 50% !important;
+            color: white !important;
+            width: 24px !important;
+            height: 24px !important;
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            margin-right: 12px !important;
+            flex-shrink: 0 !important;
+            font-size: 12px !important;
+        }
+
+        .custom-success-notification .rnIcon:before {
+            content: "✓" !important;
+            font-weight: bold !important;
+            font-size: 14px !important;
+            color: white !important;
+        }
+        
+        .custom-success-notification .rnTitleBar {
+            display: none !important;
         }
     </style>
 </asp:Content>
@@ -184,7 +227,7 @@
     <telerik:RadWindowManager RenderMode="Lightweight" ID="RadWindowManager1" runat="server" DestroyOnClose="true" EnableViewState="false" EnableShadow="true" InitialBehaviors="Close" OnClientClose="closeRadWindow" AsyncPostBackTimeout="300" OnAsyncPostBackError="RadScriptManager1_AsyncPostBackError">
         <Windows>
             <telerik:RadWindow ID="modalViewFile" runat="server" Modal="true" Width="1100px" Height="700px" KeepInScreenBounds="true" OnClientClose="onClientCloseHandler" VisibleStatusbar="false"/>
-            <telerik:RadWindow RenderMode="Lightweight" ID="modalConfirmDuplicateStudentsPopup" runat="server" Title="Action Required" Width="1100px" Height="780px" Modal="true" VisibleStatusbar="false" NavigateUrl="~/modules/popups/ConfirmDuplicateStudent.aspx" CenterIfModal="true" KeepInScreenBounds="true" VisibleOnPageLoad="False"></telerik:RadWindow>
+            <telerik:RadWindow RenderMode="Lightweight" ID="modalDuplicateStudents" runat="server" Title="Action Required" Width="1100px" Height="780px" Modal="true" VisibleStatusbar="false" NavigateUrl="~/modules/popups/DuplicateStudents.aspx" CenterIfModal="true" KeepInScreenBounds="true" VisibleOnPageLoad="False" OnClientClose="onClientCloseDuplicateStudentPopup" Behaviors="Move, Resize"></telerik:RadWindow>
             <telerik:RadWindow RenderMode="Lightweight" ID="modalUpload" runat="server" Width="720px" Height="240px" Behaviors="Close" Modal="true" OffsetElementID="main" Title="Upload Files" OnClientClose="OnClientCloseExclude" OnClientShow="onPopupShow">
             <ContentTemplate>
                 <div class="row">
@@ -742,6 +785,7 @@
             <asp:PlaceHolder ID="PlaceHolder1" runat="server"></asp:PlaceHolder>
         </ContentTemplate>
     </telerik:RadNotification>
+    <telerik:RadNotification ID="rnSaveToast" runat="server" Position="TopRight" Width="250px" Height="50px" AutoCloseDelay="5000" EnableRoundedCorners="true" VisibleOnPageLoad="True" LoadContentOn="PageLoad" Animation="Fade" Skin="Default" ShowCloseButton="false" ContentIcon="ok" TitleIcon="" CssClass="custom-success-notification" OffsetX="-20" OffsetY="20"></telerik:RadNotification>
     <div class="row">
         <div class="col-12">
             <asp:Label ID="lblError" runat="server" Visible="false" CssClass="alert alert-danger"></asp:Label>
@@ -821,7 +865,7 @@
                 <asp:Button runat="server" ID="btnTranscribed" ClientIDMode="Static" Style="display: none" OnClick="btnTranscribed_Click" />
                 <div id="divTranscribed" runat="server">
                     <asp:HiddenField ID="hTranscribed" runat="server" Value="0" ClientIDMode="Static"/>
-                    <i class="fa fa-check-circle" aria-hidden="true" style="font-size: 2.5em; cursor: pointer;" onclick="openCPLWindow(document.getElementById('hfVeteranID').value,'Transcribed',document.getElementById('hTranscribed').value)"></i>
+                    <i class="fa fa-check-circle" aria-hidden="true" style="font-size: 2.5em; cursor: pointer;" onclick="document.getElementById('btnTranscribed').click()"></i>
                 </div>
                 <telerik:RadLabel ID="rlTranscribed" runat="server" Text=""></telerik:RadLabel>
             </div>
@@ -1604,11 +1648,8 @@
         </div>
     </div>
     <script>
-        //CPLPROCESS CODE===============================================================
         function cleanAlabel() {
-            
             document.addEventListener("DOMContentLoaded", function () {
-                console.log("Executing cleanAlabel for wave");
                 const elementsWithTabindex = document.querySelectorAll('[tabindex="0"], [tabindex="-1"], [tabindex="1"]');
                 const elements = Array.from(elementsWithTabindex);
                 const links = document.querySelectorAll('a');
@@ -1618,6 +1659,9 @@
                 elements.forEach((el, index) => {
                     el.removeAttribute('tabindex');
                 });
+
+                console.log("cleaaALabel");
+
 
                 links.forEach((link, index) => {
                     const icon = link.querySelector('i');
@@ -1665,10 +1709,53 @@
 </asp:Content>
 <asp:Content ID="Content4" ContentPlaceHolderID="cphScripts" runat="server">
     <style type="text/css">
+     .toast-top-cancel {
+        background: #f8d7da;           
+        color: #721c24;                 
+        padding: 18px 24px !important;
+        font-size: 16px;
+        font-weight: 500;
+        border-radius: 8px;  
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        border-left: 5px solid #dc3545;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-family: sans-serif;
+
+        max-width: 300px;
+        width: fit-content;
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        z-index: 9999;
+    }
+    .toast-top-success {
+       background: #d4edda;         
+       color: #155724;                
+       padding: 18px 24px !important;
+       font-size: 16px;
+       font-weight: 500;
+       border-radius: 0px !important;   
+       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+       border-left: 5px solid #28a745;   
+       display: flex;
+       align-items: center;
+       gap: 10px;
+       font-family: sans-serif;
+
+       max-width: 300px;
+       width: fit-content;
+       position: fixed;
+       top: 20px;
+       right: 20px;
+       z-index: 9999;
+    }
     .urlStyle {
          color: red !important; 
     }
     </style>
+    <script type="text/jscript" src="https://cdn.jsdelivr.net/npm/toastify-js"></script>
     <script type="text/javascript">
 
         // #1253 - warn user if there are unsaved changes before leaving the page
@@ -1833,6 +1920,9 @@
             var radGrid = $find("<%= rgMilitaryCredits.ClientID %>");
             radGrid.get_masterTableView().rebind();
         }
+        function onClientCloseDuplicateStudentPopup(sender, args) {
+            window.close();
+        }
 
         function refreshGrid() {
             var radGrid = $find("<%= rgMilitaryCredits.ClientID %>");
@@ -1947,6 +2037,7 @@
             refreshGrid();
         }
         function refreshPageManuallyAdded(sender, args) {
+            window.onbeforeunload = null;
             var hiddenFieldValue = document.getElementById('encrypVeteranID').value;
             var currentUrl = new URL(window.location.href);
             var searchParams = new URLSearchParams(currentUrl.search);
@@ -2080,25 +2171,109 @@
 
         function openCPLWindow(veteranIDStep, CompletedStep, processValidateColumn) {
 
+            sessionStorage.setItem('CPLProcessAction', 'False');
             var processValidate = processValidateColumn == "1" ? "True" : "False";
-            var oWnd = $find("<%= modalCPLProcess.ClientID %>");
-            oWnd.setSize(600, 550);
-            oWnd.setUrl("../popups/CheckCPLProcessWorkFlow.aspx?veteranIDStep=" + veteranIDStep + "&CompletedStep=" + CompletedStep + "&processValidateColumn=" + processValidate);
-            oWnd.show();
-            return false;
+            if (processValidate == "False") {
+                var oWnd = $find("<%= modalCPLProcess.ClientID %>");
+                oWnd.setSize(600, 550);
+                oWnd.setUrl("../popups/CheckCPLProcessWorkFlow.aspx?veteranIDStep=" + veteranIDStep + "&CompletedStep=" + CompletedStep + "&processValidateColumn=" + processValidate);
+                oWnd.show();
+                return false;
+            } else {
+                switch (CompletedStep) {
+                    case "CPLDoc":
+                        document.getElementById('btnCPLDoc').click();
+                        break;
+                    case "EdPlan":
+                        document.getElementById('btnEdPlan').click();
+                        break;
+                    case "Analysis":
+                        document.getElementById('btnAnalysis').click();
+                        break;
+                    case "Applied":
+                        document.getElementById('btnApplied').click();
+                        break;
+                    case "Counselor":
+                        document.getElementById('btnCounselor').click();
+                        break;
+                    case "Student":
+                        document.getElementById('btnStudent').click();
+                        break;
+                }
+
+                const duration = 3000;
+                setTimeout(() => {
+                    showCancelToast();
+                }, duration);
+            }
         }
 
+        function createToast(icon, message) {
+            const container = document.createElement("div");
+
+            const iconEl = document.createElement("span");
+            iconEl.textContent = icon;
+            iconEl.style.fontSize = "20px";
+
+            const textEl = document.createElement("span");
+            textEl.textContent = message;
+
+            container.appendChild(iconEl);
+            container.appendChild(textEl);
+            return container;
+        }
     
         function onModalClose(sender, args) {
             document.getElementById('<%= btnHiddenPostback.ClientID %>').click();
+            const CPLProcessAction = sessionStorage.getItem('CPLProcessAction');
+            if (CPLProcessAction == "True") {
+                setTimeout(() => {
+                    showSuccessToast();
+                }, 2000);
+            }
         }
 
-         function centerModalAndShowLoader(sender, args) {
-             sender.center(); 
-   
-         }
 
-     function centerRadWindow() {
+        function showCancelToast() {
+            const duration = 3000;
+            Toastify({
+                node: createToast("❌", "Canceled confirmation."),
+                duration: duration,
+                gravity: "top",
+                position: "right",
+                className: "toast-top-cancel"
+
+            }).showToast();
+        }
+
+        function showSuccessToast() {
+            const duration = 3000;
+            Toastify({
+                node: createToast("✅", "Successfully confirmed!"),
+                duration: duration,
+                gravity: "top",
+                position: "right",
+                className: "toast-top-success"
+            }).showToast();
+        }
+
+        function showSuccessToast_Process() {
+            setTimeout(() => {
+                showSuccessToast();
+            }, 1000);
+        }
+
+        function showCancelToast_Process() {
+            setTimeout(() => {
+                showCancelToast();
+            }, 1000);
+        }
+
+        function centerModalAndShowLoader(sender, args) {
+            sender.center(); 
+        }
+
+        function centerRadWindow() {
             var wnd = $find("<%= modalCPLProcess.ClientID %>");
             if (wnd && wnd.isVisible()) {
                 wnd.center();
@@ -2107,7 +2282,7 @@
 
         window.addEventListener("resize", centerRadWindow);
         window.addEventListener("scroll", centerRadWindow);
-
+        //CPLPROCESS CODE===============================================================
     </script>
 
     <script type="text/javascript">

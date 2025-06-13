@@ -42,10 +42,13 @@
                                 <asp:LinkButton ID="lbResendRecoveryEmail" runat="server" Text="Resend Recovery Email" Visible="false" OnClientClick="openRecoveryWindow()"></asp:LinkButton>
                             </p>
                             <div class="mb-3">
+                                <label for="rtbVerifictionCode" class="form-label d-flex justify-content-start" style="color: #000000; background-color: #FFFFFF;">Username:</label>
                                 <telerik:RadTextBox ID="rtbVerifictionCode" runat="server" AutoCompleteType="Disabled" MaxLength="6" Font-Size="Large" CssClass="form-control text-center" Width="100%" placeholder="Enter code"></telerik:RadTextBox>
                             </div>
                             <asp:Panel ID="pnlRememberThisDevice" runat="server" CssClass="mb-3">
-                                <p class="text-center fs-6"><asp:CheckBox ID="chkRememberThisDevice" runat="server"></asp:CheckBox> Remember this Device</p>
+                                <p class="text-center fs-6">
+                                    <label for="chkRememberThisDevice" class="form-label d-flex justify-content-start" style="color: #000000; background-color: #FFFFFF;">Remember</label>
+                                    <asp:CheckBox ID="chkRememberThisDevice" runat="server"></asp:CheckBox> Remember this Device</p>
                             </asp:Panel>
                             <asp:Panel ID="pnlLostAuthenticatorDevice" runat="server" CssClass="text-center mt-3 mb-3">
                                 <a href="#" onclick="openRecoveryWindow(); return false;">Lost your authenticator device?</a>
