@@ -209,7 +209,8 @@ namespace ems_app.modules.security
             }
             else
             {
-                Response.Redirect("~/modules/dashboard/Default.aspx");
+                Response.Redirect("~/modules/dashboard/Default.aspx", true);
+                Context.ApplicationInstance.CompleteRequest(); // Secure alternative for redirection
             }
         }
 
