@@ -412,6 +412,7 @@
     <Content Include="modules\notifications\ViewMessageDetails.aspx" />
     <Content Include="modules\popups\ArticulationConfirmation.aspx" />
     <Content Include="modules\popups\ArticulationPresubmission.aspx" />
+    <Content Include="modules\popups\CheckCPLProcessWorkFlow.aspx" />
     <Content Include="modules\popups\CreateArticulationOfficer.aspx" />
     <Content Include="modules\popups\CreateFacultyUserWithSubject.aspx" />
     <Content Include="modules\popups\CreateSystemNotification.aspx" />
@@ -4796,6 +4797,13 @@
     </Compile>
     <Compile Include="modules\popups\Campaign.aspx.designer.cs">
       <DependentUpon>Campaign.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="modules\popups\CheckCPLProcessWorkFlow.aspx.cs">
+      <DependentUpon>CheckCPLProcessWorkFlow.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="modules\popups\CheckCPLProcessWorkFlow.aspx.designer.cs">
+      <DependentUpon>CheckCPLProcessWorkFlow.aspx</DependentUpon>
     </Compile>
     <Compile Include="modules\popups\CollegeMetrics.aspx.cs">
       <DependentUpon>CollegeMetrics.aspx</DependentUpon>

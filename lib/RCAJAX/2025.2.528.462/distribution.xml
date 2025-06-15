@@ -1,6 +1,10 @@
 <?xml version="1.0"?>
 <Distribution xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+<<<<<<<< HEAD:lib/RCAJAX/2025.2.520.462/distribution.xml
+  <Version>2025.2.520.462</Version>
+========
   <Version>2025.2.528.462</Version>
+>>>>>>>> master:lib/RCAJAX/2025.2.528.462/distribution.xml
   <Dependencies>
     <Project>1118eaff-b2d2-49e0-8cf1-26487715708c</Project>
   </Dependencies>

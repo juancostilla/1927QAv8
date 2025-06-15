@@ -105,6 +105,24 @@ namespace ems_app.modules.military
         protected global::Telerik.Web.UI.RadWindow rwSelectExhibitByTitle;
 
         /// <summary>
+        /// modalCPLProcess control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::Telerik.Web.UI.RadWindow modalCPLProcess;
+
+        /// <summary>
+        /// btnHiddenPostback control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::Telerik.Web.UI.RadButton btnHiddenPostback;
+
+        /// <summary>
         /// selectNoJstWindowManager control.
         /// </summary>
         /// <remarks>

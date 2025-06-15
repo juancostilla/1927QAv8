@@ -24,6 +24,35 @@ public partial class MostCommonRecommendationsTable : System.Web.UI.Page
     {
         if (!IsPostBack)
         {
+            //Hides Actions for Non-Credit Colleges
+            int collegeId = Convert.ToInt32(Session["CollegeID"]);
+            string creditCollegeType = null;
+
+            using (SqlConnection conn = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+            {
+                string sql = "SELECT CreditCollegeType FROM LookupColleges WHERE CollegeID = @CollegeID";
+                SqlCommand cmd = new SqlCommand(sql, conn);
+                cmd.Parameters.AddWithValue("@CollegeID", collegeId);
+
+                conn.Open();
+                var result = cmd.ExecuteScalar();
+                creditCollegeType = result != null ? result.ToString() : null;
+            }
+
+            bool isNonCredit = creditCollegeType != null &&
+                               creditCollegeType.Equals("Non-Credit", StringComparison.OrdinalIgnoreCase);
+
+            // Hide column in rgCreditRecommendations
+            var creditCol = rgCreditRecommendations.MasterTableView.GetColumn("ArticulateActions");
+            if (creditCol != null)
+                creditCol.Visible = !isNonCredit;
+
+            // Hide column in rgExhibits
+            var exhibitCol = rgExhibits.MasterTableView.GetColumn("ArticulateAction");
+            if (exhibitCol != null)
+                exhibitCol.Visible = !isNonCredit;
+
+
             // import existing credit recommendation filters for the mcr table
             if (Session["SelectedCreditRecommendation"] != null && !string.IsNullOrEmpty(Session["SelectedCreditRecommendation"].ToString()))
             {
