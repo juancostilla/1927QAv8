@@ -106,18 +106,22 @@ namespace ems_app.modules.security
 
         protected void RadTabStrip1_TabClick(object sender, RadTabStripEventArgs e)
         {
+            int selectedIndex = RadTabStrip1.SelectedIndex;
+            // Redirect to the same page with the selected tab index in the URL
+            Response.Redirect(Request.Path + "?tab=" + selectedIndex, true);
+
             if (e.Tab.Value == "Tab3")
             {
+                LoadTab3Data();
+									   
+																			
 
-                rcbColleges.DataBind();
-                rcbColleges.SelectedValue = Session["CollegeID"].ToString();
+														 
 
-                if (Session["CollegeID"] == null) return;
+																	  
 
-                int collegeID = Convert.ToInt32(Session["CollegeID"]);
-
-                LoadMapSummaryMetrics(collegeID);
-                LoadMapDetailedMetrics(collegeID);
+												 
+												  
             }
         }
 
@@ -209,18 +213,40 @@ namespace ems_app.modules.security
                 // Simulate the logic of the RadTabStrip1_TabClick event for Tab3
                 if (Session["CollegeID"] != null)
                 {
-                    int collegeID = Convert.ToInt32(Session["CollegeID"]);
-                    rcbColleges.DataBind();
-                    rcbColleges.SelectedValue = Session["CollegeID"].ToString();
+                    LoadTab3Data();
+										   
+																				
 
-                    LoadMapSummaryMetrics(collegeID);
-                    LoadMapDetailedMetrics(collegeID);
+													 
+													  
                 }
             }
             else
             {
                 Response.Redirect("~/modules/dashboard/Default.aspx");
             }
+        }
+
+        private void LoadTab3Data()
+        {
+            // Ensure CollegeID is available
+            if (Session["CollegeID"] == null) return;            
+
+            rcbColleges.DataBind();
+
+            string collegeIdValue = Session["CollegeID"].ToString();
+
+            // Check if the value exists in the combo box items before selecting
+            var item = rcbColleges.Items.FindItemByValue(collegeIdValue);
+
+            if (item != null)
+            {
+                rcbColleges.SelectedValue = collegeIdValue;
+            }
+
+            int collegeID = Convert.ToInt32(collegeIdValue);
+            LoadMapSummaryMetrics(collegeID);
+            LoadMapDetailedMetrics(collegeID);
         }
 
         public static string GetCollegePostHogDashboard(int collegeID)
