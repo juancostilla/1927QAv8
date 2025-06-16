@@ -1463,7 +1463,8 @@
                             </div>
                         </ItemTemplate>
                     </telerik:GridTemplateColumn>
-                    <telerik:GridTemplateColumn UniqueName="CplPlanStatus" SortExpression="CplPlanStatus" HeaderText="CPL PLAN STATUS" AllowFiltering="False" AllowSorting="False" HeaderStyle-Width="80px" HeaderStyle-Font-Bold="true" HeaderStyle-HorizontalAlign="Center" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains" FilterControlWidth="150px" ItemStyle-HorizontalAlign="Center">
+                    <telerik:GridTemplateColumn UniqueName="CplPlanStatus" SortExpression="CplPlanStatusOrder" HeaderText="CPL PLAN STATUS" AllowFiltering="False" AllowSorting="True" HeaderStyle-Width="80px" HeaderStyle-Font-Bold="true" HeaderStyle-HorizontalAlign="Center" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains" FilterControlWidth="150px" ItemStyle-HorizontalAlign="Center" 
+                        HeaderTooltip="Sorts articulations by their status: Implemented → In Progress → NA → Not Started. A second click reverses the order. A third click resets.">
                         <ItemTemplate>
                             <div id="divImplementation" runat="server" style="color: green">
                                 <i class="fa fa-check-circle" aria-hidden="true" style="font-size: 2em;" title="Applied to CPL Plan"></i>
