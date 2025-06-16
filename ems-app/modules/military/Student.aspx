@@ -1670,12 +1670,12 @@
 
                     if (icon && textVisible === "") {
                         const span = document.createElement('span');
-                        span.textContent = ``;
+                        span.textContent = ` .`;
                         span.style.color = 'blue';
                         icon.after(span);
                     } else if (!icon && textVisible === "") {
                         const span = document.createElement('span');
-                        span.textContent = ``;
+                        span.textContent = `.`;
                         span.style.color = 'blue';
                         span.style.fontSize = '12px';
                         span.style.backgroundColor = '#FFFFFF';

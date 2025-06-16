@@ -1126,12 +1126,12 @@ SA:  Standarized Assessment	">
 
                     if (icono && textVisible === "") {
                         const span = document.createElement('span');
-                        span.textContent = ``;
+                        span.textContent = ` .`;
                         span.style.color = '#000000';
                         icono.after(span);
                     } else if (!icono && textVisible === "") {
                         const span = document.createElement('span');
-                        span.textContent = ``;
+                        span.textContent = `.`;
                         span.style.color = '#FFFFFF';
                         span.style.fontSize = '12px';
                         link.appendChild(span);
