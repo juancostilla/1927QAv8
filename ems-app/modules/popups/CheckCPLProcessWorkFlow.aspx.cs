@@ -203,7 +203,8 @@ public partial class CheckCPLProcessWorkFlow : System.Web.UI.Page
         string val_domain = GlobalUtil.GetDatabaseSetting("SiteName");
        // string val_domain = "http://localhost:49573";
 
-        url = $"<a href='{val_domain}/modules/military/Student.aspx?VeteranID={EncryptDB(veteranID.ToString())}'>StudentProfileLink</a>";
+        url = $"<a href='{val_domain}/modules/Notifications/EmailAccess_o.aspx?Action={Action}&MessageID={MessageID}&VeteranID={EncryptDB(veteranID.ToString())}&AceID={AceID}&TeamRevd={TeamRevd}&ActionTaken={ActionTaken}'>StudentProfileLink</a>";
+
 
 
         return url;
