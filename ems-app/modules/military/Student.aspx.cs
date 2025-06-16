@@ -17,6 +17,7 @@ using ems_app.Common.infrastructure;
 using System.Diagnostics;
 using System.Text;
 using DocumentFormat.OpenXml.Drawing.Diagrams;
+using System.Web;
 
 namespace ems_app.modules.military
 {
@@ -33,7 +34,11 @@ namespace ems_app.modules.military
             {
                 if (!IsPostBack)
                 {
-                    if (IsVeteranCollegeIDMatchingCurrentCollegeID(DecryptVetID_SI(Request["VeteranID"].ToString()), Session["CollegeID"].ToString()) || DecryptVetID_SI(Request["VeteranID"].ToString()) == "0")
+                    var ActionTaken = Session["ActionTakenCplProcess"]==null?"":Session["ActionTakenCplProcess"].ToString();
+
+                    string veteranID = ActionTaken == "StudentProfile" ? Session["VeteranID"].ToString() : DecryptVetID_SI(Request["VeteranID"].ToString());
+
+                    if (IsVeteranCollegeIDMatchingCurrentCollegeID(veteranID, Session["CollegeID"].ToString()) ||  veteranID == "0")
                     {
                         togglePanels(false);
                         hfCollegeID.Value = Session["CollegeID"].ToString();
@@ -42,7 +47,7 @@ namespace ems_app.modules.military
                         confirmCheckbox.Checked = false;
                         rauDocuments.Enabled = false;
                         //radTextBoxNotes.Text = "";
-                        if (Request["VeteranID"] == null || DecryptVetID_SI(Request["VeteranID"].ToString()) == "0")
+                        if (veteranID == null || veteranID == "0")
                         {
                             hfVeteranID.Value = "";
                             btnNewStudent.Text = "Save to Proceed";
@@ -70,7 +75,7 @@ namespace ems_app.modules.military
                         else
                         {
                             togglePanels(true);
-                            hfVeteranID.Value = DecryptVetID_SI(Request["VeteranID"].ToString());
+                            hfVeteranID.Value = veteranID;
                             GetStudent(hfVeteranID.Value);
                             student_status_section.Visible = true;
                             GetStatusStudent();
@@ -111,6 +116,18 @@ namespace ems_app.modules.military
             catch (Exception ex)
             {
                 Logger.LogException_Page(ex, "loading Student Page", Logger.GetStandardErrorMessageEnding().ToString(), Response, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
+            }
+            finally
+            {
+                Session.Remove("VeteranID");
+                HttpCookie cookie = new HttpCookie("VeteranID");
+                cookie.Expires = DateTime.Now.AddDays(-1);
+                Response.Cookies.Add(cookie);
+
+                Session.Remove("ActionTaken");
+                HttpCookie cookieActionTaken = new HttpCookie("ActionTaken");
+                cookieActionTaken.Expires = DateTime.Now.AddDays(-1);
+                Response.Cookies.Add(cookieActionTaken);
             }
         }
 
