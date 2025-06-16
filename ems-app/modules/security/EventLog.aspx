@@ -422,7 +422,7 @@
                                 <div class="col-md-6 mb-3">
                                     <div class="card shadow-sm border-0 h-100">
                                         <div class="card-body">
-                                            <small class="text-muted">Total emails sent</small>
+                                            <small class="text-muted">Total delivered emails</small>
                                             <h3><asp:Label ID="lblTotalemailsSent" runat="server" Text="-" /></h3>
                                         </div>
                                     </div>
@@ -430,7 +430,7 @@
                                 <div class="col-md-6 mb-3">
                                     <div class="card shadow-sm border-0 h-100">
                                         <div class="card-body">
-                                            <small class="text-muted">Total emails that fail to send</small>
+                                            <small class="text-muted">Total undelivered emails due to bypass on</small>
                                             <h3><asp:Label ID="lblTotalFailedEmails" runat="server" Text="-" /></h3>
                                         </div>
                                     </div>
