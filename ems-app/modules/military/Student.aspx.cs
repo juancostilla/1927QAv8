@@ -123,6 +123,18 @@ namespace ems_app.modules.military
                 cookieActionTaken.Expires = DateTime.Now.AddDays(-1);
                 Response.Cookies.Add(cookieActionTaken);
             }
+            finally
+            {
+                Session.Remove("VeteranID");
+                HttpCookie cookie = new HttpCookie("VeteranID");
+                cookie.Expires = DateTime.Now.AddDays(-1);
+                Response.Cookies.Add(cookie);
+
+                Session.Remove("ActionTaken");
+                HttpCookie cookieActionTaken = new HttpCookie("ActionTaken");
+                cookieActionTaken.Expires = DateTime.Now.AddDays(-1);
+                Response.Cookies.Add(cookieActionTaken);
+            }
         }
 
         protected void modalNotesPreRender(object sender, EventArgs e)

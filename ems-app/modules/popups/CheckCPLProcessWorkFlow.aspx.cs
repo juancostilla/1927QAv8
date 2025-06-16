@@ -206,7 +206,6 @@ public partial class CheckCPLProcessWorkFlow : System.Web.UI.Page
         url = $"<a href='{val_domain}/modules/Notifications/EmailAccess_o.aspx?Action={Action}&MessageID={MessageID}&VeteranID={EncryptDB(veteranID.ToString())}&AceID={AceID}&TeamRevd={TeamRevd}&ActionTaken={ActionTaken}'>StudentProfileLink</a>";
 
 
-
         return url;
     }
 
