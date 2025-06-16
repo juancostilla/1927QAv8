@@ -962,7 +962,7 @@ SA:  Standarized Assessment	">
                     const texto = btn.textContent.trim();
 
                     if (texto === "") {
-                        btn.textContent = ``;
+                        btn.textContent = `.`;
                         btn.style.color = 'white';
                         btn.style.backgroundColor = 'blue';
                         btn.style.padding = '5px 10px';
@@ -975,12 +975,12 @@ SA:  Standarized Assessment	">
 
                     if (icono && textVisible === "") {
                         const span = document.createElement('span');
-                        span.textContent = ``;
+                        span.textContent = ` .`;
                         span.style.color = 'blue';
                         icono.after(span);
                     } else if (!icono && textVisible === "") {
                         const span = document.createElement('span');
-                        span.textContent = ``;
+                        span.textContent = `.`;
                         span.style.color = 'blue';
                         span.style.fontSize = '12px';
                         link.appendChild(span);
