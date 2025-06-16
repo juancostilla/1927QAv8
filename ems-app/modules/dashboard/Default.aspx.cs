@@ -38,11 +38,22 @@ namespace ems_app
             if (Request.Cookies["VeteranID"] != null)
             {
                 string vetId = Request.Cookies["VeteranID"].Value;
+                string ActionTaken = Request.Cookies["ActionTaken"].Value;
+
                 Session["VeteranID"] = DecryptDB(vetId);
+                Session["ActionTakenCplProcess"] = ActionTaken;
                 string url = "";
                 string href = "";
                 string host = GlobalUtil.GetDatabaseSetting("SiteName");
-                url = $"{host}/modules/military/CPLSummaryReport.aspx";
+                //string host = "http://localhost:49573";
+                if (ActionTaken.Trim() == "StudentProfile")
+                {
+                    url = $"{host}/modules/military/Student.aspx";
+                }
+                else
+                {
+                    url = $"{host}/modules/military/CPLSummaryReport.aspx";
+                }
                 href = $"{url}";
                 Response.Redirect(href);
 
