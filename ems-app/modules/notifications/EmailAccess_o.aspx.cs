@@ -50,6 +50,23 @@ namespace ems_app.modules.notifications
                     Response.Redirect(href);
                 }
 
+                if (ActionTaken == "StudentProfile")
+                {
+                    HttpCookie cookie = new HttpCookie("VeteranID");
+                    cookie.Value = VeteranID;
+                    cookie.Expires = DateTime.Now.AddHours(0.5);
+                    Response.Cookies.Add(cookie);
+
+                    HttpCookie cookieAction = new HttpCookie("ActionTaken");
+                    cookieAction.Value = ActionTaken;
+                    cookieAction.Expires = DateTime.Now.AddHours(0.5);
+                    Response.Cookies.Add(cookieAction);
+
+                    url = $"{host}/modules/security/Login.aspx";
+                    href = $"{url}";
+                    Response.Redirect(href);
+                }
+
                 if (ReadOnly == "true")
                 {
                     Session["ViewMessageDetails"] = "true";

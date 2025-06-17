@@ -3,10 +3,10 @@
 <div>
     <div class="row">
         <div id="dvEventLog" runat="server" class="col">
-            <a class="btn btn-close-white" style="background-color: #ffffff !important; color: #000000 !important;" href="/modules/security/EventLog.aspx"><i class="fa fa-tags" aria-hidden="true"></i></a>
+            <a class="btn btn-close-white" style="background-color: #ffffff !important; color: #000000 !important;" href="/modules/security/EventLog.aspx"><i class="fa fa-tags"></i></a>
         </div>
         <div id="dvTOSLog" runat="server" class="col">
-            <a class="btn btn-close-white" style="background-color: #ffffff !important; color: #000000 !important;" href="/modules/security/TOSAdmin.aspx"><i class="fa fa-hdd-o" aria-hidden="true"></i></a>
+            <a class="btn btn-close-white" style="background-color: #ffffff !important; color: #000000 !important;" href="/modules/security/TOSAdmin.aspx"><i class="fa fa-hdd-o"></i></a>
         </div>
         <div style="width:400px;align-self:flex-end;height:30px;">
             <asp:Label ID="lblAppName" runat="server" Text=""></asp:Label>

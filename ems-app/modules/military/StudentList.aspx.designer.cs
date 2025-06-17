@@ -51,15 +51,6 @@ namespace ems_app.modules.military
         protected global::Telerik.Web.UI.RadWindowManager RadWindowManager11;
 
         /// <summary>
-        /// modalConfirmDuplicateStudentsPopup control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::Telerik.Web.UI.RadWindow modalConfirmDuplicateStudentsPopup;
-
-        /// <summary>
         /// modalConfirm control.
         /// </summary>
         /// <remarks>
@@ -490,6 +481,15 @@ namespace ems_app.modules.military
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
         protected global::System.Web.UI.WebControls.HiddenField _Exhibit;
+
+        /// <summary>
+        /// _CPLDocsStatus control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.HiddenField _CPLDocsStatus;
 
         /// <summary>
         /// sqlVeteran control.

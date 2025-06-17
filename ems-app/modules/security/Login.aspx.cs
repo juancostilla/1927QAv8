@@ -33,7 +33,7 @@ namespace ems_app.modules.users
             if (!IsPostBack)
             {
                 this.Page.Title = GlobalUtil.ReadSetting("AppName");
-                lblAppName.Text = GlobalUtil.ReadSetting("AppName");
+                //lblAppName.Text = GlobalUtil.ReadSetting("AppName");
                 lblBussinesName.Text = GlobalUtil.ReadSetting("BusinessName");
 
                 TextBox tb = (TextBox)Login1.FindControl("UserName");
@@ -44,7 +44,13 @@ namespace ems_app.modules.users
                     Page.Form.DefaultFocus = Login1.FindControl("Password").ClientID;
                 }
                 divForgotPassword.Visible = false;
+
+                ScriptManager.RegisterStartupScript(Page, typeof(Page), "cleanPage1", "cleanPage();", true);
+                
+
             }
+
+
         }
 
         protected void Login1_Authenticate(object sender, AuthenticateEventArgs e)
@@ -259,6 +265,7 @@ namespace ems_app.modules.users
 
         protected void btnForgotPassword_Click(object sender, EventArgs e)
         {
+            ScriptManager.RegisterStartupScript(Page, typeof(Page), "cleanPage1", "cleanPage();", true);
             divForgotPassword.Visible = true;
             rtbUsername.Text = "";
             rtbUsername.Focus();

@@ -41,7 +41,7 @@ public partial class CheckCPLProcessWorkFlow : System.Web.UI.Page
         hfCollegeID.Value = Session["CollegeID"].ToString();
         hfUserID.Value = Session["UserID"].ToString();
         hfApplicationID.Value = GlobalUtil.ReadSetting("AppID").ToString();
-        hfHideImplementation.Value = "false";
+        hfHideImplementation.Value = "true";
 
         string nroStatus = "";
         string processValidate = "";
@@ -110,7 +110,7 @@ public partial class CheckCPLProcessWorkFlow : System.Web.UI.Page
             Session["nroStatus"] = nroStatus;
             Session["processValidate"] = processValidate;
             Session["veteranIDStep"] = veteranIDStep;
-
+            Session["CPLProcessAction"] = "False";
             rlNextStep.Text = $"Who should handle the next step ({NextStep})?";
       
             SetTemplateText("0");
@@ -198,12 +198,13 @@ public partial class CheckCPLProcessWorkFlow : System.Web.UI.Page
         string Action = EncryptDB("Send");
         string AceID = EncryptDB(userNamme);
         string TeamRevd = EncryptDB(userPass);
-        string ActionTaken = EncryptDB("CPLReport");
+        string ActionTaken = EncryptDB("StudentProfile");
 
         string val_domain = GlobalUtil.GetDatabaseSetting("SiteName");
-        //string val_domain = "http://localhost:49573";
+       // string val_domain = "http://localhost:49573";
 
         url = $"<a href='{val_domain}/modules/Notifications/EmailAccess_o.aspx?Action={Action}&MessageID={MessageID}&VeteranID={EncryptDB(veteranID.ToString())}&AceID={AceID}&TeamRevd={TeamRevd}&ActionTaken={ActionTaken}'>StudentProfileLink</a>";
+
 
         return url;
     }
@@ -306,9 +307,8 @@ public partial class CheckCPLProcessWorkFlow : System.Web.UI.Page
             }
 
             UpdateVeteranStatusbyStep(nextUserID, flagNewUser, message, flagSent);
-
          
-            string script = "function f(){ closeWindow(); } window.onload = f;";
+            string script = "function f(){ closeWindowAction(); } window.onload = f;";
             ScriptManager.RegisterStartupScript(this, this.GetType(), "CloseRadWindow", script, true);
 
 
@@ -447,6 +447,8 @@ public partial class CheckCPLProcessWorkFlow : System.Web.UI.Page
     {
         var _body = "";
         var siteName = GlobalUtil.GetDatabaseSetting("SiteName");
+        //string siteName = "http://localhost:49573";
+     
         var college = Session["College"].ToString().Trim();
         var roleName = rcbRoles.Text.Trim();
         _body += $"<p>Dear {firstName + " " + lastName},</p>";

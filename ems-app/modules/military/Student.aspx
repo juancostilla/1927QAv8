@@ -99,15 +99,58 @@
             padding:10px !important;
         }
 
-         .checkbox-inline {
-        display: flex;
-        align-items: center;
+        .checkbox-inline {
+            display: flex;
+            align-items: center;
         }
         .checkbox-inline input[type="checkbox"] {
             margin-right: 10px;
         }
         .text-right {
             text-align: right;
+        }
+
+        .custom-success-notification {
+            background-color:  #d4edda !important;
+            background-color: #d4edda !important;
+            border: 1px solid #c3e6cb !important;
+            border-radius: 8px !important;
+        }
+
+        .custom-success-notification .rnContent {
+            background-color: transparent !important;
+            color: #155724 !important;
+            padding: 12px 16px !important;
+            display: flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            line-height: 1.4 !important;
+            border-radius: 6px !important;
+        }
+
+        .custom-success-notification .rnIcon {
+            background-color: #28a745 !important;
+            border-radius: 50% !important;
+            color: white !important;
+            width: 24px !important;
+            height: 24px !important;
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            margin-right: 12px !important;
+            flex-shrink: 0 !important;
+            font-size: 12px !important;
+        }
+
+        .custom-success-notification .rnIcon:before {
+            content: "✓" !important;
+            font-weight: bold !important;
+            font-size: 14px !important;
+            color: white !important;
+        }
+        
+        .custom-success-notification .rnTitleBar {
+            display: none !important;
         }
     </style>
 </asp:Content>
@@ -184,7 +227,7 @@
     <telerik:RadWindowManager RenderMode="Lightweight" ID="RadWindowManager1" runat="server" DestroyOnClose="true" EnableViewState="false" EnableShadow="true" InitialBehaviors="Close" OnClientClose="closeRadWindow" AsyncPostBackTimeout="300" OnAsyncPostBackError="RadScriptManager1_AsyncPostBackError">
         <Windows>
             <telerik:RadWindow ID="modalViewFile" runat="server" Modal="true" Width="1100px" Height="700px" KeepInScreenBounds="true" OnClientClose="onClientCloseHandler" VisibleStatusbar="false"/>
-            <telerik:RadWindow RenderMode="Lightweight" ID="modalConfirmDuplicateStudentsPopup" runat="server" Title="Action Required" Width="1100px" Height="780px" Modal="true" VisibleStatusbar="false" NavigateUrl="~/modules/popups/ConfirmDuplicateStudent.aspx" CenterIfModal="true" KeepInScreenBounds="true" VisibleOnPageLoad="False"></telerik:RadWindow>
+            <telerik:RadWindow RenderMode="Lightweight" ID="modalDuplicateStudents" runat="server" Title="Action Required" Width="1100px" Height="780px" Modal="true" VisibleStatusbar="false" NavigateUrl="~/modules/popups/DuplicateStudents.aspx" CenterIfModal="true" KeepInScreenBounds="true" VisibleOnPageLoad="False" OnClientClose="onClientCloseDuplicateStudentPopup" Behaviors="Move, Resize"></telerik:RadWindow>
             <telerik:RadWindow RenderMode="Lightweight" ID="modalUpload" runat="server" Width="720px" Height="240px" Behaviors="Close" Modal="true" OffsetElementID="main" Title="Upload Files" OnClientClose="OnClientCloseExclude" OnClientShow="onPopupShow">
             <ContentTemplate>
                 <div class="row">
@@ -742,6 +785,7 @@
             <asp:PlaceHolder ID="PlaceHolder1" runat="server"></asp:PlaceHolder>
         </ContentTemplate>
     </telerik:RadNotification>
+    <telerik:RadNotification ID="rnSaveToast" runat="server" Position="TopRight" Width="250px" Height="50px" AutoCloseDelay="5000" EnableRoundedCorners="true" VisibleOnPageLoad="True" LoadContentOn="PageLoad" Animation="Fade" Skin="Default" ShowCloseButton="false" ContentIcon="ok" TitleIcon="" CssClass="custom-success-notification" OffsetX="-20" OffsetY="20"></telerik:RadNotification>
     <div class="row">
         <div class="col-12">
             <asp:Label ID="lblError" runat="server" Visible="false" CssClass="alert alert-danger"></asp:Label>
@@ -821,7 +865,7 @@
                 <asp:Button runat="server" ID="btnTranscribed" ClientIDMode="Static" Style="display: none" OnClick="btnTranscribed_Click" />
                 <div id="divTranscribed" runat="server">
                     <asp:HiddenField ID="hTranscribed" runat="server" Value="0" ClientIDMode="Static"/>
-                    <i class="fa fa-check-circle" aria-hidden="true" style="font-size: 2.5em; cursor: pointer;" onclick="openCPLWindow(document.getElementById('hfVeteranID').value,'Transcribed',document.getElementById('hTranscribed').value)"></i>
+                    <i class="fa fa-check-circle" aria-hidden="true" style="font-size: 2.5em; cursor: pointer;" onclick="document.getElementById('btnTranscribed').click()"></i>
                 </div>
                 <telerik:RadLabel ID="rlTranscribed" runat="server" Text=""></telerik:RadLabel>
             </div>
@@ -1298,7 +1342,7 @@
             <ClientSettings Resizing-AllowColumnResize="true" Resizing-ResizeGridOnColumnResize="true">
                 <Scrolling AllowScroll="True" UseStaticHeaders="True" ScrollHeight=""/>
             </ClientSettings>
-            <MasterTableView AutoGenerateColumns="False" DataSourceID="sqlMilitaryCredits" CommandItemDisplay="Top" PageSize="100" NoMasterRecordsText="No records to display" EnableNoRecordsTemplate="true" ShowHeadersWhenNoRecords="true" Column="false" AllowPaging="true" AlternateRowColor=true AlternatingItemStyle-BackColor="#CFD8DC" AllowMultiColumnSorting="true">
+            <MasterTableView AutoGenerateColumns="False" DataSourceID="sqlMilitaryCredits" CommandItemDisplay="Top" PageSize="50" NoMasterRecordsText="No records to display" EnableNoRecordsTemplate="true" ShowHeadersWhenNoRecords="true" Column="false" AllowPaging="true" AlternateRowColor=true AlternatingItemStyle-BackColor="#CFD8DC" AllowMultiColumnSorting="true" PagerStyle-EnableAllOptionInPagerComboBox="true">
                 <CommandItemTemplate>
 
                     <div class="commandItems commandItemsEligibleCredits">
@@ -1355,26 +1399,7 @@
                             </telerik:RadDropDownList>
                         </ItemTemplate>
                     </telerik:GridTemplateColumn>
-                    <telerik:GridTemplateColumn DataField="CollegeCount" UniqueName="CollegeCount" HeaderText="Articulating Colleges" HeaderStyle-Width="140px" HeaderStyle-Font-Bold="true" ItemStyle-HorizontalAlign="Center" HeaderStyle-HorizontalAlign="Center">
-                        <ItemTemplate>
-                            <telerik:RadLabel ID="lblCollegeCount" runat="server"
-                                              Text='<%# Eval("CollegeCount", "{0:N0}") %>' />
-        
-                            <telerik:RadToolTip ID="rtCollegeTooltip" runat="server"
-                                                RenderMode="Lightweight"
-                                                TargetControlID="lblCollegeCount"
-                                                RelativeTo="Element"
-                                                Position="MiddleRight"
-                                                RenderInPageRoot="true"
-                                                ShowEvent="OnMouseOver"
-                                                HideEvent="LeaveTargetAndToolTip"
-                                                AutoCloseDelay="0"
-                                                Html="true"
-                                                Text='<%# "Implemented by " + Eval("PotentialColleges") %>' />
-                        </ItemTemplate>
-                    </telerik:GridTemplateColumn>
-                    <telerik:GridBoundColumn DataField="HighestPotentialCredits" HeaderText="HIGHEST POTENTIAL CREDITS" UniqueName="HighestPotentialCredits" DataFormatString="{0:N2}" AllowFiltering="False" HeaderStyle-Width="140px" HeaderStyle-Font-Bold="true" FilterControlWidth="40px" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" HeaderTooltip="Highest Potential Credits"/>
-                    <telerik:GridBoundColumn UniqueName="CourseType" DataField="CourseType" SortExpression="CourseType" HeaderText="TYPE" AllowFiltering="False" HeaderStyle-Font-Bold="true" HeaderStyle-Width="120px" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains" FilterControlWidth="150px" DefaultInsertValue="">
+                     <telerik:GridBoundColumn UniqueName="CourseType" DataField="CourseType" SortExpression="CourseType" HeaderText="TYPE" AllowFiltering="False" HeaderStyle-Font-Bold="true" HeaderStyle-Width="120px" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains" FilterControlWidth="150px" DefaultInsertValue="">
                     </telerik:GridBoundColumn>
                     <telerik:GridBoundColumn UniqueName="RoleName" DataField="RoleName" SortExpression="RoleName" HeaderText="STATUS" AllowFiltering="False" HeaderStyle-Width="120px" HeaderStyle-Font-Bold="true" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains" FilterControlWidth="150px" DefaultInsertValue="">
                     </telerik:GridBoundColumn>
@@ -1390,13 +1415,32 @@
                     </telerik:GridTemplateColumn>
                     <telerik:GridBoundColumn UniqueName="Course" DataField="Course" SortExpression="Course" HeaderText="COLLEGE COURSE" AllowFiltering="False" HeaderStyle-Font-Bold="true" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains" FilterControlWidth="150px" HeaderStyle-Width="200px" >
                     </telerik:GridBoundColumn>
-                    <telerik:GridBoundColumn SortExpression="AceExhibit" HeaderText="AceExhibit" DataField="AceExhibit"  UniqueName="AceExhibit" AllowFiltering="False" HeaderStyle-Width="200px" HeaderStyle-Font-Bold="true" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains" FilterControlWidth="150px" DefaultInsertValue="" ReadOnly="true" Display="false">
+                    <telerik:GridBoundColumn SortExpression="ExhibitTitle" HeaderText="EXHIBIT TITLE" DataField="ExhibitTitle"  UniqueName="ExhibitTitle" AllowFiltering="False" HeaderStyle-Width="200px" HeaderStyle-Font-Bold="true" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains" FilterControlWidth="150px" DefaultInsertValue="" ReadOnly="true">
+                    </telerik:GridBoundColumn>
+                    <telerik:GridBoundColumn SortExpression="ExhibitTitle" HeaderText="AceExhibit" DataField="AceExhibit"  UniqueName="AceExhibit" AllowFiltering="False" HeaderStyle-Width="200px" HeaderStyle-Font-Bold="true" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains" FilterControlWidth="150px" DefaultInsertValue="" ReadOnly="true" Display="false">
                     </telerik:GridBoundColumn>
                     <telerik:GridTemplateColumn UniqueName="ExhibitLink" SortExpression="AceExhibit" HeaderText="EXHIBIT" AllowFiltering="False" HeaderStyle-Font-Bold="true" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains" FilterControlWidth="150px" HeaderStyle-Width="150px">
                         <ItemTemplate>
                             <%--<asp:HyperLink NavigateUrl="javascript:showExhibitInfo();" runat="server" ID="hlExhibit" Text="" Font-Underline="true"></asp:HyperLink>--%>
                         </ItemTemplate>
                     </telerik:GridTemplateColumn>
+                    
+                    <telerik:GridTemplateColumn DataField="CollegeCount" UniqueName="CollegeCount" HeaderText="ARTICULATING COLLEGES" 
+                            HeaderStyle-Width="140px" HeaderStyle-Font-Bold="true" ItemStyle-HorizontalAlign="Center" HeaderStyle-HorizontalAlign="Center">
+                            <ItemTemplate>
+                                <telerik:RadLabel ID="rlCollegeCount" runat="server" 
+                                    Text='<%# Eval("CollegeCount", "{0:N0}") %>' />
+
+                                <telerik:RadToolTip RenderMode="Lightweight" ID="rttCollegeTooltip" runat="server" 
+                                    TargetControlID="rlCollegeCount" RelativeTo="Element" Position="MiddleRight" 
+                                    RenderInPageRoot="true" ShowEvent="OnMouseOver" HideEvent="LeaveTargetAndToolTip" AutoCloseDelay="0" Html="true" 
+                                    Text='<%# DataBinder.Eval(Container, "DataItem.PotentialColleges") %>'>
+                                </telerik:RadToolTip>
+                            </ItemTemplate>
+                        </telerik:GridTemplateColumn>
+
+                    <telerik:GridBoundColumn DataField="HighestPotentialCredits" HeaderText="HIGHEST POTENTIAL CREDITS" UniqueName="HighestPotentialCredits" DataFormatString="{0:N2}" AllowFiltering="False" HeaderStyle-Width="140px" HeaderStyle-Font-Bold="true" FilterControlWidth="40px" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" HeaderTooltip="Highest Potential Credits"/>
+                   
                     <telerik:GridBoundColumn UniqueName="Source" DataField="Source" SortExpression="Source" HeaderText="SOURCE" AllowFiltering="False" HeaderStyle-Font-Bold="true" HeaderStyle-Width="150px" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains" FilterControlWidth="150px">
                     </telerik:GridBoundColumn>
                     <telerik:GridBoundColumn UniqueName="Level" DataField="Level" HeaderText="LEVEL" AllowFiltering="false" HeaderStyle-Width="70px" EnableHeaderContextMenu="false" HeaderStyle-Font-Bold="true" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" Display="false">
@@ -1419,7 +1463,8 @@
                             </div>
                         </ItemTemplate>
                     </telerik:GridTemplateColumn>
-                    <telerik:GridTemplateColumn UniqueName="CplPlanStatus" SortExpression="CplPlanStatus" HeaderText="CPL PLAN STATUS" AllowFiltering="False" AllowSorting="False" HeaderStyle-Width="80px" HeaderStyle-Font-Bold="true" HeaderStyle-HorizontalAlign="Center" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains" FilterControlWidth="150px" ItemStyle-HorizontalAlign="Center">
+                    <telerik:GridTemplateColumn UniqueName="CplPlanStatus" SortExpression="CplPlanStatusOrder" HeaderText="CPL PLAN STATUS" AllowFiltering="False" AllowSorting="True" HeaderStyle-Width="80px" HeaderStyle-Font-Bold="true" HeaderStyle-HorizontalAlign="Center" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains" FilterControlWidth="150px" ItemStyle-HorizontalAlign="Center" 
+                        HeaderTooltip="Sorts articulations by their status: Implemented → In Progress → NA → Not Started. A second click reverses the order. A third click resets.">
                         <ItemTemplate>
                             <div id="divImplementation" runat="server" style="color: green">
                                 <i class="fa fa-check-circle" aria-hidden="true" style="font-size: 2em;" title="Applied to CPL Plan"></i>
@@ -1603,13 +1648,115 @@
             </telerik:RadEditor>
         </div>
     </div>
+    <script>
+        function cleanAlabel() {
+            document.addEventListener("DOMContentLoaded", function () {
+                const elementsWithTabindex = document.querySelectorAll('[tabindex="0"], [tabindex="-1"], [tabindex="1"]');
+                const elements = Array.from(elementsWithTabindex);
+                const links = document.querySelectorAll('a');
+                const tdElements = document.querySelectorAll("td");
+                const labels = document.querySelectorAll('.k-switch-label-on');
+
+                elements.forEach((el, index) => {
+                    el.removeAttribute('tabindex');
+                });
+
+                console.log("cleaaALabel");
+
+
+                links.forEach((link, index) => {
+                    const icon = link.querySelector('i');
+                    const textVisible = link.textContent.trim();
+
+                    if (icon && textVisible === "") {
+                        const span = document.createElement('span');
+                        span.textContent = ``;
+                        span.style.color = 'blue';
+                        icon.after(span);
+                    } else if (!icon && textVisible === "") {
+                        const span = document.createElement('span');
+                        span.textContent = ``;
+                        span.style.color = 'blue';
+                        span.style.fontSize = '12px';
+                        span.style.backgroundColor = '#FFFFFF';
+                        link.appendChild(span);
+                    }
+                });
+
+                tdElements.forEach(td => {
+                    const text = td.textContent.toUpperCase();
+                    if (
+                        text.includes("POTENTIAL CREDITS") ||
+                        text.includes("CREDITS IN REVIEW") ||
+                        text.includes("APPLIED CREDITS") ||
+                        text.includes("TRANSCRIBED CREDITS")
+                    ) {
+                        td.style.color = "#000000";
+                        td.style.backgroundColor = "#FFFFFF";
+                        td.style.fontWeight = "bold";
+                    }
+                });
+
+                labels.forEach(label => {
+                    label.style.color = '#000000';
+                    label.style.backgroundColor = '#FFFFFF';
+                    label.style.opacity = '1';
+                    label.style.fontSize = '14px';
+                });
+
+            });
+        }
+    </script>
 </asp:Content>
 <asp:Content ID="Content4" ContentPlaceHolderID="cphScripts" runat="server">
     <style type="text/css">
+     .toast-top-cancel {
+        background: #f8d7da;           
+        color: #721c24;                 
+        padding: 18px 24px !important;
+        font-size: 16px;
+        font-weight: 500;
+        border-radius: 8px;  
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        border-left: 5px solid #dc3545;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-family: sans-serif;
+
+        max-width: 300px;
+        width: fit-content;
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        z-index: 9999;
+    }
+    .toast-top-success {
+       background: #d4edda;         
+       color: #155724;                
+       padding: 18px 24px !important;
+       font-size: 16px;
+       font-weight: 500;
+       border-radius: 0px !important;   
+       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+       border-left: 5px solid #28a745;   
+       display: flex;
+       align-items: center;
+       gap: 10px;
+       font-family: sans-serif;
+
+       max-width: 300px;
+       width: fit-content;
+       position: fixed;
+       top: 20px;
+       right: 20px;
+       z-index: 9999;
+    }
     .urlStyle {
          color: red !important; 
     }
     </style>
+    <script type="text/jscript" src="https://cdn.jsdelivr.net/npm/toastify-js"></script>
     <script type="text/javascript">
 
         // #1253 - warn user if there are unsaved changes before leaving the page
@@ -1774,6 +1921,9 @@
             var radGrid = $find("<%= rgMilitaryCredits.ClientID %>");
             radGrid.get_masterTableView().rebind();
         }
+        function onClientCloseDuplicateStudentPopup(sender, args) {
+            window.close();
+        }
 
         function refreshGrid() {
             var radGrid = $find("<%= rgMilitaryCredits.ClientID %>");
@@ -1888,6 +2038,7 @@
             refreshGrid();
         }
         function refreshPageManuallyAdded(sender, args) {
+            window.onbeforeunload = null;
             var hiddenFieldValue = document.getElementById('encrypVeteranID').value;
             var currentUrl = new URL(window.location.href);
             var searchParams = new URLSearchParams(currentUrl.search);
@@ -2021,25 +2172,109 @@
 
         function openCPLWindow(veteranIDStep, CompletedStep, processValidateColumn) {
 
+            sessionStorage.setItem('CPLProcessAction', 'False');
             var processValidate = processValidateColumn == "1" ? "True" : "False";
-            var oWnd = $find("<%= modalCPLProcess.ClientID %>");
-            oWnd.setSize(600, 550);
-            oWnd.setUrl("../popups/CheckCPLProcessWorkFlow.aspx?veteranIDStep=" + veteranIDStep + "&CompletedStep=" + CompletedStep + "&processValidateColumn=" + processValidate);
-            oWnd.show();
-            return false;
+            if (processValidate == "False") {
+                var oWnd = $find("<%= modalCPLProcess.ClientID %>");
+                oWnd.setSize(600, 550);
+                oWnd.setUrl("../popups/CheckCPLProcessWorkFlow.aspx?veteranIDStep=" + veteranIDStep + "&CompletedStep=" + CompletedStep + "&processValidateColumn=" + processValidate);
+                oWnd.show();
+                return false;
+            } else {
+                switch (CompletedStep) {
+                    case "CPLDoc":
+                        document.getElementById('btnCPLDoc').click();
+                        break;
+                    case "EdPlan":
+                        document.getElementById('btnEdPlan').click();
+                        break;
+                    case "Analysis":
+                        document.getElementById('btnAnalysis').click();
+                        break;
+                    case "Applied":
+                        document.getElementById('btnApplied').click();
+                        break;
+                    case "Counselor":
+                        document.getElementById('btnCounselor').click();
+                        break;
+                    case "Student":
+                        document.getElementById('btnStudent').click();
+                        break;
+                }
+
+                const duration = 3000;
+                setTimeout(() => {
+                    showCancelToast();
+                }, duration);
+            }
         }
 
+        function createToast(icon, message) {
+            const container = document.createElement("div");
+
+            const iconEl = document.createElement("span");
+            iconEl.textContent = icon;
+            iconEl.style.fontSize = "20px";
+
+            const textEl = document.createElement("span");
+            textEl.textContent = message;
+
+            container.appendChild(iconEl);
+            container.appendChild(textEl);
+            return container;
+        }
     
         function onModalClose(sender, args) {
             document.getElementById('<%= btnHiddenPostback.ClientID %>').click();
+            const CPLProcessAction = sessionStorage.getItem('CPLProcessAction');
+            if (CPLProcessAction == "True") {
+                setTimeout(() => {
+                    showSuccessToast();
+                }, 2000);
+            }
         }
 
-         function centerModalAndShowLoader(sender, args) {
-             sender.center(); 
-   
-         }
 
-     function centerRadWindow() {
+        function showCancelToast() {
+            const duration = 3000;
+            Toastify({
+                node: createToast("❌", "Canceled confirmation."),
+                duration: duration,
+                gravity: "top",
+                position: "right",
+                className: "toast-top-cancel"
+
+            }).showToast();
+        }
+
+        function showSuccessToast() {
+            const duration = 3000;
+            Toastify({
+                node: createToast("✅", "Successfully confirmed!"),
+                duration: duration,
+                gravity: "top",
+                position: "right",
+                className: "toast-top-success"
+            }).showToast();
+        }
+
+        function showSuccessToast_Process() {
+            setTimeout(() => {
+                showSuccessToast();
+            }, 1000);
+        }
+
+        function showCancelToast_Process() {
+            setTimeout(() => {
+                showCancelToast();
+            }, 1000);
+        }
+
+        function centerModalAndShowLoader(sender, args) {
+            sender.center(); 
+        }
+
+        function centerRadWindow() {
             var wnd = $find("<%= modalCPLProcess.ClientID %>");
             if (wnd && wnd.isVisible()) {
                 wnd.center();
@@ -2048,62 +2283,7 @@
 
         window.addEventListener("resize", centerRadWindow);
         window.addEventListener("scroll", centerRadWindow);
-
         //CPLPROCESS CODE===============================================================
-     function cleanAlabel() {
-            document.addEventListener("DOMContentLoaded", function () {
-                const elementsWithTabindex = document.querySelectorAll('[tabindex="0"], [tabindex="-1"], [tabindex="1"]');
-                const elements = Array.from(elementsWithTabindex);
-                const links = document.querySelectorAll('a');
-                const tdElements = document.querySelectorAll("td");
-                const labels = document.querySelectorAll('.k-switch-label-on');
-
-                elements.forEach((el, index) => {
-                    el.removeAttribute('tabindex');
-                });
-
-                links.forEach((link, index) => {
-                    const icon = link.querySelector('i');
-                    const textVisible = link.textContent.trim();
-
-                    if (icon && textVisible === "") {
-                        const span = document.createElement('span');
-                        span.textContent = ` .`;
-                        span.style.color = 'blue';
-                        icon.after(span);
-                    } else if (!icon && textVisible === "") {
-                        const span = document.createElement('span');
-                        span.textContent = `.`;
-                        span.style.color = 'blue';
-                        span.style.fontSize = '12px';
-                        span.style.backgroundColor = '#FFFFFF';
-                        link.appendChild(span);
-                    }
-                });
-
-                tdElements.forEach(td => {
-                    const text = td.textContent.toUpperCase();
-                    if (
-                        text.includes("POTENTIAL CREDITS") ||
-                        text.includes("CREDITS IN REVIEW") ||
-                        text.includes("APPLIED CREDITS") ||
-                        text.includes("TRANSCRIBED CREDITS")
-                    ) {
-                        td.style.color = "#000000";
-                        td.style.backgroundColor = "#FFFFFF";
-                        td.style.fontWeight = "bold";
-                    }
-                });
-
-                labels.forEach(label => {
-                    label.style.color = '#000000';
-                    label.style.backgroundColor = '#FFFFFF';
-                    label.style.opacity = '1';
-                    label.style.fontSize = '14px';
-                });
-
-            });
-        }
     </script>
 
     <script type="text/javascript">
