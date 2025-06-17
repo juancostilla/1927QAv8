@@ -198,12 +198,14 @@ public partial class CheckCPLProcessWorkFlow : System.Web.UI.Page
         string Action = EncryptDB("Send");
         string AceID = EncryptDB(userNamme);
         string TeamRevd = EncryptDB(userPass);
-        string ActionTaken = EncryptDB("CPLReport");
+        string ActionTaken = EncryptDB("StudentProfile");
 
         string val_domain = GlobalUtil.GetDatabaseSetting("SiteName");
-        //string val_domain = "http://localhost:49573";
+       // string val_domain = "http://localhost:49573";
 
-        url = $"<a href='{val_domain}/modules/military/Student.aspx?VeteranID={EncryptDB(veteranID.ToString())}'>StudentProfileLink</a>";
+        url = $"<a href='{val_domain}/modules/Notifications/EmailAccess_o.aspx?Action={Action}&MessageID={MessageID}&VeteranID={EncryptDB(veteranID.ToString())}&AceID={AceID}&TeamRevd={TeamRevd}&ActionTaken={ActionTaken}'>StudentProfileLink</a>";
+
+
 
         return url;
     }
@@ -446,6 +448,8 @@ public partial class CheckCPLProcessWorkFlow : System.Web.UI.Page
     {
         var _body = "";
         var siteName = GlobalUtil.GetDatabaseSetting("SiteName");
+        //string siteName = "http://localhost:49573";
+     
         var college = Session["College"].ToString().Trim();
         var roleName = rcbRoles.Text.Trim();
         _body += $"<p>Dear {firstName + " " + lastName},</p>";
