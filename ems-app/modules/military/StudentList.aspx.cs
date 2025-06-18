@@ -1193,8 +1193,15 @@ namespace ems_app.modules.military
             {
                 int id = 0;
                 DateTime dtBirthDate;
-
-                dtBirthDate = new DateTime(2021, 1, 1);   //DEFAULT DATE! 
+                if (veteran.BirthDate != null)
+                {
+                    dtBirthDate = (DateTime)veteran.BirthDate;
+                }
+                else
+                {
+                    dtBirthDate = new DateTime(2021, 1, 1);   //DEFAULT DATE! 
+                }
+                
 
                 // 855 - 6/11/2025 This portion may need to go as uploading JSTs will now always make a new student when on student intake page
                 //if (veteran.BirthDate != null)
