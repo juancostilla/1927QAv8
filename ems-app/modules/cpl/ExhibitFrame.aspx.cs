@@ -10,7 +10,9 @@ namespace ems_app.modules.cpl
         { 
             get
             {
-                return $"{Setting.GetMap3Url()}/exhibits?session={Session["EncryptedSessionID"]}";
+                string encryptedSessionID = Session["EncryptedSessionID"].ToString();
+                string encodedToken = Uri.EscapeDataString(encryptedSessionID); // <- %2B, %3D, etc.
+                return $"{Setting.GetMap3Url()}/exhibits?session={encodedToken}";
             }
         }
 
