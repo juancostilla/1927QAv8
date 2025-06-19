@@ -11,6 +11,7 @@ using System.Web.UI;
 using System.Web.UI.WebControls;
 using Telerik.Reporting;
 using Telerik.Web.UI;
+using ems_app.Common.infrastructure;
 
 namespace ems_app.UserControls
 {
@@ -75,6 +76,13 @@ namespace ems_app.UserControls
             get { return ace_id; }
             set { ace_id = value; }
         }
+        
+        private bool read_only = false;
+        public bool ReadOnly
+        {
+            get { return read_only; }
+            set { read_only = value; }
+        }
         public class GridFilters
         {
             public string GridID { get; set; }
@@ -95,6 +103,12 @@ namespace ems_app.UserControls
         {
             if (!IsPostBack)
             {
+                // Set ReadOnly property based on role
+                ReadOnly = Session["RoleName"] != null && 
+                          (Session["RoleName"].ToString() == "Faculty" || 
+                           Session["RoleName"].ToString() == "Articulation Officer") &&
+                          !(Session["SuperUser"] != null && Convert.ToBoolean(Session["SuperUser"]));
+
                 rchkExcludeOverYears.Checked = ExcludeArticulationOverYears;
                 rchkShowAll.Checked = true;
 
@@ -180,6 +194,12 @@ namespace ems_app.UserControls
                 setDataSource();
                 setDataSourceSearch();
                 setDataSourceACEID();
+
+                // Apply read-only settings if needed
+                if (ReadOnly)
+                {
+                    ApplyReadOnlySettings();
+                }
             }
         }
 
@@ -190,10 +210,34 @@ namespace ems_app.UserControls
             rgOtherCollegeArticulations.MasterTableView.Columns.FindByUniqueName("CourseCollege").Display = toggle;
         }
 
+        private void ApplyReadOnlySettings()
+        {
+            // Hide adopt button in command item template for read-only users
+            rgOtherCollegeArticulations.ItemCreated += (sender, e) =>
+            {
+                if (e.Item is GridCommandItem)
+                {
+                    var btnAdopt = e.Item.FindControl("btnAddOccupation");
+                    if (btnAdopt != null)
+                        btnAdopt.Visible = false;
+                }
+            };
+            
+            // Hide checkboxes for read-only users
+            var checkboxColumn = rgOtherCollegeArticulations.MasterTableView.GetColumn("CheckBoxTemplateColumn");
+            if (checkboxColumn != null)
+                checkboxColumn.Visible = false;
+        }
+
         protected void rgOtherCollegeArticulations_ItemCommand(object sender, Telerik.Web.UI.GridCommandEventArgs e)
         {
             try
             {
+                if (ReadOnly)
+                {
+                    DisplayMessagesControl.DisplayMessage(false, "You have view-only access to this module.");
+                    return;
+                }
                 if (e.CommandName == "View" || e.CommandName == "Adopt")
                 {
                     ExecuteCommands(e.CommandName);
@@ -237,13 +281,17 @@ namespace ems_app.UserControls
         {
             try
             {
+                if (ReadOnly)
+                {
+                    DisplayMessagesControl.DisplayMessage(false, "You have view-only access to this module.");
+                    return;
+                }
                 ExecuteCommands(e.Item.Value);
             }
             catch (Exception ex)
             {
                 DisplayMessagesControl.DisplayMessage(true, ex.ToString());
             }
-
         }
 
         public void ExecuteCommands(string command)
@@ -253,6 +301,13 @@ namespace ems_app.UserControls
 
             try
             {
+                // Check for read-only access if attempting to adopt
+                if (ReadOnly && command == "Adopt")
+                {
+                    DisplayMessagesControl.DisplayMessage(false, "You have view-only access to this module.");
+                    return;
+                }
+                
                 // go through each articulation group
                 foreach (GridDataItem articulationGroup in rgOtherCollegeArticulations.Items)
                 {
@@ -670,6 +725,13 @@ namespace ems_app.UserControls
 
         protected void selectSingleArticulationGroup_OnCheckedChanged(object sender, EventArgs e)
         {
+            // Prevent selection in read-only mode
+            if (ReadOnly)
+            {
+                DisplayMessagesControl.DisplayMessage(false, "You have view-only access to this module.");
+                return;
+            }
+            
             ((sender as System.Web.UI.WebControls.CheckBox).NamingContainer as GridItem).Selected = (sender as System.Web.UI.WebControls.CheckBox).Checked;
             bool checkHeader = true;
             // go through each articulation group
@@ -724,6 +786,13 @@ namespace ems_app.UserControls
 
         protected void selectAllArticulationGroups_OnCheckedChanged(object sender, EventArgs e)
         {
+            // Prevent selection in read-only mode
+            if (ReadOnly)
+            {
+                DisplayMessagesControl.DisplayMessage(false, "You have view-only access to this module.");
+                return;
+            }
+            
             System.Web.UI.WebControls.CheckBox selectAllArticulationGroupsCheckbox = sender as System.Web.UI.WebControls.CheckBox;
             // go through each articulation group
             foreach (GridDataItem articulationGroup in rgOtherCollegeArticulations.MasterTableView.Items)
@@ -753,6 +822,13 @@ namespace ems_app.UserControls
 
         protected void selectSingleArticulation_OnCheckedChanged(object sender, EventArgs e)
         {
+            // Prevent selection in read-only mode
+            if (ReadOnly)
+            {
+                DisplayMessagesControl.DisplayMessage(false, "You have view-only access to this module.");
+                return;
+            }
+            
             System.Web.UI.WebControls.CheckBox singleArticulationCheckbox = sender as System.Web.UI.WebControls.CheckBox;
             // Find the corresponding GridDataItem
             GridDataItem singleArticulation = singleArticulationCheckbox.NamingContainer as GridDataItem;

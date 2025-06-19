@@ -17,6 +17,8 @@ namespace ems_app.modules.popups
     {
         NORCODataContext norco_db = new NORCODataContext();
 
+        private bool _readOnly = false;
+
         public class FillGroup
         {
             string _groupName;
@@ -33,46 +35,32 @@ namespace ems_app.modules.popups
             }
         }
 
-        protected void Page_Load(object sender, EventArgs e)
+
+        private void DisableEditControls()
         {
-            if (!IsPostBack)
-            {
-                
-                programTitle.InnerText = Request["program"];
-                if (Request["program_id"] != null)
-                {
-                    var getProgramIssuedForm = norco_db.GetProgramInfo(Convert.ToInt32(Request["program_id"]));
-                    var issuedFormId = 0;
-                    foreach (GetProgramInfoResult program in getProgramIssuedForm)
-                    {
-                        issuedFormId = program.IssuedFormID;
-                    }
-                    hfProgramID.Value = Request["program_id"];
-                    hfIssuedFormId.Value = issuedFormId.ToString();
-
-                    //Validation Checklist
-                    rblDeegreeProgramChecklist.DataBind();
-                    rblIGECTTransferChecklist.DataBind();
-                    rblCSUTransferChecklist.DataBind();
-                    var ci = norco_db.GetValidationChecklist(Convert.ToInt32(hfProgramID.Value));
-                    foreach (GetValidationChecklistResult item in ci)
-                    {
-                        if (item.DegreeProgram != "")
-                        {
-                            GenericControls.SetSelectedItem(rblDeegreeProgramChecklist, item.DegreeProgram);
-                        }
-                        if (item.CSUTransfer != "")
-                        {
-                            GenericControls.SetSelectedItem(rblCSUTransferChecklist, item.CSUTransfer);
-                        }
-                        if (item.IGETCTransfer != "")
-                        {
-                            GenericControls.SetSelectedItem(rblIGECTTransferChecklist, item.IGETCTransfer);
-                        }
-                    }
-
-                }
-            }
+            // Disable add group functionality
+            rbAddGroup.Enabled = false;
+            rtbGroupName.Enabled = false;
+            
+            // Disable update checklist button
+            rbUpdateChecklist.Enabled = false;
+            
+            // Disable drag and drop functionality
+            //rgCourseCatalog.AllowRowsDragDrop = false;
+            //rgGroups.AllowRowsDragDrop = false;
+            //rgElectives.AllowRowsDragDrop = false;
+            //rgSemesters.AllowRowsDragDrop = false;
+            //rgProgramMatrix.AllowRowsDragDrop = false;
+            
+            // Disable edit columns in grids
+            rgRequired.MasterTableView.GetColumn("DeleteColumn").Display = false;
+            rgRecommended.MasterTableView.GetColumn("DeleteColumn").Display = false;
+            rgSchedule.MasterTableView.GetColumn("DeleteColumn").Display = false;
+            
+            // Disable checklist controls
+            rblDeegreeProgramChecklist.Enabled = false;
+            rblCSUTransferChecklist.Enabled = false;
+            rblIGECTTransferChecklist.Enabled = false;
         }
 
         protected void Page_Init(object sender, EventArgs e)
@@ -80,6 +68,21 @@ namespace ems_app.modules.popups
             if (!HttpContext.Current.User.Identity.IsAuthenticated || HttpContext.Current.Session["UserID"] == null)
             {
                 SessionManager.SignOutAndGoToLoginPage(false, Page.Session, Page.Response);
+            }
+        }
+
+        protected void Page_Load(object sender, EventArgs e)
+        {
+            if (!IsPostBack)
+            {
+                // Initialize read-only flag from query parameter
+                _readOnly = Request.QueryString["ReadOnly"] != null &&
+                           bool.Parse(Request.QueryString["ReadOnly"]);
+
+                if (_readOnly)
+                {
+                    DisableEditControls();
+                }
             }
         }
 
