@@ -19,7 +19,6 @@ using System.Diagnostics;
 using DocumentFormat.OpenXml.Math;
 using System.Threading.Tasks;
 using System.Web.Services;
-using DocumentFormat.OpenXml.Drawing.Diagrams;
 
 namespace ems_app.modules.military
 {
@@ -1189,30 +1188,45 @@ namespace ems_app.modules.military
                 sqlVeteran.InsertParameters["IsValidPDFFormat"].DefaultValue = jstLooksGood.ToString();
                 sqlVeteran.InsertParameters["CPLDoc"].DefaultValue = jstLooksGood ? "1" : "0";
 
-                if (veteran.BirthDate != null)
-                {
-                    sqlVeteran.InsertParameters["BirthDate"].DefaultValue = ((DateTime)veteran.BirthDate).ToShortDateString();
-                }
-                else
-                {
-                    veteran.BirthDate = new DateTime(2021, 01, 01);
-                    sqlVeteran.InsertParameters["BirthDate"].DefaultValue = "01/01/2021";
-                }
-                //sqlVeteran.InsertParameters["BirthDate"].DefaultValue = dtBirthDate.ToShortDateString();
-                if (Session["CollegeID"].ToString() != null)
-                {
-                    sqlVeteran.InsertParameters["CollegeID"].DefaultValue = Session["CollegeID"].ToString();
-                }
-                else
-                {
-                    sqlVeteran.InsertParameters["CollegeID"].DefaultValue = "1";
-                }
+                    if (veteran.BirthDate != null)
+                    {
+                        sqlVeteran.InsertParameters["BirthDate"].DefaultValue = ((DateTime)veteran.BirthDate).ToShortDateString();
+                    }
+                    else
+                    {
+                        veteran.BirthDate = new DateTime(2021, 01, 01);
+                        sqlVeteran.InsertParameters["BirthDate"].DefaultValue = "01/01/2021";
+                    }
+                    //sqlVeteran.InsertParameters["BirthDate"].DefaultValue = dtBirthDate.ToShortDateString();
+                    if (Session["CollegeID"].ToString() != null)
+                    {
+                        sqlVeteran.InsertParameters["CollegeID"].DefaultValue = Session["CollegeID"].ToString();
+                    }
+                    else
+                    {
+                        sqlVeteran.InsertParameters["CollegeID"].DefaultValue = "1";
+                    }
+                    
+                    sqlVeteran.InsertParameters["ServiceID"].DefaultValue = serviceID == null ? "" : serviceID.ToString();
 
-                sqlVeteran.InsertParameters["ServiceID"].DefaultValue = serviceID == null ? "" : serviceID.ToString();
+                    int result = sqlVeteran.Insert();
+                    //_VeteranID = GetVeteranId(veteran.LastName, veteran.FirstName, dtBirthDate, Convert.ToInt32(Session["CollegeID"].ToString()));
 
-                int result = sqlVeteran.Insert();
-                _VeteranID = GetVeteranId(veteran.LastName, veteran.FirstName, dtBirthDate, Convert.ToInt32(Session["CollegeID"].ToString()));
+                }
+            }
+            catch (Exception ex)
+            {
 
+                Logger.LogException_Page(ex, "Adding Veteran", Logger.GetStandardErrorMessageEnding().ToString(), Response, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
+
+            }
+        }
+
+        protected void sqlVeteran_Inserted(object sender, SqlDataSourceStatusEventArgs e)
+        {
+            if (e.Exception == null && e.AffectedRows > 0)
+            {
+                _VeteranID = Convert.ToInt32(e.Command.Parameters["@veteranID"].Value);
                 UpdateVeteranCPLType(_VeteranID, "1");
                 UpdateVeteranLearningMode(_VeteranID, "1");
             }
