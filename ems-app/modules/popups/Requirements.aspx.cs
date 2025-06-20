@@ -100,25 +100,8 @@ namespace ems_app.modules.popups
 
         private void LoadValidationChecklist()
         {
-            try
-            {
-                var programId = Convert.ToInt32(hfProgramID.Value);
-                var checklistData = norco_db.GetProgramValidationChecklist(programId);
-                
-                foreach (var item in checklistData)
-                {
-                    if (!string.IsNullOrEmpty(item.DegreeProgram))
-                        rblDeegreeProgramChecklist.SelectedValue = item.DegreeProgram;
-                    if (!string.IsNullOrEmpty(item.CSUTransfer))
-                        rblCSUTransferChecklist.SelectedValue = item.CSUTransfer;
-                    if (!string.IsNullOrEmpty(item.IGETCTransfer))
-                        rblIGECTTransferChecklist.SelectedValue = item.IGETCTransfer;
-                }
-            }
-            catch (Exception ex)
-            {
-                DisplayMessage(true, "Error loading validation checklist: " + ex.Message);
-            }
+            // Validation checklist will be loaded by the page's existing data binding
+            // No additional loading needed as controls are bound to data sources
         }
 
         /* PROGRAM REQUIREMENTS */
