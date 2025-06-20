@@ -405,7 +405,9 @@ SELECT 0, 'All', '',0 ) A order by SortOrder"></asp:SqlDataSource>
         <asp:HiddenField ID="_Exhibit" runat="server" Value="" />
         <asp:HiddenField ID="_CPLDocsStatus" runat="server" Value="" />
         <asp:SqlDataSource ID="sqlVeteran" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>"
-            InsertCommand="INSERT INTO [dbo].[Veteran] (CampaignID,[FirstName],[LastName],[BirthDate],[Rank],[CollegeID],[ServiceID],IsValidPDFFormat,CPLDoc, CatalogYear) VALUES(@CampaignID,@FirstName,@LastName,@BirthDate,@Rank,@CollegeID,@ServiceID,@IsValidPDFFormat,@CPLDoc, (SELECT ID FROM LookupCatalogYear WHERE GETDATE() > StartDate AND GETDATE() < EndDate))" 
+            InsertCommand="[AddVeteranStudentIntake]"
+            InsertCommandType="StoredProcedure"
+            OnInserted="sqlVeteran_Inserted"
             DeleteCommand="DELETE FROM [Veteran] WHERE [ID] = @ID" 
             UpdateCommand="UPDATE Veteran SET   UpdatedBy = @UpdatedBy, UpdatedOn = getdate(), CampaignID = @CampaignID, CollegeID = @CollegeID, IsValidPDFFormat = @IsValidPDFFormat, CPLDoc = @CPLDoc WHERE [ID] = @id">
             <DeleteParameters>
@@ -413,7 +415,6 @@ SELECT 0, 'All', '',0 ) A order by SortOrder"></asp:SqlDataSource>
             </DeleteParameters>
             <InsertParameters>
                 <asp:Parameter Name="CampaignID" Type="Int32" />
-                <asp:Parameter Name="StudentID" Type="String" />
                 <asp:Parameter Name="FirstName" Type="String" />
                 <asp:Parameter Name="LastName" Type="String" />
                 <asp:Parameter Name="BirthDate" Type="DateTime" />
@@ -422,6 +423,7 @@ SELECT 0, 'All', '',0 ) A order by SortOrder"></asp:SqlDataSource>
                 <asp:Parameter Name="ServiceID" Type="Int32" ConvertEmptyStringToNull="true" />
                 <asp:Parameter Name="IsValidPDFFormat" Type="Boolean" />
                 <asp:Parameter Name="CPLDoc" Type="Int32" />
+                <asp:Parameter Name="veteranID" Type="Int32" Direction="Output" />
             </InsertParameters>
             <UpdateParameters>
                 <asp:Parameter Name="id" Type="Int32" />

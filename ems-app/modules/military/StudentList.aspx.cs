@@ -19,7 +19,6 @@ using System.Diagnostics;
 using DocumentFormat.OpenXml.Math;
 using System.Threading.Tasks;
 using System.Web.Services;
-using DocumentFormat.OpenXml.Drawing.Diagrams;
 
 namespace ems_app.modules.military
 {
@@ -1254,14 +1253,11 @@ namespace ems_app.modules.military
                     {
                         sqlVeteran.InsertParameters["CollegeID"].DefaultValue = "1";
                     }
-
+                    
                     sqlVeteran.InsertParameters["ServiceID"].DefaultValue = serviceID == null ? "" : serviceID.ToString();
 
                     int result = sqlVeteran.Insert();
-                    _VeteranID = GetVeteranId(veteran.LastName, veteran.FirstName, dtBirthDate, Convert.ToInt32(Session["CollegeID"].ToString()));
-
-                    UpdateVeteranCPLType(_VeteranID, "1");
-                    UpdateVeteranLearningMode(_VeteranID, "1");
+                    //_VeteranID = GetVeteranId(veteran.LastName, veteran.FirstName, dtBirthDate, Convert.ToInt32(Session["CollegeID"].ToString()));
 
                 }
             }
@@ -1270,6 +1266,16 @@ namespace ems_app.modules.military
 
                 Logger.LogException_Page(ex, "Adding Veteran", Logger.GetStandardErrorMessageEnding().ToString(), Response, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
 
+            }
+        }
+
+        protected void sqlVeteran_Inserted(object sender, SqlDataSourceStatusEventArgs e)
+        {
+            if (e.Exception == null && e.AffectedRows > 0)
+            {
+                _VeteranID = Convert.ToInt32(e.Command.Parameters["@veteranID"].Value);
+                UpdateVeteranCPLType(_VeteranID, "1");
+                UpdateVeteranLearningMode(_VeteranID, "1");
             }
         }
 

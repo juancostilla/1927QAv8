@@ -10,8 +10,8 @@ using System.Web.UI.WebControls.WebParts;
 using System.Web.UI.HtmlControls;
 using Telerik.Web.UI;
 using System.Data.SqlClient;
-using Telerik.Web.UI.Skins;
 using System.Collections.Generic;
+using System.Diagnostics;
 
 namespace ems_app.modules.popups
 {
@@ -26,8 +26,9 @@ namespace ems_app.modules.popups
         protected void rgConflicts_NeedDataSource(object sender, EventArgs e)
         {
             rgConflicts.DataSource = GetConflictingInformation();
-            rgConflicts.MasterTableView.Columns.FindByUniqueName("DuplicateStudent").HeaderText = GetStudentName();
-            rgConflicts.MasterTableView.Columns.FindByUniqueName("SelectedStudent").HeaderText = GetStudentName();
+            var studentName = GetStudentName();
+            rgConflicts.MasterTableView.Columns.FindByUniqueName("DuplicateStudent").HeaderText = studentName;
+            rgConflicts.MasterTableView.Columns.FindByUniqueName("SelectedStudent").HeaderText = studentName;
         }
 
         protected void rgConflicts_ItemDataBound(object sender, GridItemEventArgs e)
@@ -52,6 +53,20 @@ namespace ems_app.modules.popups
                     }
                 }
             }
+        }
+
+        protected void rgConflicts_PreRender(object sender, EventArgs e)
+        {
+            RadGrid grid = (RadGrid)sender;
+
+            foreach (GridDataItem dataItem in grid.Items)
+            {
+                if (dataItem.Display == true)
+                {
+                    return;
+                }
+            }
+            rbApply_Click(sender, e);
         }
         private DataTable GetConflictingInformation()
         {
@@ -180,7 +195,7 @@ namespace ems_app.modules.popups
             {
 
             }
-            ScriptManager.RegisterStartupScript(this, GetType(), "refresh", "window.parent.parent.location.href = window.parent.parent.location.href;", true);
+            ScriptManager.RegisterStartupScript(this, GetType(), "close", "window.parent.parent.close()", true);
         }
     }
 }
