@@ -79,10 +79,45 @@ namespace ems_app.modules.popups
                 _readOnly = Request.QueryString["ReadOnly"] != null &&
                            bool.Parse(Request.QueryString["ReadOnly"]);
 
+                // Initialize program data from query parameters
+                if (Request.QueryString["program_id"] != null)
+                {
+                    hfProgramID.Value = Request.QueryString["program_id"];
+                }
+
+                // Load program validation checklist data
+                if (!string.IsNullOrEmpty(hfProgramID.Value))
+                {
+                    LoadValidationChecklist();
+                }
+
                 if (_readOnly)
                 {
                     DisableEditControls();
                 }
+            }
+        }
+
+        private void LoadValidationChecklist()
+        {
+            try
+            {
+                var programId = Convert.ToInt32(hfProgramID.Value);
+                var checklistData = norco_db.GetProgramValidationChecklist(programId);
+                
+                foreach (var item in checklistData)
+                {
+                    if (!string.IsNullOrEmpty(item.DegreeProgram))
+                        rblDeegreeProgramChecklist.SelectedValue = item.DegreeProgram;
+                    if (!string.IsNullOrEmpty(item.CSUTransfer))
+                        rblCSUTransferChecklist.SelectedValue = item.CSUTransfer;
+                    if (!string.IsNullOrEmpty(item.IGETCTransfer))
+                        rblIGECTTransferChecklist.SelectedValue = item.IGETCTransfer;
+                }
+            }
+            catch (Exception ex)
+            {
+                DisplayMessage(true, "Error loading validation checklist: " + ex.Message);
             }
         }
 
