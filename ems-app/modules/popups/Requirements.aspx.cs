@@ -85,11 +85,7 @@ namespace ems_app.modules.popups
                     hfProgramID.Value = Request.QueryString["program_id"];
                 }
 
-                // Load program validation checklist data
-                if (!string.IsNullOrEmpty(hfProgramID.Value))
-                {
-                    LoadValidationChecklist();
-                }
+
 
                 if (_readOnly)
                 {
@@ -98,11 +94,7 @@ namespace ems_app.modules.popups
             }
         }
 
-        private void LoadValidationChecklist()
-        {
-            // Validation checklist will be loaded by the page's existing data binding
-            // No additional loading needed as controls are bound to data sources
-        }
+
 
         /* PROGRAM REQUIREMENTS */
 
