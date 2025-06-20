@@ -28,6 +28,7 @@ namespace ems_app.UserControls
         private int user_id = 0;
         private bool only_implemented = false;
         private bool subjectcourse_cidnumber = false;
+        private bool read_only = false;
         public int RoleID
         {
             get { return role_id; }
@@ -107,12 +108,21 @@ namespace ems_app.UserControls
             get { return subjectcourse_cidnumber; }
             set { subjectcourse_cidnumber = value; }
         }
+        
+        public bool ReadOnly
+        {
+            get { return read_only; }
+            set { read_only = value; }
+        }
 
         protected void Page_Load(object sender, EventArgs e)
         {
             if (!IsPostBack)
             {
-
+                // Set read-only flag based on role
+                ReadOnly = Session["RoleName"] != null &&
+                           (Session["RoleName"].ToString() == "Faculty" ||
+                            Session["RoleName"].ToString() == "Articulation Officer");
 
                 if (ExcludeAdopted)
                 {
@@ -157,6 +167,33 @@ namespace ems_app.UserControls
                 hvFirstStage.Value = norco_db.GetMinimumStageId(Convert.ToInt32(CollegeID)).ToString();
 
                 setDataSource();
+
+                // Disable UI controls if read-only
+                if (ReadOnly)
+                {
+                    rchkExcludeAdopted.Enabled = false;
+                    rchkExcludeDenied.Enabled = false;
+                    rchkOnlyImplemented.Enabled = false;
+                    rchkSubjectCourseCIDNumber.Enabled = false;
+                    
+                    // Keep grid enabled for viewing but disable selection and commands
+                    foreach (GridColumn column in rgOtherCollegeArticulations.MasterTableView.Columns)
+                    {
+                        if (column is GridButtonColumn)
+                        {
+                            column.Visible = false;
+                        }
+                        
+                        // Hide client select column (checkboxes)
+                        if (column.UniqueName == "ClientSelectColumn")
+                        {
+                            column.Visible = false;
+                        }
+                    }
+                    
+                    // Disable context menu for adoption
+                    rcmAdoptArticulations.Enabled = false;
+                }
             }
         }
 
@@ -171,6 +208,11 @@ namespace ems_app.UserControls
         {
             try
             {
+                if (ReadOnly && (e.CommandName == "Adopt"))
+                {
+                    DisplayMessagesControl.DisplayMessage(false, "You have view-only access to this module.");
+                    return;
+                }
                 if (e.CommandName == "View" || e.CommandName == "ViewDocuments" || e.CommandName == "Adopt")
                 {
                     ExecuteCommands(e.CommandName);
@@ -264,7 +306,16 @@ namespace ems_app.UserControls
                             switch (command)
                             {
                                 case "Adopt":
-                                    articulations.Add(Convert.ToInt32(item["id"].Text), 0);
+                                    // Only allow adoption if not in read-only mode
+                                    if (!ReadOnly)
+                                    {
+                                        articulations.Add(Convert.ToInt32(item["id"].Text), 0);
+                                    }
+                                    else
+                                    {
+                                        DisplayMessagesControl.DisplayMessage(false, "You have view-only access to this module.");
+                                        return;
+                                    }
                                     break;
                                 case "View":
                                     DisplayMessagesControl.DisplayMessage(false, "You can review only one articulation");
@@ -284,7 +335,16 @@ namespace ems_app.UserControls
                             switch (command)
                             {
                                 case "Adopt":
-                                    articulations.Add(Convert.ToInt32(item["id"].Text), 0);
+                                    // Only allow adoption if not in read-only mode
+                                    if (!ReadOnly)
+                                    {
+                                        articulations.Add(Convert.ToInt32(item["id"].Text), 0);
+                                    }
+                                    else
+                                    {
+                                        DisplayMessagesControl.DisplayMessage(false, "You have view-only access to this module.");
+                                        return;
+                                    }
                                     break;
                                 case "View":
                                     showArticulation(Convert.ToInt32(item["id"].Text), Convert.ToInt32(item["ArticulationType"].Text), Convert.ToInt32(item["outline_id"].Text), item["AceID"].Text, item["Title"].Text, Convert.ToDateTime(item["TeamRevd"].Text), true, Convert.ToInt32(item["CollegeID"].Text), true, item["College"].Text, "NewTab", 0, 0, Convert.ToInt32(item["ExhibitID"].Text));
@@ -298,7 +358,7 @@ namespace ems_app.UserControls
                             }
                         }
                     }
-                    if (command == "Adopt")
+                    if (command == "Adopt" && !ReadOnly)
                     {
                         ConfirmAdopt(string.Join(", ", articulations.Select(art => art.Key)), user_id, college_id, 800, 500);
                         rgOtherCollegeArticulations.DataBind();

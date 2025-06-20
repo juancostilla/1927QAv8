@@ -34,6 +34,13 @@ namespace ems_app.modules.cpl
                     {
                         throw new UriFormatException("URL has been tampered with");
                     }
+                    
+                    // Check if user role should have read-only access based on role
+                    _readOnly = Session["RoleName"] != null && 
+                               (Session["RoleName"].ToString() == "Faculty" || 
+                                Session["RoleName"].ToString() == "Articulation Officer") &&
+                               !(Session["SuperUser"] != null && Convert.ToBoolean(Session["SuperUser"]));
+                    
                     ViewState["NewAceID"] = "";
                     hfCollegeID.Value = Session["CollegeID"].ToString();
                     hfUserID.Value = Session["UserID"].ToString();
@@ -54,38 +61,13 @@ namespace ems_app.modules.cpl
                             if (Request["ReadOnly"] == "True")
                             {
                                 _readOnly = true;
-                                showReadOnly();
-                                if (hfCollegeID.Value != hfExhibitCollegeID.Value)
-                                {
-                                    rcbCollaborative.Enabled = false;
-                                    rtCollaborativeNotes.Enabled = false;
-                                    rcbCPLType.Enabled = false;
-                                    rcbModelLearning.Enabled = false;
-                                    rcbStatus.Enabled = false;
-                                    rtbTeamRevd.Enabled = false;
-                                    rtUniformTitle.Enabled = false;
-                                    rtStartDate.Enabled = false;
-                                    rtEndDate.Enabled = false;
-                                    rtEstimatedHours.Enabled = false;
-                                    rtbNotes.Enabled = false;
-                                    rtbRevisedBy.Enabled = false;
-                                    rbUpdate.Enabled = false;
-                                    divUpload.Disabled = true;
-                                    AsyncUpload1.Enabled = false;
-                                    rsIsPrivate.Enabled = false;
-                                    rtbNotes.BackColor = System.Drawing.Color.White;
-                                    rtbRevisedBy.BackColor = System.Drawing.Color.White;
-                                    rgRubricItems.MasterTableView.CommandItemDisplay = GridCommandItemDisplay.None;
-                                    rgRubricItems.MasterTableView.GetColumn("DeleteColumn").Display = false;
-                                    rgRubricItems.MasterTableView.EditMode = GridEditMode.InPlace;
-                                    rgEvidenceCompetency.MasterTableView.CommandItemDisplay = GridCommandItemDisplay.None;
-                                    rgEvidenceCompetency.MasterTableView.GetColumn("DeleteColumn").Display = false;
-                                    rgEvidenceCompetency.MasterTableView.EditMode = GridEditMode.InPlace;
-                                    rgCPLExhibitDocs.MasterTableView.CommandItemDisplay = GridCommandItemDisplay.None;
-                                    rgCPLExhibitDocs.MasterTableView.GetColumn("DeleteColumn").Display = false;
-                                    rgCPLExhibitDocs.MasterTableView.EditMode = GridEditMode.InPlace;
-                                }
                             }
+                        }
+                        
+                        // Apply read-only settings if needed
+                        if (_readOnly)
+                        {
+                            ApplyReadOnlySettings();
                         }
                         //if (Session["RoleName"].ToString() == "Ambassador" && hfCollegeID.Value == hfExhibitCollegeID.Value)
                         //{
@@ -137,51 +119,53 @@ namespace ems_app.modules.cpl
             }
         }
 
-        private void showReadOnly()
+        private void ApplyReadOnlySettings()
         {
-            rtArticulatedAt.BackColor = System.Drawing.Color.White;
-            rtOrigin.BackColor = System.Drawing.Color.White;
-            rtEstimatedHours.BackColor = System.Drawing.Color.White;
-            rcbSourceCode.BackColor = System.Drawing.Color.White;
-            rcbCPLType.BackColor = System.Drawing.Color.White;
-            rcbModelLearning.BackColor = System.Drawing.Color.White;
-            rtUniformTitle.BackColor = System.Drawing.Color.White;
-            rtStartDate.DateInput.BackColor = System.Drawing.Color.White;
-            rtEndDate.DateInput.BackColor = System.Drawing.Color.White;
-            rtRevision.BackColor = System.Drawing.Color.White;
-            rtVersion.BackColor = System.Drawing.Color.White;
-            rtbTeamRevd.DateInput.BackColor = System.Drawing.Color.White;
-            rtAceID.BackColor = System.Drawing.Color.White;
-            rcbCourses.BackColor = System.Drawing.Color.White;
-            rcbCollaborative.BackColor = System.Drawing.Color.White;
-            rtCollaborativeNotes.BackColor = System.Drawing.Color.White;
-            rsIsPrivate.Enabled = false;
+            // Hide save button
+            rbUpdate.Visible = false;
+            
+            // Disable all input controls
             rcbSourceCode.Enabled = false;
             rcbCPLType.Enabled = false;
             rcbModelLearning.Enabled = false;
+            rcbStatus.Enabled = false;
+            rtUniformTitle.Enabled = false;
             rtbTeamRevd.Enabled = false;
-            rtEstimatedHours.Enabled = false;
             rtStartDate.Enabled = false;
             rtEndDate.Enabled = false;
-            rtAceID.Enabled = false;
-            rbAddCourses.Enabled = false;
-            rcbCourses.Enabled = false;
-            rbClear.Enabled = false;
+            rtEstimatedHours.Enabled = false;
+            rtbNotes.Enabled = false;
+            rtbRevisedBy.Enabled = false;
             rcbCollaborative.Enabled = false;
             rtCollaborativeNotes.Enabled = false;
-
-            rgCreditRecommendations.MasterTableView.CommandItemDisplay = GridCommandItemDisplay.None;
-            rgCreditRecommendations.MasterTableView.GetColumn("DeleteColumn").Display = false;
-            rgCreditRecommendations.MasterTableView.EditMode = GridEditMode.InPlace;
-
-            rgCreditRecommendations.MasterTableView.GetColumn("Notes").ItemStyle.BackColor = System.Drawing.Color.White;
-            rgEvidenceCompetency.MasterTableView.GetColumn("SubmissionGuidelines").ItemStyle.BackColor = System.Drawing.Color.LightYellow;
-            rgEvidenceCompetency.MasterTableView.GetColumn("EvidenceTypeID").ItemStyle.BackColor = System.Drawing.Color.LightYellow;
-
-            rgRubricItems.MasterTableView.GetColumn("Rubric").ItemStyle.BackColor = System.Drawing.Color.LightYellow;
-            rgRubricItems.MasterTableView.GetColumn("ScoreRange").ItemStyle.BackColor = System.Drawing.Color.LightYellow;
-            rgRubricItems.MasterTableView.GetColumn("MinScore").ItemStyle.BackColor = System.Drawing.Color.LightYellow;
-
+            rsIsPrivate.Enabled = false;
+            
+            // Disable course selection
+            rcbCourses.Enabled = false;
+            rbAddCourses.Visible = false;
+            rbClear.Visible = false;
+            
+            // Hide upload functionality
+            divUpload.Visible = false;
+            
+            // Apply read-only to all grids
+            ApplyGridReadOnlySettings();
+        }
+        
+        private void ApplyGridReadOnlySettings()
+        {
+            // Hide command items and delete columns for all grids
+            var grids = new[] { rgCreditRecommendations, rgEvidenceCompetency, rgRubricItems, rgCPLExhibitDocs };
+            
+            foreach (var grid in grids)
+            {
+                grid.MasterTableView.CommandItemDisplay = GridCommandItemDisplay.None;
+                
+                var deleteColumn = grid.MasterTableView.Columns.Cast<GridColumn>()
+                    .FirstOrDefault(c => c.UniqueName == "DeleteColumn");
+                if (deleteColumn != null)
+                    deleteColumn.Visible = false;
+            }
         }
 
         private void ShowSuperUser()
