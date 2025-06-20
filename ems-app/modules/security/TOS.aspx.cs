@@ -26,10 +26,8 @@ namespace ems_app.modules.users
                 Response.Redirect("~/modules/security/Login.aspx");
                 return;
             }
-
             if (!IsPostBack)
             {
-
                 var TOSVersionNumber = Setting.GetSetting("TOSVersionNumber");
                 var currDir = AppDomain.CurrentDomain.BaseDirectory + @"Common/TOS/";
 
@@ -66,7 +64,7 @@ namespace ems_app.modules.users
                 }
                 catch (Exception ex)
                 {
-                    Logger.LogException(null,
+                    Logger.LogException(ex,
                     $"The Terms of service could not be displayed.",
                     "Login successfully. " + Logger.GetStandardErrorMessageEnding().ToString(),
                     2,
@@ -123,7 +121,10 @@ namespace ems_app.modules.users
                         {
                             connection.Open();
                             cmd.ExecuteNonQuery();
-                            Logger.LogDebug($"Changed TOS flag for {userData.UserName}");
+
+                            var userMessage = $"TOS. {Session["UserName"].ToString()} has successfully accepted the TOS. " + Logger.GetStandardErrorMessageEnding();
+                            Logger.LogException(null, userMessage, null, 1, 0, 0);
+
                             userData.AcceptedTOS = true;
                             CompleteLogin(userData);
                         }
@@ -131,17 +132,15 @@ namespace ems_app.modules.users
                         {
                             var userMessage = $"TOS.An error occurred while accepting the TOS for the user {Session["UserName"].ToString()}. " + Logger.GetStandardErrorMessageEnding();
                             Logger.LogException(ex, userMessage, null, 1, 0, 0);
-                            
                             Response.Redirect("~/modules/security/Login.aspx");
-
-                            throw;
                         }
                     }
                 }
-                
             }
             else
             {
+                var userMessage = $"TOS. {Session["UserName"].ToString()} has successfully accepted the TOS." + Logger.GetStandardErrorMessageEnding();
+                Logger.LogException(null, userMessage, null, 1, 0, 0);
                 Response.Redirect("~/modules/security/Login.aspx");
             }
         }
