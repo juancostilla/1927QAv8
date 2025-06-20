@@ -5,7 +5,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml">
 <head>
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
-    <title>Action Required</title>
+    <title>Conflicts Found</title>
     <!-- Bootstrap -->
     <link href="<%= this.ResolveUrl("~/Common/vendors/bootstrap/dist/css/bootstrap.min.css") %>" rel="stylesheet" />
     <!-- Font Awesome -->
@@ -37,10 +37,15 @@
         <asp:HiddenField ID="hfVeteranID" runat="server" ClientIDMode="Static" />
         <asp:HiddenField ID="hfDuplicateVeteranID" runat="server" ClientIDMode="Static" />
 
+        <div class="alert-message">
+            Select the correct information to update the student profile.
+        </div>
+
         <telerik:RadGrid ID="rgConflicts" runat="server" 
             AutoGenerateColumns="false"
             OnNeedDataSource="rgConflicts_NeedDataSource"
-            OnItemDataBound="rgConflicts_ItemDataBound">
+            OnItemDataBound="rgConflicts_ItemDataBound"
+            OnPreRender="rgConflicts_PreRender">
             <MasterTableView>
                 <Columns>
                     <telerik:GridBoundColumn DataField="Field" UniqueName="Field" Display="true" HeaderText="Field"></telerik:GridBoundColumn>
@@ -94,6 +99,14 @@
         }
         .field-radio-button {
             text-align: center;
+        }
+        .alert-message {
+            background-color: #fff8e1;
+            border-left: 4px solid #ffc107;
+            padding: 12px 15px;
+            margin: 10px;
+            font-size: 14px;
+            line-height: 1.5;
         }
     </style>
 </body>
