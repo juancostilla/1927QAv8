@@ -21,6 +21,9 @@ namespace ems_app.modules.cpl
             
         }
 
-        
+        protected void linkTopLogout_Click(object sender, EventArgs e)
+        {
+            SessionManager.SignOutAndGoToLoginPage();
+        }
     }
 }
