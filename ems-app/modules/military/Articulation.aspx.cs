@@ -15,8 +15,17 @@ namespace ems_app.modules.military
 
         NORCODataContext norco_db = new NORCODataContext();
 
+        // Menu ID for Articulation Search
+        private static readonly int _MenuID = 60;
+        private bool _readOnly = false;
+        
         protected void Page_Load(object sender, EventArgs e)
         {
+            // Check if user role should have read-only access
+            _readOnly = Session["RoleName"] != null && 
+                       (Session["RoleName"].ToString() == "Faculty" || 
+                        Session["RoleName"].ToString() == "Articulation Officer");
+                        
             if (!IsPostBack)
             {
                 rblPerformArticulationBy.DataBind();
@@ -33,7 +42,25 @@ namespace ems_app.modules.military
                     pnlProgramCourses.Visible = true;
                     panelCollegeCourses.Visible = false;
                 }
-
+                
+                // Apply read-only settings if needed
+                if (_readOnly)
+                {
+                    ApplyReadOnlySettings();
+                }
+            }
+        }
+        
+        private void ApplyReadOnlySettings()
+        {
+            // Disable delete functionality for Faculty and AO roles
+            // This will prevent them from deleting articulations in the articulation search
+            foreach (GridColumn column in rgCollegeCourses.MasterTableView.Columns)
+            {
+                if (column.UniqueName == "DeleteColumn" || column.UniqueName == "EditColumn")
+                {
+                    column.Display = false;
+                }
             }
         }
 
@@ -44,6 +71,13 @@ namespace ems_app.modules.military
             {
                 if (e.CommandName == "EditNotes" || e.CommandName == "EditOccupations")
                 {
+                    // Block edit commands for read-only users
+                    if (_readOnly && e.CommandName == "EditNotes")
+                    {
+                        DisplayMessage(false, "You have view-only access to this module.");
+                        return;
+                    }
+                    
                     if (grid.SelectedItems.Count <= 0)
                     {
                         DisplayMessage(false, Resources.Messages.SelectCourse);
@@ -73,6 +107,13 @@ namespace ems_app.modules.military
                 {
                     if (e.CommandName == "NoArticulate" || e.CommandName == "SimilarCourses")
                     {
+                        // Block NoArticulate command for read-only users
+                        if (_readOnly && e.CommandName == "NoArticulate")
+                        {
+                            DisplayMessage(false, "You have view-only access to this module.");
+                            return;
+                        }
+                        
                         if (grid.SelectedItems.Count <= 0)
                         {
                             DisplayMessage(false, Resources.Messages.SelectCourse);
@@ -131,9 +172,15 @@ namespace ems_app.modules.military
                 }
                 LinkButton btnEditNotes = e.Item.FindControl("btnEditNotes") as LinkButton;
                 int isPublished = norco_db.CheckCourseIsPublished(outline_id);
-                if (isPublished == 1)
+                
+                // Disable edit buttons for read-only users or published courses
+                if (isPublished == 1 || _readOnly)
                 {
                     btnEditNotes.Enabled = false;
+                    if (_readOnly)
+                    {
+                        btnEditNotes.ToolTip = "You have view-only access to this module";
+                    }
                 }
             }
 
@@ -233,7 +280,10 @@ namespace ems_app.modules.military
 
         public void showAssignArticulation(Int32 outline_id, String AceID, String Title, DateTime TeamRevd)
         {
-            RadWindowManager1.Windows.Add(GlobalUtil.CreateRadWindow(String.Format("../popups/AssignArticulation.aspx?outline_id={0}&AceID={1}&Title={2}&TeamRevd={3}", outline_id.ToString(), AceID, Title, TeamRevd.ToString()), true, true, false, 1000, 600));
+            // Add read-only parameter for Faculty and AO roles
+            string readOnlyParam = _readOnly ? "&ReadOnly=True" : "";
+            RadWindowManager1.Windows.Add(GlobalUtil.CreateRadWindow(String.Format("../popups/AssignArticulation.aspx?outline_id={0}&AceID={1}&Title={2}&TeamRevd={3}{4}", 
+                outline_id.ToString(), AceID, Title, TeamRevd.ToString(), readOnlyParam), true, true, false, 1000, 600));
         }
 
         protected void ACECourses_RowDrop(object sender, GridDragDropEventArgs e)

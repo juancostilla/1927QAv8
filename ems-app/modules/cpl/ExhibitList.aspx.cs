@@ -27,7 +27,16 @@ namespace ems_app.modules.cpl
             {
                 if (!IsPostBack)
                 {
-                    hfCollegeID.Value = Session["CollegeID"].ToString();
+                    if (Session["CollegeID"] != null)
+                    {
+                        hfCollegeID.Value = Session["CollegeID"].ToString();
+                    }
+                    else
+                    {
+                        // Handle the case where CollegeID is not set
+                        Logger.LogException(null, "Session CollegeID is null", "", 4, _MenuID, 0, null);
+                    }
+
                     BindColleges(Session["CollegeID"].ToString());
                     BindExhibits(false);
                     if (rgCPLExhibits.MasterTableView.Items.Count > 0)

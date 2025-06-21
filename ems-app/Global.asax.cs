@@ -1,13 +1,9 @@
 ﻿using ems_app.Common.infrastructure;
+using Hangfire;
 using System;
-using System.Collections.Generic;
-using System.Linq;
+using System.IO;
 using System.Web;
 using System.Web.Routing;
-using System.Web.Security;
-using System.Web.SessionState;
-
-
 
 namespace ems_app
 {
@@ -17,9 +13,20 @@ namespace ems_app
         protected void Application_Start(object sender, EventArgs e)
         {
             Telerik.Reporting.Services.WebApi.ReportsControllerConfiguration.RegisterRoutes(System.Web.Http.GlobalConfiguration.Configuration);
-            log4net.Config.XmlConfigurator.Configure();
+            
+            var configFile = new FileInfo(HttpContext.Current.Server.MapPath("~/log4net.config"));
+            log4net.Config.XmlConfigurator.Configure(configFile);
 
             RegisterRoutes(RouteTable.Routes);
+
+            // configure hangfire for background email processing - will only run if the interval is set in the web.config
+            int.TryParse(GlobalUtil.ReadSetting("BackgroundEmailProcessorIntervalMinutes"), out int intervalMinutes);
+            if (intervalMinutes > 0)
+            {
+                GlobalConfiguration.Configuration.UseInMemoryStorage();
+                var server = new BackgroundJobServer();
+                BackgroundJob.Enqueue(() => BackgroundEmailProcessor.ProcessPendingEmails());
+            }
         }
 
         protected void Session_Start(object sender, EventArgs e)
@@ -82,7 +89,7 @@ namespace ems_app
 
         protected void Application_End(object sender, EventArgs e)
         {
-
+            Application["EmailTimer"] = null; // Clear the timer reference to allow it to be garbage collected
         }
     }
 }
