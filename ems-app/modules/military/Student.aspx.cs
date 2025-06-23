@@ -3714,7 +3714,8 @@ namespace ems_app.modules.military
                 {
                     string unit_id = "0";
                     string note = radTextBoxNotes.Text;
-                    string manualUnitText = txtManualUnits.Text.Trim();
+                    string manualUnitText = hfManualUnits.Value?.Trim();
+
 
                     if (double.TryParse(manualUnitText, out double manualUnits))
                     {
@@ -3722,22 +3723,23 @@ namespace ems_app.modules.military
                         {
                             conn.Open();
                             string sql = @"
-                        SELECT TOP 1 unit_id 
-                        FROM tblLookupUnits 
-                        WHERE CAST(unit AS float) = @Units 
-                          AND college_id = @CollegeID
-                          AND unit_id IN (
-                              SELECT unit_id 
-                              FROM Course_IssuedForm 
-                              WHERE college_id = @CollegeID 
-                                AND subject_id = (
-                                    SELECT subject_id 
-                                    FROM tblSubjects 
-                                    WHERE COLLEGE_ID = @CollegeID 
-                                      AND SUBJECT = 'CPL' 
-                                      AND iselective = 1
-                                )
-                          )";
+                            SELECT TOP 1 unit_id 
+                            FROM tblLookupUnits 
+                            WHERE ABS(CAST(unit AS float) - @Units) < 0.01
+                              AND college_id = @CollegeID
+                              AND unit_id IN (
+                                  SELECT unit_id 
+                                  FROM Course_IssuedForm 
+                                  WHERE college_id = @CollegeID 
+                                    AND subject_id = (
+                                        SELECT subject_id 
+                                        FROM tblSubjects 
+                                        WHERE COLLEGE_ID = @CollegeID 
+                                          AND SUBJECT = 'CPL' 
+                                          AND iselective = 1
+                                    )
+                              )";
+
 
                             using (var cmd = new SqlCommand(sql, conn))
                             {
@@ -3746,14 +3748,22 @@ namespace ems_app.modules.military
 
                                 var queryResult = cmd.ExecuteScalar();
                                 if (queryResult != null)
+                                {
                                     unit_id = queryResult.ToString();
+                                }
+                                else
+                                {
+                                    rnElegibleCredits.Text = "No matching elective unit found for the entered credits.";
+                                    rnElegibleCredits.Show();
+                                    return;
+                                }
                             }
                         }
                     }
 
 
 
-
+                    outline_id = Controllers.Course.GetCourseIDByUnits(hfManualUnits.Value, Convert.ToInt32(Session["CollegeID"]));
 
 
                     _ = int.TryParse(hfCriteriaId.Value, out var criteriaId);

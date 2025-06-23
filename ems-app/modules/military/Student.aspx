@@ -172,7 +172,7 @@
     <asp:HiddenField ID="hfSaveClicked" runat="server" ClientIDMode="Static" Value="0" />
     <asp:HiddenField ID="hfRepeatSelected" runat="server" ClientIDMode="Static" />
     <asp:HiddenField ID="hfPotentialStudent" runat="server" ClientIDMode="Static" />
-    
+    <asp:HiddenField ID="hfManualUnits" runat="server" />
 
     <telerik:RadWindowManager RenderMode="Lightweight" ID="RadWindowManager1" runat="server" DestroyOnClose="true" EnableViewState="false" EnableShadow="true" InitialBehaviors="Close" OnClientClose="closeRadWindow" AsyncPostBackTimeout="300" OnAsyncPostBackError="RadScriptManager1_AsyncPostBackError">
         <Windows>
@@ -496,7 +496,7 @@
                         <div class="row"  >
                              <p></p> 
                             <p>Elective credits :</p> 
-                        </div>
+                            </div>
                     </div>
                     <div class="row">
                         <div class="row">
@@ -1652,7 +1652,7 @@
     .unit-stepper input {
         border: none;
         text-align: center;
-        width: 50px;
+        width: 55px;
         font-weight: 500;
         font-size: 14px;
         outline: none;
@@ -2292,9 +2292,12 @@
      <script type="text/javascript">
          function adjustUnits(delta) {
              var txt = document.getElementById('<%= txtManualUnits.ClientID %>');
+             var hidden = document.getElementById('<%= hfManualUnits.ClientID %>');
              var current = parseFloat(txt.value) || 0;
+
              current = Math.max(1, Math.min(16, current + delta));
-             txt.value = current;
+             txt.value = current.toFixed(1);
+             hidden.value = current.toFixed(1);
          }
 
      </script>
