@@ -2847,8 +2847,9 @@ namespace ems_app.modules.military
                                 hfExhibitID.Value = item["AceExhibitID"].Text;
                                 hfExhibitText.Value = item["AceExhibit"].Text;
                                 hfUnits.Value = new String(item["Criteria"].Text.TakeWhile(Char.IsDigit).ToArray());
+                                txtManualUnits.Text = hfUnits.Value;
                                 hfCourseType.Value = item["CourseType"].Text;
-                                rbcUnits.DataBind();
+                                //rbcUnits.DataBind();
                                 script = "function f(){$find(\"" + modalElectiveUnits.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
                                 ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
                             }
@@ -3874,22 +3875,63 @@ namespace ems_app.modules.military
                 }
                 else
                 {
-                    var unit_id = "0";
-                    string note = "";
-                    if (string.IsNullOrEmpty(rbcUnits.SelectedValue))
+                    string unit_id = "0";
+                    string note = radTextBoxNotes.Text;
+                    string manualUnitText = txtManualUnits.Text.Trim();
+
+                    if (double.TryParse(manualUnitText, out double manualUnits))
                     {
-                        rbcUnits.DataBind();
-                        unit_id = rbcUnits.Items.Count > 0 ? rbcUnits.Items[0].Value : "0";
-                        note = radTextBoxNotes.Text;
-                    }
-                    else
-                    {
-                        unit_id = rbcUnits.SelectedValue;
-                        note = radTextBoxNotes.Text;
+                        using (var conn = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+                        {
+                            conn.Open();
+                            string sql = @"
+                        SELECT TOP 1 unit_id 
+                        FROM tblLookupUnits 
+                        WHERE CAST(unit AS float) = @Units 
+                          AND college_id = @CollegeID
+                          AND unit_id IN (
+                              SELECT unit_id 
+                              FROM Course_IssuedForm 
+                              WHERE college_id = @CollegeID 
+                                AND subject_id = (
+                                    SELECT subject_id 
+                                    FROM tblSubjects 
+                                    WHERE COLLEGE_ID = @CollegeID 
+                                      AND SUBJECT = 'CPL' 
+                                      AND iselective = 1
+                                )
+                          )";
+
+                            using (var cmd = new SqlCommand(sql, conn))
+                            {
+                                cmd.Parameters.AddWithValue("@Units", manualUnits);
+                                cmd.Parameters.AddWithValue("@CollegeID", Session["CollegeID"]);
+
+                                var queryResult = cmd.ExecuteScalar();
+                                if (queryResult != null)
+                                    unit_id = queryResult.ToString();
+                            }
+                        }
                     }
 
+
+
+
+
+
                     _ = int.TryParse(hfCriteriaId.Value, out var criteriaId);
-                    var result = Controllers.VeteranEligibleCredits.AddVeteranEligibleCredits(Convert.ToInt32(hfVeteranID.Value), hfExhibitID.Value, Convert.ToInt32(Session["UserID"].ToString()), outline_id, creditRecommendation, Convert.ToInt32(unit_id), 8, note, criteriaId);
+                    var result = Controllers.VeteranEligibleCredits.AddVeteranEligibleCredits(
+                        Convert.ToInt32(hfVeteranID.Value),
+                        hfExhibitID.Value,
+                        Convert.ToInt32(Session["UserID"].ToString()),
+                        outline_id,
+                        creditRecommendation,
+                        Convert.ToInt32(unit_id),
+                        8,
+                        note,
+                        criteriaId
+                    );
+
                     if (result == -1)
                     {
                         rnElegibleCredits.Text = "Eligible credits already exist";
@@ -3903,7 +3945,8 @@ namespace ems_app.modules.military
                         {
                             course_description = $"{course.subject}-{course.course_number} {course.course_title}";
                         }
-                        rnElegibleCredits.Text = $"Success! you set this credit recommendation to elective credit";
+
+                        rnElegibleCredits.Text = "Success! you set this credit recommendation to elective credit";
                         radTextBoxNotes.Text = "";
                         rnElegibleCredits.Show();
                         rgMilitaryCredits.DataBind();
