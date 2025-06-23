@@ -1156,7 +1156,9 @@ namespace ems_app.modules.military
         {
             int id = 0;
             DateTime dtBirthDate;
-                
+
+            dtBirthDate = new DateTime(2021, 1, 1);   //DEFAULT DATE! 
+
             if (veteran.BirthDate != null)
             {
                 dtBirthDate = (DateTime)veteran.BirthDate;
