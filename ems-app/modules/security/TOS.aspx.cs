@@ -21,14 +21,13 @@ namespace ems_app.modules.users
     {
         protected void Page_Load(object sender, EventArgs e)
         {
+            if (Session["UserName"] == null || Session["TempUserData"] == null)
+            {
+                Response.Redirect("~/modules/security/Login.aspx");
+                return;
+            }
             if (!IsPostBack)
             {
-                if (Session["UserName"] == null || Session["TempUserData"] == null)
-                {
-                    Response.Redirect("~/modules/security/Login.aspx");
-                    return;
-                }
-
                 var TOSVersionNumber = Setting.GetSetting("TOSVersionNumber");
                 var currDir = AppDomain.CurrentDomain.BaseDirectory + @"Common/TOS/";
 
@@ -65,7 +64,7 @@ namespace ems_app.modules.users
                 }
                 catch (Exception ex)
                 {
-                    Logger.LogException(null,
+                    Logger.LogException(ex,
                     $"The Terms of service could not be displayed.",
                     "Login successfully. " + Logger.GetStandardErrorMessageEnding().ToString(),
                     2,
@@ -78,8 +77,8 @@ namespace ems_app.modules.users
 
         private void CompleteLogin(UserData userData)
         {
-            SessionManager.InitializeUserSession(userData);
             Session["TempUserData"] = null;
+            SessionManager.InitializeUserSession(userData);
             Logger.LogException(null,
                     $"The User {userData.UserName} has been logged into the System successfully.",
                     "Login successfully. " + Logger.GetStandardErrorMessageEnding().ToString(),
@@ -90,55 +89,59 @@ namespace ems_app.modules.users
 
             if (userData.SuperUser || userData.DistrictAdministrator)
             {
+                Logger.LogDebug($"Redirecting {userData.UserName} to superuser dashboard");
                 FormsAuthentication.SetAuthCookie(userData.UserName, false);
                 Response.Redirect("~/modules/dashboard/SuperUser.aspx", false);
             }
             else
             {
+                Logger.LogDebug($"Redirecting {userData.UserName} to default dashboard");
                 FormsAuthentication.RedirectFromLoginPage(userData.UserName, false);
             }
         }
 
         protected void btnConfirm_Click(object sender, EventArgs e)
         {
-            try
+            if (Session["TempUserData"] != null && Session["UserName"] != null)
             {
-                if (Session["TempUserData"] != null)
+                var userData = Session["TempUserData"] as UserData;
+                var ip = Security.IPAddressHelper.GetClientIPAddress();
+                var TOSVersionNumber = Setting.GetSetting("TOSVersionNumber");
+                using (SqlConnection connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
                 {
-                    var userData = Session["TempUserData"] as UserData;
-                    var ip = Security.IPAddressHelper.GetClientIPAddress();
-                    var TOSVersionNumber = Setting.GetSetting("TOSVersionNumber");
-                    using (SqlConnection connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+                    using (SqlCommand cmd = new SqlCommand("UpdateUserTOSFlag", connection))
                     {
-                        using (SqlCommand cmd = new SqlCommand("UpdateUserTOSFlag", connection))
-                        {
-                            cmd.CommandType = CommandType.StoredProcedure;
-                            cmd.Parameters.AddWithValue("@UserID", userData.UserID);
-                            cmd.Parameters.AddWithValue("@AcceptedTOS", 1);
-                            cmd.Parameters.AddWithValue("@TOSVersion", TOSVersionNumber);
-                            cmd.Parameters.AddWithValue("@IPAddress", ip);
+                        cmd.CommandType = CommandType.StoredProcedure;
+                        cmd.Parameters.AddWithValue("@UserID", userData.UserID);
+                        cmd.Parameters.AddWithValue("@AcceptedTOS", 1);
+                        cmd.Parameters.AddWithValue("@TOSVersion", TOSVersionNumber);
+                        cmd.Parameters.AddWithValue("@IPAddress", ip);
 
-                            try
-                            {
-                                connection.Open();
-                                cmd.ExecuteNonQuery();
-                            }
-                            catch (Exception ex)
-                            {
-                                Console.WriteLine($"Error in UpdateUserTOSFlag: {ex.Message}");
-                                throw;
-                            }
+                        try
+                        {
+                            connection.Open();
+                            cmd.ExecuteNonQuery();
+
+                            var userMessage = $"TOS. {Session["UserName"].ToString()} has successfully accepted the TOS. " + Logger.GetStandardErrorMessageEnding();
+                            Logger.LogException(null, userMessage, null, 1, 0, 0);
+
+                            userData.AcceptedTOS = true;
+                            CompleteLogin(userData);
+                        }
+                        catch (Exception ex)
+                        {
+                            var userMessage = $"TOS.An error occurred while accepting the TOS for the user {Session["UserName"].ToString()}. " + Logger.GetStandardErrorMessageEnding();
+                            Logger.LogException(ex, userMessage, null, 1, 0, 0);
+                            Response.Redirect("~/modules/security/Login.aspx");
                         }
                     }
-                    userData.AcceptedTOS = true;
-
-                    CompleteLogin(userData);
                 }
             }
-            catch (Exception ex)
+            else
             {
-                var userMessage = $"TOS.An error occurred while accepting the TOS for the user {Session["UserName"].ToString()}. " + Logger.GetStandardErrorMessageEnding();
-                Logger.LogException(ex, userMessage, null, 1, 0, 0);
+                var userMessage = $"TOS. {Session["UserName"].ToString()} has successfully accepted the TOS." + Logger.GetStandardErrorMessageEnding();
+                Logger.LogException(null, userMessage, null, 1, 0, 0);
+                Response.Redirect("~/modules/security/Login.aspx");
             }
         }
     }
