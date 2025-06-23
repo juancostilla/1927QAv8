@@ -638,13 +638,13 @@ SA:  Standarized Assessment	">
                     </telerik:GridBoundColumn>
 
                     <telerik:GridTemplateColumn HeaderStyle-Width="65px" DataField="ID" HeaderText="CPL Plan Year" UniqueName="CatalogYearColumn" FilterControlAltText="Filter CatalogYear column" FilterControlWidth="45px" Visible="true" HeaderStyle-Font-Bold="true" EnableHeaderContextMenu="true" HeaderStyle-Font-Underline="true">
-                        <HeaderTemplate>
+                        <%--<HeaderTemplate>
                             <div style="text-align: center;">
                                 <div class="rotated">
                                     <p>CPL Plan<br />Year</p>
                                 </div>
                             </div>
-                        </HeaderTemplate>
+                        </HeaderTemplate>--%>
                         <FilterTemplate>
                             <telerik:RadComboBox RenderMode="Lightweight" ID="RadComboBoxCatalogYear" DataSourceID="sqlCatalogYearFilter" DataTextField="CatalogYearShort"
                                 DataValueField="CatalogYearShort" Width="25px" AppendDataBoundItems="true" AutoPostBack="true" runat="server" OnSelectedIndexChanged="ddlCatalogYear_SelectedIndexChanged" ToolTip="">
@@ -681,15 +681,16 @@ SA:  Standarized Assessment	">
                                 <telerik:RadComboBox 
                                     ID="rcbUploaded" 
                                     runat="server" 
-                                    width="120px"
+                                    width="45px"
+                                    DropDownAutoWidth="Enabled"
                                     AutoPostBack="true"
                                     OnSelectedIndexChanged="rsChange_CheckedChanged">
                                     <Items>
                                         <telerik:RadComboBoxItem Text="All" Value="" />
                                         <telerik:RadComboBoxItem Text="Verified" Value="1" />
-                                        <telerik:RadComboBoxItem Text="Needs Review" Value="2" />
-                                        <telerik:RadComboBoxItem Text="Modified JST" Value="3" />
                                         <telerik:RadComboBoxItem Text="Incomplete" Value="4" />
+                                        <telerik:RadComboBoxItem Text="Modified JST" Value="3" />
+                                        <telerik:RadComboBoxItem Text="Needs Review" Value="2" />
                                     </Items>
                                 </telerik:RadComboBox>
                             </div>
@@ -725,7 +726,8 @@ SA:  Standarized Assessment	">
                                 <telerik:RadComboBox 
                                     ID="rcbEdPlan" 
                                     runat="server" 
-                                    width="120px"
+                                    width="45px"
+                                    DropDownAutoWidth="Enabled"
                                     AutoPostBack="true"
                                     OnSelectedIndexChanged="rsChange_CheckedChanged">
                                     <Items>
@@ -773,7 +775,8 @@ SA:  Standarized Assessment	">
                                 <telerik:RadComboBox 
                                     ID="rcbAnalysis" 
                                     runat="server" 
-                                    width="120px"
+                                    width="45px"
+                                    DropDownAutoWidth="Enabled"
                                     AutoPostBack="true"
                                     OnSelectedIndexChanged="rsChange_CheckedChanged">
                                     <Items>
@@ -821,7 +824,8 @@ SA:  Standarized Assessment	">
                                 <telerik:RadComboBox 
                                     ID="rcbCounselor" 
                                     runat="server" 
-                                    width="120px"
+                                    width="45px"
+                                    DropDownAutoWidth="Enabled"
                                     AutoPostBack="true"
                                     OnSelectedIndexChanged="rsChange_CheckedChanged">
                                     <Items>
@@ -863,7 +867,8 @@ SA:  Standarized Assessment	">
                                 <telerik:RadComboBox 
                                     ID="rcbStudent" 
                                     runat="server" 
-                                    width="120px"
+                                    width="45px"
+                                    DropDownAutoWidth="Enabled"
                                     AutoPostBack="true"
                                     OnSelectedIndexChanged="rsChange_CheckedChanged">
                                     <Items>
@@ -905,7 +910,8 @@ SA:  Standarized Assessment	">
                                 <telerik:RadComboBox 
                                     ID="rcbTranscribed" 
                                     runat="server" 
-                                    width="120px"
+                                    width="45px"
+                                    DropDownAutoWidth="Enabled"
                                     AutoPostBack="true"
                                     OnSelectedIndexChanged="rsChange_CheckedChanged">
                                     <Items>
