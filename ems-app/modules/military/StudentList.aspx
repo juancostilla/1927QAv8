@@ -405,7 +405,9 @@ SELECT 0, 'All', '',0 ) A order by SortOrder"></asp:SqlDataSource>
         <asp:HiddenField ID="_Exhibit" runat="server" Value="" />
         <asp:HiddenField ID="_CPLDocsStatus" runat="server" Value="" />
         <asp:SqlDataSource ID="sqlVeteran" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>"
-            InsertCommand="INSERT INTO [dbo].[Veteran] (CampaignID,[FirstName],[LastName],[BirthDate],[Rank],[CollegeID],[ServiceID],IsValidPDFFormat,CPLDoc, CatalogYear) VALUES(@CampaignID,@FirstName,@LastName,@BirthDate,@Rank,@CollegeID,@ServiceID,@IsValidPDFFormat,@CPLDoc, (SELECT ID FROM LookupCatalogYear WHERE GETDATE() > StartDate AND GETDATE() < EndDate))" 
+            InsertCommand="[AddVeteranStudentIntake]"
+            InsertCommandType="StoredProcedure"
+            OnInserted="sqlVeteran_Inserted"
             DeleteCommand="DELETE FROM [Veteran] WHERE [ID] = @ID" 
             UpdateCommand="UPDATE Veteran SET   UpdatedBy = @UpdatedBy, UpdatedOn = getdate(), CampaignID = @CampaignID, CollegeID = @CollegeID, IsValidPDFFormat = @IsValidPDFFormat, CPLDoc = @CPLDoc WHERE [ID] = @id">
             <DeleteParameters>
@@ -413,7 +415,6 @@ SELECT 0, 'All', '',0 ) A order by SortOrder"></asp:SqlDataSource>
             </DeleteParameters>
             <InsertParameters>
                 <asp:Parameter Name="CampaignID" Type="Int32" />
-                <asp:Parameter Name="StudentID" Type="String" />
                 <asp:Parameter Name="FirstName" Type="String" />
                 <asp:Parameter Name="LastName" Type="String" />
                 <asp:Parameter Name="BirthDate" Type="DateTime" />
@@ -422,6 +423,7 @@ SELECT 0, 'All', '',0 ) A order by SortOrder"></asp:SqlDataSource>
                 <asp:Parameter Name="ServiceID" Type="Int32" ConvertEmptyStringToNull="true" />
                 <asp:Parameter Name="IsValidPDFFormat" Type="Boolean" />
                 <asp:Parameter Name="CPLDoc" Type="Int32" />
+                <asp:Parameter Name="veteranID" Type="Int32" Direction="Output" />
             </InsertParameters>
             <UpdateParameters>
                 <asp:Parameter Name="id" Type="Int32" />
@@ -636,13 +638,13 @@ SA:  Standarized Assessment	">
                     </telerik:GridBoundColumn>
 
                     <telerik:GridTemplateColumn HeaderStyle-Width="65px" DataField="ID" HeaderText="CPL Plan Year" UniqueName="CatalogYearColumn" FilterControlAltText="Filter CatalogYear column" FilterControlWidth="45px" Visible="true" HeaderStyle-Font-Bold="true" EnableHeaderContextMenu="true" HeaderStyle-Font-Underline="true">
-                        <HeaderTemplate>
+                        <%--<HeaderTemplate>
                             <div style="text-align: center;">
                                 <div class="rotated">
                                     <p>CPL Plan<br />Year</p>
                                 </div>
                             </div>
-                        </HeaderTemplate>
+                        </HeaderTemplate>--%>
                         <FilterTemplate>
                             <telerik:RadComboBox RenderMode="Lightweight" ID="RadComboBoxCatalogYear" DataSourceID="sqlCatalogYearFilter" DataTextField="CatalogYearShort"
                                 DataValueField="CatalogYearShort" Width="25px" AppendDataBoundItems="true" AutoPostBack="true" runat="server" OnSelectedIndexChanged="ddlCatalogYear_SelectedIndexChanged" ToolTip="">
@@ -679,15 +681,16 @@ SA:  Standarized Assessment	">
                                 <telerik:RadComboBox 
                                     ID="rcbUploaded" 
                                     runat="server" 
-                                    width="120px"
+                                    width="45px"
+                                    DropDownAutoWidth="Enabled"
                                     AutoPostBack="true"
                                     OnSelectedIndexChanged="rsChange_CheckedChanged">
                                     <Items>
                                         <telerik:RadComboBoxItem Text="All" Value="" />
                                         <telerik:RadComboBoxItem Text="Verified" Value="1" />
-                                        <telerik:RadComboBoxItem Text="Needs Review" Value="2" />
-                                        <telerik:RadComboBoxItem Text="Modified JST" Value="3" />
                                         <telerik:RadComboBoxItem Text="Incomplete" Value="4" />
+                                        <telerik:RadComboBoxItem Text="Modified JST" Value="3" />
+                                        <telerik:RadComboBoxItem Text="Needs Review" Value="2" />
                                     </Items>
                                 </telerik:RadComboBox>
                             </div>
@@ -723,7 +726,8 @@ SA:  Standarized Assessment	">
                                 <telerik:RadComboBox 
                                     ID="rcbEdPlan" 
                                     runat="server" 
-                                    width="120px"
+                                    width="45px"
+                                    DropDownAutoWidth="Enabled"
                                     AutoPostBack="true"
                                     OnSelectedIndexChanged="rsChange_CheckedChanged">
                                     <Items>
@@ -771,7 +775,8 @@ SA:  Standarized Assessment	">
                                 <telerik:RadComboBox 
                                     ID="rcbAnalysis" 
                                     runat="server" 
-                                    width="120px"
+                                    width="45px"
+                                    DropDownAutoWidth="Enabled"
                                     AutoPostBack="true"
                                     OnSelectedIndexChanged="rsChange_CheckedChanged">
                                     <Items>
@@ -819,7 +824,8 @@ SA:  Standarized Assessment	">
                                 <telerik:RadComboBox 
                                     ID="rcbCounselor" 
                                     runat="server" 
-                                    width="120px"
+                                    width="45px"
+                                    DropDownAutoWidth="Enabled"
                                     AutoPostBack="true"
                                     OnSelectedIndexChanged="rsChange_CheckedChanged">
                                     <Items>
@@ -861,7 +867,8 @@ SA:  Standarized Assessment	">
                                 <telerik:RadComboBox 
                                     ID="rcbStudent" 
                                     runat="server" 
-                                    width="120px"
+                                    width="45px"
+                                    DropDownAutoWidth="Enabled"
                                     AutoPostBack="true"
                                     OnSelectedIndexChanged="rsChange_CheckedChanged">
                                     <Items>
@@ -903,7 +910,8 @@ SA:  Standarized Assessment	">
                                 <telerik:RadComboBox 
                                     ID="rcbTranscribed" 
                                     runat="server" 
-                                    width="120px"
+                                    width="45px"
+                                    DropDownAutoWidth="Enabled"
                                     AutoPostBack="true"
                                     OnSelectedIndexChanged="rsChange_CheckedChanged">
                                     <Items>

@@ -183,7 +183,6 @@
         .ace-ids {
             margin-top: 4px;
             display: block;
-            min-height: calc((2rem * 3) + (8px * 3)); /*2 rem per line of aceID, 8px for padding per line of aceID */
         }
         .ace-id {
             background-color: #f3f4f6;

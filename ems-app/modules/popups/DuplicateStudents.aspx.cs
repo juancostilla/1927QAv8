@@ -22,6 +22,7 @@ using System.Xml.Schema;
 using ITPI.JSTranscriptPDFReader.Entities;
 using System.Xml.Linq;
 using System.Collections.Generic;
+using DocumentFormat.OpenXml.Drawing.Diagrams;
 
 
 namespace ems_app.modules.popups
@@ -116,7 +117,7 @@ namespace ems_app.modules.popups
             string topAceIDs = "";
             try
             {
-                string sql = "SELECT TOP 3 AceID FROM VeteranACECourse WHERE VeteranId = @id";
+                string sql = "IF EXISTS(SELECT * FROM VETERAN WHERE ID = @id AND CPLDoc = 1) BEGIN SELECT TOP 3 AceID FROM VeteranACECourse WHERE VeteranId = @id END";
                 using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
                 {
                     using (var cmd = new SqlCommand(sql, connection))
@@ -133,6 +134,26 @@ namespace ems_app.modules.popups
                             if (dt.Rows.Count > 0)
                             {
                                 topAceIDs = MultipleFieldStringBuilder("First 3 ACE IDs", dt, "ace");
+                            }
+                        }
+                    }
+                    if (string.IsNullOrWhiteSpace(topAceIDs))
+                    {
+                        sql = "SELECT DISTINCT AceID FROM VeteranCreditRecommendations WHERE VeteranId = @id";
+                        using (var cmd = new SqlCommand(sql, connection))
+                        {
+                            cmd.CommandType = CommandType.Text;
+                            cmd.Parameters.Add(new SqlParameter("@id", veteranID));
+                            using (SqlDataAdapter adapter = new SqlDataAdapter())
+                            {
+                                adapter.SelectCommand = cmd;
+                                DataTable dt = new DataTable();
+                                adapter.Fill(dt);
+
+                                if (dt.Rows.Count > 0)
+                                {
+                                    topAceIDs = MultipleFieldStringBuilder("MAP Exhibit ID(s) listed in profile", dt, "ace");
+                                }
                             }
                         }
                     }
@@ -538,30 +559,6 @@ namespace ems_app.modules.popups
                     SqlDataReader reader = command.ExecuteReader();
                     reader.Read();
                     cipherVetID = (string)reader["Decrypted"];
-                }
-                finally
-                {
-                    connection.Close();
-                }
-            }
-            return cipherVetID;
-        }
-
-        private static string EncryptVetID_SI(string veteranID)
-        {
-            string cipherVetID = "";
-            using (SqlConnection connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
-            {
-                SqlCommand cmd = connection.CreateCommand();
-                connection.Open();
-                try
-                {
-                    SqlCommand command = new SqlCommand("Encrypt_VeteranID_Student_Intake", connection);
-                    command.CommandType = CommandType.StoredProcedure;
-                    command.Parameters.AddWithValue("inputText", veteranID);
-                    SqlDataReader reader = command.ExecuteReader();
-                    reader.Read();
-                    cipherVetID = (string)reader["Encrypted"];
                 }
                 finally
                 {
