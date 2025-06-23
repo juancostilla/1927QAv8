@@ -570,27 +570,35 @@
                     </asp:SqlDataSource>
                     
                     <div class="row">
-                        <div class="col-4 d-flex justify-content-end align-items-start">
-                            <p>Applied Credits :</p> 
-                        </div>
-                        <div class="col-8">                            
-                            <telerik:RadComboBox ID="rbcUnits" DataSourceID="sqlUnits" DataTextField="unit" DataValueField="unit_id" Width="50%" ToolTip="Search units" runat="server" MarkFirstMatch="true" >
-                            </telerik:RadComboBox>
-                            <asp:CompareValidator runat="server" ID="rfvUnits" ValidationGroup="validateUnits" ValueToCompare="" Display="Dynamic" Operator="NotEqual" ControlToValidate="rbcUnits" ErrorMessage="* Required" ForeColor="Red" />
+                        <div class="row"  >
+                             <p></p> 
+                            <p>Elective credits :</p> 
                         </div>
                     </div>
                     <div class="row">
-                        <div class="col-4 d-flex justify-content-end align-items-start">
+                        <div class="row">
+                            <div class="unit-stepper">
+                                <button type="button" onclick="adjustUnits(-0.5)">−</button>
+                                <asp:TextBox ID="txtManualUnits" runat="server" CssClass="form-control" ReadOnly="true" />
+                                <button type="button" onclick="adjustUnits(0.5)">+</button>
+                            </div>
+                            <div class="unit-range-note">Minimum 1.0 and Maximum 16.0</div>
+                        </div>
+                        <asp:CompareValidator runat="server" ID="rfvUnits" ValidationGroup="validateUnits" ValueToCompare="0" Display="Dynamic" Operator="GreaterThan" ControlToValidate="txtManualUnits" ErrorMessage="* Required" ForeColor="Red" />
+                    </div>
+                    <p></p>
+                    <div class="row">
+                        <div class="row">
                             <p>Note :</p> 
                         </div>
                         <div class="col-8">
                             <telerik:RadTextBox RenderMode="Lightweight" runat="server" ID="radTextBoxNotes" Width="50%" Height="80px" TextMode="MultiLine" Resize="None" EmptyMessage="" Text=""></telerik:RadTextBox>
                         </div>
                     </div>
-                    <div class="row" style="margin-top:15px !important;">
+                    <div class="row" style="margin-top:40px !important;">
                         <div class="col d-flex justify-content-center align-items-center gap-4">
-                            <telerik:RadButton ID="btnElectiveUnits" runat="server" OnClick="btnElectiveUnits_Click" Text="Ok" ValidationGroup="validateUnits"></telerik:RadButton>
                             <telerik:RadButton ID="btnCancelElectiveUnits" runat="server" Text="Cancel" OnClientClicked="CancelModalElectiveUnits" AutoPostBack="false"></telerik:RadButton>
+                            <telerik:RadButton ID="btnElectiveUnits" runat="server" OnClick="btnElectiveUnits_Click" Text="Ok" ValidationGroup="validateUnits" CssClass="btn" BackColor="#203864" ForeColor="White" BorderStyle="Solid" BorderColor="White"></telerik:RadButton>
                         </div>
                     </div>
                     <div class="row">
@@ -1710,6 +1718,54 @@
 </asp:Content>
 <asp:Content ID="Content4" ContentPlaceHolderID="cphScripts" runat="server">
     <style type="text/css">
+    .urlStyle {
+         color: red !important; 
+    }
+    </style>
+    <style>
+    .unit-stepper {  
+        display: flex;
+        align-items: center;
+        border: 1px solid #ccc;
+        border-radius: 4px;
+        padding: 2px 6px;
+        background-color: #fff;
+        width: fit-content;
+    }
+
+    .unit-stepper input {
+        border: none;
+        text-align: center;
+        width: 50px;
+        font-weight: 500;
+        font-size: 14px;
+        outline: none;
+        background-color: transparent;
+    }
+
+    .unit-stepper button {
+        border: none;
+        background: none;
+        font-size: 20px;
+        padding: 0 10px;
+        color: #444;
+        cursor: pointer;
+    }
+
+    .unit-stepper button:hover {
+        color: #000;			 
+    }
+
+    .unit-range-note {
+        font-size: 12px;
+        color: #888;
+        margin-left: 10px;
+        width: 240px;
+        text-align: center;
+        align-self: center;
+    }
+</style>
+    <style type="text/css">
      .toast-top-cancel {
         background: #f8d7da;           
         color: #721c24;                 
@@ -2321,5 +2377,14 @@
 
 
     </script>
+     <script type="text/javascript">
+         function adjustUnits(delta) {
+             var txt = document.getElementById('<%= txtManualUnits.ClientID %>');
+             var current = parseFloat(txt.value) || 0;
+             current = Math.max(1, Math.min(16, current + delta));
+             txt.value = current;
+         }
+
+     </script>
 
 </asp:Content>
