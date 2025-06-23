@@ -143,6 +143,21 @@ namespace ems_app
             return emails;
         }
 
+        public static async Task<int> Send_Email_CPL_ProcessAsync(string userEmail, string subject, string msg)
+        {
+            try
+            {
+                var EmailProgram = new EmailProgram();
+                await EmailProgram.SendEmailAsync(userEmail, subject, msg);
+                emails++;
+            }
+            catch (SmtpException ex)
+            {
+                Logger.LogException(ex, "Error sending email", $"To: pedro.bernal@theinfotechpartners.com, Subject: subsubject", 1, 0, 0);
+                emails = -1;
+            }
+            return emails;
+        }
         // LS - not used, to be deleted if not needed
         //private static (byte[] fileBytes, string fileName) GetFileFromDatabase(int messageID)
         //{

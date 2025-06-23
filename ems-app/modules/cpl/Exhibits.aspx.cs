@@ -1,7 +1,4 @@
 ﻿
-using DocumentFormat.OpenXml.Bibliography;
-using DocumentFormat.OpenXml.Office.Word;
-using DocumentFormat.OpenXml.Office2016.Excel;
 using ems_app.Common.infrastructure;
 using ems_app.Controllers;
 using System;
@@ -9,10 +6,8 @@ using System.Collections.Generic;
 using System.Configuration;
 using System.Data;
 using System.Data.SqlClient;
-using System.Diagnostics;
 using System.IO;
 using System.Linq;
-using System.Net.PeerToPeer;
 using System.Web.UI;
 using System.Web.UI.WebControls;
 using Telerik.Web.UI;
@@ -27,112 +22,119 @@ namespace ems_app.modules.cpl
         NORCODataContext db = new NORCODataContext();
         private bool _readOnly = false;
         private bool _readOnlyOverride = false;
-
+        static int _MenuID = 67;
         protected void Page_Load(object sender, EventArgs e)
         {
-            if (!IsPostBack)
+            try
             {
-                // check if url was tampered
-                if (!TamperProofUrl.UrlIsValid(Request.Url.ToString()))
+                if (!IsPostBack)
                 {
-                    throw new UriFormatException("URL has been tampered with");
-                }
-                ViewState["NewAceID"] = "";
-                hfCollegeID.Value = Session["CollegeID"].ToString();
-                rcbCPLType.DataBind();
-                rcbSourceCode.DataBind();
-                rcbModelLearning.DataBind();
-                if (Request["ID"] != null)
-                {
-                    hfExhibitID.Value = Request["ID"];
-                    ShowExhibit(Request["ID"]);
-                    if (Request["success"] != null)
+                    // check if url was tampered
+                    if (!TamperProofUrl.UrlIsValid(Request.Url.ToString()))
                     {
-                        rnLiteral.Text = $"CPL Exhibit {rtAceID.Text} Successfully saved.";
-                        rnMessage.Show();
+                        throw new UriFormatException("URL has been tampered with");
                     }
-                    if (Request["ReadOnly"] != null)
+                    ViewState["NewAceID"] = "";
+                    hfCollegeID.Value = Session["CollegeID"].ToString();
+                    hfUserID.Value = Session["UserID"].ToString();
+                    rcbCPLType.DataBind();
+                    rcbSourceCode.DataBind();
+                    rcbModelLearning.DataBind();
+                    if (Request["ID"] != null)
                     {
-                        if (Request["ReadOnly"] == "True")
+                        hfExhibitID.Value = Request["ID"];
+                        ShowExhibit(Request["ID"]);
+                        if (Request["success"] != null)
                         {
-                            _readOnly = true;
-                            showReadOnly();
-                            if (hfCollegeID.Value != hfExhibitCollegeID.Value)
+                            rnLiteral.Text = $"CPL Exhibit {rtAceID.Text} Successfully saved.";
+                            rnMessage.Show();
+                        }
+                        if (Request["ReadOnly"] != null)
+                        {
+                            if (Request["ReadOnly"] == "True")
                             {
-                                rcbCollaborative.Enabled = false;
-                                rtCollaborativeNotes.Enabled = false;
-                                rcbCPLType.Enabled = false;
-                                rcbModelLearning.Enabled = false;
-                                rcbStatus.Enabled = false;
-                                rtbTeamRevd.Enabled = false;
-                                rtUniformTitle.Enabled = false;
-                                rtStartDate.Enabled = false;
-                                rtEndDate.Enabled = false;
-                                rtEstimatedHours.Enabled = false;
-                                rtbNotes.Enabled = false;
-                                rtbRevisedBy.Enabled = false;
-                                rbUpdate.Enabled = false;
-                                divUpload.Disabled = true;
-                                AsyncUpload1.Enabled = false;
-                                rsIsPrivate.Enabled = false;
-                                rtbNotes.BackColor = System.Drawing.Color.White;
-                                rtbRevisedBy.BackColor = System.Drawing.Color.White;
-                                rgRubricItems.MasterTableView.CommandItemDisplay = GridCommandItemDisplay.None;
-                                rgRubricItems.MasterTableView.GetColumn("DeleteColumn").Display = false;
-                                rgRubricItems.MasterTableView.EditMode = GridEditMode.InPlace;
-                                rgEvidenceCompetency.MasterTableView.CommandItemDisplay = GridCommandItemDisplay.None;
-                                rgEvidenceCompetency.MasterTableView.GetColumn("DeleteColumn").Display = false;
-                                rgEvidenceCompetency.MasterTableView.EditMode = GridEditMode.InPlace;
-                                rgCPLExhibitDocs.MasterTableView.CommandItemDisplay = GridCommandItemDisplay.None;
-                                rgCPLExhibitDocs.MasterTableView.GetColumn("DeleteColumn").Display = false;
-                                rgCPLExhibitDocs.MasterTableView.EditMode = GridEditMode.InPlace;
+                                _readOnly = true;
+                                showReadOnly();
+                                if (hfCollegeID.Value != hfExhibitCollegeID.Value)
+                                {
+                                    rcbCollaborative.Enabled = false;
+                                    rtCollaborativeNotes.Enabled = false;
+                                    rcbCPLType.Enabled = false;
+                                    rcbModelLearning.Enabled = false;
+                                    rcbStatus.Enabled = false;
+                                    rtbTeamRevd.Enabled = false;
+                                    rtUniformTitle.Enabled = false;
+                                    rtStartDate.Enabled = false;
+                                    rtEndDate.Enabled = false;
+                                    rtEstimatedHours.Enabled = false;
+                                    rtbNotes.Enabled = false;
+                                    rtbRevisedBy.Enabled = false;
+                                    rbUpdate.Enabled = false;
+                                    divUpload.Disabled = true;
+                                    AsyncUpload1.Enabled = false;
+                                    rsIsPrivate.Enabled = false;
+                                    rtbNotes.BackColor = System.Drawing.Color.White;
+                                    rtbRevisedBy.BackColor = System.Drawing.Color.White;
+                                    rgRubricItems.MasterTableView.CommandItemDisplay = GridCommandItemDisplay.None;
+                                    rgRubricItems.MasterTableView.GetColumn("DeleteColumn").Display = false;
+                                    rgRubricItems.MasterTableView.EditMode = GridEditMode.InPlace;
+                                    rgEvidenceCompetency.MasterTableView.CommandItemDisplay = GridCommandItemDisplay.None;
+                                    rgEvidenceCompetency.MasterTableView.GetColumn("DeleteColumn").Display = false;
+                                    rgEvidenceCompetency.MasterTableView.EditMode = GridEditMode.InPlace;
+                                    rgCPLExhibitDocs.MasterTableView.CommandItemDisplay = GridCommandItemDisplay.None;
+                                    rgCPLExhibitDocs.MasterTableView.GetColumn("DeleteColumn").Display = false;
+                                    rgCPLExhibitDocs.MasterTableView.EditMode = GridEditMode.InPlace;
+                                }
                             }
                         }
+                        //if (Session["RoleName"].ToString() == "Ambassador" && hfCollegeID.Value == hfExhibitCollegeID.Value)
+                        //{
+                        //    divCPLStatus.Style["display"] = "block";
+                        //}
+                        rcbStatus.DataBind();
+                        if ((Session["RoleName"].ToString() == "Ambassador" || Session["RoleName"].ToString() == "Initiator" || Convert.ToBoolean(Session["SuperUser"]) == true) && rcbStatus.SelectedItem.Text == "Draft")
+                        {
+                            rcbSourceCode.Enabled = true;
+                            rtUniformTitle.Enabled = true;
+                            rcbModelLearning.Enabled = true;
+                            rcbCPLType.Enabled = true;
+                            rcbSourceCode.BackColor = System.Drawing.Color.LightYellow;
+                            rtUniformTitle.BackColor = System.Drawing.Color.LightYellow;
+                            rcbModelLearning.BackColor = System.Drawing.Color.LightYellow;
+                            rcbCPLType.BackColor = System.Drawing.Color.LightYellow;
+                            rcbStatus.BackColor = System.Drawing.Color.LightYellow;
+                        }
+                        if (Convert.ToBoolean(Session["SuperUser"]) == true)
+                        {
+                            _readOnly = false;
+                            _readOnlyOverride = true;
+                            ShowSuperUser();
+                        }
+                        // handle CR add workflow (to "disable" Confirm Form Resubmission)
+                        if (Session["ArticulationWorkflowContent"] != null && !string.IsNullOrEmpty(Session["ArticulationWorkflowContent"].ToString()))
+                        {
+                            // show message
+                            rnLiteral.Text = Session["ArticulationWorkflowContent"].ToString();
+                            rnMessage.Show();
+                            // reset so wont show up on another refresh
+                            Session["ArticulationWorkflowContent"] = null;
+                        }
                     }
-                    //if (Session["RoleName"].ToString() == "Ambassador" && hfCollegeID.Value == hfExhibitCollegeID.Value)
-                    //{
-                    //    divCPLStatus.Style["display"] = "block";
-                    //}
-                    rcbStatus.DataBind();
-                    if ((Session["RoleName"].ToString() == "Ambassador" || Session["RoleName"].ToString() == "Initiator" || Convert.ToBoolean(Session["SuperUser"]) == true) && rcbStatus.SelectedItem.Text == "Draft")
+                    else
                     {
-                        rcbSourceCode.Enabled = true;
-                        rtUniformTitle.Enabled = true;
-                        rcbModelLearning.Enabled = true;
-                        rcbCPLType.Enabled = true;
-                        rcbSourceCode.BackColor = System.Drawing.Color.LightYellow;
-                        rtUniformTitle.BackColor = System.Drawing.Color.LightYellow;
-                        rcbModelLearning.BackColor = System.Drawing.Color.LightYellow;
-                        rcbCPLType.BackColor = System.Drawing.Color.LightYellow;
-                        rcbStatus.BackColor = System.Drawing.Color.LightYellow;
-                    }
-                    if ( Convert.ToBoolean(Session["SuperUser"]) == true )
-                    {
-                        _readOnly = false;
-                        _readOnlyOverride = true;
-                        ShowSuperUser();
-                    }
-                    // handle CR add workflow (to "disable" Confirm Form Resubmission)
-                    if (Session["ArticulationWorkflowContent"] != null && !string.IsNullOrEmpty(Session["ArticulationWorkflowContent"].ToString()))
-                    {
-                        // show message
-                        rnLiteral.Text = Session["ArticulationWorkflowContent"].ToString();
-                        rnMessage.Show();   
-                        // reset so wont show up on another refresh
-                        Session["ArticulationWorkflowContent"] = null;
+                        pnlExhibit.Visible = false;
+                        rtAceID.Visible = false;
+                        rtVersion.Visible = false;
+                        rtRevision.Visible = false;
+                        NewExhibit();
                     }
                 }
-                else
-                {
-                    pnlExhibit.Visible = false;
-                    rtAceID.Visible = false;
-                    rtVersion.Visible = false;
-                    rtRevision.Visible = false;
-                    NewExhibit();
-                }
+                ValidateGenerationExhibitID();
             }
-            ValidateGenerationExhibitID();
-
+            catch (Exception ex)
+            {
+                Logger.LogException_Page(ex, "loading Exhibit Page", Logger.GetStandardErrorMessageEnding().ToString(), Response, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
+            }
         }
 
         private void showReadOnly()
@@ -173,8 +175,8 @@ namespace ems_app.modules.cpl
             rgCreditRecommendations.MasterTableView.EditMode = GridEditMode.InPlace;
 
             rgCreditRecommendations.MasterTableView.GetColumn("Notes").ItemStyle.BackColor = System.Drawing.Color.White;
-            rgEvidenceCompetency.MasterTableView.GetColumn("Notes").ItemStyle.BackColor = System.Drawing.Color.LightYellow;
-            rgEvidenceCompetency.MasterTableView.GetColumn("ExhibitEvidenceID").ItemStyle.BackColor = System.Drawing.Color.LightYellow;
+            rgEvidenceCompetency.MasterTableView.GetColumn("SubmissionGuidelines").ItemStyle.BackColor = System.Drawing.Color.LightYellow;
+            rgEvidenceCompetency.MasterTableView.GetColumn("EvidenceTypeID").ItemStyle.BackColor = System.Drawing.Color.LightYellow;
 
             rgRubricItems.MasterTableView.GetColumn("Rubric").ItemStyle.BackColor = System.Drawing.Color.LightYellow;
             rgRubricItems.MasterTableView.GetColumn("ScoreRange").ItemStyle.BackColor = System.Drawing.Color.LightYellow;
@@ -513,7 +515,7 @@ namespace ems_app.modules.cpl
 
                     id = Convert.ToInt32(outParm.Value);
                 }
-                hfExhibitID.Value = id.ToString();              
+                hfExhibitID.Value = id.ToString();
             }
         }
 
@@ -555,11 +557,12 @@ namespace ems_app.modules.cpl
                     cmd.Parameters.Add(new SqlParameter("@ID", hfExhibitID.Value == "" ? null : hfExhibitID.Value));
                     if (ViewState["NewAceID"].ToString() == hfAceID.Value)
                     {
-                        cmd.Parameters.Add(new SqlParameter("@AceID",  hfAceID.Value));
-                    } else
+                        cmd.Parameters.Add(new SqlParameter("@AceID", hfAceID.Value));
+                    }
+                    else
                     {
                         cmd.Parameters.Add(new SqlParameter("@AceID", ViewState["NewAceID"]));
-                    }                    
+                    }
                     cmd.Parameters.Add(new SqlParameter("@TeamRevd", rtbTeamRevd.SelectedDate.ToString() == "" ? null : rtbTeamRevd.SelectedDate.ToString()));
                     cmd.Parameters.Add(new SqlParameter("@StartDate", rtStartDate.SelectedDate.ToString() == "" ? null : rtStartDate.SelectedDate.ToString()));
                     cmd.Parameters.Add(new SqlParameter("@EndDate", rtEndDate.SelectedDate.ToString() == "" ? null : rtEndDate.SelectedDate.ToString()));
@@ -628,49 +631,69 @@ namespace ems_app.modules.cpl
         }
         protected void rbUpdate_Click(object sender, EventArgs e)
         {
+            //try { 
             SaveChanges();
+            //}
+            //catch (Exception ex)
+            //{
+            //    Logger.LogException_Page(ex, "Save button", Logger.GetStandardErrorMessageEnding().ToString(), Response, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
+            //}
         }
 
         protected void rgCreditRecommendations_ItemDeleted(object sender, GridDeletedEventArgs e)
         {
-            GetExhibit(hfExhibitID.Value);
-            rgCoursesArticulated.DataBind();
+            try
+            {
+                GetExhibit(hfExhibitID.Value);
+                rgCoursesArticulated.DataBind();
+            }
+            catch (Exception ex)
+            {
+                Logger.LogException_Page(ex, "Credit Recomendation Item Delete button", Logger.GetStandardErrorMessageEnding().ToString(), Response, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
+            }
         }
 
 
         protected void rgCPLExhibitDocs_ItemCommand(object sender, GridCommandEventArgs e)
         {
-            GridDataItem viewItem = e.Item as GridDataItem;
-            if (e.CommandName == "Delete")
+            try
             {
-                using (SqlConnection conn = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+                GridDataItem viewItem = e.Item as GridDataItem;
+                if (e.CommandName == "Delete")
                 {
-                    SqlCommand cmd = new SqlCommand("DELETE FROM [CPLExhibitDocuments] WHERE id = @id", conn);
-                    conn.Open();
-                    cmd.Parameters.AddWithValue("@id", viewItem["id"].Text);
-                    try
+                    using (SqlConnection conn = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
                     {
-                        if (conn.State == ConnectionState.Open)
-                        {
-                            conn.Close();
-                        }
+                        SqlCommand cmd = new SqlCommand("DELETE FROM [ExhibitDocument] WHERE ExhibitDocumentID = @ExhibitDocumentID", conn);
                         conn.Open();
-                        cmd.ExecuteScalar();
-                        rgCPLExhibitDocs.DataBind();
-                        RadWindowManager1.RadAlert("Document deleted", 330, 180, "Delete document", null);
+                        cmd.Parameters.AddWithValue("@ExhibitDocumentID", viewItem["ExhibitDocumentID"].Text);
+                        try
+                        {
+                            if (conn.State == ConnectionState.Open)
+                            {
+                                conn.Close();
+                            }
+                            conn.Open();
+                            cmd.ExecuteScalar();
+                            rgCPLExhibitDocs.DataBind();
+                            RadWindowManager1.RadAlert("Document deleted", 330, 180, "Delete document", null);
+                        }
+                        catch (Exception ex)
+                        {
+                            RadWindowManager1.RadAlert(ex.Message, 330, 180, "Alert", null);
+                            Console.WriteLine(ex.Message);
+                        }
+                        conn.Close();
                     }
-                    catch (Exception ex)
-                    {
-                        RadWindowManager1.RadAlert(ex.Message, 330, 180, "Alert", null);
-                        Console.WriteLine(ex.Message);
-                    }
-                    conn.Close();
+                }
+                if (e.CommandName == "Download")
+                {
+                    var id = viewItem["ExhibitDocumentID"].Text;
+                    ScriptManager.RegisterStartupScript(Page, typeof(Page), "OpenWindow", $"window.open('/modules/popups/ConfirmDownloadExhibit.aspx?ID={id}');", true);
                 }
             }
-            if (e.CommandName == "Download")
+            catch (Exception ex)
             {
-                var id = viewItem["id"].Text;
-                ScriptManager.RegisterStartupScript(Page, typeof(Page), "OpenWindow", $"window.open('/modules/popups/ConfirmDownloadExhibit.aspx?ID={id}');", true);
+                Logger.LogException_Page(ex, "CPLExhibitDocs Item grid", Logger.GetStandardErrorMessageEnding().ToString(), Response, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
             }
         }
 
@@ -689,9 +712,9 @@ namespace ems_app.modules.cpl
                         conn.Open();
                         foreach (UploadedFile uploadedFile in AsyncUpload1.UploadedFiles)
                         {
-                            SqlCommand checkCmd = new SqlCommand("SELECT COUNT(1) FROM [CPLExhibitDocuments] WHERE FileName = @FileName and CPLExhibitID = @CPLExhibitID", conn);
+                            SqlCommand checkCmd = new SqlCommand("SELECT COUNT(1) FROM [ExhibitDocument] WHERE FileName = @FileName and ExhibitID = @ExhibitID", conn);
                             checkCmd.Parameters.AddWithValue("@FileName", uploadedFile.FileName.Replace(",", "_").Replace(";", "_"));
-                            checkCmd.Parameters.AddWithValue("@CPLExhibitID", hfExhibitID.Value);
+                            checkCmd.Parameters.AddWithValue("@ExhibitID", hfExhibitID.Value);
 
                             int fileCount = (int)checkCmd.ExecuteScalar();
 
@@ -703,7 +726,7 @@ namespace ems_app.modules.cpl
                         conn.Close();
                     }
 
-                    if(newFiles.Count == 0)
+                    if (newFiles.Count == 0)
                     {
                         rgCPLExhibitDocs.DataBind();
                         RadWindowManager1.RadAlert("Some files had already been uploaded", 330, 180, "Upload document", null);
@@ -720,12 +743,12 @@ namespace ems_app.modules.cpl
 
                             using (SqlConnection conn = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
                             {
-                                SqlCommand cmd = new SqlCommand("INSERT INTO [CPLExhibitDocuments] ([FileName], [FileDescription],  [BinaryData], [CPLExhibitID], [CreatedBy]) VALUES (@FileName, @FileDescription, @BinaryData, @CPLExhibitID, @UserID)", conn);
+                                SqlCommand cmd = new SqlCommand("INSERT INTO [ExhibitDocument] ([ExhibitID], [FileName], [DocumentTypeID], [BinaryData], [CreatedBy], [CreatedOn]) VALUES (@ExhibitID, @FileName, @DocumentTypeID, @BinaryData, @UserID, GETDATE())", conn);
                                 conn.Open();
+                                cmd.Parameters.AddWithValue("@ExhibitID", hfExhibitID.Value);
                                 cmd.Parameters.AddWithValue("@FileName", uploadedFile.FileName.Replace(",", "_").Replace(";", "_"));
-                                cmd.Parameters.AddWithValue("@FileDescription", uploadedFile.FileName.Replace(",", "_").Replace(";", "_"));
+                                cmd.Parameters.AddWithValue("@DocumentTypeID", GetDocumentType(uploadedFile.FileName));
                                 cmd.Parameters.Add("@BinaryData", SqlDbType.VarBinary, fileBytes.Length).Value = fileBytes;
-                                cmd.Parameters.AddWithValue("@CPLExhibitID", hfExhibitID.Value);
                                 cmd.Parameters.AddWithValue("@UserID", Session["UserID"].ToString());
                                 try
                                 {
@@ -752,6 +775,8 @@ namespace ems_app.modules.cpl
             }
             catch (Exception ex)
             {
+                Logger.LogException_Page(ex, "Complete Upload button", Logger.GetStandardErrorMessageEnding().ToString(), Response, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
+
                 Console.WriteLine(ex.Message);
             }
         }
@@ -845,25 +870,32 @@ namespace ems_app.modules.cpl
 
         protected void rgCreditRecommendations_ItemCommand(object sender, GridCommandEventArgs e)
         {
-            GridDataItem viewItem = e.Item as GridDataItem;
-            if (e.CommandName == "Delete")
+            try
             {
-                var id = viewItem["CriteriaID"].Text;
-                var result = DeleteCreditRecommendation(id);
-                if (result == 0)
+                GridDataItem viewItem = e.Item as GridDataItem;
+                if (e.CommandName == "Delete")
                 {
-                    rnLiteral.Text = "There are articulations related to this Credit Recommendation.";
+                    var id = viewItem["CriteriaID"].Text;
+                    var result = DeleteCreditRecommendation(id);
+                    if (result == 0)
+                    {
+                        rnLiteral.Text = "There are articulations related to this Credit Recommendation.";
+                    }
+                    else
+                    {
+                        rnLiteral.Text = $"Credit Recommendation successfully deleted.";
+                    }
+                    rnMessage.Show();
                 }
-                else
+                if (e.CommandName == "StudentIntake")
                 {
-                    rnLiteral.Text = $"Credit Recommendation successfully deleted.";
+                    Session["SelectedCreditRecommendation"] = viewItem["Criteria"].Text;
+                    ScriptManager.RegisterStartupScript(Page, typeof(Page), "OpenWindow", "window.open('" + String.Format("../military/StudentList.aspx") + "');", true);
                 }
-                rnMessage.Show();
             }
-            if (e.CommandName == "StudentIntake")
+            catch (Exception ex)
             {
-                Session["SelectedCreditRecommendation"] = viewItem["Criteria"].Text;
-                ScriptManager.RegisterStartupScript(Page, typeof(Page), "OpenWindow", "window.open('" + String.Format("../military/StudentList.aspx") + "');", true);
+                Logger.LogException_Page(ex, "Credit Recommendations Item", Logger.GetStandardErrorMessageEnding().ToString(), Response, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
             }
         }
 
@@ -881,7 +913,7 @@ namespace ems_app.modules.cpl
                 rbUpdate.Enabled = true;
             }
         }
-        private void GenerateExhibitID ()
+        private void GenerateExhibitID()
         {
             rbUpdate.Enabled = false;
             var result = rtUniformTitle.Text.Length > 0 ? rtUniformTitle.Text.Trim().Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries).Select(y => y[0]).ToList() : null;
@@ -932,7 +964,7 @@ namespace ems_app.modules.cpl
             }
         }
 
-        
+
 
         public void showArticulation(int id, Int32 outline_id, String AceID, String Title, DateTime TeamRevd, int ExhibitID)
         {
@@ -1005,6 +1037,9 @@ namespace ems_app.modules.cpl
             }
             catch (Exception msg)
             {
+
+                Logger.LogException_Page(msg, "Create a New Version button", Logger.GetStandardErrorMessageEnding().ToString(), Response, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
+
                 rnLiteral.Text = msg.Message;
                 rnMessage.Title = "Error";
                 rnMessage.Show();
@@ -1035,6 +1070,8 @@ namespace ems_app.modules.cpl
             }
             catch (Exception msg)
             {
+                Logger.LogException_Page(msg, "Create a Revision button", Logger.GetStandardErrorMessageEnding().ToString(), Response, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
+
                 rnLiteral.Text = msg.Message;
                 rnMessage.Title = "Error";
                 rnMessage.Show();
@@ -1060,14 +1097,14 @@ namespace ems_app.modules.cpl
             if (e.Item is GridEditableItem && e.Item.IsInEditMode)
             {
                 GridEditableItem item = (GridEditableItem)e.Item;
-                TextBox txt = (TextBox)item["Notes"].Controls[0];
+                TextBox txt = (TextBox)item["SubmissionGuidelines"].Controls[0];
                 txt.Width = Unit.Pixel(500);
                 txt.Attributes.Add("placeholder", "Add notes here");
                 txt.BackColor = System.Drawing.Color.LightYellow;
-                RadComboBox combo = (RadComboBox)item["ExhibitEvidenceID"].Controls[0];
+                RadComboBox combo = (RadComboBox)item["EvidenceTypeID"].Controls[0];
                 combo.Width = Unit.Pixel(525);
                 combo.BackColor = System.Drawing.Color.LightYellow;
-                CheckBox check = (CheckBox)item["ActiveCurrent"].Controls[0];
+                CheckBox check = (CheckBox)item["Active"].Controls[0];
                 check.LabelAttributes.Add("background-color", "yellow");
                 check.BackColor = System.Drawing.Color.LightYellow;
             }
@@ -1168,7 +1205,7 @@ namespace ems_app.modules.cpl
                 GridDataItem dataBoundItem = e.Item as GridDataItem;
                 LinkButton lbView = e.Item.FindControl("btnView") as LinkButton;
                 RadDropDownList ddAction = e.Item.FindControl("ddlAction") as RadDropDownList;
-                
+
                 lbView.Visible = false;
                 ddAction.Visible = true;
 
@@ -1247,7 +1284,7 @@ namespace ems_app.modules.cpl
             }
             return order;
         }
-        
+
         private (int Id, string Message, string stage) AddArticulation(string notes, bool implemented, int stage_id)
         {
             string message = "";
@@ -1309,7 +1346,7 @@ namespace ems_app.modules.cpl
                         var result = AddCreditRecommendation(hfExhibitID.Value, row["outline_id"].ToString(), row["CourseDescription"].ToString(), "", hfUserID.Value);
                         if (result == 0)
                         {
-                            message += "<p>Credit Recommendation already exists</p>"; 
+                            message += "<p>Credit Recommendation already exists</p>";
                         }
                         else
                         {
@@ -1317,7 +1354,8 @@ namespace ems_app.modules.cpl
                             hfCriteriaID.Value = result.ToString();
                             hfCriteria.Value = row["CourseDescription"].ToString();
                             message += $"<p>Credit Recommendation {row["CourseDescription"]} was added to exhibit {hfAceID.Value}</p>";
-                            if (workflow == 1) { 
+                            if (workflow == 1)
+                            {
                                 (int articulationID, string articulationMessage, string stage) = AddArticulation(rtbRequestNotes.Text, false, Convert.ToInt32(rcbRoles.SelectedValue));
                                 if (articulationID > 0)
                                 {
@@ -1333,7 +1371,8 @@ namespace ems_app.modules.cpl
                                 }
                                 message += $"<p>{articulationMessage}</p>";
                             }
-                            if (workflow == 2) {
+                            if (workflow == 2)
+                            {
                                 (int articulationID, string articulationMessage, string stage) = AddArticulation(rtOverrideNotes.Text, true, (int)db.GetMaximumStageId(Convert.ToInt32(Session["CollegeID"])));
                                 if (articulationID > 0)
                                 {
@@ -1348,7 +1387,7 @@ namespace ems_app.modules.cpl
                                     }
                                 }
                                 message += $"<p>{articulationMessage}</p>";
-                            } 
+                            }
                         }
                     }
                 }
@@ -1414,7 +1453,7 @@ namespace ems_app.modules.cpl
             }
             if (hfWorkflow.Value == "3")
             {
-                rnLiteral.Text +=  AddCourses(2);
+                rnLiteral.Text += AddCourses(2);
             }
             rgCoursesArticulated.DataBind();
             rnMessage.Show();
@@ -1446,8 +1485,8 @@ namespace ems_app.modules.cpl
                 btnConfirm.Visible = false;
             }
         }
-        
-        
+
+
         protected void btnConfirm_Click(object sender, EventArgs e)
         {
             //var roleData = Role.GetRoleData(Convert.ToInt32(Session["CollegeID"]));
@@ -1534,6 +1573,28 @@ namespace ems_app.modules.cpl
             }
 
             return subjectId;
+        }
+
+        private int GetDocumentType(string fileName)
+        {
+            var documentTypeId = 0;
+            if (fileName.ToLower().Contains("rubric"))
+            {
+                documentTypeId = 8;    // evaluation form
+            }
+            else if (fileName.ToLower().Contains("cert"))
+            {
+                documentTypeId = 5;    // cert
+            }
+            else if (fileName.ToLower().Contains("license"))
+            {
+                documentTypeId = 7;   // license
+            }
+            else
+            {
+                documentTypeId = 11;   // supporting document
+            }
+            return documentTypeId;
         }
     }
 }

@@ -76,6 +76,7 @@
                         <telerik:RadTab Text="Error Tracking" Value="Tab1" PageViewID="rpvTab1"></telerik:RadTab>
                         <telerik:RadTab Text="metric Tracking" Value="Tab2" PageViewID="rpvTab2"></telerik:RadTab>
                         <telerik:RadTab Text="Map Reports" Value="Tab3" PageViewID="rpvTab3"></telerik:RadTab>
+                        <telerik:RadTab Text="College Landing Page Analytics" Value="Tab4" PageViewID="rpvTab4"></telerik:RadTab>
                     </Tabs>
                 </telerik:RadTabStrip>
                 <telerik:RadMultiPage ID="RadMultiPage2" runat="server" CssClass="RadMultiPage" SelectedIndex="0">
@@ -421,7 +422,7 @@
                                 <div class="col-md-6 mb-3">
                                     <div class="card shadow-sm border-0 h-100">
                                         <div class="card-body">
-                                            <small class="text-muted">Total emails sent</small>
+                                            <small class="text-muted">Total delivered emails</small>
                                             <h3><asp:Label ID="lblTotalemailsSent" runat="server" Text="-" /></h3>
                                         </div>
                                     </div>
@@ -429,7 +430,7 @@
                                 <div class="col-md-6 mb-3">
                                     <div class="card shadow-sm border-0 h-100">
                                         <div class="card-body">
-                                            <small class="text-muted">Total emails that fail to send</small>
+                                            <small class="text-muted">Total undelivered emails due to bypass on</small>
                                             <h3><asp:Label ID="lblTotalFailedEmails" runat="server" Text="-" /></h3>
                                         </div>
                                     </div>
@@ -473,6 +474,9 @@
 
                         </div>
 
+                    </telerik:RadPageView>
+                    <telerik:RadPageView ID="rpvTab4" runat="server" Height="800px">
+                        <iframe width="100%" height="800" id="PostHogDashboard" runat="server" frameborder="0" allowfullscreen src="https://us.posthog.com/embedded/Hbh8o6EH4gGIqI1Jcpgggtq1xHnJ5Q"></iframe>
                     </telerik:RadPageView>
                 </telerik:RadMultiPage>
 
