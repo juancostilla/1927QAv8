@@ -1154,18 +1154,9 @@ namespace ems_app.modules.military
 
         private void AddVeteran(ITPI.JSTranscriptPDFReader.Entities.Veteran veteran, bool jstLooksGood)
         {
-                int id = 0;
-                DateTime dtBirthDate;
-                if (veteran.BirthDate != null)
-                {
-                    dtBirthDate = (DateTime)veteran.BirthDate;
-                }
-                else
-                {
-                    dtBirthDate = new DateTime(2021, 1, 1);   //DEFAULT DATE! 
-                }
+            int id = 0;
+            DateTime dtBirthDate;
                 
-
             if (veteran.BirthDate != null)
             {
                 dtBirthDate = (DateTime)veteran.BirthDate;
