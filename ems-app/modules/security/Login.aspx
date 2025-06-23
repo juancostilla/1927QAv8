@@ -49,6 +49,31 @@
 
 <body class="login d-flex justify-content-center align-items-start">
     <form id="form1" runat="server">
+      <telerik:RadWindowManager ID="RadWindowManager2" runat="server">
+            <Windows>
+              <telerik:RadWindow RenderMode="Lightweight" ID="modalMultipleAccount" runat="server" Title="Notice" Width="550px" Height="230px" Behaviors="Close" Modal="true" VisibleStatusbar="false">
+                  <ContentTemplate>
+                      <div class="row">
+                          <div class="col" style="text-align: center">
+                              <p>
+                                  <h5>There are multiple accounts linked to this email address.</h5>
+                                  <br />
+                                   <h5>Please provide your username or click <strong>"Forgot username or password?"</strong> to recover it.</h5>
+                              </p>
+                          </div>
+                      </div>
+                  </ContentTemplate>
+              </telerik:RadWindow>
+             </Windows>
+        </telerik:RadWindowManager>
+
+        <div id="contenedorBackup" style="display:none;">
+            <div style="text-align:center; padding: 20px; color: black;">
+                <h5>There are multiple accounts linked to this email address.</h5>
+                <p>Please provide your username or click "Forgot username or password?" to recover it.</p>
+            </div>
+        </div>
+
         <asp:HiddenField ID="swShowDialog" runat="server" ClientIDMode="Static" />
         <telerik:RadScriptManager ID="RadScriptManager1" runat="server"></telerik:RadScriptManager>
         <telerik:RadAjaxLoadingPanel ID="RadAjaxLoadingPanel1" runat="server"></telerik:RadAjaxLoadingPanel>
@@ -114,8 +139,8 @@
                                         <h3 class=" d-flex justify-content-start">Login</h3>
                                         <br />
                                         <div class="mb-3">
-                                            <label for="UserName" class="form-label d-flex justify-content-start">Username:</label>
-                                            <asp:TextBox ID="UserName" CssClass="form-control" runat="server" placeholder="Username" BackColor="LightYellow"></asp:TextBox>
+                                            <label for="Login1_UserName" class="form-label d-flex justify-content-start" style="color: #FFFFFF; background-color: #31597D;">Email or username:</label>
+                                            <asp:TextBox ID="UserName" CssClass="form-control" runat="server" placeholder="Email or username" BackColor="LightYellow"></asp:TextBox>
                                             <asp:RequiredFieldValidator ID="UserNameRequired" runat="server" CssClass="validators" ControlToValidate="UserName" Text="*"></asp:RequiredFieldValidator>
                                         </div>
                                         <div class="mb-3">
@@ -132,7 +157,7 @@
                                     </div>
                                 </LayoutTemplate>
                             </asp:Login>
-                        </asp:Panel>
+                          </asp:Panel>
                     </div>
                     <div class="clearfix"></div>
                     <div class="row">
@@ -468,6 +493,29 @@
               </ul>
             </section>
 
+            <script>
+
+                function openModalMultipleAccount() {
+                    var win = $find("modalMultipleAccount");
+                    if (win) {
+                        console.log("RadWindow encontrado");
+                        win.show();
+
+                        var content = win.get_contentElement();
+                        console.log("Contenido:", content.innerHTML);
+                    } else {
+                        console.error("RadWindow NO encontrado");
+                    }
+                }
+
+                function cleanPage() {
+                    document.addEventListener("DOMContentLoaded", function () {
+                        const headings = document.querySelectorAll("h1");
+                        const labels = document.querySelectorAll("label[for='Login1_UserName']");
+                        const label = document.querySelector("label[for='Login1_Password']");
+                        const link = document.getElementById("btnForgotPassword");
+                        const btnNewUser = document.getElementById("btnNewUser");
+                        const input = document.querySelector('.rwStatusBar input[type="text"], .rwStatusBar input');
             <section>
               <h3>7. Data Retention and Disposal</h3>
               <p>Student data is retained only for as long as necessary to support CPL processing, compliance, and reporting. Secure data disposal practices are followed when data is no longer needed, in accordance with regulatory and institutional retention schedules. Your institution&apos;s data is solely yours and can be updated or removed by you and your institution&apos;s authorized users at any time.</p>
