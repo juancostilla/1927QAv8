@@ -19,7 +19,6 @@ using System.Diagnostics;
 using DocumentFormat.OpenXml.Math;
 using System.Threading.Tasks;
 using System.Web.Services;
-using DocumentFormat.OpenXml.Drawing.Diagrams;
 
 namespace ems_app.modules.military
 {
@@ -99,8 +98,6 @@ namespace ems_app.modules.military
 
                     var excludedColumns = new string[] { "EligibleCredits", "CreditsInReview", "AppliedCredits", "TranscribedCredits" };
                     ViewState["FilterAndSortBuilder"] = new RadGridFilterAndSortSqlBuilder(excludedColumns);
-
-                    ScriptManager.RegisterStartupScript(Page, typeof(Page), "cleanAlabel333", "cleanAlabel();", true);
 
                     Logger.LogException(null,
                              "Access detected",
@@ -1195,8 +1192,16 @@ namespace ems_app.modules.military
             {
                 int id = 0;
                 DateTime dtBirthDate;
+                if (veteran.BirthDate != null)
+                {
+                    dtBirthDate = (DateTime)veteran.BirthDate;
+                }
+                else
+                {
+                    dtBirthDate = new DateTime(2021, 1, 1);   //DEFAULT DATE! 
+                }
+                
 
-                dtBirthDate = new DateTime(2021, 1, 1);   //DEFAULT DATE! 
 
                 // 855 - 6/11/2025 This portion may need to go as uploading JSTs will now always make a new student when on student intake page
                 //if (veteran.BirthDate != null)
@@ -1249,14 +1254,11 @@ namespace ems_app.modules.military
                     {
                         sqlVeteran.InsertParameters["CollegeID"].DefaultValue = "1";
                     }
-
+                    
                     sqlVeteran.InsertParameters["ServiceID"].DefaultValue = serviceID == null ? "" : serviceID.ToString();
 
                     int result = sqlVeteran.Insert();
-                    _VeteranID = GetVeteranId(veteran.LastName, veteran.FirstName, dtBirthDate, Convert.ToInt32(Session["CollegeID"].ToString()));
-
-                    UpdateVeteranCPLType(_VeteranID, "1");
-                    UpdateVeteranLearningMode(_VeteranID, "1");
+                    //_VeteranID = GetVeteranId(veteran.LastName, veteran.FirstName, dtBirthDate, Convert.ToInt32(Session["CollegeID"].ToString()));
 
                 }
             }
@@ -1265,6 +1267,16 @@ namespace ems_app.modules.military
 
                 Logger.LogException_Page(ex, "Adding Veteran", Logger.GetStandardErrorMessageEnding().ToString(), Response, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
 
+            }
+        }
+
+        protected void sqlVeteran_Inserted(object sender, SqlDataSourceStatusEventArgs e)
+        {
+            if (e.Exception == null && e.AffectedRows > 0)
+            {
+                _VeteranID = Convert.ToInt32(e.Command.Parameters["@veteranID"].Value);
+                UpdateVeteranCPLType(_VeteranID, "1");
+                UpdateVeteranLearningMode(_VeteranID, "1");
             }
         }
 

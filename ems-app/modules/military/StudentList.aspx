@@ -405,7 +405,9 @@ SELECT 0, 'All', '',0 ) A order by SortOrder"></asp:SqlDataSource>
         <asp:HiddenField ID="_Exhibit" runat="server" Value="" />
         <asp:HiddenField ID="_CPLDocsStatus" runat="server" Value="" />
         <asp:SqlDataSource ID="sqlVeteran" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>"
-            InsertCommand="INSERT INTO [dbo].[Veteran] (CampaignID,[FirstName],[LastName],[BirthDate],[Rank],[CollegeID],[ServiceID],IsValidPDFFormat,CPLDoc, CatalogYear) VALUES(@CampaignID,@FirstName,@LastName,@BirthDate,@Rank,@CollegeID,@ServiceID,@IsValidPDFFormat,@CPLDoc, (SELECT ID FROM LookupCatalogYear WHERE GETDATE() > StartDate AND GETDATE() < EndDate))" 
+            InsertCommand="[AddVeteranStudentIntake]"
+            InsertCommandType="StoredProcedure"
+            OnInserted="sqlVeteran_Inserted"
             DeleteCommand="DELETE FROM [Veteran] WHERE [ID] = @ID" 
             UpdateCommand="UPDATE Veteran SET   UpdatedBy = @UpdatedBy, UpdatedOn = getdate(), CampaignID = @CampaignID, CollegeID = @CollegeID, IsValidPDFFormat = @IsValidPDFFormat, CPLDoc = @CPLDoc WHERE [ID] = @id">
             <DeleteParameters>
@@ -413,7 +415,6 @@ SELECT 0, 'All', '',0 ) A order by SortOrder"></asp:SqlDataSource>
             </DeleteParameters>
             <InsertParameters>
                 <asp:Parameter Name="CampaignID" Type="Int32" />
-                <asp:Parameter Name="StudentID" Type="String" />
                 <asp:Parameter Name="FirstName" Type="String" />
                 <asp:Parameter Name="LastName" Type="String" />
                 <asp:Parameter Name="BirthDate" Type="DateTime" />
@@ -422,6 +423,7 @@ SELECT 0, 'All', '',0 ) A order by SortOrder"></asp:SqlDataSource>
                 <asp:Parameter Name="ServiceID" Type="Int32" ConvertEmptyStringToNull="true" />
                 <asp:Parameter Name="IsValidPDFFormat" Type="Boolean" />
                 <asp:Parameter Name="CPLDoc" Type="Int32" />
+                <asp:Parameter Name="veteranID" Type="Int32" Direction="Output" />
             </InsertParameters>
             <UpdateParameters>
                 <asp:Parameter Name="id" Type="Int32" />
@@ -636,13 +638,13 @@ SA:  Standarized Assessment	">
                     </telerik:GridBoundColumn>
 
                     <telerik:GridTemplateColumn HeaderStyle-Width="65px" DataField="ID" HeaderText="CPL Plan Year" UniqueName="CatalogYearColumn" FilterControlAltText="Filter CatalogYear column" FilterControlWidth="45px" Visible="true" HeaderStyle-Font-Bold="true" EnableHeaderContextMenu="true" HeaderStyle-Font-Underline="true">
-                        <HeaderTemplate>
+                        <%--<HeaderTemplate>
                             <div style="text-align: center;">
                                 <div class="rotated">
                                     <p>CPL Plan<br />Year</p>
                                 </div>
                             </div>
-                        </HeaderTemplate>
+                        </HeaderTemplate>--%>
                         <FilterTemplate>
                             <telerik:RadComboBox RenderMode="Lightweight" ID="RadComboBoxCatalogYear" DataSourceID="sqlCatalogYearFilter" DataTextField="CatalogYearShort"
                                 DataValueField="CatalogYearShort" Width="25px" AppendDataBoundItems="true" AutoPostBack="true" runat="server" OnSelectedIndexChanged="ddlCatalogYear_SelectedIndexChanged" ToolTip="">
@@ -679,15 +681,16 @@ SA:  Standarized Assessment	">
                                 <telerik:RadComboBox 
                                     ID="rcbUploaded" 
                                     runat="server" 
-                                    width="120px"
+                                    width="45px"
+                                    DropDownAutoWidth="Enabled"
                                     AutoPostBack="true"
                                     OnSelectedIndexChanged="rsChange_CheckedChanged">
                                     <Items>
                                         <telerik:RadComboBoxItem Text="All" Value="" />
                                         <telerik:RadComboBoxItem Text="Verified" Value="1" />
-                                        <telerik:RadComboBoxItem Text="Needs Review" Value="2" />
-                                        <telerik:RadComboBoxItem Text="Modified JST" Value="3" />
                                         <telerik:RadComboBoxItem Text="Incomplete" Value="4" />
+                                        <telerik:RadComboBoxItem Text="Modified JST" Value="3" />
+                                        <telerik:RadComboBoxItem Text="Needs Review" Value="2" />
                                     </Items>
                                 </telerik:RadComboBox>
                             </div>
@@ -723,7 +726,8 @@ SA:  Standarized Assessment	">
                                 <telerik:RadComboBox 
                                     ID="rcbEdPlan" 
                                     runat="server" 
-                                    width="120px"
+                                    width="45px"
+                                    DropDownAutoWidth="Enabled"
                                     AutoPostBack="true"
                                     OnSelectedIndexChanged="rsChange_CheckedChanged">
                                     <Items>
@@ -771,7 +775,8 @@ SA:  Standarized Assessment	">
                                 <telerik:RadComboBox 
                                     ID="rcbAnalysis" 
                                     runat="server" 
-                                    width="120px"
+                                    width="45px"
+                                    DropDownAutoWidth="Enabled"
                                     AutoPostBack="true"
                                     OnSelectedIndexChanged="rsChange_CheckedChanged">
                                     <Items>
@@ -819,7 +824,8 @@ SA:  Standarized Assessment	">
                                 <telerik:RadComboBox 
                                     ID="rcbCounselor" 
                                     runat="server" 
-                                    width="120px"
+                                    width="45px"
+                                    DropDownAutoWidth="Enabled"
                                     AutoPostBack="true"
                                     OnSelectedIndexChanged="rsChange_CheckedChanged">
                                     <Items>
@@ -861,7 +867,8 @@ SA:  Standarized Assessment	">
                                 <telerik:RadComboBox 
                                     ID="rcbStudent" 
                                     runat="server" 
-                                    width="120px"
+                                    width="45px"
+                                    DropDownAutoWidth="Enabled"
                                     AutoPostBack="true"
                                     OnSelectedIndexChanged="rsChange_CheckedChanged">
                                     <Items>
@@ -903,7 +910,8 @@ SA:  Standarized Assessment	">
                                 <telerik:RadComboBox 
                                     ID="rcbTranscribed" 
                                     runat="server" 
-                                    width="120px"
+                                    width="45px"
+                                    DropDownAutoWidth="Enabled"
                                     AutoPostBack="true"
                                     OnSelectedIndexChanged="rsChange_CheckedChanged">
                                     <Items>
@@ -968,179 +976,6 @@ SA:  Standarized Assessment	">
                 oWindow.show();
             }
         }
-        function cleanAlabel() {
-            document.addEventListener("DOMContentLoaded", function () {
-                const links = document.querySelectorAll('a');
-                const botonesSubmit = document.querySelectorAll('button[type="submit"]');
-                const labels = document.querySelectorAll('.k-switch-label-on');
-                const labelsOFF = document.querySelectorAll('.k-switch-label-off');
-                const infoDivs = document.querySelectorAll('.rgWrap.rgInfoPart');
-                const elementsWithTabindex = document.querySelectorAll('[tabindex="0"], [tabindex="-1"]');
-                const elements = Array.from(elementsWithTabindex);
-                const allElements = document.querySelectorAll("*");
-                const rgPager = document.querySelectorAll('.rgPagerLabel');
-                const elementsWithAriaLabel = document.querySelectorAll('[aria-label]');
-
-                const pclcSpan2 = document.getElementById("PageFooter_CompanyName1_lblCompanyName");
-                console.log("Total pclcSpan:", pclcSpan2.length);
-                console.log("Total elementsWithAriaLabel in the DOM:", elementsWithAriaLabel.length);
-
-
-                const checkboxes = document.querySelectorAll('input[type="checkbox"]');
-                let counter = 1;
-
-                const textInputs = document.querySelectorAll('input[type="text"]');
-                const headers = document.querySelectorAll('th.rgHeader, th.rcViewSel');
-
-                //elementsWithAriaLabel.forEach(function (element) {
-                //    element.removeAttribute('aria-label');
-                //});
-
-
-                headers.forEach((th, index) => {
-                    const hasContent = th.textContent.trim() !== "";
-                    const hasAria = th.hasAttribute("aria-label") && th.getAttribute("aria-label").trim() !== "";
-
-                    if (!hasContent && !hasAria) {
-
-                        const headerText = `Column ${index + 1}`;
-                        th.setAttribute("aria-label", headerText);
-                        th.style.position = "relative"; // para el span sr-only
-                        const srSpan = document.createElement("span");
-                        srSpan.textContent = headerText;
-                        srSpan.style.position = "absolute";
-                        srSpan.style.width = "1px";
-                        srSpan.style.height = "1px";
-                        srSpan.style.padding = "0";
-                        srSpan.style.margin = "-1px";
-                        srSpan.style.overflow = "hidden";
-                        srSpan.style.clip = "rect(0 0 0 0)";
-                        srSpan.style.whiteSpace = "nowrap";
-                        th.appendChild(srSpan);
-                    }
-                });
-
-                textInputs.forEach(function (input, index) {
-                    const hasLabel = document.querySelector(`label[for="${input.id}"]`);
-                    const hasAria = input.hasAttribute("aria-label") || input.hasAttribute("aria-labelledby");
-
-                    if (!hasLabel && !hasAria) {
-                        const autoLabel = `Input field ${index + 1}`;
-                        input.setAttribute("aria-label", autoLabel);
-                    }
-                });
-
-
-                checkboxes.forEach(function (checkbox) {
-                    const hasAria = checkbox.hasAttribute("aria-label") || checkbox.hasAttribute("aria-labelledby");
-                    const hasLabel = document.querySelector(`label[for="${checkbox.id}"]`);
-
-                    if (!hasAria && !hasLabel && checkbox.id) {
-                        const span = document.createElement("span");
-                        const labelId = `autoLabelCheckbox${counter}`;
-                        span.id = labelId;
-                        span.textContent = `Option ${counter}`;
-                      
-                        span.style.position = "absolute";
-                        span.style.width = "1px";
-                        span.style.height = "1px";
-                        span.style.overflow = "hidden";
-                        span.style.clip = "rect(0 0 0 0)";
-                        span.style.whiteSpace = "nowrap";
-
-                        checkbox.setAttribute("aria-labelledby", labelId);
-                        checkbox.parentNode.insertBefore(span, checkbox);
-                        counter++;
-                    }
-                });
-
-
-                allElements.forEach(el => {
-                    const style = window.getComputedStyle(el);
-                    if (style.textDecorationLine === 'underline') {
-                        el.style.textDecoration = 'none';
-                    }
-                });
-
-                rgPager.forEach(div => {
-                    div.style.color = '#000000';
-                    div.style.backgroundColor = '#ffffff';
-                    div.style.fontSize = '14px';
-                    div.style.fontWeight = 'normal';
-
-                    const strongTags = div.querySelectorAll('strong');
-                    strongTags.forEach(str => {
-                        str.style.color = '#000';
-                        str.style.fontWeight = 'bold';
-                    });
-                })
-
-                elements.forEach((el, index) => {
-                    el.removeAttribute('tabindex');
-                });
-
-
-                infoDivs.forEach(div => {
-                    div.style.color = '#000000';
-                    div.style.backgroundColor = '#ffffff';
-                    div.style.fontSize = '14px';
-                    div.style.fontWeight = 'normal';
-
-                    const strongTags = div.querySelectorAll('strong');
-                    strongTags.forEach(str => {
-                        str.style.color = '#0057B7';
-                        str.style.fontWeight = 'bold';
-                    });
-                });
-
-
-                labels.forEach(label => {
-                    label.style.color = '#000000';
-                    label.style.backgroundColor = '#FFFFFF';
-                    label.style.opacity = '1';
-                    label.style.fontSize = '14px';
-                });
-
-                labelsOFF.forEach(label => {
-                    label.style.color = '#000000';
-                    label.style.backgroundColor = '#FFFFFF';
-                    label.style.opacity = '1';
-                    label.style.fontSize = '14px';
-                });
-
-
-                botonesSubmit.forEach((btn, index) => {
-                    const texto = btn.textContent.trim();
-
-                    if (texto === "") {
-                        btn.textContent = `.`;
-                        btn.style.color = '#FFFFFF';
-                        btn.style.backgroundColor = '#203864';
-                        btn.style.padding = '5px 10px';
-                    }
-                });
-
-                links.forEach((link, index) => {
-                    const icono = link.querySelector('i');
-                    const textVisible = link.textContent.trim();
-
-                    if (icono && textVisible === "") {
-                        const span = document.createElement('span');
-                        span.textContent = ``;
-                        span.style.color = '#000000';
-                        icono.after(span);
-                    } else if (!icono && textVisible === "") {
-                        const span = document.createElement('span');
-                        span.textContent = ``;
-                        span.style.color = '#FFFFFF';
-                        span.style.fontSize = '12px';
-                        link.appendChild(span);
-                    }
-                });
-
-            });
-        }
-
     </script>
 </asp:Content>
 <asp:Content ID="Content4" ContentPlaceHolderID="cphScripts" runat="server">

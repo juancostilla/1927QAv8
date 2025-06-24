@@ -218,7 +218,7 @@
     <asp:HiddenField ID="hfSaveClicked" runat="server" ClientIDMode="Static" Value="0" />
     <asp:HiddenField ID="hfRepeatSelected" runat="server" ClientIDMode="Static" />
     <asp:HiddenField ID="hfPotentialStudent" runat="server" ClientIDMode="Static" />
-    
+    <asp:HiddenField ID="hfManualUnits" runat="server" />
 
     
 
@@ -570,27 +570,35 @@
                     </asp:SqlDataSource>
                     
                     <div class="row">
-                        <div class="col-4 d-flex justify-content-end align-items-start">
-                            <p>Applied Credits :</p> 
-                        </div>
-                        <div class="col-8">                            
-                            <telerik:RadComboBox ID="rbcUnits" DataSourceID="sqlUnits" DataTextField="unit" DataValueField="unit_id" Width="50%" ToolTip="Search units" runat="server" MarkFirstMatch="true" >
-                            </telerik:RadComboBox>
-                            <asp:CompareValidator runat="server" ID="rfvUnits" ValidationGroup="validateUnits" ValueToCompare="" Display="Dynamic" Operator="NotEqual" ControlToValidate="rbcUnits" ErrorMessage="* Required" ForeColor="Red" />
-                        </div>
+                        <div class="row"  >
+                             <p></p> 
+                            <p>Elective credits :</p> 
+                            </div>
                     </div>
                     <div class="row">
-                        <div class="col-4 d-flex justify-content-end align-items-start">
+                        <div class="row">
+                            <div class="unit-stepper">
+                                <button type="button" onclick="adjustUnits(-0.5)">−</button>
+                                <asp:TextBox ID="txtManualUnits" runat="server" CssClass="form-control" ReadOnly="true" />
+                                <button type="button" onclick="adjustUnits(0.5)">+</button>
+                            </div>
+                            <div class="unit-range-note">Minimum 1.0 and Maximum 16.0</div>
+                        </div>
+                        <asp:CompareValidator runat="server" ID="rfvUnits" ValidationGroup="validateUnits" ValueToCompare="0" Display="Dynamic" Operator="GreaterThan" ControlToValidate="txtManualUnits" ErrorMessage="* Required" ForeColor="Red" />
+                    </div>
+                    <p></p>
+                    <div class="row">
+                        <div class="row">
                             <p>Note :</p> 
                         </div>
                         <div class="col-8">
                             <telerik:RadTextBox RenderMode="Lightweight" runat="server" ID="radTextBoxNotes" Width="50%" Height="80px" TextMode="MultiLine" Resize="None" EmptyMessage="" Text=""></telerik:RadTextBox>
                         </div>
                     </div>
-                    <div class="row" style="margin-top:15px !important;">
+                    <div class="row" style="margin-top:40px !important;">
                         <div class="col d-flex justify-content-center align-items-center gap-4">
-                            <telerik:RadButton ID="btnElectiveUnits" runat="server" OnClick="btnElectiveUnits_Click" Text="Ok" ValidationGroup="validateUnits"></telerik:RadButton>
                             <telerik:RadButton ID="btnCancelElectiveUnits" runat="server" Text="Cancel" OnClientClicked="CancelModalElectiveUnits" AutoPostBack="false"></telerik:RadButton>
+                            <telerik:RadButton ID="btnElectiveUnits" runat="server" OnClick="btnElectiveUnits_Click" Text="Ok" ValidationGroup="validateUnits" CssClass="btn" BackColor="#203864" ForeColor="White" BorderStyle="Solid" BorderColor="White"></telerik:RadButton>
                         </div>
                     </div>
                     <div class="row">
@@ -1118,7 +1126,7 @@
                 <h3 class="m-2"><b>Documents (JST, Ed Plan, Cert, Portfolio, Etc.) :</b></h3>
                 <div class="student-box">
                     <div class="RadListView">
-                        <asp:SqlDataSource ID="sqlDocument" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="SELECT id, filename, ISNULL(VeteranDocuments.DocumentTypeID, 0) AS 'DocumentTypeID', DocumentTypes.DocumentTypeDescription, CASE WHEN IsBlank = '1' AND VeteranDocuments.DocumentTypeID = 9 THEN '' ELSE 'display: none;' END AS IsBlank, CASE WHEN VeteranDocuments.FileName IS NULL THEN '' ELSE RIGHT(VeteranDocuments.FileName, CHARINDEX('.', REVERSE(VeteranDocuments.FileName)) - 1) END AS FileExtension, CASE WHEN IsRedacted = '0' AND VeteranDocuments.DocumentTypeID = 1 THEN 'unredacted' ELSE 'redacted' END AS IsRedacted FROM VeteranDocuments left join DocumentTypes on DocumentTypes.DocumentTypeID = VeteranDocuments.DocumentTypeID where VeteranID = @veteranid and VeteranID <> 0 and VeteranID IS NOT NULL" SelectCommandType="Text">
+                        <asp:SqlDataSource ID="sqlDocument" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="SELECT id, filename, ISNULL(VeteranDocuments.DocumentTypeID, 0) AS 'DocumentTypeID', DocumentTypes.DocumentTypeDescription, CASE WHEN VeteranDocuments.FileName IS NULL THEN '' ELSE RIGHT(VeteranDocuments.FileName, CHARINDEX('.', REVERSE(VeteranDocuments.FileName)) - 1) END AS FileExtension, CASE WHEN (VeteranDocuments.DocumentTypeID not in (1,9)) OR (IsRedacted = '0' AND VeteranDocuments.DocumentTypeID IN (1,9)) THEN 'shield' ELSE CASE WHEN (IsBlank = '1' AND VeteranDocuments.DocumentTypeID = 9) THEN 'file circle' ELSE 'shield check' END END AS Icon FROM VeteranDocuments left join DocumentTypes on DocumentTypes.DocumentTypeID = VeteranDocuments.DocumentTypeID where VeteranID = @veteranID and VeteranID <> 0 and VeteranID IS NOT NULL" SelectCommandType="Text">
                             <SelectParameters>
                                 <asp:ControlParameter ControlID="hfVeteranID" PropertyName="Value" Name="veteranid" Type="Int32" />
                             </SelectParameters>
@@ -1130,7 +1138,7 @@
                                 <fieldset class="fieldset itemFieldset">
                                     <div class="row">
                                         <div class="col-xxl-1 col-xl-1 col-lg-1 col-md-1 col-sm-1" style="display:contents;">
-                                            <i class="<%# ((string)Eval("IsRedacted").ToString().Trim() == "unredacted") ? "fa-regular fa-shield" : ((string)Eval("IsBlank").ToString().Trim() != "") ? "fa-regular fa-shield-check" : "fa-solid fa-file-circle-exclamation"%>" aria-hidden="true" style="<%#((string)Eval("IsRedacted").ToString().Trim() == "unredacted") ? "color:black;font-size: 1.5em;" : ((string)Eval("IsBlank").ToString().Trim() != "") ? "color:green;font-size: 1.5em;" : "color:black;font-size: 1.5em;"%>" title="<%#((string)Eval("IsRedacted").ToString().Trim() == "unredacted") ? "" : ((string)Eval("IsBlank").ToString().Trim() != "") ? "Redacted" : "No additional education is listed on the JST."%>"></i>
+                                            <i class="<%# ((string)Eval("Icon").ToString().Trim() == "shield") ? "fa-regular fa-shield" : ((string)Eval("Icon").ToString().Trim() == "shield check") ? "fa-regular fa-shield-check" : "fa-solid fa-file-circle-exclamation"%>" aria-hidden="true" style="<%#((string)Eval("Icon").ToString().Trim() == "shield") || ((string)Eval("Icon").ToString().Trim() == "file circle") ? "color:black;font-size: 1.5em;" : "color:green;font-size: 1.5em;"%>" title="<%#((string)Eval("Icon").ToString().Trim() == "shield") ? "Unredacted" : ((string)Eval("Icon").ToString().Trim() == "shield check") ? "Redacted" : "No additional education is listed on the JST."%>"></i>
                                         </div>
                                         <div class="col-xxl-5 col-xl-11 col-lg-11 col-md-11 col-sm-11">
                                             <span style="font-size: 1em;"><%# Eval("filename") %></span>
@@ -1709,6 +1717,54 @@
     </script>
 </asp:Content>
 <asp:Content ID="Content4" ContentPlaceHolderID="cphScripts" runat="server">
+    <style type="text/css">
+    .urlStyle {
+         color: red !important; 
+    }
+    </style>
+    <style>
+    .unit-stepper {  
+        display: flex;
+        align-items: center;
+        border: 1px solid #ccc;
+        border-radius: 4px;
+        padding: 2px 6px;
+        background-color: #fff;
+        width: fit-content;
+    }
+
+    .unit-stepper input {
+        border: none;
+        text-align: center;
+        width: 55px;
+        font-weight: 500;
+        font-size: 14px;
+        outline: none;
+        background-color: transparent;
+    }
+
+    .unit-stepper button {
+        border: none;
+        background: none;
+        font-size: 20px;
+        padding: 0 10px;
+        color: #444;
+        cursor: pointer;
+    }
+
+    .unit-stepper button:hover {
+        color: #000;			 
+    }
+
+    .unit-range-note {
+        font-size: 12px;
+        color: #888;
+        margin-left: 10px;
+        width: 240px;
+        text-align: center;
+        align-self: center;
+    }
+</style>
     <style type="text/css">
      .toast-top-cancel {
         background: #f8d7da;           
@@ -2321,5 +2377,17 @@
 
 
     </script>
+     <script type="text/javascript">
+         function adjustUnits(delta) {
+             var txt = document.getElementById('<%= txtManualUnits.ClientID %>');
+             var hidden = document.getElementById('<%= hfManualUnits.ClientID %>');
+             var current = parseFloat(txt.value) || 0;
+
+             current = Math.max(1, Math.min(16, current + delta));
+             txt.value = current.toFixed(1);
+             hidden.value = current.toFixed(1);
+         }
+
+     </script>
 
 </asp:Content>
