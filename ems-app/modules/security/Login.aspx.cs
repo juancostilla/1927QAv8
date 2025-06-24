@@ -69,6 +69,10 @@ namespace ems_app.modules.users
                 {
                     authUser = -1;
                 }
+                else
+                {
+                    authUser = 1;
+                }
             }
             if (userNameVal == "-2")
             {
