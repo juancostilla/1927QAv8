@@ -180,6 +180,7 @@
                         </div>
                         <asp:Panel ID="pnlLogin" runat="server" DefaultButton="btnSend">
                             <div class="col-md-12">
+                                <label for="rtbUsername" class="form-label d-flex justify-content-start" style="color: #FFFFFF; background-color: #31597D;">Email:</label>
                                 <asp:TextBox runat="server" ID="rtbUsername" CssClass="form-control" Width="100%"></asp:TextBox>
                                 <asp:RequiredFieldValidator ID="RequiredFieldValidator2" runat="server" ControlToValidate="rtbUsername" ErrorMessage="* Required" ValidationGroup="ValidateForgotPassword" CssClass="validators" />
                                 <asp:RegularExpressionValidator ID="RegularExpressionValidator1" runat="server" ControlToValidate="rtbUsername" ErrorMessage="* Please enter a valid email." ValidationExpression="\w+([-+.']\w+)*@\w+([-.]\w+)*\.\w+([-.]\w+)*" ValidationGroup="ValidateForgotPassword" CssClass="validators" />
