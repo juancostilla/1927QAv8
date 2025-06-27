@@ -2045,7 +2045,7 @@ namespace ems_app.modules.military
                     RadLabel rlCreditRec = (RadLabel)dataBoundItem.FindControl("rlCreditRecommendations") as RadLabel;
                     rlCreditRec.Visible = false;
 
-                    object tooltipValue = DataBinder.Eval(dataBoundItem.DataItem, "PotentialColleges");
+                   
 
                     
                    
@@ -2476,7 +2476,7 @@ namespace ems_app.modules.military
                 }
             }
 
-            //  Hides Highest Potential Credits and Articulating Colleges for Credit Colleges
+            //  Shows/Hides fiels for Non-Credit Colleges
             int collegeId = Convert.ToInt32(Session["CollegeID"]);
             string creditCollegeType = null;
 
@@ -2497,9 +2497,9 @@ namespace ems_app.modules.military
             var grid = rgMilitaryCredits.MasterTableView;
 
             // Show these only for Non-Credit colleges
-            grid.GetColumn("HighestPotentialCredits").Visible = isNonCredit;
-            grid.GetColumn("CollegeCount").Visible = isNonCredit;
-            grid.GetColumn("ExhibitTitle").Visible = isNonCredit;
+            grid.GetColumn("NonCredCollegeArticulation").Visible = isNonCredit;
+            grid.GetColumn("NonCredCourseName").Visible = isNonCredit;
+            grid.GetColumn("NonCredArticulatedUnits").Visible = isNonCredit;
 
             // Hide these coulmns for Non-Credit colleges
             bool isCredit = !isNonCredit;
@@ -2512,9 +2512,9 @@ namespace ems_app.modules.military
             grid.GetColumn("Course").Visible = isCredit;
             grid.GetColumn("Notes").Visible = isCredit;
             grid.GetColumn("CourseType").Visible = isCredit;
-            grid.GetColumn("AceExhibit").Visible = isCredit;
-            grid.GetColumn("ExhibitLink").Visible = isCredit;
-
+            grid.GetColumn("CplPlanStatus").Visible = isCredit;
+            pInstructions.Visible = isCredit;
+            divLegend.Visible = isCredit;
 
 
         }
@@ -2847,8 +2847,9 @@ namespace ems_app.modules.military
                                 hfExhibitID.Value = item["AceExhibitID"].Text;
                                 hfExhibitText.Value = item["AceExhibit"].Text;
                                 hfUnits.Value = new String(item["Criteria"].Text.TakeWhile(Char.IsDigit).ToArray());
+                                txtManualUnits.Text = hfUnits.Value;
                                 hfCourseType.Value = item["CourseType"].Text;
-                                rbcUnits.DataBind();
+                                //rbcUnits.DataBind();
                                 script = "function f(){$find(\"" + modalElectiveUnits.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
                                 ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
                             }
@@ -3874,22 +3875,73 @@ namespace ems_app.modules.military
                 }
                 else
                 {
-                    var unit_id = "0";
-                    string note = "";
-                    if (string.IsNullOrEmpty(rbcUnits.SelectedValue))
+                    string unit_id = "0";
+                    string note = radTextBoxNotes.Text;
+                    string manualUnitText = hfManualUnits.Value?.Trim();
+
+
+                    if (double.TryParse(manualUnitText, out double manualUnits))
                     {
-                        rbcUnits.DataBind();
-                        unit_id = rbcUnits.Items.Count > 0 ? rbcUnits.Items[0].Value : "0";
-                        note = radTextBoxNotes.Text;
-                    }
-                    else
-                    {
-                        unit_id = rbcUnits.SelectedValue;
-                        note = radTextBoxNotes.Text;
+                        using (var conn = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+                        {
+                            conn.Open();
+                            string sql = @"
+                            SELECT TOP 1 unit_id 
+                            FROM tblLookupUnits 
+                            WHERE ABS(CAST(unit AS float) - @Units) < 0.01
+                              AND college_id = @CollegeID
+                              AND unit_id IN (
+                                  SELECT unit_id 
+                                  FROM Course_IssuedForm 
+                                  WHERE college_id = @CollegeID 
+                                    AND subject_id = (
+                                        SELECT subject_id 
+                                        FROM tblSubjects 
+                                        WHERE COLLEGE_ID = @CollegeID 
+                                          AND SUBJECT = 'CPL' 
+                                          AND iselective = 1
+                                    )
+                              )";
+
+
+                            using (var cmd = new SqlCommand(sql, conn))
+                            {
+                                cmd.Parameters.AddWithValue("@Units", manualUnits);
+                                cmd.Parameters.AddWithValue("@CollegeID", Session["CollegeID"]);
+
+                                var queryResult = cmd.ExecuteScalar();
+                                if (queryResult != null)
+                                {
+                                    unit_id = queryResult.ToString();
+                                }
+                                else
+                                {
+                                    rnElegibleCredits.Text = "No matching elective unit found for the entered credits.";
+                                    rnElegibleCredits.Show();
+                                    return;
+                                }
+                            }
+                        }
                     }
 
+
+
+                    outline_id = Controllers.Course.GetCourseIDByUnits(hfManualUnits.Value, Convert.ToInt32(Session["CollegeID"]));
+
+
                     _ = int.TryParse(hfCriteriaId.Value, out var criteriaId);
-                    var result = Controllers.VeteranEligibleCredits.AddVeteranEligibleCredits(Convert.ToInt32(hfVeteranID.Value), hfExhibitID.Value, Convert.ToInt32(Session["UserID"].ToString()), outline_id, creditRecommendation, Convert.ToInt32(unit_id), 8, note, criteriaId);
+                    var result = Controllers.VeteranEligibleCredits.AddVeteranEligibleCredits(
+                        Convert.ToInt32(hfVeteranID.Value),
+                        hfExhibitID.Value,
+                        Convert.ToInt32(Session["UserID"].ToString()),
+                        outline_id,
+                        creditRecommendation,
+                        Convert.ToInt32(unit_id),
+                        8,
+                        note,
+                        criteriaId
+                    );
+
                     if (result == -1)
                     {
                         rnElegibleCredits.Text = "Eligible credits already exist";
@@ -3903,7 +3955,8 @@ namespace ems_app.modules.military
                         {
                             course_description = $"{course.subject}-{course.course_number} {course.course_title}";
                         }
-                        rnElegibleCredits.Text = $"Success! you set this credit recommendation to elective credit";
+
+                        rnElegibleCredits.Text = "Success! you set this credit recommendation to elective credit";
                         radTextBoxNotes.Text = "";
                         rnElegibleCredits.Show();
                         rgMilitaryCredits.DataBind();

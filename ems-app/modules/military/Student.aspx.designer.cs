@@ -303,6 +303,15 @@ namespace ems_app.modules.military
         protected global::System.Web.UI.WebControls.HiddenField hfPotentialStudent;
 
         /// <summary>
+        /// hfManualUnits control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.HiddenField hfManualUnits;
+
+        /// <summary>
         /// RadWindowManager1 control.
         /// </summary>
         /// <remarks>
@@ -906,13 +915,13 @@ namespace ems_app.modules.military
         protected global::System.Web.UI.WebControls.SqlDataSource sqlUnits;
 
         /// <summary>
-        /// rbcUnits control.
+        /// txtManualUnits control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::Telerik.Web.UI.RadComboBox rbcUnits;
+        protected global::System.Web.UI.WebControls.TextBox txtManualUnits;
 
         /// <summary>
         /// rfvUnits control.
@@ -933,15 +942,6 @@ namespace ems_app.modules.military
         protected global::Telerik.Web.UI.RadTextBox radTextBoxNotes;
 
         /// <summary>
-        /// btnElectiveUnits control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::Telerik.Web.UI.RadButton btnElectiveUnits;
-
-        /// <summary>
         /// btnCancelElectiveUnits control.
         /// </summary>
         /// <remarks>
@@ -949,6 +949,15 @@ namespace ems_app.modules.military
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
         protected global::Telerik.Web.UI.RadButton btnCancelElectiveUnits;
+
+        /// <summary>
+        /// btnElectiveUnits control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::Telerik.Web.UI.RadButton btnElectiveUnits;
 
         /// <summary>
         /// radLabelMessage control.
@@ -2191,6 +2200,24 @@ namespace ems_app.modules.military
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
         protected global::System.Web.UI.WebControls.HiddenField hfAceID;
+
+        /// <summary>
+        /// pInstructions control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.HtmlControls.HtmlGenericControl pInstructions;
+
+        /// <summary>
+        /// divLegend control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.HtmlControls.HtmlGenericControl divLegend;
 
         /// <summary>
         /// rgMilitaryCredits control.

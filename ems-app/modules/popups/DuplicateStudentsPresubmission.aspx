@@ -103,6 +103,14 @@
             font-size: 14px;
             line-height: 1.5;
         }
+        .alert-message {
+            background-color: #fff8e1;
+            border-left: 4px solid #ffc107;
+            padding: 12px 15px;
+            margin: 10px;
+            font-size: 14px;
+            line-height: 1.5;
+        }
     </style>
 </body>
 </html>

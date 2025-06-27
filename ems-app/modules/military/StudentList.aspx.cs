@@ -1202,6 +1202,7 @@ namespace ems_app.modules.military
                 }
                 
 
+
                 // 855 - 6/11/2025 This portion may need to go as uploading JSTs will now always make a new student when on student intake page
                 //if (veteran.BirthDate != null)
                 //{

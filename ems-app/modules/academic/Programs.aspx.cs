@@ -12,8 +12,15 @@ namespace ems_app.modules.academic
     public partial class Programs : System.Web.UI.Page
     {
         static int _MenuID = 35;
+        private bool _readOnly = false;
+        
         protected void Page_Load(object sender, EventArgs e)
         {
+            // Check if user role should have read-only access
+            _readOnly = Session["RoleName"] != null && 
+                       (Session["RoleName"].ToString() == "Faculty" || 
+                        Session["RoleName"].ToString() == "Articulation Officer");
+            
             Logger.LogException(null,
                         "Access detected",
                         "",
@@ -21,6 +28,30 @@ namespace ems_app.modules.academic
                         _MenuID,
                         Int32.Parse(Session["UserID"].ToString()),
                         null);
+                        
+            // Apply read-only settings if needed
+            if (_readOnly)
+            {
+                ApplyReadOnlySettings();
+            }
+        }
+        
+        private void ApplyReadOnlySettings()
+        {
+            // Hide edit buttons in command item template for read-only users
+            rgPrograms.ItemCreated += (sender, e) =>
+            {
+                if (e.Item is GridCommandItem)
+                {
+                    var btnEditProgram = e.Item.FindControl("btnEditProgram");
+                    var btnRequirements = e.Item.FindControl("btnRequirements");
+                    
+                    if (btnEditProgram != null)
+                        btnEditProgram.Visible = false;
+                    if (btnRequirements != null)
+                        btnRequirements.Visible = false;
+                }
+            };
         }
 
         private void DisplayMessage(bool isError, string text)
@@ -47,6 +78,13 @@ namespace ems_app.modules.academic
             }
             if (e.CommandName == "EditProgram" || e.CommandName == "PrintProgram" || e.CommandName == "PrintProgramShort" || e.CommandName == "EditRequirements")
             {
+                // Block edit commands for read-only users
+                if (_readOnly && (e.CommandName == "EditProgram" || e.CommandName == "EditRequirements"))
+                {
+                    DisplayMessage(false, "You have view-only access to this module.");
+                    return;
+                }
+                
                 if (grid.SelectedItems.Count <= 0)
                 {
                     DisplayMessage(false, Resources.Messages.SelectProgram);
@@ -59,11 +97,19 @@ namespace ems_app.modules.academic
                         {
                             if (e.CommandName == "EditProgram")
                             {
-                                RadWindowManager1.Windows.Add(GlobalUtil.CreateRadWindow(String.Format("../popups/Program.aspx?program_id={0}&program={1}", itemDetail["program_id"].Text, itemDetail["program"].Text), true, true, false, 1200, 600));
+                                // Add read-only parameter for Faculty and AO roles
+                                RadWindowManager1.Windows.Add(GlobalUtil.CreateRadWindow(String.Format("../popups/Program.aspx?program_id={0}&program={1}&ReadOnly={2}", 
+                                    itemDetail["program_id"].Text, 
+                                    itemDetail["program"].Text,
+                                    _readOnly.ToString()), true, true, false, 1200, 600));
                             }
                             if (e.CommandName == "EditRequirements")
                             {
-                                RadWindowManager1.Windows.Add(GlobalUtil.CreateRadWindow(String.Format("../popups/Requirements.aspx?program_id={0}&program={1}", itemDetail["program_id"].Text, itemDetail["program"].Text + " - " + itemDetail["description"].Text), true, true, false, 1200, 600));
+                                // Add read-only parameter for Faculty and AO roles
+                                RadWindowManager1.Windows.Add(GlobalUtil.CreateRadWindow(String.Format("../popups/Requirements.aspx?program_id={0}&program={1}&ReadOnly={2}", 
+                                    itemDetail["program_id"].Text, 
+                                    itemDetail["program"].Text + " - " + itemDetail["description"].Text,
+                                    _readOnly.ToString()), true, true, false, 1200, 600));
                             }
                             if (e.CommandName == "PrintProgram")
                             {
@@ -73,7 +119,6 @@ namespace ems_app.modules.academic
                             {
                                 RadWindowManager1.Windows.Add(GlobalUtil.CreateRadWindow(String.Format("../reports/ProgramReport.aspx?program_id={0}&print_type=short", itemDetail["program_id"].Text), true, true, false, 1000, 600));
                             }
-
                         }
                     }
                 }

@@ -20,10 +20,73 @@ namespace ems_app.modules.popups
         byte[] fileData;
         string fileName;
 
+        private bool _readOnly = false;
+
+        private void DisableEditControls()
+        {
+            // Disable text inputs
+            rtProgramTitle.Enabled = false;
+            rtbCIPCode.Enabled = false;
+            rtbSOCCode.Enabled = false;
+            
+            // Disable dropdowns
+            ddlTopsCode.Enabled = false;
+            rcbSeason.Enabled = false;
+            rcbYear.Enabled = false;
+            rcbProgramType.Enabled = false;
+            rcbProgramGoal.Enabled = false;
+            rcbDepartment.Enabled = false;
+            rcbDivision.Enabled = false;
+            rcbDiscipline.Enabled = false;
+            
+            // Disable radio buttons
+            rblCDCP.Enabled = false;
+            rbDevelopedSLO.Enabled = false;
+            rblGainfulEmployment.Enabled = false;
+            rblApprenticeship.Enabled = false;
+            rblDistanceEducation.Enabled = false;
+            
+            // Disable numeric inputs
+            rntbMinimumUnits.Enabled = false;
+            rntbMaximumUnits.Enabled = false;
+            rntbMinimumUnitsDegree.Enabled = false;
+            rntbMaximumUnitsDegree.Enabled = false;
+            rntbAnnualCompleters.Enabled = false;
+            rntbAnualLaborDemand.Enabled = false;
+            rntbEquipmentRequired.Enabled = false;
+            rntbRemoledFacilities.Enabled = false;
+            rntbLibraryAcquisitions.Enabled = false;
+            rntbFacultyWorkload.Enabled = false;
+            rntbFacultyPositions.Enabled = false;
+            
+            // Disable rich text editors
+            reEssentialMisision.Enabled = false;
+            reDevelopedSLO.Enabled = false;
+            reSampleProgramLevel.Enabled = false;
+            reCatalogDescription.Enabled = false;
+            reOpportunityThreats.Enabled = false;
+            reMasterPlanning.Enabled = false;
+            reProgramCost.Enabled = false;
+            
+            // Disable save button
+            rbSave.Enabled = false;
+            
+            // Disable document upload grids
+            rgJustificationDocs.MasterTableView.GetColumn("EditColumn").Display = false;
+            rgJustificationDocs.MasterTableView.CommandItemDisplay = GridCommandItemDisplay.None;
+            
+            rgTransferDocuments.MasterTableView.GetColumn("EditColumn").Display = false;
+            rgTransferDocuments.MasterTableView.CommandItemDisplay = GridCommandItemDisplay.None;
+        }
+
         protected void Page_Load(object sender, EventArgs e)
         {
             if (!IsPostBack)
             {
+                // Initialize read-only flag from query parameter
+                _readOnly = Request.QueryString["ReadOnly"] != null &&
+                            bool.Parse(Request.QueryString["ReadOnly"]);
+
                 ClearInputs(Page.Controls);
                 programTitle.InnerText = Request["program"];
                 rtProgramTitle.Focus();
@@ -42,6 +105,11 @@ namespace ems_app.modules.popups
                 //EnableCourseToolTips();
                 //Populate Additional Resource if dont have any data
                 //norco_db.sp_additional_resources(null, Convert.ToInt32(Session["ProgramID"]));
+
+                if (_readOnly)
+                {
+                    DisableEditControls();
+                }
             }
         }
 
@@ -447,6 +515,12 @@ namespace ems_app.modules.popups
 
         protected void rbSave_Click(object sender, EventArgs e)
         {
+            if (_readOnly)
+            {
+                DisplayMessage(false, "You have view-only access to this module.");
+                return;
+            }
+
             var errorMessage = validateData();
             var issuedFormId = 0;
             if (hfProgramID.Value != "")
