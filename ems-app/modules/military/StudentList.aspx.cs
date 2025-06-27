@@ -1585,6 +1585,30 @@ namespace ems_app.modules.military
                     ViewState["rsPublicUpload"] = publicUploadedToggle.Checked;
                 }
 
+                // LearningMode RadComboBox
+                var learningModeComboBox = (Telerik.Web.UI.RadComboBox)filterItem.FindControl("RadComboBoxLearningMode");
+                if (learningModeComboBox != null)
+                {
+                    learningModeComboBox.SelectedValue = String.Empty;
+                    ViewState["rdLearningMode"] = String.Empty;
+                }
+                
+                // CPLType RadComboBox
+                var cplTypeComboBox = (Telerik.Web.UI.RadComboBox)filterItem.FindControl("RadComboBoxCPLType");
+                if (cplTypeComboBox != null)
+                {
+                    cplTypeComboBox.SelectedValue = String.Empty;
+                    ViewState["rdCPLType"] = String.Empty;
+                }
+
+                // CatalogYear RadComboBox
+                var catalogYearComboBox = (Telerik.Web.UI.RadComboBox)filterItem.FindControl("RadComboBoxCatalogYear");
+                if (catalogYearComboBox != null)
+                {
+                    catalogYearComboBox.SelectedValue = String.Empty;
+                    ViewState["rdCatalogYear"] = String.Empty;
+                }
+                
                 // Uploaded RadComboBox
                 var uploadedComboBox = (Telerik.Web.UI.RadComboBox)filterItem.FindControl("rcbUploaded");
                 if (uploadedComboBox != null)
@@ -1882,6 +1906,7 @@ namespace ems_app.modules.military
             {
                 hfCPLType.Value = selectedValue;
             }
+            ViewState["rdCPLType"] = selectedValue;
             rgStudents.Rebind();
         }
 
@@ -1898,6 +1923,7 @@ namespace ems_app.modules.military
             {
                 hfLearningMode.Value = selectedValue;
             }
+            ViewState["rdLearningMode"] = selectedValue;
             rgStudents.Rebind();
         }
 
@@ -1914,6 +1940,7 @@ namespace ems_app.modules.military
             {
                 hfCatalogYear.Value = selectedValue;
             }
+            ViewState["rdCatalogYear"] = selectedValue;
             rgStudents.Rebind();
         }
         protected void rsChange_CheckedChanged(object sender, EventArgs e)
@@ -2054,6 +2081,39 @@ namespace ems_app.modules.military
                     }
                 }
 
+                // LearningMode RadComboBox
+                var learningModeComboBox = (Telerik.Web.UI.RadComboBox)filterItem.FindControl("RadComboBoxLearningMode");
+                if (learningModeComboBox != null)
+                {
+                    // Restore the RadSwitch state from ViewState
+                    if (ViewState["rdLearningMode"] != null)
+                    {
+                        learningModeComboBox.SelectedValue = ViewState["rdLearningMode"].ToString();
+                    }
+                }               
+
+                // CPLType RadComboBox
+                var cplTypeComboBox = (Telerik.Web.UI.RadComboBox)filterItem.FindControl("RadComboBoxCPLType");
+                if (cplTypeComboBox != null)
+                {
+                    // Restore the RadSwitch state from ViewState
+                    if (ViewState["rdCPLType"] != null)
+                    {
+                        cplTypeComboBox.SelectedValue = ViewState["rdCPLType"].ToString();
+                    }
+                }
+
+                // CatalogYear RadComboBox
+                var catalogYearComboBox = (Telerik.Web.UI.RadComboBox)filterItem.FindControl("RadComboBoxCatalogYear");
+                if (catalogYearComboBox != null)
+                {
+                    // Restore the RadSwitch state from ViewState
+                    if (ViewState["rdCatalogYear"] != null)
+                    {
+                        catalogYearComboBox.SelectedValue = ViewState["rdCatalogYear"].ToString();
+                    }
+                }
+                
                 // Uploaded CPL Doc RadComboBox
                 var uploadedCPLDocComboBox = (Telerik.Web.UI.RadComboBox)filterItem.FindControl("rcbUploaded");
                 if (uploadedCPLDocComboBox != null)
