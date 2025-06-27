@@ -462,11 +462,11 @@ namespace ems_app.modules.popups
                 selectedItem = DuplicateStudentsGrid.MasterTableView.Items[0];
             }
 
-            Session["Saved"] = true;
             switch (value)
             {
                 case "rbtnKeep":
                     SetPotentialDuplicateFlag(false);
+                    Session["Saved"] = true;
                     ScriptManager.RegisterStartupScript(this, GetType(), "refresh", "window.parent.location.href = window.parent.location.href;", true);
                     break;
                 case "rbtnCombine":
@@ -482,6 +482,7 @@ namespace ems_app.modules.popups
                     {
                         SetPotentialDuplicateFlag(false);
                     }
+                    Session["Saved"] = true;
                     ScriptManager.RegisterStartupScript(this, GetType(), "refresh", "window.parent.location.href = window.parent.location.href;", true);
                     break;
                 case "rbtnDeleteSelectedStudent":
