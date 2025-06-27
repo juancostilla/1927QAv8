@@ -52,23 +52,13 @@
 
                     <telerik:GridTemplateColumn UniqueName="DuplicateStudent">
                         <ItemTemplate>
-                            <div class="field-value">
-                                <%# Eval("DuplicateStudent") %>
-                            </div>
-                            <div class="field-radio-button">
-                                <asp:RadioButton ID="DuplicateFieldGroup" runat="server" GroupName="FieldGroup" />
-                            </div>
+                            <asp:RadioButton ID="DuplicateFieldGroup" runat="server" GroupName="FieldGroup" Text='<%# Eval("DuplicateStudent") %>' CssClass="field-radio-button"/>
                         </ItemTemplate>
                     </telerik:GridTemplateColumn>
                     
                     <telerik:GridTemplateColumn UniqueName="SelectedStudent">
                         <ItemTemplate>
-                            <div class="field-value">
-                                <%# Eval("SelectedStudent") %>
-                            </div>
-                            <div class="field-radio-button">
-                                <asp:RadioButton ID="SelectedFieldGroup" runat="server" GroupName="FieldGroup" />
-                            </div>
+                            <asp:RadioButton ID="SelectedFieldGroup" runat="server" GroupName="FieldGroup" Text='<%# Eval("SelectedStudent") %>' CssClass="field-radio-button"/>
                         </ItemTemplate>
                     </telerik:GridTemplateColumn>
                 </Columns>
@@ -92,13 +82,18 @@
         
     </script>
     <style>
+        html, body {
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+        }
         .action-buttons {
             display: flex !important;
             justify-content: flex-end !important;
             padding: 0 20px !important;
         }
-        .field-radio-button {
-            text-align: center;
+        .field-radio-button input {
+            margin-right: 8px;
         }
         .alert-message {
             background-color: #fff8e1;
