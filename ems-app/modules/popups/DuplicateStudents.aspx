@@ -46,7 +46,7 @@
                     AutoGenerateColumns="false"
                     OnNeedDataSource="DuplicateStudentsGrid_NeedDataSource"
                     OnItemDataBound="DuplicateStudentsGrid_ItemDataBound">
-                    
+
                     <MasterTableView>
                         <Columns>
                             <telerik:GridBoundColumn DataField="VeteranID" UniqueName="VeteranID" Display="false"></telerik:GridBoundColumn>
@@ -102,7 +102,7 @@
         </telerik:RadAjaxPanel>
         <telerik:RadAjaxLoadingPanel ID="RadAjaxLoadingPanel1" runat="server"></telerik:RadAjaxLoadingPanel>
 
-        <telerik:RadWindow ID="rwDuplicateStudentPresubmission" runat="server" Title="Conflicts Found" Width="800px" Behaviors="Move, Resize" Height="650px" Modal="true" VisibleStatusbar="false" CenterIfModal="true" KeepInScreenBounds="true" VisibleOnPageLoad="False" NavigateUrl="~/modules/popups/DuplicateStudentsPresubmission.aspx"/>
+        <telerik:RadWindow ID="rwDuplicateStudentPresubmission" runat="server" Width="600px" Height="500px" Behaviors="Move, Resize" Modal="true" VisibleStatusbar="false" CenterIfModal="true" KeepInScreenBounds="true" VisibleOnPageLoad="False" NavigateUrl="~/modules/popups/DuplicateStudentsPresubmission.aspx"/>
     </form>
     
     <script type="text/javascript">

@@ -227,7 +227,7 @@
     <telerik:RadWindowManager RenderMode="Lightweight" ID="RadWindowManager1" runat="server" DestroyOnClose="true" EnableViewState="false" EnableShadow="true" InitialBehaviors="Close" OnClientClose="closeRadWindow" AsyncPostBackTimeout="300" OnAsyncPostBackError="RadScriptManager1_AsyncPostBackError">
         <Windows>
             <telerik:RadWindow ID="modalViewFile" runat="server" Modal="true" Width="1100px" Height="700px" KeepInScreenBounds="true" OnClientClose="onClientCloseHandler" VisibleStatusbar="false"/>
-            <telerik:RadWindow RenderMode="Lightweight" ID="modalDuplicateStudents" runat="server" Title="Action Required" Width="1100px" Height="780px" Modal="true" VisibleStatusbar="false" NavigateUrl="~/modules/popups/DuplicateStudents.aspx" CenterIfModal="true" KeepInScreenBounds="true" VisibleOnPageLoad="False" OnClientClose="onClientCloseDuplicateStudentPopup" Behaviors="Move, Resize"></telerik:RadWindow>
+            <telerik:RadWindow RenderMode="Lightweight" ID="modalDuplicateStudents" runat="server" Width="1100px" Height="600px" Modal="true" VisibleStatusbar="false" NavigateUrl="~/modules/popups/DuplicateStudents.aspx" CenterIfModal="true" KeepInScreenBounds="true" VisibleOnPageLoad="False" OnClientClose="onClientCloseDuplicateStudentPopup" Behaviors="Move, Resize" OnClientPageLoad="resizeWindowAfterGridLoads"></telerik:RadWindow>
             <telerik:RadWindow RenderMode="Lightweight" ID="modalUpload" runat="server" Width="720px" Height="240px" Behaviors="Close" Modal="true" OffsetElementID="main" Title="Upload Files" OnClientClose="OnClientCloseExclude" OnClientShow="onPopupShow">
             <ContentTemplate>
                 <div class="row">
@@ -2366,7 +2366,20 @@
         // Send the size to the open popups each time `resize` is done.
         window.addEventListener("resize", sendPopupSize);
 
-
+        function resizeWindowAfterGridLoads() {
+            var oWnd = $find("<%= modalDuplicateStudents.ClientID %>");
+            var iframe = oWnd.get_contentFrame();
+            if (iframe && iframe.contentWindow && iframe.contentWindow.document.body) {
+                var newHeight = iframe.contentWindow.document.body.scrollHeight;
+                if (newHeight > 560 && newHeight < 725) {
+                    oWnd.set_height(newHeight + 55);
+                }
+                else if (newHeight > 740) {
+                    oWnd.set_height(780);
+                }
+            }
+            oWnd.center();
+        }
 
     </script>
      <script type="text/javascript">
