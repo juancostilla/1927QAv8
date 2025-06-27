@@ -2378,6 +2378,7 @@
                     oWnd.set_height(780);
                 }
             }
+            oWnd.center();
         }
 
     </script>
