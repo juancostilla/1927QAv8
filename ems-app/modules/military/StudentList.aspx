@@ -546,7 +546,7 @@ SA:  Standarized Assessment	">
                         </ItemTemplate>
                         <FilterTemplate>
                             <telerik:RadComboBox RenderMode="Lightweight" ID="RadComboBoxLearningMode" DataSourceID="sqlLearningMode" DataTextField="LearningModeDescription"
-                                DataValueField="LearningModeCode" Width="45px" AppendDataBoundItems="true" DropDownAutoWidth="Enabled" AutoPostBack="true" runat="server" OnSelectedIndexChanged="ddlLearningMode_SelectedIndexChanged" ToolTip="">
+                                DataValueField="LearningModeCode" Width="60px" AppendDataBoundItems="true" DropDownAutoWidth="Enabled" AutoPostBack="true" runat="server" OnSelectedIndexChanged="ddlLearningMode_SelectedIndexChanged" ToolTip="">
                                 <Items>
                                     <telerik:RadComboBoxItem Text="" Value="" />
                                 </Items>
@@ -662,26 +662,13 @@ SA:  Standarized Assessment	">
                         </EditItemTemplate>
                     </telerik:GridTemplateColumn>
 
-                    <telerik:GridTemplateColumn UniqueName="DocUpload" DataField="DocUpload" HeaderStyle-Width="70px" HeaderStyle-Font-Bold="true" ItemStyle-HorizontalAlign="Center" HeaderText="CPL Docs" AllowSorting="false" AllowFiltering="true" SortExpression="DocUpload" EnableHeaderContextMenu="true" Exportable="false" HeaderStyle-Font-Underline="true">
-                        <%--<HeaderTemplate>
-                            <div style="text-align: center;">
-                                <div class="rotated">
-                                    CPL Docs
-                                </div>
-                            </div>
-                        </HeaderTemplate>--%>
+                    <telerik:GridTemplateColumn UniqueName="DocUpload" DataField="DocUpload" HeaderStyle-Width="80px" HeaderStyle-Font-Bold="true" ItemStyle-HorizontalAlign="Center" HeaderText="CPL Docs" AllowSorting="false" AllowFiltering="true" SortExpression="DocUpload" EnableHeaderContextMenu="true" Exportable="false" HeaderStyle-Font-Underline="true">
                         <FilterTemplate>
                             <div style="text-align: center;">
-                                <%--<telerik:RadSwitch ID="rsUploaded" runat="server" Width="65px" OnCheckedChanged="rsChange_CheckedChanged">
-                                    <ToggleStates>
-                                        <ToggleStateOn Text="ON" />
-                                        <ToggleStateOff Text="OFF" />
-                                    </ToggleStates>
-                                </telerik:RadSwitch>--%>
                                 <telerik:RadComboBox 
                                     ID="rcbUploaded" 
                                     runat="server" 
-                                    width="45px"
+                                    width="85px"
                                     DropDownAutoWidth="Enabled"
                                     AutoPostBack="true"
                                     OnSelectedIndexChanged="rsChange_CheckedChanged">
@@ -707,26 +694,13 @@ SA:  Standarized Assessment	">
                             <asp:Label ID="lblEdPlan" runat="server" Text='<%# Convert.ToBoolean(Eval("EdPlan")) ? "Yes" : "No" %>'></asp:Label>
                         </ItemTemplate>
                     </telerik:GridTemplateColumn>
-                    <telerik:GridTemplateColumn SortExpression="EdPlan" UniqueName="EdPlanTemplate" DataField="EdPlan" HeaderStyle-Width="70px" HeaderStyle-Font-Bold="true" ItemStyle-HorizontalAlign="Center" HeaderText="EdPlan" AllowSorting="false" AllowFiltering="true" EnableHeaderContextMenu="true" Exportable="false" HeaderStyle-Font-Underline="true">
-                        <%--<HeaderTemplate>
-                            <div style="text-align: center;">
-                                <div class="rotated">
-                                    EdPlan
-                                </div>
-                            </div>
-                        </HeaderTemplate>--%>
+                    <telerik:GridTemplateColumn SortExpression="EdPlan" UniqueName="EdPlanTemplate" DataField="EdPlan" HeaderStyle-Width="80px" HeaderStyle-Font-Bold="true" ItemStyle-HorizontalAlign="Center" HeaderText="EdPlan" AllowSorting="false" AllowFiltering="true" EnableHeaderContextMenu="true" Exportable="false" HeaderStyle-Font-Underline="true">
                         <FilterTemplate>
                             <div style="text-align: center;">
-                                <%--<telerik:RadSwitch ID="rsEdPlan" runat="server" Width="65px" OnCheckedChanged="rsChange_CheckedChanged">
-                                    <ToggleStates>
-                                        <ToggleStateOn Text="ON" />
-                                        <ToggleStateOff Text="OFF" />
-                                    </ToggleStates>
-                                </telerik:RadSwitch>--%>
                                 <telerik:RadComboBox 
                                     ID="rcbEdPlan" 
                                     runat="server" 
-                                    width="45px"
+                                    width="85px"
                                     DropDownAutoWidth="Enabled"
                                     AutoPostBack="true"
                                     OnSelectedIndexChanged="rsChange_CheckedChanged">
@@ -756,26 +730,13 @@ SA:  Standarized Assessment	">
                             <asp:Label ID="lblAnalysis" runat="server" Text='<%# Convert.ToBoolean(Eval("Analysis")) ? "Yes" : "No" %>'></asp:Label>
                         </ItemTemplate>
                     </telerik:GridTemplateColumn>
-                    <telerik:GridTemplateColumn UniqueName="AnalysisTemplate" DataField="Analysis" HeaderStyle-Width="70px" HeaderStyle-Font-Bold="true" ItemStyle-HorizontalAlign="Center" AllowFiltering="true" HeaderText="Analysis" SortExpression="Analysis" AllowSorting="false" EnableHeaderContextMenu="true" Exportable="false" HeaderStyle-Font-Underline="true">
-                        <%--<HeaderTemplate>
-                            <div style="text-align: center;">
-                                <div class="rotated">
-                                    Analysis
-                                </div>
-                            </div>
-                        </HeaderTemplate>--%>
+                    <telerik:GridTemplateColumn UniqueName="AnalysisTemplate" DataField="Analysis" HeaderStyle-Width="80px" HeaderStyle-Font-Bold="true" ItemStyle-HorizontalAlign="Center" AllowFiltering="true" HeaderText="Analysis" SortExpression="Analysis" AllowSorting="false" EnableHeaderContextMenu="true" Exportable="false" HeaderStyle-Font-Underline="true">
                         <FilterTemplate>
                             <div style="text-align: center;">
-                                <%--<telerik:RadSwitch ID="rsAnalysis" runat="server" Width="65px" OnCheckedChanged="rsChange_CheckedChanged">
-                                    <ToggleStates>
-                                        <ToggleStateOn Text="ON" />
-                                        <ToggleStateOff Text="OFF" />
-                                    </ToggleStates>
-                                </telerik:RadSwitch>--%>
                                 <telerik:RadComboBox 
                                     ID="rcbAnalysis" 
                                     runat="server" 
-                                    width="45px"
+                                    width="85px"
                                     DropDownAutoWidth="Enabled"
                                     AutoPostBack="true"
                                     OnSelectedIndexChanged="rsChange_CheckedChanged">
@@ -805,26 +766,13 @@ SA:  Standarized Assessment	">
                             <asp:Label ID="lblCounselor" runat="server" Text='<%# Convert.ToBoolean(Eval("Counselor")) ? "Yes" : "No" %>'></asp:Label>
                         </ItemTemplate>
                     </telerik:GridTemplateColumn>
-                    <telerik:GridTemplateColumn UniqueName="CounselorTemplate" DataField="Counselor" HeaderStyle-Width="70px" HeaderStyle-Font-Bold="true" ItemStyle-HorizontalAlign="Center" AllowFiltering="true" HeaderText="Counselor" SortExpression="Counselor" AllowSorting="false" EnableHeaderContextMenu="true" Exportable="false" HeaderStyle-Font-Underline="true">
-                        <%--<HeaderTemplate>
-                            <div style="text-align: center;">
-                                <div class="rotated">
-                                    Counselor
-                                </div>
-                            </div>
-                        </HeaderTemplate>--%>
+                    <telerik:GridTemplateColumn UniqueName="CounselorTemplate" DataField="Counselor" HeaderStyle-Width="80px" HeaderStyle-Font-Bold="true" ItemStyle-HorizontalAlign="Center" AllowFiltering="true" HeaderText="Counselor" SortExpression="Counselor" AllowSorting="false" EnableHeaderContextMenu="true" Exportable="false" HeaderStyle-Font-Underline="true">
                         <FilterTemplate>
                             <div style="text-align: center;">
-                                <%--<telerik:RadSwitch ID="rsCounselor" runat="server" Width="65px" OnCheckedChanged="rsChange_CheckedChanged">
-                                    <ToggleStates>
-                                        <ToggleStateOn Text="ON" />
-                                        <ToggleStateOff Text="OFF" />
-                                    </ToggleStates>
-                                </telerik:RadSwitch>--%>
                                 <telerik:RadComboBox 
                                     ID="rcbCounselor" 
                                     runat="server" 
-                                    width="45px"
+                                    width="85px"
                                     DropDownAutoWidth="Enabled"
                                     AutoPostBack="true"
                                     OnSelectedIndexChanged="rsChange_CheckedChanged">
@@ -848,26 +796,13 @@ SA:  Standarized Assessment	">
                             <asp:Label ID="lblStudent" runat="server" Text='<%# Convert.ToBoolean(Eval("Student")) ? "Yes" : "No" %>'></asp:Label>
                         </ItemTemplate>
                     </telerik:GridTemplateColumn>
-                    <telerik:GridTemplateColumn UniqueName="StudentTemplate" DataField="Student" HeaderStyle-Width="70px" HeaderStyle-Font-Bold="true" ItemStyle-HorizontalAlign="Center" AllowFiltering="true" HeaderText="Student" SortExpression="Student" AllowSorting="false" EnableHeaderContextMenu="true" Exportable="false" HeaderStyle-Font-Underline="true">
-                        <%--<HeaderTemplate>
-                            <div style="text-align: center;">
-                                <div class="rotated">
-                                    Student
-                                </div>
-                            </div>
-                        </HeaderTemplate>--%>
+                    <telerik:GridTemplateColumn UniqueName="StudentTemplate" DataField="Student" HeaderStyle-Width="80px" HeaderStyle-Font-Bold="true" ItemStyle-HorizontalAlign="Center" AllowFiltering="true" HeaderText="Student" SortExpression="Student" AllowSorting="false" EnableHeaderContextMenu="true" Exportable="false" HeaderStyle-Font-Underline="true">
                         <FilterTemplate>
                             <div style="text-align: center;">
-                                <%--<telerik:RadSwitch ID="rsStudent" runat="server" Width="65px" OnCheckedChanged="rsChange_CheckedChanged">
-                                    <ToggleStates>
-                                        <ToggleStateOn Text="ON" />
-                                        <ToggleStateOff Text="OFF" />
-                                    </ToggleStates>
-                                </telerik:RadSwitch>--%>
                                 <telerik:RadComboBox 
                                     ID="rcbStudent" 
                                     runat="server" 
-                                    width="45px"
+                                    width="85px"
                                     DropDownAutoWidth="Enabled"
                                     AutoPostBack="true"
                                     OnSelectedIndexChanged="rsChange_CheckedChanged">
@@ -892,25 +827,12 @@ SA:  Standarized Assessment	">
                         </ItemTemplate>
                     </telerik:GridTemplateColumn>
                     <telerik:GridTemplateColumn UniqueName="TranscribedTemplate" DataField="Transcribed" HeaderStyle-Width="90px" HeaderStyle-Font-Bold="true" ItemStyle-HorizontalAlign="Center" AllowFiltering="true" HeaderText="Transcribed" SortExpression="Transcribed" AllowSorting="false" EnableHeaderContextMenu="true" Exportable="false" HeaderStyle-Font-Underline="true">
-                        <%--<HeaderTemplate>
-                            <div style="text-align: center;">
-                                <div class="rotated">
-                                    Transcribed
-                                </div>
-                            </div>
-                        </HeaderTemplate>--%>
                         <FilterTemplate>
                             <div style="text-align: center;">
-                                <%--<telerik:RadSwitch ID="rsTranscribed" runat="server" Width="65px" OnCheckedChanged="rsChange_CheckedChanged">
-                                    <ToggleStates>
-                                        <ToggleStateOn Text="ON" />
-                                        <ToggleStateOff Text="OFF" />
-                                    </ToggleStates>
-                                </telerik:RadSwitch>--%>
                                 <telerik:RadComboBox 
                                     ID="rcbTranscribed" 
                                     runat="server" 
-                                    width="45px"
+                                    width="85px"
                                     DropDownAutoWidth="Enabled"
                                     AutoPostBack="true"
                                     OnSelectedIndexChanged="rsChange_CheckedChanged">
