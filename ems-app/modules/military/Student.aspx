@@ -1050,7 +1050,7 @@
             <div class="col-4">
                 <div class="student-box">
                     <div class="RadListView">
-                        <asp:SqlDataSource ID="sqlDocument" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="SELECT id, filename, ISNULL(VeteranDocuments.DocumentTypeID, 0) AS 'DocumentTypeID', DocumentTypes.DocumentTypeDescription, CASE WHEN IsBlank = '1' AND VeteranDocuments.DocumentTypeID = 9 THEN '' ELSE 'display: none;' END AS IsBlank, CASE WHEN VeteranDocuments.FileName IS NULL THEN '' ELSE RIGHT(VeteranDocuments.FileName, CHARINDEX('.', REVERSE(VeteranDocuments.FileName)) - 1) END AS FileExtension, CASE WHEN IsRedacted = '0' AND VeteranDocuments.DocumentTypeID = 1 THEN 'unredacted' ELSE 'redacted' END AS IsRedacted FROM VeteranDocuments left join DocumentTypes on DocumentTypes.DocumentTypeID = VeteranDocuments.DocumentTypeID where VeteranID = @veteranid and VeteranID <> 0 and VeteranID IS NOT NULL" SelectCommandType="Text">
+                        <asp:SqlDataSource ID="sqlDocument" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="SELECT id, filename, ISNULL(VeteranDocuments.DocumentTypeID, 0) AS 'DocumentTypeID', DocumentTypes.DocumentTypeDescription, CASE WHEN VeteranDocuments.FileName IS NULL THEN '' ELSE RIGHT(VeteranDocuments.FileName, CHARINDEX('.', REVERSE(VeteranDocuments.FileName)) - 1) END AS FileExtension, CASE WHEN (VeteranDocuments.DocumentTypeID not in (1,9)) OR (IsRedacted = '0' AND VeteranDocuments.DocumentTypeID IN (1,9)) THEN 'shield' ELSE CASE WHEN (IsBlank = '1' AND VeteranDocuments.DocumentTypeID = 9) THEN 'file circle' ELSE 'shield check' END END AS Icon FROM VeteranDocuments left join DocumentTypes on DocumentTypes.DocumentTypeID = VeteranDocuments.DocumentTypeID where VeteranID = @veteranID and VeteranID <> 0 and VeteranID IS NOT NULL" SelectCommandType="Text">
                             <SelectParameters>
                                 <asp:ControlParameter ControlID="hfVeteranID" PropertyName="Value" Name="veteranid" Type="Int32" />
                             </SelectParameters>
@@ -1061,8 +1061,8 @@
                             <ItemTemplate>
                                 <fieldset class="fieldset itemFieldset">
                                     <div class="row">
-                                        <div class="col-1" style="display:contents;">
-                                            <i class="<%# ((string)Eval("IsRedacted").ToString().Trim() == "unredacted") ? "fa-regular fa-shield" : ((string)Eval("IsBlank").ToString().Trim() != "") ? "fa-regular fa-shield-check" : "fa-solid fa-file-circle-exclamation"%>" aria-hidden="true" style="<%#((string)Eval("IsRedacted").ToString().Trim() == "unredacted") ? "color:black;font-size: 1.5em;" : ((string)Eval("IsBlank").ToString().Trim() != "") ? "color:green;font-size: 1.5em;" : "color:black;font-size: 1.5em;"%>" title="<%#((string)Eval("IsRedacted").ToString().Trim() == "unredacted") ? "" : ((string)Eval("IsBlank").ToString().Trim() != "") ? "Redacted" : "No additional education is listed on the JST."%>"></i>
+                                        <div class="col-xxl-1 col-xl-1 col-lg-1 col-md-1 col-sm-1" style="display:contents;">
+                                            <i class="<%# ((string)Eval("Icon").ToString().Trim() == "shield") ? "fa-regular fa-shield" : ((string)Eval("Icon").ToString().Trim() == "shield check") ? "fa-regular fa-shield-check" : "fa-solid fa-file-circle-exclamation"%>" aria-hidden="true" style="<%#((string)Eval("Icon").ToString().Trim() == "shield") || ((string)Eval("Icon").ToString().Trim() == "file circle") ? "color:black;font-size: 1.5em;" : "color:green;font-size: 1.5em;"%>" title="<%#((string)Eval("Icon").ToString().Trim() == "shield") ? "Unredacted" : ((string)Eval("Icon").ToString().Trim() == "shield check") ? "Redacted" : "No additional education is listed on the JST."%>"></i>
                                         </div>
                                         <div class="col-5">
                                             <span style="font-size: 1em;"><%# Eval("filename") %></span>
@@ -1247,9 +1247,9 @@
         <asp:HiddenField ID="hfRowColor" runat="server" />
         <asp:HiddenField ID="hfAceID" runat="server" />
 																		
-        <p class="p-2">Below are the credits for which the student is eligible. Some may already be articulated. For those that need an articulation click on action and choose the appropriate  option. </p>
+        <p id="pInstructions" class="p-2" runat="server">Below are the credits for which the student is eligible. Some may already be articulated. For those that need an articulation click on action and choose the appropriate  option. </p>
 
-        <div style="display:flex;align-items:start;justify-content:space-evenly;margin-bottom:20px;">
+        <div style="display:flex;align-items:start;justify-content:space-evenly;margin-bottom:20px;" id="divLegend" runat="server">
             <div style="padding:0px 15px;"><i class="fa fa-question-circle" aria-hidden="true" style="font-size: 2em;color:red;"></i></div>
             <div>Articulation not yet initiated<br /> with the credit<br /> recommendation.</div>
             <div style="padding:0px 5px;">
@@ -1271,7 +1271,7 @@
             <GroupingSettings CaseSensitive="false" />
             <ClientSettings Resizing-AllowColumnResize="true" Resizing-ResizeGridOnColumnResize="true">
             </ClientSettings>
-            <MasterTableView AutoGenerateColumns="False" DataSourceID="sqlMilitaryCredits" CommandItemDisplay="Top" PageSize="100" NoMasterRecordsText="No records to display" EnableNoRecordsTemplate="true" ShowHeadersWhenNoRecords="true" Column="false" AllowPaging="true" AlternateRowColor=true AlternatingItemStyle-BackColor="#CFD8DC" AllowMultiColumnSorting="true">
+            <MasterTableView AutoGenerateColumns="False" DataSourceID="sqlMilitaryCredits" CommandItemDisplay="Top" PageSize="50" NoMasterRecordsText="No records to display" EnableNoRecordsTemplate="true" ShowHeadersWhenNoRecords="true" Column="false" AllowPaging="true" AlternateRowColor=true AlternatingItemStyle-BackColor="#CFD8DC" AllowMultiColumnSorting="true" PagerStyle-EnableAllOptionInPagerComboBox="true">
                 <CommandItemTemplate>
 
                     <div class="commandItems commandItemsEligibleCredits">
@@ -1329,6 +1329,12 @@
                     </telerik:GridBoundColumn>
                     <telerik:GridBoundColumn UniqueName="RoleName" DataField="RoleName" SortExpression="RoleName" HeaderText="STATUS" AllowFiltering="False" HeaderStyle-Width="120px" HeaderStyle-Font-Bold="true" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains" FilterControlWidth="150px" DefaultInsertValue="">
                     </telerik:GridBoundColumn>
+                    <telerik:GridBoundColumn UniqueName="NonCredCollegeArticulation" DataField="NonCredCollegeArticulation" SortExpression="NonCredCollegeArticulation" HeaderText="ARTICULATING COLLEGES" AllowFiltering="False" HeaderStyle-Font-Bold="true" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains" FilterControlWidth="150px" HeaderStyle-Width="150px">
+                    </telerik:GridBoundColumn>
+                    <telerik:GridBoundColumn UniqueName="NonCredCourseName" DataField="NonCredCourseName" SortExpression="NonCredCourseName" HeaderText="COLLEGE COURSE" AllowFiltering="False" HeaderStyle-Font-Bold="true" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains" FilterControlWidth="150px" HeaderStyle-Width="150px">
+                    </telerik:GridBoundColumn>
+                    <telerik:GridNumericColumn UniqueName="NonCredArticulatedUnits" DataField="NonCredArticulatedUnits" SortExpression="NonCredArticulatedUnits" HeaderText="HIGHEST POTENTIAL CREDITS" AllowFiltering="False" HeaderStyle-Width="100px" HeaderStyle-Font-Bold="true" FilterControlWidth="60px" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center"  DataType="System.Double" DataFormatString="{0:###,##0.0}" EmptyDataText="" ReadOnly="true">
+                    </telerik:GridNumericColumn>
                     <telerik:GridBoundColumn UniqueName="Criteria" DataField="Criteria" SortExpression="Criteria" HeaderText="CREDIT RECOMMENDATIONS (Units)" AllowFiltering="False" HeaderStyle-Font-Bold="true" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains" FilterControlWidth="150px"  Display="false">
                     </telerik:GridBoundColumn>
                     <telerik:GridBoundColumn UniqueName="CriteriaList" DataField="CriteriaList" SortExpression="CriteriaList" HeaderText="CREDIT RECOMMENDATIONS (Units)" AllowFiltering="False" HeaderStyle-Font-Bold="true" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains" FilterControlWidth="150px" HeaderStyle-Width="250px">
@@ -1351,23 +1357,9 @@
                         </ItemTemplate>
                     </telerik:GridTemplateColumn>
                     
-                    <telerik:GridTemplateColumn DataField="CollegeCount" UniqueName="CollegeCount" HeaderText="ARTICULATING COLLEGES" 
-                            HeaderStyle-Width="140px" HeaderStyle-Font-Bold="true" ItemStyle-HorizontalAlign="Center" HeaderStyle-HorizontalAlign="Center">
-                            <ItemTemplate>
-                                <telerik:RadLabel ID="rlCollegeCount" runat="server" 
-                                    Text='<%# Eval("CollegeCount", "{0:N0}") %>' />
-
-                                <telerik:RadToolTip RenderMode="Lightweight" ID="rttCollegeTooltip" runat="server" 
-                                    TargetControlID="rlCollegeCount" RelativeTo="Element" Position="MiddleRight" 
-                                    RenderInPageRoot="true" ShowEvent="OnMouseOver" HideEvent="LeaveTargetAndToolTip" AutoCloseDelay="0" Html="true" 
-                                    Text='<%# DataBinder.Eval(Container, "DataItem.PotentialColleges") %>'>
-                                </telerik:RadToolTip>
-                            </ItemTemplate>
-                        </telerik:GridTemplateColumn>
-
-                    <telerik:GridBoundColumn DataField="HighestPotentialCredits" HeaderText="HIGHEST POTENTIAL CREDITS" UniqueName="HighestPotentialCredits" DataFormatString="{0:N2}" AllowFiltering="False" HeaderStyle-Width="140px" HeaderStyle-Font-Bold="true" FilterControlWidth="40px" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" HeaderTooltip="Highest Potential Credits"/>
                    
-                    <telerik:GridBoundColumn UniqueName="Source" DataField="Source" SortExpression="Source" HeaderText="SOURCE" AllowFiltering="False" HeaderStyle-Font-Bold="true" HeaderStyle-Width="150px" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains" FilterControlWidth="150px">
+
+                   <telerik:GridBoundColumn UniqueName="Source" DataField="Source" SortExpression="Source" HeaderText="SOURCE" AllowFiltering="False" HeaderStyle-Font-Bold="true" HeaderStyle-Width="150px" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains" FilterControlWidth="150px">
                     </telerik:GridBoundColumn>
                     <telerik:GridBoundColumn UniqueName="Level" DataField="Level" HeaderText="LEVEL" AllowFiltering="false" HeaderStyle-Width="70px" EnableHeaderContextMenu="false" HeaderStyle-Font-Bold="true" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" Display="false">
                     </telerik:GridBoundColumn>

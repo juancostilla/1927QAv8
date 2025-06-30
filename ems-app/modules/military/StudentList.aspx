@@ -316,7 +316,7 @@
                     </p>
                     <telerik:RadAsyncUpload RenderMode="Lightweight" runat="server" ID="AsyncUpload1" Localization-Select="<i class='fa fa-upload'></i>&nbsp; Upload" Font-Bold="true" 
                         AllowedFileExtensions="pdf" data-clientFilter="application/pdf" OnClientAdded="OnClientAdded"
-                        OnClientFilesSelected="showUploadConfirm" OnClientFileUploaded="OnClientFileUploaded" OnClientFilesUploaded="OnClientFilesUploaded"
+                        OnClientFilesSelected="showUploadConfirm" OnClientFilesUploaded="OnClientFilesUploaded" OnClientFileUploaded="OnClientFileUploaded"
                         MultipleFileSelection="Automatic" ToolTip="" >
                     </telerik:RadAsyncUpload>    
                     <div id="loadingDiv" class="loadingDiv" runat="server" style="display: none; width:340px; margin:0 auto;">
@@ -951,10 +951,10 @@ SA:  Standarized Assessment	">
 
             $(".complete").show();
         }
-        function OnClientFileUploaded(sender, args) {
+        function OnClientFilesUploaded(sender, args) {
             $('#btnComple').trigger('click');
         }
-        function OnClientFilesUploaded(sender, args) {
+        function OnClientFileUploaded(sender, args) {
             var elements = document.getElementsByClassName("loadingDiv");
             if (elements.length > 0) {
                 var div = elements[0]; // Assuming there's only one element with the class "loadingDiv"
