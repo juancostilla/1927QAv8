@@ -425,98 +425,78 @@
                                             </HeaderTemplate>
                                             <ContentTemplate>
                                                 <div>
-            <p>
-              Welcome to the Mapping Articulated Pathways (MAP) Platform, a system developed and administered to support Credit for Prior Learning (CPL) across the California Community Colleges. By accessing or using the MAP Platform, you agree to be bound by the following Terms of Service. If you do not agree with any part of these terms, you may not access or use the platform.
-            </p>
+                                                    <p>
+                                                      Welcome to the Mapping Articulated Pathways (MAP) Platform, a system developed and administered to support Credit for Prior Learning (CPL) across the California Community Colleges. By accessing or using the MAP Platform, you agree to be bound by the following Terms of Service. If you do not agree with any part of these terms, you may not access or use the platform.
+                                                    </p>
 
-            <section>
-              <h3>1. Purpose</h3>
-              <p>
-                The MAP Platform facilitates the evaluation and documentation of prior learning for the purpose of awarding college credit. It enables faculty, staff, and authorized administrators to manage CPL articulations, student submissions, and approval workflows in a secure, compliant environment.
-              </p>
-            </section>
+                                                    <section>
+                                                      <h3>1. Purpose</h3>
+                                                      <p>
+                                                        The MAP Platform facilitates the evaluation and documentation of prior learning for the purpose of awarding college credit. It enables faculty, staff, and authorized administrators to manage CPL articulations, student submissions, and approval workflows in a secure, compliant environment.
+                                                      </p>
+                                                    </section>
 
-            <section>
-              <h3>2. Authorized Use</h3>
-              <p>Use of the MAP Platform is restricted to:</p>
-              <ul class="list-disc pl-6">
-                <li>Authorized personnel from participating California Community Colleges</li>
-                <li>Individuals with legitimate educational interests as defined by FERPA</li>
-                <li>Platform administrators and contracted service providers supporting MAP operations</li>
-              </ul>
-              <p>Users agree to access only data and features relevant to their institutional roles and responsibilities.</p>
-            </section>
+                                                    <section>
+                                                      <h3>2. Authorized Use</h3>
+                                                      <p>Use of the MAP Platform is restricted to:</p>
+                                                      <ul class="list-disc pl-6">
+                                                        <li>Authorized personnel from participating California Community Colleges</li>
+                                                        <li>Individuals with legitimate educational interests as defined by FERPA</li>
+                                                        <li>Platform administrators and contracted service providers supporting MAP operations</li>
+                                                      </ul>
+                                                      <p>Users agree to access only data and features relevant to their institutional roles and responsibilities.</p>
+                                                    </section>
 
-            <section>
-              <h3>3. Data Collection and Use</h3>
-              <p>MAP collects or receives from users the following categories of information, including but not limited to:</p>
-              <ul class="list-disc pl-6">
-                <li>Student Data: Name, date of birth, email, phone number, student ID, academic history, CPL requests, Credit by Exam/Portfolio Review scores, supporting documentation (e.g., military transcripts, certificates), etc.</li>
-                <li>System Data: Log activity, approval records, audit trails</li>
-              </ul>
-              <p>All data is used solely for CPL-related purposes by you and your institution&apos;s authorized users. In the case of Student Data, it is provided either by you, your institutional users, or by the students themselves. Data may not be used for any commercial, unrelated academic, or non-authorized research activities. Data will never be shared or changed by the MAP team or contracted service providers supporting MAP operations without express consent from your institution&apos;s authorized user(s).</p>
-              <p>MAP document parsing routines make every effort to redact personally identifiable information (PII) from uploaded documents but cannot guarantee complete redaction. Institutions and their users are solely responsible for managing user access and ensuring appropriate handling of PII in accordance with FERPA and applicable privacy regulations. By uploading documents to MAP, institutions acknowledge their responsibility for securing and managing any sensitive information contained within those documents.</p>
-              <p>MAP implements administrative, technical, and physical safeguards designed to protect data from unauthorized access, disclosure, or misuse. Data retention and deletion policies are governed by institutional agreements and applicable law.</p>
-            </section>
+                                                    <section>
+                                                      <h3>3. Data Collection and Use</h3>
+                                                      <p>MAP collects or receives from users the following categories of information, including but not limited to:</p>
+                                                      <ul class="list-disc pl-6">
+                                                        <li>Student Data: Name, date of birth, email, phone number, student ID, academic history, CPL requests, Credit by Exam/Portfolio Review scores, supporting documentation (e.g., military transcripts, certificates), etc.</li>
+                                                        <li>System Data: Log activity, approval records, audit trails</li>
+                                                      </ul>
+                                                      <p>All data is used solely for CPL-related purposes by you and your institution&apos;s authorized users. In the case of Student Data, it is provided either by you, your institutional users, or by the students themselves. Data may not be used for any commercial, unrelated academic, or non-authorized research activities. Data will never be shared or changed by the MAP team or contracted service providers supporting MAP operations without express consent from your institution&apos;s authorized user(s).</p>
+                                                      <p>MAP document parsing routines make every effort to redact personally identifiable information (PII) from uploaded documents but cannot guarantee complete redaction. Institutions and their users are solely responsible for managing user access and ensuring appropriate handling of PII in accordance with FERPA and applicable privacy regulations. By uploading documents to MAP, institutions acknowledge their responsibility for securing and managing any sensitive information contained within those documents.</p>
+                                                      <p>MAP implements administrative, technical, and physical safeguards designed to protect data from unauthorized access, disclosure, or misuse. Data retention and deletion policies are governed by institutional agreements and applicable law.</p>
+                                                    </section>
 
-            <section>
-              <h3>4. Privacy and FERPA Compliance</h3>
-              <p>The MAP Platform complies with the Family Educational Rights and Privacy Act (FERPA) and applicable California law. Key privacy provisions include:</p>
-              <ul class="list-disc pl-6">
-                <li>Role-based access limited to authorized users</li>
-                <li>Encryption of all personally identifiable information (PII) in transit and at rest</li>
-                <li>Student rights to review, correct, or withdraw their data via their home institution</li>
-                <li>Consent verification for student-submitted materials</li>
-                <li>No redisclosure of student data without explicit authorization</li>
-              </ul>
-            </section>
+                                                    <section>
+                                                      <h3>4. Privacy and FERPA Compliance</h3>
+                                                      <p>The MAP Platform complies with the Family Educational Rights and Privacy Act (FERPA) and applicable California law. Key privacy provisions include:</p>
+                                                      <ul class="list-disc pl-6">
+                                                        <li>Role-based access limited to authorized users</li>
+                                                        <li>Encryption of all personally identifiable information (PII) in transit and at rest</li>
+                                                        <li>Student rights to review, correct, or withdraw their data via their home institution</li>
+                                                        <li>Consent verification for student-submitted materials</li>
+                                                        <li>No redisclosure of student data without explicit authorization</li>
+                                                      </ul>
+                                                    </section>
 
-            <section>
-              <h3>5. Access Controls and Confidentiality</h3>
-              <p>Data access is restricted to:</p>
-              <ul class="list-disc pl-6">
-                <li>Authorized MAP team members and designated service providers</li>
-                <li>Authorized personnel at participating colleges, with access limited to their own students&apos; data</li>
-              </ul>
-              <p>All users agree to maintain strict confidentiality and follow institutional and system-level policies for safeguarding student records. Accessing or disclosing any data without proper authorization is strictly prohibited.</p>
-            </section>
+                                                    <section>
+                                                      <h3>5. Access Controls and Confidentiality</h3>
+                                                      <p>Data access is restricted to:</p>
+                                                      <ul class="list-disc pl-6">
+                                                        <li>Authorized MAP team members and designated service providers</li>
+                                                        <li>Authorized personnel at participating colleges, with access limited to their own students&apos; data</li>
+                                                      </ul>
+                                                      <p>All users agree to maintain strict confidentiality and follow institutional and system-level policies for safeguarding student records. Accessing or disclosing any data without proper authorization is strictly prohibited.</p>
+                                                    </section>
 
-            <section>
-              <h3>6. Security Practices</h3>
-              <p>MAP&apos;s technical infrastructure and policies align with leading industry frameworks, including the Center for Internet Security (CIS) Controls v8.1 and Microsoft Azure Cloud Security Framework.</p>
-              <p>Security features include:</p>
-              <ul class="list-disc pl-6">
-                <li>Real-time threat monitoring</li>
-                <li>Secure coding practices</li>
-                <li>Regular vulnerability scans and penetration testing</li>
-                <li>Multi-factor authentication (2FA)</li>
-                <li>Enforced separation between MAP data and unrelated systems</li>
-              </ul>
-            </section>
+                                                    <section>
+                                                      <h3>6. Security Practices</h3>
+                                                      <p>MAP&apos;s technical infrastructure and policies align with leading industry frameworks, including the Center for Internet Security (CIS) Controls v8.1 and Microsoft Azure Cloud Security Framework.</p>
+                                                      <p>Security features include:</p>
+                                                      <ul class="list-disc pl-6">
+                                                        <li>Real-time threat monitoring</li>
+                                                        <li>Secure coding practices</li>
+                                                        <li>Regular vulnerability scans and penetration testing</li>
+                                                        <li>Multi-factor authentication (2FA)</li>
+                                                        <li>Enforced separation between MAP data and unrelated systems</li>
+                                                      </ul>
+                                                    </section>
 
-            <script>
 
-                function openModalMultipleAccount() {
-                    var win = $find("modalMultipleAccount");
-                    if (win) {
-                        console.log("RadWindow encontrado");
-                        win.show();
 
-                        var content = win.get_contentElement();
-                        console.log("Contenido:", content.innerHTML);
-                    } else {
-                        console.error("RadWindow NO encontrado");
-                    }
-                }
-
-                function cleanPage() {
-                    document.addEventListener("DOMContentLoaded", function () {
-                        const headings = document.querySelectorAll("h1");
-                        const labels = document.querySelectorAll("label[for='Login1_UserName']");
-                        const label = document.querySelector("label[for='Login1_Password']");
-                        const link = document.getElementById("btnForgotPassword");
-                        const btnNewUser = document.getElementById("btnNewUser");
-                        const input = document.querySelector('.rwStatusBar input[type="text"], .rwStatusBar input');
+           
             <section>
               <h3>7. Data Retention and Disposal</h3>
               <p>Student data is retained only for as long as necessary to support CPL processing, compliance, and reporting. Secure data disposal practices are followed when data is no longer needed, in accordance with regulatory and institutional retention schedules. Your institution&apos;s data is solely yours and can be updated or removed by you and your institution&apos;s authorized users at any time.</p>
@@ -568,11 +548,68 @@
 
             </div>
         </telerik:RadAjaxPanel>
-    </form>
-    <!-- jQuery -->
-    <script src="/Common/vendors/jquery/dist/jquery.min.js"></script>
-    <!-- Bootstrap -->
-    <script src="/Common/vendors/bootstrap/dist/js/bootstrap.min.js"></script>
+ 
+
+     <script>
+
+         function openModalMultipleAccount() {
+             var win = $find("modalMultipleAccount");
+             if (win) {
+                 console.log("RadWindow encontrado");
+                 win.show();
+
+                 var content = win.get_contentElement();
+                 console.log("Contenido:", content.innerHTML);
+             } else {
+                 console.error("RadWindow NO encontrado");
+             }
+         }
+
+         function cleanPage() {
+             document.addEventListener("DOMContentLoaded", function () {
+                 const headings = document.querySelectorAll("h1");
+                 const labels = document.querySelectorAll("label[for='Login1_UserName']");
+                 const label = document.querySelector("label[for='Login1_Password']");
+                 const link = document.getElementById("btnForgotPassword");
+                 const btnNewUser = document.getElementById("btnNewUser");
+                 const input = document.querySelector('.rwStatusBar input[type="text"], .rwStatusBar input');
+                 if (btnNewUser) {
+                     btnNewUser.style.color = "#FFFFFF";
+                     btnNewUser.style.backgroundColor = "#31597D";
+                 }
+
+                 if (link) {
+                     link.style.color = "#FFFFFF";
+                     link.style.backgroundColor = "#31597D";
+                 }
+
+                 if (label) {
+                     label.style.color = "#FFFFFF";
+                     label.style.backgroundColor = "#31597D";
+                 }
+
+                 headings.forEach(h3 => {
+                     const text = h3.textContent.trim().toLowerCase();
+                     if (text === "login") {
+                         h3.style.color = "#FFFFFF";
+                         h3.style.backgroundColor = "#31597D";
+                     }
+                 });
+                 labels.forEach(label => {
+                     label.style.color = "#FFFFFF";
+                     label.style.backgroundColor = "#31597D";
+                 });
+
+             });
+         }
+     </script>
+
+
+   </form>
+   <!-- jQuery -->
+   <script src="/Common/vendors/jquery/dist/jquery.min.js"></script>
+   <!-- Bootstrap -->
+   <script src="/Common/vendors/bootstrap/dist/js/bootstrap.min.js"></script>
 
 
     <script type="text/javascript">
@@ -619,7 +656,7 @@
             return "";
         }
 
-    </script>
+     </script>
      <!-- Loading handler -->
 <script>
     document.onreadystatechange = function () {
