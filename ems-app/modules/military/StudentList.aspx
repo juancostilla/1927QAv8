@@ -689,7 +689,7 @@ SA:  Standarized Assessment	">
                         </ItemTemplate>
                     </telerik:GridTemplateColumn>
                     <telerik:GridBoundColumn DataField="EdPlan" UniqueName="EdPlan" Display="false" />
-                    <telerik:GridTemplateColumn DataField="EdPlan" UniqueName="EdPlanExport" HeaderStyle-Width="1px" HeaderStyle-Font-Underline="true" HeaderStyle-Font-Bold="true" HeaderText="EdPlan" Exportable="true">
+                    <telerik:GridTemplateColumn DataField="EdPlan" UniqueName="EdPlanExport" HeaderStyle-Width="1px" HeaderStyle-Font-Underline="true" HeaderStyle-Font-Bold="true" HeaderText="EdPlan" Exportable="true" Display="false">
                         <ItemTemplate>
                             <asp:Label ID="lblEdPlan" runat="server" Text='<%# Convert.ToBoolean(Eval("EdPlan")) ? "Yes" : "No" %>'></asp:Label>
                         </ItemTemplate>
@@ -725,7 +725,7 @@ SA:  Standarized Assessment	">
                         </ItemTemplate>
                     </telerik:GridTemplateColumn>
                     <telerik:GridBoundColumn DataField="Analysis" UniqueName="Analysis" Display="false" />
-                    <telerik:GridTemplateColumn DataField="Analysis" UniqueName="AnalysisExport" HeaderStyle-Width="1px" HeaderStyle-Font-Underline="true" HeaderStyle-Font-Bold="true" HeaderText="Analysis" Exportable="true">
+                    <telerik:GridTemplateColumn DataField="Analysis" UniqueName="AnalysisExport" HeaderStyle-Width="1px" HeaderStyle-Font-Underline="true" HeaderStyle-Font-Bold="true" HeaderText="Analysis" Exportable="true"  Display="false">
                         <ItemTemplate>
                             <asp:Label ID="lblAnalysis" runat="server" Text='<%# Convert.ToBoolean(Eval("Analysis")) ? "Yes" : "No" %>'></asp:Label>
                         </ItemTemplate>
@@ -761,7 +761,7 @@ SA:  Standarized Assessment	">
                         </ItemTemplate>
                     </telerik:GridTemplateColumn>
                     <telerik:GridBoundColumn DataField="Counselor" UniqueName="Counselor" Display="false" />
-                    <telerik:GridTemplateColumn DataField="Counselor" UniqueName="CounselorExport" HeaderStyle-Width="1px" HeaderStyle-Font-Underline="true" HeaderStyle-Font-Bold="true" HeaderText="Counselor" Exportable="true">
+                    <telerik:GridTemplateColumn DataField="Counselor" UniqueName="CounselorExport" HeaderStyle-Width="1px" HeaderStyle-Font-Underline="true" HeaderStyle-Font-Bold="true" HeaderText="Counselor" Exportable="true"  Display="false">
                         <ItemTemplate>
                             <asp:Label ID="lblCounselor" runat="server" Text='<%# Convert.ToBoolean(Eval("Counselor")) ? "Yes" : "No" %>'></asp:Label>
                         </ItemTemplate>
@@ -791,7 +791,7 @@ SA:  Standarized Assessment	">
                         </ItemTemplate>
                     </telerik:GridTemplateColumn>
                     <telerik:GridBoundColumn DataField="Student" UniqueName="Student" Display="false" Exportable="false" />
-                    <telerik:GridTemplateColumn DataField="Student" UniqueName="StudentExport" HeaderStyle-Width="1px" HeaderStyle-Font-Underline="true" HeaderStyle-Font-Bold="true" HeaderText="Student" Exportable="true">
+                    <telerik:GridTemplateColumn DataField="Student" UniqueName="StudentExport" HeaderStyle-Width="1px" HeaderStyle-Font-Underline="true" HeaderStyle-Font-Bold="true" HeaderText="Student" Exportable="true"  Display="false">
                         <ItemTemplate>
                             <asp:Label ID="lblStudent" runat="server" Text='<%# Convert.ToBoolean(Eval("Student")) ? "Yes" : "No" %>'></asp:Label>
                         </ItemTemplate>
@@ -821,7 +821,7 @@ SA:  Standarized Assessment	">
                         </ItemTemplate>
                     </telerik:GridTemplateColumn>
                     <telerik:GridBoundColumn DataField="Transcribed" UniqueName="Transcribed" Display="false" Exportable="false" />
-                    <telerik:GridTemplateColumn DataField="Transcribed" UniqueName="TranscribedExport" HeaderStyle-Width="1px" HeaderStyle-Font-Underline="true" HeaderStyle-Font-Bold="true" HeaderText="Transcribed" Exportable="true">
+                    <telerik:GridTemplateColumn DataField="Transcribed" UniqueName="TranscribedExport" HeaderStyle-Width="1px" HeaderStyle-Font-Underline="true" HeaderStyle-Font-Bold="true" HeaderText="Transcribed" Exportable="true"  Display="false">
                         <ItemTemplate>
                             <asp:Label ID="lblTranscribed" runat="server" Text='<%# Convert.ToBoolean(Eval("Transcribed")) ? "Yes" : "No" %>'></asp:Label>
                         </ItemTemplate>
