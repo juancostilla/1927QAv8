@@ -172,7 +172,28 @@ namespace ems_app.modules.users
 
         private void CompleteLogin(UserData userData)
         {
-            Response.Redirect("~/modules/security/TOS.aspx", false);
+            // Check for TOS Flag
+            if (userData.AcceptedTOS == false)
+            {
+                Session["TempUserData"] = userData;
+                Response.Redirect("~/modules/security/TOS.aspx", false);
+            }
+            else
+            {
+                SessionManager.InitializeUserSession(userData);
+                Logger.LogException(null, String.Format("The User {0} has been logged into the System successfully. ", userData.UserName), "Login successfully. " + Logger.GetStandardErrorMessageEnding().ToString(), 2, 0, Convert.ToInt32(Session["UserID"]), null);
+                Session["TempUserData"] = null;
+
+                if ((bool)Session["SuperUser"] || (bool)Session["DistrictAdministrator"])
+                {
+                    FormsAuthentication.SetAuthCookie(Session["UserName"].ToString(), false);
+                    Response.Redirect("~/modules/dashboard/SuperUser.aspx", false);
+                }
+                else
+                {
+                    FormsAuthentication.RedirectFromLoginPage(Session["UserName"].ToString(), false);
+                }
+            }
         }
 
         protected void rbSendRecoveryEmail_Click(object sender, EventArgs e)
