@@ -1962,7 +1962,7 @@ namespace ems_app.modules.military
                     RadLabel rlCreditRec = (RadLabel)dataBoundItem.FindControl("rlCreditRecommendations") as RadLabel;
                     rlCreditRec.Visible = false;
 
-                    object tooltipValue = DataBinder.Eval(dataBoundItem.DataItem, "PotentialColleges");
+                   
 
                     
                    
@@ -2387,7 +2387,7 @@ namespace ems_app.modules.military
                 }
             }
 
-            //  Hides Highest Potential Credits and Articulating Colleges for Credit Colleges
+            //  Shows/Hides fiels for Non-Credit Colleges
             int collegeId = Convert.ToInt32(Session["CollegeID"]);
             string creditCollegeType = null;
 
@@ -2408,9 +2408,9 @@ namespace ems_app.modules.military
             var grid = rgMilitaryCredits.MasterTableView;
 
             // Show these only for Non-Credit colleges
-            grid.GetColumn("HighestPotentialCredits").Visible = isNonCredit;
-            grid.GetColumn("CollegeCount").Visible = isNonCredit;
-            grid.GetColumn("ExhibitTitle").Visible = isNonCredit;
+            grid.GetColumn("NonCredCollegeArticulation").Visible = isNonCredit;
+            grid.GetColumn("NonCredCourseName").Visible = isNonCredit;
+            grid.GetColumn("NonCredArticulatedUnits").Visible = isNonCredit;
 
             // Hide these coulmns for Non-Credit colleges
             bool isCredit = !isNonCredit;
@@ -2423,9 +2423,9 @@ namespace ems_app.modules.military
             grid.GetColumn("Course").Visible = isCredit;
             grid.GetColumn("Notes").Visible = isCredit;
             grid.GetColumn("CourseType").Visible = isCredit;
-            grid.GetColumn("AceExhibit").Visible = isCredit;
-            grid.GetColumn("ExhibitLink").Visible = isCredit;
-
+            grid.GetColumn("CplPlanStatus").Visible = isCredit;
+            pInstructions.Visible = isCredit;
+            divLegend.Visible = isCredit;
 
 
         }
