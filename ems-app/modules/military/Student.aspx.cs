@@ -2178,7 +2178,8 @@ namespace ems_app.modules.military
                         HtmlControl divNull = (HtmlControl)dataBoundItem.FindControl("divNull");
                         HtmlControl divNA = (HtmlControl)dataBoundItem.FindControl("divNA");
 
-                        if (dataBoundItem["RoleName"].Text == "Implementation" || dataBoundItem["CourseType"].Text == "Elective credit" || dataBoundItem["CourseType"].Text.Contains("Default Area"))
+                        if (dataBoundItem["RoleName"].Text == "Implementation" || dataBoundItem["CourseType"].Text == "Elective credit" 
+                            || dataBoundItem["CourseType"].Text.Contains("Default Area"))
                         {
                             if (divOther != null)
                                 divOther.Style.Add("Display", "none");
@@ -4191,6 +4192,44 @@ namespace ems_app.modules.military
                 {
                     expression.SortOrder = GridSortOrder.None;
                 }
+            }
+
+            if (e.SortExpression == "CplPlanStatusOrder")
+            {
+                GridSortExpression sortExpr;
+                bool exists = tableView.SortExpressions.TryGetExpression("CplPlanStatusOrder", out sortExpr);
+
+                e.Canceled = true; // We always cancel the default sort to control the cycle.
+
+                // Determines the following state of order
+                GridSortOrder nextOrder;
+                if (!exists || sortExpr == null || sortExpr.SortOrder == GridSortOrder.None)
+                {
+                    nextOrder = GridSortOrder.Descending;
+                }
+                else if (sortExpr.SortOrder == GridSortOrder.Descending)
+                {
+                    nextOrder = GridSortOrder.Ascending;
+                }
+                else // Ascending
+                {
+                    nextOrder = GridSortOrder.None;
+                }
+
+                tableView.SortExpressions.Clear();
+
+                if (nextOrder != GridSortOrder.None)
+                {
+                    GridSortExpression expr = new GridSortExpression
+                    {
+                        FieldName = "CplPlanStatusOrder",
+                        SortOrder = nextOrder
+                    };
+                    tableView.SortExpressions.Add(expr);
+                }
+
+                tableView.Rebind();
+                return;
             }
         }
 
