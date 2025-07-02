@@ -105,6 +105,10 @@ namespace ems_app.Common.infrastructure
                 }
             }
 
+            string callerUrl = HttpContext.Current.Request.Url.PathAndQuery;
+
+            type = callerUrl.Contains("Page: /modules/Notifications/EmailAccess_o.asp") ? ApplicationLogType.ApproveArticulation : type;
+
             log4net.LogicalThreadContext.Properties["Type"] = (int)type;
             log4net.LogicalThreadContext.Properties["MenuID"] = menuID;
             log4net.LogicalThreadContext.Properties["UserID"] = userId;
@@ -112,7 +116,9 @@ namespace ems_app.Common.infrastructure
             log4net.LogicalThreadContext.Properties["UserEmail"] = userEmail;
             log4net.LogicalThreadContext.Properties["CollegeID"] = collegeID;
             log4net.LogicalThreadContext.Properties["ActionTaken"] = actionTaken is null ? "" : actionTaken;
-            string callerUrl = HttpContext.Current.Request.Url.PathAndQuery;
+      
+
+
             string message = string.Format("Page: {0}; Method: {1}; User Message: {2}; Additional Info: {3}", callerUrl, callerMethod, userMessage, (type == ApplicationLogType.UploadedDocument ? "College loaded in MAP: " + collegeName : additionalInfo));
             _log.Error(message, exception);
         }
