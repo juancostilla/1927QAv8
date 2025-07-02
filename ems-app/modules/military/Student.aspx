@@ -501,9 +501,9 @@
                     <div class="row">
                         <div class="row">
                             <div class="unit-stepper">
-                                <button type="button" onclick="adjustUnits(-0.5)">−</button>
+                                <button type="button" onclick="adjustUnits(-0.25)">−</button>
                                 <asp:TextBox ID="txtManualUnits" runat="server" CssClass="form-control" ReadOnly="true" />
-                                <button type="button" onclick="adjustUnits(0.5)">+</button>
+                                <button type="button" onclick="adjustUnits(0.25)">+</button>
                             </div>
                             <div class="unit-range-note">Minimum 1.0 and Maximum 16.0</div>
                         </div>
