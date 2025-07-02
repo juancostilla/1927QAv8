@@ -45,20 +45,31 @@
             AutoGenerateColumns="false"
             OnNeedDataSource="rgConflicts_NeedDataSource"
             OnItemDataBound="rgConflicts_ItemDataBound"
-            OnPreRender="rgConflicts_PreRender">
+            OnPreRender="rgConflicts_PreRender"
+            MasterTableView-TableLayout="Fixed">
             <MasterTableView>
                 <Columns>
-                    <telerik:GridBoundColumn DataField="Field" UniqueName="Field" Display="true" HeaderText="Field"></telerik:GridBoundColumn>
+                    <telerik:GridBoundColumn DataField="Field" UniqueName="Field" Display="true" HeaderText="Field" HeaderStyle-Width="20%"></telerik:GridBoundColumn>
 
-                    <telerik:GridTemplateColumn UniqueName="DuplicateStudent">
+                    <telerik:GridTemplateColumn UniqueName="DuplicateStudent" HeaderStyle-Width="30%" HeaderStyle-CssClass="header-name">
                         <ItemTemplate>
-                            <asp:RadioButton ID="DuplicateFieldGroup" runat="server" GroupName="FieldGroup" Text='<%# Eval("DuplicateStudent") %>' CssClass="field-radio-button"/>
+                            <div class="field-value">
+                                <%# Eval("DuplicateStudent") %>
+                            </div>
+                            <div class="field-radio-button">
+                                <asp:RadioButton ID="DuplicateFieldGroup" runat="server" GroupName="FieldGroup" />
+                            </div>
                         </ItemTemplate>
                     </telerik:GridTemplateColumn>
                     
-                    <telerik:GridTemplateColumn UniqueName="SelectedStudent">
+                    <telerik:GridTemplateColumn UniqueName="SelectedStudent" HeaderStyle-Width="30%" HeaderStyle-CssClass="header-name">
                         <ItemTemplate>
-                            <asp:RadioButton ID="SelectedFieldGroup" runat="server" GroupName="FieldGroup" Text='<%# Eval("SelectedStudent") %>' CssClass="field-radio-button"/>
+                            <div class="field-value">
+                                <%# Eval("SelectedStudent") %>
+                            </div>
+                            <div class="field-radio-button">
+                                <asp:RadioButton ID="SelectedFieldGroup" runat="server" GroupName="FieldGroup" />
+                            </div>
                         </ItemTemplate>
                     </telerik:GridTemplateColumn>
                 </Columns>
@@ -88,12 +99,21 @@
             overflow: hidden;
         }
         .action-buttons {
-            display: flex !important;
-            justify-content: flex-end !important;
-            padding: 0 20px !important;
+            position: fixed !important;
+            right: 20px !important;
+            bottom: 20px !important;
+            z-index: 9999;
         }
-        .field-radio-button input {
-            margin-right: 8px;
+        .field-value, .field-radio-button {
+            overflow-wrap: break-word !important;
+            max-width: fit-content;
+            white-space: normal;
+            text-align: center;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        .header-name {
+            text-align: center !important;
         }
         .alert-message {
             background-color: #fff8e1;

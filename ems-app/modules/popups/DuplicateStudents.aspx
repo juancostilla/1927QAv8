@@ -45,14 +45,14 @@
                 <telerik:RadGrid ID="DuplicateStudentsGrid" runat="server" 
                     AutoGenerateColumns="false"
                     OnNeedDataSource="DuplicateStudentsGrid_NeedDataSource"
-                    OnItemDataBound="DuplicateStudentsGrid_ItemDataBound">
+                    OnItemDataBound="DuplicateStudentsGrid_ItemDataBound"
+                    MasterTableView-TableLayout="Fixed">
 
                     <MasterTableView>
                         <Columns>
                             <telerik:GridBoundColumn DataField="VeteranID" UniqueName="VeteranID" Display="false"></telerik:GridBoundColumn>
 
-                            <telerik:GridTemplateColumn HeaderText="Potential duplicate(s)" 
-                                DataField="PotentialDuplicate" UniqueName="PotentialDuplicate" HeaderStyle-Width="33%">
+                            <telerik:GridTemplateColumn HeaderText="Potential duplicate(s)" DataField="PotentialDuplicate" UniqueName="PotentialDuplicate" HeaderStyle-Width="33%" ItemStyle-Width="33%">
                                 <ItemTemplate>
                                     <div class="student-col">
                                         <%# Eval("PotentialDuplicate") %>
@@ -61,8 +61,7 @@
                                 </ItemTemplate>
                             </telerik:GridTemplateColumn>
                             
-                            <telerik:GridTemplateColumn HeaderText="Selected student" 
-                                DataField="SelectedStudent" UniqueName="SelectedStudent" HeaderStyle-Width="33%">
+                            <telerik:GridTemplateColumn HeaderText="Selected student" DataField="SelectedStudent" UniqueName="SelectedStudent" HeaderStyle-Width="33%" ItemStyle-Width="33%">
                                 <ItemTemplate>
                                     <div class="student-col">
                                         <%# Eval("SelectedStudent") %>
@@ -70,8 +69,7 @@
                                 </ItemTemplate>
                             </telerik:GridTemplateColumn>
 
-                            <telerik:GridTemplateColumn HeaderText="Action" 
-                                UniqueName="Action" HeaderStyle-Width="34%">
+                            <telerik:GridTemplateColumn HeaderText="Action" UniqueName="Action" HeaderStyle-Width="34%" ItemStyle-Width="34%">
                                 <ItemTemplate>
                                     <telerik:RadRadioButtonList runat="server" ID="rblOptions" AutoPostBack="false" CssClass="rblOptions">
                                         <Items>
@@ -148,9 +146,10 @@
             font-size: 22px !important;
         }
         .action-buttons {
-            display: flex !important;
-            justify-content: flex-end !important;
-            padding: 0 20px !important;
+            position: fixed !important;
+            right: 20px !important;
+            bottom: 20px !important;
+            z-index: 9999;
         }
         .rgSelectedRow {
             background-color: #fff !important;
@@ -170,15 +169,17 @@
         .field-row {
             margin-bottom: 10px;
             display: flex;
+            max-width: 100% !important;
         }
         .field-label {
             font-weight: 500;
-            width: 140px;
+            width: 30%;
             flex-shrink: 0;
             text-align: left;
         }
         .field-value {
-            flex-grow: 1;
+            width: 70% !important;
+            overflow-wrap: break-word !important;
         }
         .ace-ids {
             margin-top: 4px;
