@@ -622,7 +622,7 @@ SA:  Standarized Assessment	">
 
 
 
-                    <telerik:GridTemplateColumn DataField="DocUpload" UniqueName="DocUploadExport" HeaderStyle-Width="1px" HeaderStyle-Font-Underline="true" HeaderStyle-Font-Bold="true" HeaderText="Upload" Exportable="true">
+                    <telerik:GridTemplateColumn DataField="DocUpload" UniqueName="DocUploadExport" HeaderStyle-Width="1px" HeaderStyle-Font-Underline="true" HeaderStyle-Font-Bold="true" HeaderText="Upload" Exportable="true" Display="false">
                         <ItemTemplate>
                             <asp:Label ID="lblDocUpload" runat="server" Text='<%# Convert.ToBoolean(Eval("DocUpload")) ? (Convert.ToBoolean(Eval("NeedsFurtherReview")) ? "Review" : "Yes") : "No" %>'></asp:Label>
                         </ItemTemplate>
