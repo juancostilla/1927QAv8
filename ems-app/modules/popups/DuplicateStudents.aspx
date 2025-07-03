@@ -149,7 +149,7 @@
             position: fixed !important;
             right: 20px !important;
             bottom: 20px !important;
-            z-index: 9999;
+            z-index: 10;
         }
         .rgSelectedRow {
             background-color: #fff !important;
