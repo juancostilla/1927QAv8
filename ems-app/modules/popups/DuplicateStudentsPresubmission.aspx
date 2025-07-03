@@ -49,9 +49,10 @@
             MasterTableView-TableLayout="Fixed">
             <MasterTableView>
                 <Columns>
+
                     <telerik:GridBoundColumn DataField="Field" UniqueName="Field" Display="true" HeaderText="Field" HeaderStyle-Width="20%"></telerik:GridBoundColumn>
 
-                    <telerik:GridTemplateColumn UniqueName="DuplicateStudent" HeaderStyle-Width="30%" HeaderStyle-CssClass="header-name">
+                    <telerik:GridTemplateColumn UniqueName="DuplicateStudent" HeaderStyle-Width="40%" HeaderStyle-CssClass="header-name">
                         <ItemTemplate>
                             <div class="field-value">
                                 <%# Eval("DuplicateStudent") %>
@@ -62,7 +63,7 @@
                         </ItemTemplate>
                     </telerik:GridTemplateColumn>
                     
-                    <telerik:GridTemplateColumn UniqueName="SelectedStudent" HeaderStyle-Width="30%" HeaderStyle-CssClass="header-name">
+                    <telerik:GridTemplateColumn UniqueName="SelectedStudent" HeaderStyle-Width="40%" HeaderStyle-CssClass="header-name">
                         <ItemTemplate>
                             <div class="field-value">
                                 <%# Eval("SelectedStudent") %>
@@ -96,13 +97,13 @@
         html, body {
             margin: 0;
             padding: 0;
-            overflow: hidden;
+            overflow: auto;
         }
         .action-buttons {
             position: fixed !important;
             right: 20px !important;
             bottom: 20px !important;
-            z-index: 9999;
+            z-index: 10;
         }
         .field-value, .field-radio-button {
             overflow-wrap: break-word !important;
@@ -122,6 +123,10 @@
             margin: 10px;
             font-size: 14px;
             line-height: 1.5;
+        }
+        .notes {
+            width: 60% !important;
+            text-align: center;
         }
     </style>
 </body>
