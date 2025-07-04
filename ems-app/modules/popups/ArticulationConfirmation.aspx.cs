@@ -52,8 +52,8 @@ namespace ems_app.modules.popups
             }
 
             lblPrincipal.InnerHtml = principalMessage;
-            lblMessage1.InnerText = message1;
-            lblMessage2.InnerText = message2;
+            //lblMessage1.InnerText = message1;
+            //lblMessage2.InnerText = message2;
             Server.ClearError();
         }
 
