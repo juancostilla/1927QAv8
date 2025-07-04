@@ -2306,6 +2306,20 @@ namespace ems_app.modules.military
                         "Not Applicable (NA)",
                         "Add/Edit Notes"
                         };
+
+                        FilterDropDownListItems(ddlAction, itemsToShow);
+                    }
+
+                    if (dataBoundItem["CourseType"].Text.Contains("Course credit") && dataBoundItem["VeteranCreditRecommendationIDList"].Text.Contains(","))
+                    {
+                        List<string> itemsToShow = new List<string> {
+                        "ACTION",
+                        "Articulate as Course",
+                        "Articulate as Elective",
+                        "Not Applicable (NA)",
+                        "Add/Edit Notes"
+                        };
+
                         FilterDropDownListItems(ddlAction, itemsToShow);
                     }
 
