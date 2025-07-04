@@ -84,17 +84,17 @@
             <label class="center-label" runat="server" id="lblPrincipal"></label>
         </div>
     </div>
-    <div class="row" style="margin-top: 20px;">
+<%--    <div class="row" style="margin-top: 20px;">
         <div class="center-img">
             <button type="button" class="button_nv_secundary"  onclick="window.open('', '_self', ''); window.close();"">View Articulation Package</button>
         </div>
-    </div>
-    <div class="row" style="margin-top: 20px;">
+    </div>--%>
+<%--    <div class="row" style="margin-top: 20px;">
         <div class="center-img">
             <p runat="server" id="lblMessage1" style="color: #203864; font-size: 18px"></p>
             <p runat="server" id="lblMessage2" style="color: #203864; font-size: 18px"></p>
         </div>
-    </div>
+    </div>--%>
 
 
 

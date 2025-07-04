@@ -415,23 +415,28 @@ namespace ems_app.modules.notifications
             }
 
 
-            if (Session["actionTaken"] != null)
-            {
-                if (Session["actionTaken"].ToString() == "taken")
+                if (Session["actionTaken"] != null)
                 {
-                    var url = "/modules/popups/ArticulationConfirmation.aspx";
-                    //SET RESULT TEXT FOR PRINT PREVIEW
-                    if (Action == "Approve")
+                    if (Session["actionTaken"].ToString() == "taken")
                     {
-                        lblResult.InnerText = "was Approved.";
+                        var url = "/modules/popups/ArticulationConfirmation.aspx";
+                        //SET RESULT TEXT FOR PRINT PREVIEW
+                        if (Action == "Approve")
+                        {
+                            lblResult.InnerText = "was Approved.";
+                        }
+                        if (Action == "Deny")
+                        {
+                            lblResult.InnerText = "was Denied.";
+                        }
+                        RadWindowManager1.Windows.Add(GlobalUtil.CreateRadWindow(url, true, false, false, 500, 350));
+                        Session["actionTaken"] = "";
                     }
-                    if (Action == "Deny")
-                    {
-                        lblResult.InnerText = "was Denied.";
-                    }
-                    RadWindowManager1.Windows.Add(GlobalUtil.CreateRadWindow(url, true, false, false, 500, 600));
-                    Session["actionTaken"] = "";
                 }
+            }
+            catch (Exception ex)
+            {
+                Logger.LogException_Page(ex, "loading Confirm_o Page", Logger.GetStandardErrorMessageEnding().ToString(), Response, 1, 0, Convert.ToInt32(Session["UserID"]), null);
             }
         }
         private bool ItHasAlreadyBeenDenied(int messageID)
