@@ -13,6 +13,7 @@
 
         .customRadWindow .rwContent {
             overflow: hidden !important;
+   
         }
         .RadInput_Material input.riTextBox {
             color: #000 !important;
@@ -172,7 +173,7 @@
     <asp:HiddenField ID="hfSaveClicked" runat="server" ClientIDMode="Static" Value="0" />
     <asp:HiddenField ID="hfRepeatSelected" runat="server" ClientIDMode="Static" />
     <asp:HiddenField ID="hfPotentialStudent" runat="server" ClientIDMode="Static" />
-    
+    <asp:HiddenField ID="hfManualUnits" runat="server" />
 
     <telerik:RadWindowManager RenderMode="Lightweight" ID="RadWindowManager1" runat="server" DestroyOnClose="true" EnableViewState="false" EnableShadow="true" InitialBehaviors="Close" OnClientClose="closeRadWindow" AsyncPostBackTimeout="300" OnAsyncPostBackError="RadScriptManager1_AsyncPostBackError">
         <Windows>
@@ -493,27 +494,34 @@
                     </asp:SqlDataSource>
                     
                     <div class="row">
-                        <div class="col-4 d-flex justify-content-end align-items-start">
-                            <p>Applied Credits :</p> 
-                        </div>
-                        <div class="col-8">                            
-                            <telerik:RadComboBox ID="rbcUnits" DataSourceID="sqlUnits" DataTextField="unit" DataValueField="unit_id" Width="50%" ToolTip="Search units" runat="server" MarkFirstMatch="true" >
-                            </telerik:RadComboBox>
-                            <asp:CompareValidator runat="server" ID="rfvUnits" ValidationGroup="validateUnits" ValueToCompare="" Display="Dynamic" Operator="NotEqual" ControlToValidate="rbcUnits" ErrorMessage="* Required" ForeColor="Red" />
-                        </div>
-                    </div>
+                        <div class="row"  >
+                             <p></p> 
+                            <p>Elective credits :</p> 
+                            </div>
+                    </div.unit-range-note
                     <div class="row">
-                        <div class="col-4 d-flex justify-content-end align-items-start">
-                            <p>Note :</p> 
+                        <div class="row">
+                            <div class="unit-stepper">
+                                <button type="button" onclick="adjustUnits(-0.25)">−</button>
+                                <asp:TextBox ID="txtManualUnits" runat="server" CssClass="form-control" ReadOnly="true" />
+                                <button type="button" onclick="adjustUnits(0.25)">+</button>
+                            </div>
+                            <div class="unit-range-note">Minimum 1.0 and Maximum 15.0</div>
                         </div>
-                        <div class="col-8">
-                            <telerik:RadTextBox RenderMode="Lightweight" runat="server" ID="radTextBoxNotes" Width="50%" Height="80px" TextMode="MultiLine" Resize="None" EmptyMessage="" Text=""></telerik:RadTextBox>
+                        <asp:CompareValidator runat="server" ID="rfvUnits" ValidationGroup="validateUnits" ValueToCompare="0" Display="Dynamic" Operator="GreaterThan" ControlToValidate="txtManualUnits" ErrorMessage="* Required" ForeColor="Red" />
+                    </div>
+                    <p></p>
+                    <div class="row">
+                        <div class="row">
+                            <div>Note :</div> 
+                        
+                            <telerik:RadTextBox RenderMode="Lightweight" runat="server" ID="radTextBoxNotes" Width="320px" Height="80px" CssClass="urlStyle2" TextMode="MultiLine" Resize="None" EmptyMessage="" Text=""></telerik:RadTextBox>
                         </div>
                     </div>
-                    <div class="row" style="margin-top:15px !important;">
-                        <div class="col d-flex justify-content-center align-items-center gap-4">
-                            <telerik:RadButton ID="btnElectiveUnits" runat="server" OnClick="btnElectiveUnits_Click" Text="Ok" ValidationGroup="validateUnits"></telerik:RadButton>
+                    <div class="row" style="margin-top:-36px !important;">
+                        <div class="d-flex justify-content-end gap-2 mt-4">
                             <telerik:RadButton ID="btnCancelElectiveUnits" runat="server" Text="Cancel" OnClientClicked="CancelModalElectiveUnits" AutoPostBack="false"></telerik:RadButton>
+                            <telerik:RadButton ID="btnElectiveUnits" runat="server" OnClick="btnElectiveUnits_Click" Text="Ok" ValidationGroup="validateUnits" CssClass="btn" BackColor="#203864" ForeColor="White" BorderStyle="Solid" BorderColor="White"></telerik:RadButton>
                         </div>
                     </div>
                     <div class="row">
@@ -1267,7 +1275,7 @@
             <div style="padding:0px 15px;"><i class="fa fa-check-circle" aria-hidden="true" style="font-size: 2em;color:green;"></i></div>
             <div>Articulation <br />implemented.</div>
         </div>
-        <telerik:RadGrid ID="rgMilitaryCredits" runat="server" CellSpacing="-1" DataSourceID="sqlMilitaryCredits" Width="100%" AllowAutomaticUpdates="true" AllowSorting="true" ShowFooter="true" OnItemDataBound="rgMilitaryCredits_ItemDataBound" OnItemCommand="rgMilitaryCredits_ItemCommand" HeaderStyle-BorderColor="#CFD8DC" HeaderStyle-BorderStyle="Solid" HeaderStyle-BorderWidth="1px" OnPreRender="rgMilitaryCredits_OnPreRender">        
+        <telerik:RadGrid ID="rgMilitaryCredits" runat="server" CellSpacing="-1" DataSourceID="sqlMilitaryCredits" Width="100%" AllowAutomaticUpdates="true" AllowSorting="true" ShowFooter="true" OnItemDataBound="rgMilitaryCredits_ItemDataBound" OnItemCommand="rgMilitaryCredits_ItemCommand" HeaderStyle-BorderColor="#CFD8DC" HeaderStyle-BorderStyle="Solid" HeaderStyle-BorderWidth="1px" OnPreRender="rgMilitaryCredits_OnPreRender" OnSortCommand="rgMilitaryCredits_SortCommand">        
             <GroupingSettings CaseSensitive="false" />
             <ClientSettings Resizing-AllowColumnResize="true" Resizing-ResizeGridOnColumnResize="true">
             </ClientSettings>
@@ -1366,22 +1374,23 @@
                 
 
 
-                    <telerik:GridNumericColumn UniqueName="EligibleCredits" DataField="EligibleCredits" SortExpression="EligibleCredits" HeaderText="POTENTIAL CREDITS" AllowFiltering="False" HeaderStyle-Width="100px" HeaderStyle-Font-Bold="true" FilterControlWidth="40px" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" Aggregate="Sum" DecimalDigits="1" FooterAggregateFormatString="POTENTIAL CREDITS {0:###,##0.0}" FooterStyle-HorizontalAlign="Center" DataType="System.Double" DataFormatString="{0:###,##0.0}" EmptyDataText="" ReadOnly="true" HeaderTooltip="Available Value">
+                    <telerik:GridNumericColumn UniqueName="EligibleCredits" DataField="EligibleCredits" SortExpression="EligibleCredits" HeaderText="POTENTIAL CREDITS" AllowFiltering="False" HeaderStyle-Width="100px" HeaderStyle-Font-Bold="true" FilterControlWidth="40px" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" Aggregate="Sum" DecimalDigits="1" FooterAggregateFormatString="POTENTIAL CREDITS {0:###,##0.0}" FooterStyle-HorizontalAlign="Center" DataType="System.Double" DataFormatString="{0:###,##0.00}" EmptyDataText="" ReadOnly="true" HeaderTooltip="Available Value">
                     </telerik:GridNumericColumn>
-                    <telerik:GridNumericColumn UniqueName="CreditsInReview" DataField="CreditsInReview" SortExpression="CreditsInReview" HeaderText="CREDITS IN REVIEW" AllowFiltering="False" HeaderStyle-Width="100px" HeaderStyle-Font-Bold="true" FilterControlWidth="40px" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" Aggregate="Sum" DecimalDigits="1" FooterAggregateFormatString="CREDITS IN REVIEW {0:###,##0.0}" FooterStyle-HorizontalAlign="Center" DataType="System.Double" DataFormatString="{0:###,##0.0}" EmptyDataText="" ReadOnly="true" HeaderTooltip="Available Value">
+                    <telerik:GridNumericColumn UniqueName="CreditsInReview" DataField="CreditsInReview" SortExpression="CreditsInReview" HeaderText="CREDITS IN REVIEW" AllowFiltering="False" HeaderStyle-Width="100px" HeaderStyle-Font-Bold="true" FilterControlWidth="40px" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" Aggregate="Sum" DecimalDigits="1" FooterAggregateFormatString="CREDITS IN REVIEW {0:###,##0.0}" FooterStyle-HorizontalAlign="Center" DataType="System.Double" DataFormatString="{0:###,##0.00}" EmptyDataText="" ReadOnly="true" HeaderTooltip="Available Value">
                     </telerik:GridNumericColumn>
-                    <telerik:GridNumericColumn UniqueName="Units" DataField="Units" SortExpression="Units" HeaderText="APPLIED CREDITS" AllowFiltering="False" HeaderStyle-Width="100px" HeaderStyle-Font-Bold="true" FilterControlWidth="40px" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" Aggregate="Sum" DecimalDigits="1" FooterAggregateFormatString="APPLIED CREDITS {0:###,##0.0}" FooterStyle-HorizontalAlign="Center" DataType="System.Double" DataFormatString="{0:###,##0.0}" EmptyDataText="" ReadOnly="true" HeaderTooltip="Unit Value will be shown once either the Articulation or Elective has been created">
+                    <telerik:GridNumericColumn UniqueName="Units" DataField="Units" SortExpression="Units" HeaderText="APPLIED CREDITS" AllowFiltering="False" HeaderStyle-Width="100px" HeaderStyle-Font-Bold="true" FilterControlWidth="40px" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" Aggregate="Sum" DecimalDigits="1" FooterAggregateFormatString="APPLIED CREDITS {0:###,##0.00}" FooterStyle-HorizontalAlign="Center" DataType="System.Double" DataFormatString="{0:###,##0.00}" EmptyDataText="" ReadOnly="true" HeaderTooltip="Unit Value will be shown once either the Articulation or Elective has been created">
                     </telerik:GridNumericColumn>
-                    <telerik:GridNumericColumn UniqueName="Transcribed" DataField="Transcribed" SortExpression="Transcribed" HeaderText="TRANSCRIBED CREDITS" AllowFiltering="False" HeaderStyle-Width="100px" HeaderStyle-Font-Bold="true" FilterControlWidth="40px" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" Aggregate="Sum" DecimalDigits="1" FooterAggregateFormatString="TRANSCRIBED CREDITS {0:###,##0.0}" FooterStyle-HorizontalAlign="Center" DataType="System.Double" DataFormatString="{0:###,##0.0}" EmptyDataText="" ReadOnly="true" HeaderTooltip="Unit Value will be shown once either the Articulation or Elective has been created">
+                    <telerik:GridNumericColumn UniqueName="Transcribed" DataField="Transcribed" SortExpression="Transcribed" HeaderText="TRANSCRIBED CREDITS" AllowFiltering="False" HeaderStyle-Width="100px" HeaderStyle-Font-Bold="true" FilterControlWidth="40px" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" Aggregate="Sum" DecimalDigits="1" FooterAggregateFormatString="TRANSCRIBED CREDITS {0:###,##0.0}" FooterStyle-HorizontalAlign="Center" DataType="System.Double" DataFormatString="{0:###,##0.00}" EmptyDataText="" ReadOnly="true" HeaderTooltip="Unit Value will be shown once either the Articulation or Elective has been created">
                     </telerik:GridNumericColumn>
                     <telerik:GridTemplateColumn UniqueName="Notes" DataField="Notes" SortExpression="Notes" HeaderText="NOTES" AllowFiltering="False" HeaderStyle-Width="80px" HeaderStyle-Font-Bold="true" HeaderStyle-HorizontalAlign="Center" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains" FilterControlWidth="150px">
                         <ItemTemplate>																					  				 
-                            <div id="divNotes" runat="server" class="tooltip-element" title='<%# DataBinder.Eval(Container, "DataItem.Notes")%>' style="display: none">
+                            <div id="divNotes" runat="server" class="tooltip-element" title='<%# DataBinder.Eval(Container, "DataItem.Notes")%>' >
                                 <i class='fa fa-commenting fa-lg'></i>
                             </div>
                         </ItemTemplate>
                     </telerik:GridTemplateColumn>
-                    <telerik:GridTemplateColumn UniqueName="CplPlanStatus" SortExpression="CplPlanStatus" HeaderText="CPL PLAN STATUS" AllowFiltering="False" AllowSorting="False" HeaderStyle-Width="80px" HeaderStyle-Font-Bold="true" HeaderStyle-HorizontalAlign="Center" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains" FilterControlWidth="150px" ItemStyle-HorizontalAlign="Center">
+                    <telerik:GridTemplateColumn UniqueName="CplPlanStatus" SortExpression="CplPlanStatusOrder" HeaderText="CPL PLAN STATUS" AllowFiltering="False" AllowSorting="True" HeaderStyle-Width="80px" HeaderStyle-Font-Bold="true" HeaderStyle-HorizontalAlign="Center" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains" FilterControlWidth="150px" ItemStyle-HorizontalAlign="Center" 
+                        HeaderTooltip="Sorts articulations by their status: Implemented → In Progress → NA → Not Started. A second click reverses the order. A third click resets.">
                         <ItemTemplate>
                             <div id="divImplementation" runat="server" style="color: green">
                                 <i class="fa fa-check-circle" aria-hidden="true" style="font-size: 2em;" title="Applied to CPL Plan"></i>
@@ -1624,6 +1633,60 @@
     </script>
 </asp:Content>
 <asp:Content ID="Content4" ContentPlaceHolderID="cphScripts" runat="server">
+    <style type="text/css">
+    .urlStyle {
+         color: red !important; 
+    }
+
+    .urlStyle2 {
+      margin-left: -2px !important; 
+      border: 1px solid #CFD8DC !important; 
+    }
+    </style>
+    <style>
+    .unit-stepper {  
+        display: flex;
+        align-items: center;
+        border: 1px solid #ccc;
+        border-radius: 4px;
+        padding: 2px 6px;
+        background-color: #fff;
+        width: fit-content;
+        margin-left: 12px;
+    }
+
+    .unit-stepper input {
+        border: none;
+        text-align: left;
+        width: 55px;
+        font-weight: 500;
+        font-size: 14px;
+        outline: none;
+        background-color: transparent;
+    }
+
+    .unit-stepper button {
+        border: none;
+        background: none;
+        font-size: 20px;
+        padding: 0 10px;
+        color: #444;
+        cursor: pointer;
+    }
+
+    .unit-stepper button:hover {
+        color: #000;			 
+    }
+
+    .unit-range-note {
+        font-size: 12px;
+        color: #888;
+        margin-left: 10px;
+        width: 240px;
+        text-align: left;
+        align-self: center;
+    }
+</style>
     <style type="text/css">
      .toast-top-cancel {
         background: #f8d7da;           
@@ -1904,14 +1967,8 @@
             var radLabel = document.getElementById('<%= radLabelMessage.ClientID %>');
             var modal = $find('<%= modalElectiveUnits.ClientID %>'); 
             // Checks if RadTextBox is empty
-            if (courseType.includes("Area credit") || courseType.includes("Course credit")) {
-                $get('<%= radTextBoxNotes.ClientID %>').parentNode.parentNode.style.display = 'block';
-                radLabel.style.display = 'block';
-
-              } else {
-                $get('<%= radTextBoxNotes.ClientID %>').parentNode.parentNode.style.display = 'none';
-                radLabel.style.display = 'none';
-            }
+            
+              
         }
 
         function refreshPage(sender, args) {
@@ -2232,5 +2289,17 @@
 
 
     </script>
+     <script type="text/javascript">
+         function adjustUnits(delta) {
+             var txt = document.getElementById('<%= txtManualUnits.ClientID %>');
+             var hidden = document.getElementById('<%= hfManualUnits.ClientID %>');
+             var current = parseFloat(txt.value) || 0;
+
+             current = Math.max(1, Math.min(15, current + delta));
+             txt.value = current.toFixed(2);
+             hidden.value = current.toFixed(2);
+         }
+
+     </script>
 
 </asp:Content>
