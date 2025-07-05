@@ -494,29 +494,6 @@
               </ul>
             </section>
 
-            <script>
-
-                function openModalMultipleAccount() {
-                    var win = $find("modalMultipleAccount");
-                    if (win) {
-                        console.log("RadWindow encontrado");
-                        win.show();
-
-                        var content = win.get_contentElement();
-                        console.log("Contenido:", content.innerHTML);
-                    } else {
-                        console.error("RadWindow NO encontrado");
-                    }
-                }
-
-                function cleanPage() {
-                    document.addEventListener("DOMContentLoaded", function () {
-                        const headings = document.querySelectorAll("h1");
-                        const labels = document.querySelectorAll("label[for='Login1_UserName']");
-                        const label = document.querySelector("label[for='Login1_Password']");
-                        const link = document.getElementById("btnForgotPassword");
-                        const btnNewUser = document.getElementById("btnNewUser");
-                        const input = document.querySelector('.rwStatusBar input[type="text"], .rwStatusBar input');
             <section>
               <h3>7. Data Retention and Disposal</h3>
               <p>Student data is retained only for as long as necessary to support CPL processing, compliance, and reporting. Secure data disposal practices are followed when data is no longer needed, in accordance with regulatory and institutional retention schedules. Your institution&apos;s data is solely yours and can be updated or removed by you and your institution&apos;s authorized users at any time.</p>
@@ -567,6 +544,21 @@
                 </div>
 
             </div>
+             <script>
+
+                function openModalMultipleAccount() {
+                    var win = $find("modalMultipleAccount");
+                    if (win) {
+                        console.log("RadWindow encontrado");
+                        win.show();
+
+                        var content = win.get_contentElement();
+                        console.log("Contenido:", content.innerHTML);
+                    } else {
+                        console.error("RadWindow NO encontrado");
+                    }
+                }
+            </script>
         </telerik:RadAjaxPanel>
     </form>
     <!-- jQuery -->
