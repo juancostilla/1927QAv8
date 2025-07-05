@@ -268,7 +268,7 @@
                                         </telerik:RadPanelItem>
                                     </Items>
                                 </telerik:RadPanelBar>
-                                                                <telerik:RadPanelBar RenderMode="Lightweight" runat="server" ID="rpbPrivacyNotice" Width="100%" CssClass="mb-2">
+                                <telerik:RadPanelBar RenderMode="Lightweight" runat="server" ID="rpbPrivacyNotice" Width="100%" CssClass="mb-2">
                                     <Items>
                                         <telerik:RadPanelItem Text="MAP Privacy Notice" Expanded="false" EnableTheming="false" ToolTip="Click here to collapse/expand this area">
                                             <HeaderTemplate>
@@ -544,27 +544,69 @@
                 </div>
 
             </div>
-             <script>
-
-                function openModalMultipleAccount() {
-                    var win = $find("modalMultipleAccount");
-                    if (win) {
-                        console.log("RadWindow encontrado");
-                        win.show();
-
-                        var content = win.get_contentElement();
-                        console.log("Contenido:", content.innerHTML);
-                    } else {
-                        console.error("RadWindow NO encontrado");
-                    }
-                }
-            </script>
         </telerik:RadAjaxPanel>
-    </form>
-    <!-- jQuery -->
-    <script src="/Common/vendors/jquery/dist/jquery.min.js"></script>
-    <!-- Bootstrap -->
-    <script src="/Common/vendors/bootstrap/dist/js/bootstrap.min.js"></script>
+ 
+
+     <script>
+
+         function openModalMultipleAccount() {
+             var win = $find("modalMultipleAccount");
+             if (win) {
+                 console.log("RadWindow encontrado");
+                 win.show();
+
+                 var content = win.get_contentElement();
+                 console.log("Contenido:", content.innerHTML);
+             } else {
+                 console.error("RadWindow NO encontrado");
+             }
+         }
+
+         function cleanPage() {
+             document.addEventListener("DOMContentLoaded", function () {
+                 const headings = document.querySelectorAll("h1");
+                 const labels = document.querySelectorAll("label[for='Login1_UserName']");
+                 const label = document.querySelector("label[for='Login1_Password']");
+                 const link = document.getElementById("btnForgotPassword");
+                 const btnNewUser = document.getElementById("btnNewUser");
+                 const input = document.querySelector('.rwStatusBar input[type="text"], .rwStatusBar input');
+                 if (btnNewUser) {
+                     btnNewUser.style.color = "#FFFFFF";
+                     btnNewUser.style.backgroundColor = "#31597D";
+                 }
+
+                 if (link) {
+                     link.style.color = "#FFFFFF";
+                     link.style.backgroundColor = "#31597D";
+                 }
+
+                 if (label) {
+                     label.style.color = "#FFFFFF";
+                     label.style.backgroundColor = "#31597D";
+                 }
+
+                 headings.forEach(h3 => {
+                     const text = h3.textContent.trim().toLowerCase();
+                     if (text === "login") {
+                         h3.style.color = "#FFFFFF";
+                         h3.style.backgroundColor = "#31597D";
+                     }
+                 });
+                 labels.forEach(label => {
+                     label.style.color = "#FFFFFF";
+                     label.style.backgroundColor = "#31597D";
+                 });
+
+             });
+         }
+     </script>
+
+
+   </form>
+   <!-- jQuery -->
+   <script src="/Common/vendors/jquery/dist/jquery.min.js"></script>
+   <!-- Bootstrap -->
+   <script src="/Common/vendors/bootstrap/dist/js/bootstrap.min.js"></script>
 
 
     <script type="text/javascript">
@@ -611,7 +653,7 @@
             return "";
         }
 
-    </script>
+     </script>
      <!-- Loading handler -->
 <script>
     document.onreadystatechange = function () {
