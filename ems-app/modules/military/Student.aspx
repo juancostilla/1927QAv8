@@ -513,7 +513,7 @@
                     <p></p>
                     <div class="row">
                         <div class="row">
-                            <div>Note :</div> 
+                            <div>Notes (optional) :</div> 
                         
                             <telerik:RadTextBox RenderMode="Lightweight" runat="server" ID="radTextBoxNotes" Width="320px" Height="80px" CssClass="urlStyle2" TextMode="MultiLine" Resize="None" EmptyMessage="" Text=""></telerik:RadTextBox>
                         </div>
