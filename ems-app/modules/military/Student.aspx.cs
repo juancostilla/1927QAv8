@@ -3971,7 +3971,7 @@ namespace ems_app.modules.military
                             course_description = $"{course.subject}-{course.course_number} {course.course_title}";
                         }
 
-                        rnElegibleCredits.Text = "Success! you set this credit recommendation to elective credit";
+                        rnElegibleCredits.Text = "Success! You set this credit recommendation to elective credit.";
                         radTextBoxNotes.Text = "";
                         rnElegibleCredits.Show();
                         rgMilitaryCredits.DataBind();
