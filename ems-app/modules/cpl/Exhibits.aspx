@@ -177,6 +177,9 @@
     </telerik:RadWindowManager>
     <telerik:RadAjaxPanel ID="RadAjaxPanel1" runat="server" Width="100%" LoadingPanelID="RadAjaxLoadingPanel1">
         <%--<p class="alert alert-warning mt-3" style="text-align: center; font-weight: bold">*** Beta Release ***</p>--%>
+        <div id="readOnlyBanner" runat="server" visible="false" class="alert alert-info" style="margin: 10px 0; padding: 10px; background-color: #d1ecf1; border: 1px solid #bee5eb; color: #0c5460; border-radius: 4px;">
+            <i class="fa fa-info-circle"></i> <strong>View Only Mode:</strong> You have read-only access to this module. You can view exhibits but cannot create or modify them.
+        </div>
         <asp:HiddenField ID="hfCollegeID" runat="server" ClientIDMode="Static" />
         <asp:HiddenField ID="hfExhibitCollegeID" runat="server" ClientIDMode="Static" />
         <asp:HiddenField ID="hfAceID" runat="server" ClientIDMode="Static" />

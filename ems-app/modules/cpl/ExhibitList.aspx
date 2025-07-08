@@ -106,6 +106,9 @@
                 <asp:Literal ID="rnLiteral" runat="server"></asp:Literal>
             </ContentTemplate>
         </telerik:RadNotification>
+        <div id="readOnlyBanner" runat="server" visible="false" class="alert alert-info" style="margin: 10px 0; padding: 10px; background-color: #d1ecf1; border: 1px solid #bee5eb; color: #0c5460; border-radius: 4px;">
+            <i class="fa fa-info-circle"></i> <strong>View Only Mode:</strong> You have read-only access to this module. You can view exhibits but cannot edit them.
+        </div>
         <div class="row">
             <div class="col-lg-2 col-md-2 col-sm-12" style="display: flex; justify-content: start; align-items: baseline;">
                 <h2 style="padding-top: 10px;">MAP Exhibits</h2>
@@ -137,6 +140,7 @@
                 <telerik:RadButton ID="rbSearch" UseSubmitBehavior="true" runat="server" Text="Search" CssClass="mt-1 mb-1" Width="80px" Primary="true" AutoPostBack="true"></telerik:RadButton>
             </div>
         </div>
+
 
         <%--<p class="alert alert-warning mt-3" style="text-align:center;font-weight:bold">*** Beta Release ***</p>--%>
         <br />
