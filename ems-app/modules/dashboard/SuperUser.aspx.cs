@@ -31,6 +31,13 @@ namespace ems_app.modules.dashboard
             if (!Page.IsPostBack)
             {
                 lblUserName.Text = Session["FirstName"] + " " + Session["LastName"];
+
+                if (Session["UserName"] == null)
+                {
+                    // Handle null UserName session, redirect to login or show error
+                    Response.Redirect("~/Login.aspx");
+                    return;
+                }
                 
                 // reset user session variables back to configured college - we use LastOrDefault because on the login screen it loops through all users with the same username so it would always be set to the last record returned.
                 UserData userData = Controllers.User.GetUserDataByUserName(Session["UserName"].ToString(), Convert.ToInt32(GlobalUtil.ReadSetting("AppID")));

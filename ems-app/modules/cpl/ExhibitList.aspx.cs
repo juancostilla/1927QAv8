@@ -21,28 +21,31 @@ namespace ems_app.modules.cpl
     public partial class ExhibitList : System.Web.UI.Page
     {
         static int _MenuID = 67;
+        private bool _readOnly = false;
+
         protected void Page_Load(object sender, EventArgs e)
         {
             try
             {
-                if (!IsPostBack)
+                // Set read-only flag based on user role, but allow superusers full access
+                _readOnly = Session["RoleName"] != null &&
+                            (Session["RoleName"].ToString() == "Faculty" ||
+                             Session["RoleName"].ToString() == "Articulation Officer") &&
+                            !(Session["SuperUser"] != null && Convert.ToBoolean(Session["SuperUser"]));
+
+            if (!IsPostBack)
+            {
+                if (Session["CollegeID"] != null)
                 {
-                    if (Session["CollegeID"] != null)
-                    {
-                        hfCollegeID.Value = Session["CollegeID"].ToString();
-                    }
-                    else
-                    {
-                        // Handle the case where CollegeID is not set
-                        Logger.LogException(null, "Session CollegeID is null", "", 4, _MenuID, 0, null);
-                    }
+                    hfCollegeID.Value = Session["CollegeID"].ToString();
 
                     BindColleges(Session["CollegeID"].ToString());
                     BindExhibits(false);
                     if (rgCPLExhibits.MasterTableView.Items.Count > 0)
                     {
                         rcbColleges.SelectedValue = Session["CollegeID"].ToString();
-                    } else
+                    }
+                    else
                     {
                         rcbColleges.SelectedValue = "";
                     }
@@ -52,7 +55,7 @@ namespace ems_app.modules.cpl
                     {
                         rtbKeyword.Text = Session["ExhibitFilter"].ToString();
                     }
-                    
+
                     BindExhibits(true);
 
                     Logger.LogException(null,
@@ -62,7 +65,19 @@ namespace ems_app.modules.cpl
                               _MenuID,
                               Int32.Parse(Session["UserID"].ToString()),
                               null);
+
+                    // Apply read-only settings if needed
+                    if (_readOnly)
+                    {
+                        ApplyReadOnlySettings();
+                    }
                 }
+                else
+                {
+                    // Handle the case where CollegeID is not set
+                    Logger.LogException(null, "Session CollegeID is null", "", 4, _MenuID, 0, null);
+                }
+            }
             }
             catch (Exception ex)
             {
@@ -82,10 +97,28 @@ namespace ems_app.modules.cpl
             rgCPLExhibits.Rebind();
         }
 
+        private void ApplyReadOnlySettings()
+        {
+            // Show read-only banner
+            var banner = FindControlRecursive(Page, "readOnlyBanner") as System.Web.UI.HtmlControls.HtmlGenericControl;
+            if (banner != null)
+            {
+                banner.Visible = true;
+            }
+        }
+
         protected void rgCPLExhibits_ItemCommand(object sender, GridCommandEventArgs e)
         {
             try
             {
+                if (_readOnly && (e.CommandName == "Delete" || e.CommandName == "Clone" || e.CommandName == "EditExhibit"))
+                {
+                    // Block restricted commands for read-only users
+                    rnMessage.Text = "You have view-only access to this module.";
+                    rnMessage.Title = "Access Denied";
+                    rnMessage.Show();
+                    return;
+                }
 
                 RadGrid grid = (RadGrid)sender;
                 GridDataItem itemDetail = e.Item as GridDataItem;
@@ -108,7 +141,8 @@ namespace ems_app.modules.cpl
                         if ((Convert.ToBoolean(Session["SuperUser"]) == true && Session["RoleName"].ToString() == "Ambassador") || editExhibitDraft_AmbInitiator)
                         {
                             ScriptManager.RegisterStartupScript(Page, Page.GetType(), "popup", $"window.open('{TamperProofUrl.CreateTamperProofUrl(TamperProofUrl.GetBaseUrl() + $"{url}")}','_blank')", true);
-                        } else
+                        }
+                        else
                         {
                             string script = "function f(){$find(\"" + rw_customConfirm.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
                             ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
@@ -167,7 +201,7 @@ namespace ems_app.modules.cpl
 
                         GridBoundColumn titleCol = (GridBoundColumn)rgCPLExhibits.MasterTableView.GetColumnSafe("Title");
                         GridBoundColumn AceIDCol = (GridBoundColumn)rgCPLExhibits.MasterTableView.GetColumnSafe("AceID");
-                        
+
                         // Handle Title filter
                         if (titleCol != null && !string.IsNullOrEmpty(titleCol.CurrentFilterValue))
                         {
@@ -187,11 +221,11 @@ namespace ems_app.modules.cpl
                         {
                             rtbKeyword.Text = filterValue;
                             Session["ExhibitFilter"] = filterValue;
-                            
+
                             // Let the default filter behavior work
                             e.Canceled = false;
                         }
-                        else 
+                        else
                         {
                             // Clear filters if no value
                             ClearAllFilters();
@@ -222,6 +256,8 @@ namespace ems_app.modules.cpl
             if (btnMoveForward != null)
             {
                 btnMoveForward.NavigateUrl = TamperProofUrl.CreateTamperProofUrl(TamperProofUrl.GetBaseUrl() + "Exhibits.aspx");
+                // Hide Add Exhibit button for read-only users
+                btnMoveForward.Visible = !_readOnly;
             }
             if (e.Item is GridDataItem)
             {
@@ -239,6 +275,13 @@ namespace ems_app.modules.cpl
                     btnView.Visible = true;
                     btnEdit.Visible = false;
                     btnDelete.Visible = false;
+                }
+                else
+                {
+                    // Hide Edit, Delete, Clone buttons for read-only users
+                    btnEdit.Visible = !_readOnly;
+                    btnDelete.Visible = !_readOnly;
+                    btnClone.Visible = !_readOnly;
                 }
                 btnClone.Enabled = false;
 
