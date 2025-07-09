@@ -3904,7 +3904,7 @@ namespace ems_app.modules.military
                             SELECT TOP 1 unit_id 
                             FROM tblLookupUnits 
                             WHERE ABS(CAST(unit AS float) - @Units) < 0.01
-                              AND college_id = @CollegeID
+                              AND college_id = 1
                               AND unit_id IN (
                                   SELECT unit_id 
                                   FROM Course_IssuedForm 
