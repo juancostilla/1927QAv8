@@ -1555,6 +1555,16 @@ namespace ems_app.modules.military
                     myITag?.Style.Add("color", "green");
                 }
             }
+
+            if (e.Item is GridFooterItem)
+            {
+                GridFooterItem footerItem = (GridFooterItem)e.Item;
+                Control footerControl = footerItem["AppliedCredits"];
+                if (footerControl != null)
+                {
+                    ((Telerik.Web.UI.GridTableCell)footerControl).ToolTip = "Public uploads without a student ID aren't included in the total.";
+                }
+            }
         }
 
         private void ClearAllFilters()
