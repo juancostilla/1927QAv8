@@ -192,6 +192,13 @@
         <asp:HiddenField ID="hfWorkflow" runat="server" />
         <asp:HiddenField ID="hfSubWorkflow" runat="server" />
         <div class="row">
+            <div class="container d-flex justify-content-between align-items-center">
+                <div class="flex-fill text-center">
+                    <p style="margin-top: 10px; color:red;">
+                        WARNING: All exhibit information will be visible in various public views. Before adding information, verify that your data is free from Personal identifiable information (PII), confidential, or sensitive content.
+                    </p>
+                </div>
+            </div>
             <div class="container d-flex justify-content-end">
                 <div class="bg-white buttons p-3">
                         <telerik:RadButton ID="rbUpdate" runat="server" Text="Save" ToolTip="Click here to save/update Exhibit" Width="80px" Primary="true" CausesValidation="true" ValidationGroup="ExhibitValidation" OnClick="rbUpdate_Click" AutoPostBack="true">
