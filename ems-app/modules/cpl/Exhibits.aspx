@@ -112,13 +112,20 @@
          font-style: normal !important; 
          filter: alpha(opacity = 100);
          opacity:unset; 
-}
+        }
+        [role="main"]{
+            padding: 0px;
+        }
+        .Exhibits-Padding{
+            padding: 10px;
+        }
     </style>
 </asp:Content>
 <asp:Content ID="Content2" ContentPlaceHolderID="ContentPlaceHolder2" runat="server">
     <p class="h2">Credit for Prior Learning (CPL) Exhibits</p>
 </asp:Content>
 <asp:Content ID="Content3" ContentPlaceHolderID="ContentPlaceHolder1" runat="server">
+
     <telerik:RadAjaxLoadingPanel ID="RadAjaxLoadingPanel1" runat="server"></telerik:RadAjaxLoadingPanel>
     <telerik:RadWindowManager ID="RadWindowManager1" runat="server" OnClientClose="closeRadWindow">
         <Windows>
@@ -174,8 +181,15 @@
         <Windows>
             <telerik:RadWindow ID="rwArticulationPresubmission" runat="server" Modal="true" Width="800px" Height="650px" Behaviors="Move, Resize, Close" KeepInScreenBounds="true" VisibleStatusbar="false" Title="Pre-submission Validation" OnClientClose="showModalRequest"/>
         </Windows>
+
     </telerik:RadWindowManager>
-    <telerik:RadAjaxPanel ID="RadAjaxPanel1" runat="server" Width="100%" LoadingPanelID="RadAjaxLoadingPanel1">
+    <div class="w-100 text-center">
+        <p class="bg-danger text-white p-3">
+            WARNING: All exhibit information will be visible in various public views. Before adding information, verify that your data is free from Personal identifiable information (PII), confidential, or sensitive content.
+        </p>
+    </div>
+    <telerik:RadAjaxPanel ID="RadAjaxPanel1" runat="server" Width="100%" LoadingPanelID="RadAjaxLoadingPanel1" CssClass="Exhibits-Padding">
+        
         <%--<p class="alert alert-warning mt-3" style="text-align: center; font-weight: bold">*** Beta Release ***</p>--%>
         <asp:HiddenField ID="hfCollegeID" runat="server" ClientIDMode="Static" />
         <asp:HiddenField ID="hfExhibitCollegeID" runat="server" ClientIDMode="Static" />
@@ -191,13 +205,7 @@
         <asp:HiddenField ID="hfSourceID" runat="server" />
         <asp:HiddenField ID="hfWorkflow" runat="server" />
         <asp:HiddenField ID="hfSubWorkflow" runat="server" />
-        <div class="align-items-center">
-            <div class="flex-fill text-center">
-                <p style="margin-top: 20px; background-color: red; padding: 15px; color:white;">
-                    WARNING: All exhibit information will be visible in various public views. Before adding information, verify that your data is free from Personal identifiable information (PII), confidential, or sensitive content.
-                </p>
-            </div>
-        </div>
+        
         
         <div class="row">
             <div class="container d-flex justify-content-end">
