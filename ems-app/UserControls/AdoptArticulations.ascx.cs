@@ -122,7 +122,8 @@ namespace ems_app.UserControls
                 // Set read-only flag based on role
                 ReadOnly = Session["RoleName"] != null &&
                            (Session["RoleName"].ToString() == "Faculty" ||
-                            Session["RoleName"].ToString() == "Articulation Officer");
+                            Session["RoleName"].ToString() == "Articulation Officer") &&
+                           !(Session["SuperUser"] != null && Convert.ToBoolean(Session["SuperUser"]));
 
                 if (ExcludeAdopted)
                 {
@@ -168,9 +169,15 @@ namespace ems_app.UserControls
 
                 setDataSource();
 
-                // Disable UI controls if read-only
+                // Show read-only banner and disable UI controls if read-only
                 if (ReadOnly)
                 {
+                    var banner = FindControlRecursive(Page, "readOnlyBanner") as System.Web.UI.HtmlControls.HtmlGenericControl;
+                    if (banner != null)
+                    {
+                        banner.Style["display"] = "block";
+                    }
+                    
                     rchkExcludeAdopted.Enabled = false;
                     rchkExcludeDenied.Enabled = false;
                     rchkOnlyImplemented.Enabled = false;
@@ -209,6 +216,12 @@ namespace ems_app.UserControls
             try
             {
                 if (ReadOnly && (e.CommandName == "Adopt"))
+                {
+                    DisplayMessagesControl.DisplayMessage(false, "You have view-only access to this module.");
+                    return;
+                }
+                // Block View command for read-only users to prevent access to credit recommendations
+                if (ReadOnly && e.CommandName == "View")
                 {
                     DisplayMessagesControl.DisplayMessage(false, "You have view-only access to this module.");
                     return;
@@ -322,6 +335,11 @@ namespace ems_app.UserControls
                                     }
                                     break;
                                 case "View":
+                                    if (ReadOnly)
+                                    {
+                                        DisplayMessagesControl.DisplayMessage(false, "You have view-only access to this module.");
+                                        return;
+                                    }
                                     DisplayMessagesControl.DisplayMessage(false, "You can review only one articulation");
                                     break;
                                 case "ViewDocuments":
@@ -351,6 +369,11 @@ namespace ems_app.UserControls
                                     }
                                     break;
                                 case "View":
+                                    if (ReadOnly)
+                                    {
+                                        DisplayMessagesControl.DisplayMessage(false, "You have view-only access to this module.");
+                                        return;
+                                    }
                                     showArticulation(Convert.ToInt32(item["id"].Text), Convert.ToInt32(item["ArticulationType"].Text), Convert.ToInt32(item["outline_id"].Text), item["AceID"].Text, item["Title"].Text, Convert.ToDateTime(item["TeamRevd"].Text), true, Convert.ToInt32(item["CollegeID"].Text), true, item["College"].Text, "NewTab", 0, 0, Convert.ToInt32(item["ExhibitID"].Text));
                                     break;
                                 case "ViewDocuments":
@@ -436,7 +459,18 @@ namespace ems_app.UserControls
             rgOtherCollegeArticulations.MasterTableView.SortExpressions.Clear();
             rgOtherCollegeArticulations.DataBind();
             rgOtherCollegeArticulations.MasterTableView.ClearSelectedItems();
+        }
+        
+        private Control FindControlRecursive(Control rootControl, string controlID)
+        {
+            if (rootControl.ID == controlID) return rootControl;
 
+            foreach (Control controlToSearch in rootControl.Controls)
+            {
+                Control controlToReturn = FindControlRecursive(controlToSearch, controlID);
+                if (controlToReturn != null) return controlToReturn;
+            }
+            return null;
         }
     }
 }

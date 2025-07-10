@@ -16,30 +16,77 @@ namespace ems_app.modules.military
     public partial class ACECatalogSearch : System.Web.UI.Page
     {
         static int _MenuID = 60;
+
+        /// <summary>
+        /// Safely gets a session value with null checking
+        /// </summary>
+        /// <param name="sessionKey">The session key to retrieve</param>
+        /// <param name="defaultValue">Default value if session is null</param>
+        /// <returns>Session value or default value</returns>
+        private string GetSessionValue(string sessionKey, string defaultValue = "")
+        {
+            return Session[sessionKey]?.ToString() ?? defaultValue;
+        }
+
+        /// <summary>
+        /// Safely gets a session value as integer with null checking
+        /// </summary>
+        /// <param name="sessionKey">The session key to retrieve</param>
+        /// <param name="defaultValue">Default value if session is null</param>
+        /// <returns>Session value as integer or default value</returns>
+        private int GetSessionValueAsInt(string sessionKey, int defaultValue = 0)
+        {
+            var sessionValue = Session[sessionKey]?.ToString();
+            if (string.IsNullOrEmpty(sessionValue))
+                return defaultValue;
+            
+            if (int.TryParse(sessionValue, out int result))
+                return result;
+            
+            return defaultValue;
+        }
+
         protected void Page_Load(object sender, EventArgs e)
         {
             try { 
                 if (!IsPostBack)
                 {
                     rcbColleges.DataBind();
-                    hfCollegeID.Value = Session["CollegeID"].ToString();
-                    rcbColleges.SelectedValue = Session["CollegeID"].ToString();
-                    var collegeId = Session["CollegeID"].ToString();
-                    var districtId = GetCollegeDistrictID(collegeId);
-                    hfDistrictID.Value = districtId.ToString();
+                    
+                    // Safely get CollegeID from session
+                    var collegeId = GetSessionValue("CollegeID");
+                    if (!string.IsNullOrEmpty(collegeId))
+                    {
+                        hfCollegeID.Value = collegeId;
+                        rcbColleges.SelectedValue = collegeId;
+                        var districtId = GetCollegeDistrictID(collegeId);
+                        hfDistrictID.Value = districtId.ToString();
+                    }
+                    else
+                    {
+                        // Handle case when CollegeID is not in session
+                        hfCollegeID.Value = "";
+                        hfDistrictID.Value = "0";
+                    }
                
-                    Logger.LogException(null,
-                                        "Access detected",
-                                        "",
-                                        4,
-                                        _MenuID,
-                                        Int32.Parse(Session["UserID"].ToString()),
-                                        null);
+                    // Safely get UserID for logging
+                    var userId = GetSessionValueAsInt("UserID");
+                    if (userId > 0)
+                    {
+                        Logger.LogException(null,
+                                            "Access detected",
+                                            "",
+                                            4,
+                                            _MenuID,
+                                            userId,
+                                            null);
+                    }
                 }
             }
             catch (Exception ex)
             {
-                Logger.LogException_Page(ex, "loading Articulation Search Page", Logger.GetStandardErrorMessageEnding().ToString(), Response, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
+                var userId = GetSessionValueAsInt("UserID");
+                Logger.LogException_Page(ex, "loading Articulation Search Page", Logger.GetStandardErrorMessageEnding().ToString(), Response, 1, _MenuID, userId, null);
             }
         }
 
@@ -48,24 +95,33 @@ namespace ems_app.modules.military
             try { 
                 string DataField = (e.Column as IGridDataColumn).GetActiveDataField();
                 string query = "";
-                if (DataField == "subject")
+                var collegeId = GetSessionValue("CollegeID");
+                
+                if (!string.IsNullOrEmpty(collegeId))
                 {
-                    query = string.Format("select s.subject from tblSubjects s where s.college_id = {0} order by s.subject", Session["CollegeID"].ToString());
-                }
-                if (DataField == "ArtRole")
-                {
-                    query = string.Format("select r.RoleName as 'ArtRole' from Stages s join ROLES r on s.RoleId = r.RoleID where s.CollegeId = {0}", Session["CollegeID"].ToString());
-                }
+                    if (DataField == "subject")
+                    {
+                        query = string.Format("select s.subject from tblSubjects s where s.college_id = {0} order by s.subject", collegeId);
+                    }
+                    if (DataField == "ArtRole")
+                    {
+                        query = string.Format("select r.RoleName as 'ArtRole' from Stages s join ROLES r on s.RoleId = r.RoleID where s.CollegeId = {0}", collegeId);
+                    }
 
-                e.ListBox.DataSource = GetDataTable(query);
-                e.ListBox.DataKeyField = DataField;
-                e.ListBox.DataTextField = DataField;
-                e.ListBox.DataValueField = DataField;
-                e.ListBox.DataBind();
+                    if (!string.IsNullOrEmpty(query))
+                    {
+                        e.ListBox.DataSource = GetDataTable(query);
+                        e.ListBox.DataKeyField = DataField;
+                        e.ListBox.DataTextField = DataField;
+                        e.ListBox.DataValueField = DataField;
+                        e.ListBox.DataBind();
+                    }
+                }
             }
             catch (Exception ex)
             {
-                Logger.LogException_Page(ex, "Articulation Check List Requested Filtering", Logger.GetStandardErrorMessageEnding().ToString(), Response, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
+                var userId = GetSessionValueAsInt("UserID");
+                Logger.LogException_Page(ex, "Articulation Check List Requested Filtering", Logger.GetStandardErrorMessageEnding().ToString(), Response, 1, _MenuID, userId, null);
             }
         }
 
@@ -148,7 +204,8 @@ namespace ems_app.modules.military
             }
             catch (Exception ex)
             {
-                Logger.LogException_Page(ex, "Articulation Grid Filtering", Logger.GetStandardErrorMessageEnding().ToString(), Response, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
+                var userId = GetSessionValueAsInt("UserID");
+                Logger.LogException_Page(ex, "Articulation Grid Filtering", Logger.GetStandardErrorMessageEnding().ToString(), Response, 1, _MenuID, userId, null);
             }
         }
 
@@ -214,7 +271,8 @@ namespace ems_app.modules.military
             }
             catch (Exception ex)
             {
-                Logger.LogException_Page(ex, "Edit Notes Button", Logger.GetStandardErrorMessageEnding().ToString(), Response, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
+                var userId = GetSessionValueAsInt("UserID");
+                Logger.LogException_Page(ex, "Edit Notes Button", Logger.GetStandardErrorMessageEnding().ToString(), Response, 1, _MenuID, userId, null);
             }
         }
 
