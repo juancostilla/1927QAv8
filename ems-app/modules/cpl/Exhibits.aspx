@@ -113,12 +113,6 @@
          filter: alpha(opacity = 100);
          opacity:unset; 
         }
-        [role="main"]{
-            padding: 0px;
-        }
-        .Exhibits-Padding{
-            padding: 10px;
-        }
     </style>
 </asp:Content>
 <asp:Content ID="Content2" ContentPlaceHolderID="ContentPlaceHolder2" runat="server">
@@ -184,7 +178,7 @@
 
     </telerik:RadWindowManager>
     <div class="w-100 text-center">
-        <p class="bg-danger text-white p-3">
+        <p class="fs-6 fw-bold" style="color:#455A64">
             WARNING: All exhibit information will be visible in various public views. Before adding information, verify that your data is free from Personal identifiable information (PII), confidential, or sensitive content.
         </p>
     </div>
