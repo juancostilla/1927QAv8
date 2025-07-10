@@ -178,7 +178,7 @@
 
     </telerik:RadWindowManager>
     <div class="w-100 text-center">
-        <p class="fs-6 fw-bold" style="color:#455A64">
+        <p class="fs-6  fw-bold" style="color:#455A64">
             WARNING: All exhibit information will be visible in various public views. Before adding information, verify that your data is free from Personal identifiable information (PII), confidential, or sensitive content.
         </p>
     </div>
