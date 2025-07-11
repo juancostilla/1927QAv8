@@ -103,11 +103,19 @@ namespace ems_app.UserControls
         {
             if (!IsPostBack)
             {
-                // Set ReadOnly property based on role
-                ReadOnly = Session["RoleName"] != null && 
-                          (Session["RoleName"].ToString() == "Faculty" || 
-                           Session["RoleName"].ToString() == "Articulation Officer") &&
-                          !(Session["SuperUser"] != null && Convert.ToBoolean(Session["SuperUser"]));
+                // SuperUser always has full access - no read-only restrictions
+                bool isSuperUser = Session["SuperUser"] != null && Convert.ToBoolean(Session["SuperUser"]);
+                if (isSuperUser)
+                {
+                    ReadOnly = false;
+                }
+                else
+                {
+                    // Only apply read-only for non-SuperUsers with Faculty/AO roles
+                    ReadOnly = Session["RoleName"] != null && 
+                              (Session["RoleName"].ToString() == "Faculty" || 
+                               Session["RoleName"].ToString() == "Articulation Officer");
+                }
 
                 rchkExcludeOverYears.Checked = ExcludeArticulationOverYears;
                 rchkShowAll.Checked = true;
@@ -195,8 +203,8 @@ namespace ems_app.UserControls
                 setDataSourceSearch();
                 setDataSourceACEID();
 
-                // Apply read-only settings if needed
-                if (ReadOnly)
+                // Apply read-only settings only for non-SuperUsers
+                if (ReadOnly && !isSuperUser)
                 {
                     ApplyReadOnlySettings();
                 }
@@ -212,7 +220,7 @@ namespace ems_app.UserControls
 
         private void ApplyReadOnlySettings()
         {
-            // Hide adopt button in command item template for read-only users
+            // Hide adopt and view buttons in command item template for read-only users
             rgOtherCollegeArticulations.ItemCreated += (sender, e) =>
             {
                 if (e.Item is GridCommandItem)
@@ -220,6 +228,10 @@ namespace ems_app.UserControls
                     var btnAdopt = e.Item.FindControl("btnAddOccupation");
                     if (btnAdopt != null)
                         btnAdopt.Visible = false;
+                        
+                    var btnView = e.Item.FindControl("btnView");
+                    if (btnView != null)
+                        btnView.Visible = false;
                 }
             };
             
@@ -570,11 +582,31 @@ namespace ems_app.UserControls
             {
                 GridDataItem item = e.Item as GridDataItem;
                 HyperLink hp = (HyperLink)item.FindControl("hlExhibit");
-                hp.NavigateUrl = $"javascript:showExhibitInfo('{item["ExhibitID"].Text}','{item["SelectedCriteria"].Text}')";
-                hp.Text = item["Title"].Text;
                 HyperLink hpAceID = (HyperLink)item.FindControl("hlAceExhibit");
-                hpAceID.NavigateUrl = $"javascript:showExhibitInfo('{item["ExhibitID"].Text}','{item["SelectedCriteria"].Text}')";
-                hpAceID.Text = item["AceID"].Text;
+                
+                bool isSuperUser = Session["SuperUser"] != null && Convert.ToBoolean(Session["SuperUser"]);
+                
+                if (ReadOnly && !isSuperUser)
+                {
+                    // Make links non-clickable for read-only users (but not SuperUser)
+                    hp.NavigateUrl = "#";
+                    hp.Text = item["Title"].Text + " (View Only)";
+                    hp.CssClass = "text-muted";
+                    hp.ToolTip = "View only access - link disabled";
+                    
+                    hpAceID.NavigateUrl = "#";
+                    hpAceID.Text = item["AceID"].Text + " (View Only)";
+                    hpAceID.CssClass = "text-muted";
+                    hpAceID.ToolTip = "View only access - link disabled";
+                }
+                else
+                {
+                    // SuperUser and non-read-only users get full functionality
+                    hp.NavigateUrl = $"javascript:showExhibitInfo('{item["ExhibitID"].Text}','{item["SelectedCriteria"].Text}')";
+                    hp.Text = item["Title"].Text;
+                    hpAceID.NavigateUrl = $"javascript:showExhibitInfo('{item["ExhibitID"].Text}','{item["SelectedCriteria"].Text}')";
+                    hpAceID.Text = item["AceID"].Text;
+                }
             }
         }
 
@@ -725,8 +757,9 @@ namespace ems_app.UserControls
 
         protected void selectSingleArticulationGroup_OnCheckedChanged(object sender, EventArgs e)
         {
-            // Prevent selection in read-only mode
-            if (ReadOnly)
+            // Prevent selection in read-only mode (SuperUser always allowed)
+            bool isSuperUser = Session["SuperUser"] != null && Convert.ToBoolean(Session["SuperUser"]);
+            if (ReadOnly && !isSuperUser)
             {
                 DisplayMessagesControl.DisplayMessage(false, "You have view-only access to this module.");
                 return;
@@ -786,8 +819,9 @@ namespace ems_app.UserControls
 
         protected void selectAllArticulationGroups_OnCheckedChanged(object sender, EventArgs e)
         {
-            // Prevent selection in read-only mode
-            if (ReadOnly)
+            // Prevent selection in read-only mode (SuperUser always allowed)
+            bool isSuperUser = Session["SuperUser"] != null && Convert.ToBoolean(Session["SuperUser"]);
+            if (ReadOnly && !isSuperUser)
             {
                 DisplayMessagesControl.DisplayMessage(false, "You have view-only access to this module.");
                 return;
@@ -822,8 +856,9 @@ namespace ems_app.UserControls
 
         protected void selectSingleArticulation_OnCheckedChanged(object sender, EventArgs e)
         {
-            // Prevent selection in read-only mode
-            if (ReadOnly)
+            // Prevent selection in read-only mode (SuperUser always allowed)
+            bool isSuperUser = Session["SuperUser"] != null && Convert.ToBoolean(Session["SuperUser"]);
+            if (ReadOnly && !isSuperUser)
             {
                 DisplayMessagesControl.DisplayMessage(false, "You have view-only access to this module.");
                 return;
