@@ -16,7 +16,7 @@ namespace ems_app.modules.academic
         
         protected void Page_Load(object sender, EventArgs e)
         {
-            // Check if user role should have read-only access, but allow superusers full access
+            // Check if user role should have read-only access
             _readOnly = Session["RoleName"] != null && 
                        (Session["RoleName"].ToString() == "Faculty" || 
                         Session["RoleName"].ToString() == "Articulation Officer") &&

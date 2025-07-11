@@ -28,17 +28,53 @@ namespace ems_app.modules.military
         protected const string ValidationErrorMessageForErrorsDisplayedOnScreen = "Unable to save student information. Please correct errors and click SAVE.";
         protected const string ValidationErrorMessageClickSaveToView = "Unable to save student information. Please click SAVE to view errors.";
         static int _MenuID = 64;
+
+        /// <summary>
+        /// Safely gets a session value with null checking
+        /// </summary>
+        /// <param name="sessionKey">The session key to retrieve</param>
+        /// <param name="defaultValue">Default value if session is null</param>
+        /// <returns>Session value or default value</returns>
+        private string GetSessionValue(string sessionKey, string defaultValue = "")
+        {
+            return Session[sessionKey]?.ToString() ?? defaultValue;
+        }
+
+        /// <summary>
+        /// Safely gets a session value as integer with null checking
+        /// </summary>
+        /// <param name="sessionKey">The session key to retrieve</param>
+        /// <param name="defaultValue">Default value if session is null</param>
+        /// <returns>Session value as integer or default value</returns>
+        private int GetSessionValueAsInt(string sessionKey, int defaultValue = 0)
+        {
+            var sessionValue = Session[sessionKey]?.ToString();
+            if (string.IsNullOrEmpty(sessionValue))
+                return defaultValue;
+            
+            if (int.TryParse(sessionValue, out int result))
+                return result;
+            
+            return defaultValue;
+        }
+
         protected void Page_Load(object sender, EventArgs e)
         {
             try
             {
                 if (!IsPostBack)
                 {
-                    var ActionTaken = Session["ActionTakenCplProcess"]==null?"":Session["ActionTakenCplProcess"].ToString();
+                    var collegeId = GetSessionValue("CollegeID");
+                    var veteranIdParam = Request["VeteranID"]?.ToString();
+                    
+                    if (string.IsNullOrEmpty(collegeId) || string.IsNullOrEmpty(veteranIdParam))
+                    {
+                        Response.Redirect("~/modules/military/StudentList.aspx", false);
+                        Context.ApplicationInstance.CompleteRequest();
+                        return;
+                    }
 
-                    string veteranID = ActionTaken == "StudentProfile" ? Session["VeteranID"].ToString() : DecryptVetID_SI(Request["VeteranID"].ToString());
-
-                    if (IsVeteranCollegeIDMatchingCurrentCollegeID(veteranID, Session["CollegeID"].ToString()) ||  veteranID == "0")
+                    if (IsVeteranCollegeIDMatchingCurrentCollegeID(DecryptVetID_SI(veteranIdParam), collegeId) || DecryptVetID_SI(veteranIdParam) == "0")
                     {
                         togglePanels(false);
                         hfCollegeID.Value = Session["CollegeID"].ToString();
