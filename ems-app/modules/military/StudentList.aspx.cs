@@ -77,6 +77,18 @@ namespace ems_app.modules.military
 
             try
             {
+                // Check if user should have read-only access to Student Log
+                bool isReadOnly = Session["RoleName"] != null &&
+                                 (Session["RoleName"].ToString() == "Faculty" ||
+                                  Session["RoleName"].ToString() == "Articulation Officer") &&
+                                 !(Session["SuperUser"] != null && Convert.ToBoolean(Session["SuperUser"]));
+                
+                if (isReadOnly)
+                {
+                    Response.Redirect("~/AccessDenied.aspx");
+                    return;
+                }
+                
                 if (!IsPostBack)
                 {
                     Session["CPLSearchUpload"] = 0;

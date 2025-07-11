@@ -49,6 +49,11 @@
     </SelectParameters>
 </asp:SqlDataSource>
 <asp:SqlDataSource ID="sqlRoles" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="select distinct r.RoleName from Stages s left outer join ROLES  r on s.RoleId = r.RoleID"></asp:SqlDataSource>
+<!-- Read-only banner -->
+<div id="readOnlyBanner" runat="server" class="alert alert-info" style="display: none; margin-bottom: 15px;">
+    <i class="fa fa-info-circle"></i> <strong>View Only:</strong> You have read-only access to this module. You can view articulations but cannot adopt them.
+</div>
+
 <div class="row">
     <div class="col-sm-6">
         <telerik:RadCheckBox ID="rchkExcludeAdopted" AutoPostBack="true" runat="server" CausesValidation="false"  Text=" Exclude existing articulations" OnCheckedChanged="rchkExcludeAdopted_CheckedChanged"></telerik:RadCheckBox>

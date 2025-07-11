@@ -24,7 +24,13 @@ namespace ems_app.modules.popups
             {
                 ArticulationDocumentsViewer.UserID = Convert.ToInt32(Session["UserID"]);
                 ArticulationDocumentsViewer.ArticulationID = Convert.ToInt32(Request.QueryString["id"]);
-                ArticulationDocumentsViewer.ReadOnly = false;
+                // Check if user should have read-only access
+                bool isReadOnly = Session["RoleName"] != null &&
+                                 (Session["RoleName"].ToString() == "Faculty" ||
+                                  Session["RoleName"].ToString() == "Articulation Officer") &&
+                                 !(Session["SuperUser"] != null && Convert.ToBoolean(Session["SuperUser"]));
+                
+                ArticulationDocumentsViewer.ReadOnly = isReadOnly;
                 if (Request.QueryString["ReadOnly"] != null)
                 {
                     if (Convert.ToBoolean(Request.QueryString["ReadOnly"]))

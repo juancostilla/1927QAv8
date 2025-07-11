@@ -1,4 +1,4 @@
-﻿<%@ Page Title="" Language="C#" MasterPageFile="~/Common/templates/main.Master" AutoEventWireup="true" CodeBehind="ExhibitList.aspx.cs" Inherits="ems_app.modules.cpl.ExhibitList" %>
+<%@ Page Title="" Language="C#" MasterPageFile="~/Common/templates/main.Master" AutoEventWireup="true" CodeBehind="ExhibitList.aspx.cs" Inherits="ems_app.modules.cpl.ExhibitList" %>
 
 <%@ Register Src="~/UserControls/ExhibitArticulations.ascx" TagPrefix="uc1" TagName="ExhibitArticulations" %>
 
@@ -98,7 +98,7 @@
                 </telerik:RadWindow>
             </Windows>
         </telerik:RadWindowManager>
-        <telerik:RadNotification RenderMode="Lightweight" ID="rnMessage" runat="server" Text="" Position="Center" AutoCloseDelay="0" Width="350" Height="210" Title="" EnableRoundedCorners="true" ShowCloseButton="true">
+        <telerik:RadNotification RenderMode="Lightweight" ID="rnMessage" runat="server" Text="" Position="Center" AutoCloseDelay="0" Width="450" Height="350" Title="" EnableRoundedCorners="true" ShowCloseButton="true">
             <ContentTemplate>
                 <asp:Literal ID="rnLiteral" runat="server"></asp:Literal>
             </ContentTemplate>

@@ -4,6 +4,15 @@
     .height-fit-content {
         height: fit-content !important;
     }
+    .text-muted {
+        color: #6c757d !important;
+        text-decoration: none !important;
+        cursor: default !important;
+    }
+    .text-muted:hover {
+        color: #6c757d !important;
+        text-decoration: none !important;
+    }
 </style>
 <asp:HiddenField ID="hvUserName" runat="server" />
 <asp:HiddenField ID="hvUserID" runat="server" ClientIDMode="Static" />

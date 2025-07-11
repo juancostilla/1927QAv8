@@ -35,6 +35,9 @@ namespace ems_app.modules.popups
 
         protected void Page_Load(object sender, EventArgs e)
         {
+            // SuperUser should always have full access, regardless of base role
+            bool isSuperUser = Session["SuperUser"] != null && Convert.ToBoolean(Session["SuperUser"]);
+            
             if (!IsPostBack)
             {
                 if (Session["Deleted"] != null)
@@ -81,7 +84,27 @@ namespace ems_app.modules.popups
 
                 ArticulationDocumentsViewer.UserID = Convert.ToInt32(Session["UserID"]);
                 ArticulationDocumentsViewer.ArticulationID = Convert.ToInt32(Request.QueryString["articulationId"]);
-                ArticulationDocumentsViewer.ReadOnly = false;
+                bool isReadOnlyUser = false;
+                
+                if (!isSuperUser)
+                {
+                    // Only apply read-only restrictions if not SuperUser
+                    isReadOnlyUser = Session["RoleName"] != null &&
+                                    (Session["RoleName"].ToString() == "Faculty" ||
+                                     Session["RoleName"].ToString() == "Articulation Officer");
+                }
+                
+                ArticulationDocumentsViewer.ReadOnly = isReadOnlyUser;
+                
+                // Show read-only banner only for Faculty and AO users (not SuperUser)
+                if (isReadOnlyUser && !isSuperUser)
+                {
+                    var banner = FindControlRecursive(Page, "readOnlyBanner") as System.Web.UI.HtmlControls.HtmlGenericControl;
+                    if (banner != null)
+                    {
+                        banner.Style["display"] = "block";
+                    }
+                }
 
                 ArticulationAuditLog.Visible = true;
                 ArticulationAuditLog.ArticulationId = Convert.ToInt32(Request["ArticulationID"]);
@@ -180,7 +203,8 @@ namespace ems_app.modules.popups
                 else
                     rbDelete.Visible = true;
             }
-                if (Session["RoleName"].ToString() == "Ambassador" || Session["RoleName"].ToString() == "Initiator")
+                // SuperUser should have full access regardless of base role
+                if (Session["RoleName"].ToString() == "Ambassador" || Session["RoleName"].ToString() == "Initiator" || isSuperUser)
                 {
                     reAssignNotes.Enabled = true;
                     rbSaveInitiatorNotes.Visible = true;

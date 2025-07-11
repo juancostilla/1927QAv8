@@ -185,9 +185,28 @@ namespace ems_app.Common.templates
             Database.ExecuteStoredProcedure("spSystemMaintenance_InsertUserDismiss", parameters);
         }
 
+        /// <summary>
+        /// Safely gets a session value as boolean with null checking
+        /// </summary>
+        /// <param name="sessionKey">The session key to retrieve</param>
+        /// <param name="defaultValue">Default value if session is null</param>
+        /// <returns>Session value as boolean or default value</returns>
+        private bool GetSessionValueAsBool(string sessionKey, bool defaultValue = false)
+        {
+            var sessionValue = Session[sessionKey]?.ToString();
+            if (string.IsNullOrEmpty(sessionValue))
+                return defaultValue;
+            
+            if (bool.TryParse(sessionValue, out bool result))
+                return result;
+            
+            return defaultValue;
+        }
+
         private void ShowNotifications(int userID)
         {
-            if ((bool)Session["SystemNotificationUpdate"])
+            // Safely check SystemNotificationUpdate session variable
+            if (GetSessionValueAsBool("SystemNotificationUpdate"))
             {
                 var sysMaintenancePrior = GetNotificationsPast(userID);
                 DisplayUpdates(sysMaintenancePrior);
@@ -245,7 +264,8 @@ namespace ems_app.Common.templates
 
         protected void rgSystemAlerts_PreRender(object sender, EventArgs e)
         {
-            if (rgSystemAlerts.Items.Count > 0 && Session["SystemNotificationAlert"] != null && (bool)Session["SystemNotificationAlert"])
+            // Safely check SystemNotificationAlert session variable
+            if (rgSystemAlerts.Items.Count > 0 && GetSessionValueAsBool("SystemNotificationAlert"))
             {
                 pnlRgAlerts.Visible = true;
             }
