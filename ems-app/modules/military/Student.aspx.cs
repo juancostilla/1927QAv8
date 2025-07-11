@@ -28,53 +28,17 @@ namespace ems_app.modules.military
         protected const string ValidationErrorMessageForErrorsDisplayedOnScreen = "Unable to save student information. Please correct errors and click SAVE.";
         protected const string ValidationErrorMessageClickSaveToView = "Unable to save student information. Please click SAVE to view errors.";
         static int _MenuID = 64;
-
-        /// <summary>
-        /// Safely gets a session value with null checking
-        /// </summary>
-        /// <param name="sessionKey">The session key to retrieve</param>
-        /// <param name="defaultValue">Default value if session is null</param>
-        /// <returns>Session value or default value</returns>
-        private string GetSessionValue(string sessionKey, string defaultValue = "")
-        {
-            return Session[sessionKey]?.ToString() ?? defaultValue;
-        }
-
-        /// <summary>
-        /// Safely gets a session value as integer with null checking
-        /// </summary>
-        /// <param name="sessionKey">The session key to retrieve</param>
-        /// <param name="defaultValue">Default value if session is null</param>
-        /// <returns>Session value as integer or default value</returns>
-        private int GetSessionValueAsInt(string sessionKey, int defaultValue = 0)
-        {
-            var sessionValue = Session[sessionKey]?.ToString();
-            if (string.IsNullOrEmpty(sessionValue))
-                return defaultValue;
-            
-            if (int.TryParse(sessionValue, out int result))
-                return result;
-            
-            return defaultValue;
-        }
-
         protected void Page_Load(object sender, EventArgs e)
         {
             try
             {
                 if (!IsPostBack)
                 {
-                    var collegeId = GetSessionValue("CollegeID");
-                    var veteranIdParam = Request["VeteranID"]?.ToString();
-                    
-                    if (string.IsNullOrEmpty(collegeId) || string.IsNullOrEmpty(veteranIdParam))
-                    {
-                        Response.Redirect("~/modules/military/StudentList.aspx", false);
-                        Context.ApplicationInstance.CompleteRequest();
-                        return;
-                    }
+                    var ActionTaken = Session["ActionTakenCplProcess"] == null ? "" : Session["ActionTakenCplProcess"].ToString();
 
-                    if (IsVeteranCollegeIDMatchingCurrentCollegeID(DecryptVetID_SI(veteranIdParam), collegeId) || DecryptVetID_SI(veteranIdParam) == "0")
+                    string veteranID = ActionTaken == "StudentProfile" ? Session["VeteranID"].ToString() : DecryptVetID_SI(Request["VeteranID"].ToString());
+
+                    if (IsVeteranCollegeIDMatchingCurrentCollegeID(veteranID, Session["CollegeID"].ToString()) || veteranID == "0")
                     {
                         togglePanels(false);
                         hfCollegeID.Value = Session["CollegeID"].ToString();
@@ -126,7 +90,7 @@ namespace ems_app.modules.military
 
                     }
 
-                    if(IsPotentialDuplicate())
+                    if (IsPotentialDuplicate())
                     {
                         showDuplicateStudentPopup();
                     }
@@ -650,7 +614,7 @@ namespace ems_app.modules.military
                             hfIsValidPDFFormat.Value = dt.Rows[0].ItemArray[13].ToString();
                             hfPotentialStudent.Value = dt.Rows[0].ItemArray[15].ToString();
                             rsToggleTestStudent.Checked = bool.Parse(dt.Rows[0].ItemArray[16].ToString());
-                          
+
                         }
                     }
                     //Program Goals
@@ -1190,7 +1154,7 @@ namespace ems_app.modules.military
                 //{
                 //    SaveNotification("Student updated successfully<br><br>", exists, false, true);
                 //}
-                
+
             }
             catch (Exception ex)
             {
@@ -1686,7 +1650,7 @@ namespace ems_app.modules.military
                                 GetStatusStudent();
                                 rnStudent.Show();
                             }
-                        
+
                             else
                             {
                                 Logger.LogException(null,
@@ -1706,7 +1670,7 @@ namespace ems_app.modules.military
                                 GetStatusStudent();
                                 rnStudent.Show();
                             }
-                    
+
                         }
                         else
                         {
@@ -1955,7 +1919,7 @@ namespace ems_app.modules.military
                 try
                 {
                     cmd.CommandText = $"SELECT CAST(CASE WHEN EXISTS (SELECT * FROM VeteranCreditRecommendations WHERE Id = @ID AND DNA = 1) THEN 1 ELSE 0 END as bit) AS Result;";
-                    cmd.Parameters.AddWithValue("@ID", ID); 
+                    cmd.Parameters.AddWithValue("@ID", ID);
                     result = (bool)cmd.ExecuteScalar();
                 }
                 finally
@@ -2081,10 +2045,10 @@ namespace ems_app.modules.military
                     RadLabel rlCreditRec = (RadLabel)dataBoundItem.FindControl("rlCreditRecommendations") as RadLabel;
                     rlCreditRec.Visible = false;
 
-                   
 
-                    
-                   
+
+
+
 
 
 
@@ -2214,7 +2178,7 @@ namespace ems_app.modules.military
                         HtmlControl divNull = (HtmlControl)dataBoundItem.FindControl("divNull");
                         HtmlControl divNA = (HtmlControl)dataBoundItem.FindControl("divNA");
 
-                        if (dataBoundItem["RoleName"].Text == "Implementation" || dataBoundItem["CourseType"].Text == "Elective credit" 
+                        if (dataBoundItem["RoleName"].Text == "Implementation" || dataBoundItem["CourseType"].Text == "Elective credit"
                             || dataBoundItem["CourseType"].Text.Contains("Default Area"))
                         {
                             if (divOther != null)
@@ -2293,7 +2257,7 @@ namespace ems_app.modules.military
                         }
                     }
 
-                   
+
 
 
 
@@ -2392,7 +2356,7 @@ namespace ems_app.modules.military
                         RemoveDropDownListItems(ddlAction, itemsToRemove);
                     }
 
-                    
+
 
                     // check if exhibit exists to compare student's cpl type and learning mode to the exhibit
                     List<int> studentCplTypes = ViewState["VeteranCplTypes"] as List<int> ?? new List<int>();
@@ -3567,7 +3531,7 @@ namespace ems_app.modules.military
             }
         }
 
-        
+
         #endregion
         #endregion
 
