@@ -1734,7 +1734,7 @@
     .unit-stepper input {
         border: none;
         text-align: left;
-        width: 55px;
+        width: 62px;
         font-weight: 500;
         font-size: 14px;
         outline: none;
