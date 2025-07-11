@@ -13,6 +13,7 @@
 
         .customRadWindow .rwContent {
             overflow: hidden !important;
+   
         }
         .RadInput_Material input.riTextBox {
             color: #000 !important;
@@ -99,15 +100,58 @@
             padding:10px !important;
         }
 
-         .checkbox-inline {
-        display: flex;
-        align-items: center;
+        .checkbox-inline {
+            display: flex;
+            align-items: center;
         }
         .checkbox-inline input[type="checkbox"] {
             margin-right: 10px;
         }
         .text-right {
             text-align: right;
+        }
+
+        .custom-success-notification {
+            background-color:  #d4edda !important;
+            background-color: #d4edda !important;
+            border: 1px solid #c3e6cb !important;
+            border-radius: 8px !important;
+        }
+
+        .custom-success-notification .rnContent {
+            background-color: transparent !important;
+            color: #155724 !important;
+            padding: 12px 16px !important;
+            display: flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            line-height: 1.4 !important;
+            border-radius: 6px !important;
+        }
+
+        .custom-success-notification .rnIcon {
+            background-color: #28a745 !important;
+            border-radius: 50% !important;
+            color: white !important;
+            width: 24px !important;
+            height: 24px !important;
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            margin-right: 12px !important;
+            flex-shrink: 0 !important;
+            font-size: 12px !important;
+        }
+
+        .custom-success-notification .rnIcon:before {
+            content: "✓" !important;
+            font-weight: bold !important;
+            font-size: 14px !important;
+            color: white !important;
+        }
+        
+        .custom-success-notification .rnTitleBar {
+            display: none !important;
         }
     </style>
 </asp:Content>
@@ -175,7 +219,7 @@
     <asp:HiddenField ID="hfSaveClicked" runat="server" ClientIDMode="Static" Value="0" />
     <asp:HiddenField ID="hfRepeatSelected" runat="server" ClientIDMode="Static" />
     <asp:HiddenField ID="hfPotentialStudent" runat="server" ClientIDMode="Static" />
-    
+    <asp:HiddenField ID="hfManualUnits" runat="server" />
 
     
 
@@ -184,7 +228,7 @@
     <telerik:RadWindowManager RenderMode="Lightweight" ID="RadWindowManager1" runat="server" DestroyOnClose="true" EnableViewState="false" EnableShadow="true" InitialBehaviors="Close" OnClientClose="closeRadWindow" AsyncPostBackTimeout="300" OnAsyncPostBackError="RadScriptManager1_AsyncPostBackError">
         <Windows>
             <telerik:RadWindow ID="modalViewFile" runat="server" Modal="true" Width="1100px" Height="700px" KeepInScreenBounds="true" OnClientClose="onClientCloseHandler" VisibleStatusbar="false"/>
-            <telerik:RadWindow RenderMode="Lightweight" ID="modalConfirmDuplicateStudentsPopup" runat="server" Title="Action Required" Width="1100px" Height="780px" Modal="true" VisibleStatusbar="false" NavigateUrl="~/modules/popups/ConfirmDuplicateStudent.aspx" CenterIfModal="true" KeepInScreenBounds="true" VisibleOnPageLoad="False"></telerik:RadWindow>
+            <telerik:RadWindow RenderMode="Lightweight" ID="modalDuplicateStudents" runat="server" Width="1100px" Height="600px" Modal="true" VisibleStatusbar="false" NavigateUrl="~/modules/popups/DuplicateStudents.aspx" CenterIfModal="true" KeepInScreenBounds="true" VisibleOnPageLoad="False" OnClientClose="onClientCloseDuplicateStudentPopup" Behaviors="Move, Resize" OnClientPageLoad="resizeWindowAfterGridLoads"></telerik:RadWindow>
             <telerik:RadWindow RenderMode="Lightweight" ID="modalUpload" runat="server" Width="720px" Height="240px" Behaviors="Close" Modal="true" OffsetElementID="main" Title="Upload Files" OnClientClose="OnClientCloseExclude" OnClientShow="onPopupShow">
             <ContentTemplate>
                 <div class="row">
@@ -527,27 +571,34 @@
                     </asp:SqlDataSource>
                     
                     <div class="row">
-                        <div class="col-4 d-flex justify-content-end align-items-start">
-                            <p>Applied Credits :</p> 
-                        </div>
-                        <div class="col-8">                            
-                            <telerik:RadComboBox ID="rbcUnits" DataSourceID="sqlUnits" DataTextField="unit" DataValueField="unit_id" Width="50%" ToolTip="Search units" runat="server" MarkFirstMatch="true" >
-                            </telerik:RadComboBox>
-                            <asp:CompareValidator runat="server" ID="rfvUnits" ValidationGroup="validateUnits" ValueToCompare="" Display="Dynamic" Operator="NotEqual" ControlToValidate="rbcUnits" ErrorMessage="* Required" ForeColor="Red" />
-                        </div>
-                    </div>
+                        <div class="row"  >
+                             <p></p> 
+                            <p>Elective credits :</p> 
+                            </div>
+                    </div.unit-range-note
                     <div class="row">
-                        <div class="col-4 d-flex justify-content-end align-items-start">
-                            <p>Note :</p> 
+                        <div class="row">
+                            <div class="unit-stepper">
+                                <button type="button" onclick="adjustUnits(-0.25)">−</button>
+                                <asp:TextBox ID="txtManualUnits" runat="server" CssClass="form-control" ReadOnly="true" />
+                                <button type="button" onclick="adjustUnits(0.25)">+</button>
+                            </div>
+                            <div class="unit-range-note">Minimum 1.0 and Maximum 15.0</div>
                         </div>
-                        <div class="col-8">
-                            <telerik:RadTextBox RenderMode="Lightweight" runat="server" ID="radTextBoxNotes" Width="50%" Height="80px" TextMode="MultiLine" Resize="None" EmptyMessage="" Text=""></telerik:RadTextBox>
+                        <asp:CompareValidator runat="server" ID="rfvUnits" ValidationGroup="validateUnits" ValueToCompare="0" Display="Dynamic" Operator="GreaterThan" ControlToValidate="txtManualUnits" ErrorMessage="* Required" ForeColor="Red" />
+                    </div>
+                    <p></p>
+                    <div class="row">
+                        <div class="row">
+                            <div>Notes (optional) :</div> 
+                        
+                            <telerik:RadTextBox RenderMode="Lightweight" runat="server" ID="radTextBoxNotes" Width="320px" Height="80px" CssClass="urlStyle2" TextMode="MultiLine" Resize="None" EmptyMessage="" Text=""></telerik:RadTextBox>
                         </div>
                     </div>
-                    <div class="row" style="margin-top:15px !important;">
-                        <div class="col d-flex justify-content-center align-items-center gap-4">
-                            <telerik:RadButton ID="btnElectiveUnits" runat="server" OnClick="btnElectiveUnits_Click" Text="Ok" ValidationGroup="validateUnits"></telerik:RadButton>
+                    <div class="row" style="margin-top:-36px !important;">
+                        <div class="d-flex justify-content-end gap-2 mt-4">
                             <telerik:RadButton ID="btnCancelElectiveUnits" runat="server" Text="Cancel" OnClientClicked="CancelModalElectiveUnits" AutoPostBack="false"></telerik:RadButton>
+                            <telerik:RadButton ID="btnElectiveUnits" runat="server" OnClick="btnElectiveUnits_Click" Text="Ok" ValidationGroup="validateUnits" CssClass="btn" BackColor="#203864" ForeColor="White" BorderStyle="Solid" BorderColor="White"></telerik:RadButton>
                         </div>
                     </div>
                     <div class="row">
@@ -742,6 +793,7 @@
             <asp:PlaceHolder ID="PlaceHolder1" runat="server"></asp:PlaceHolder>
         </ContentTemplate>
     </telerik:RadNotification>
+    <telerik:RadNotification ID="rnSaveToast" runat="server" Position="TopRight" Width="250px" Height="50px" AutoCloseDelay="5000" EnableRoundedCorners="true" VisibleOnPageLoad="True" LoadContentOn="PageLoad" Animation="Fade" Skin="Default" ShowCloseButton="false" ContentIcon="ok" TitleIcon="" CssClass="custom-success-notification" OffsetX="-20" OffsetY="20"></telerik:RadNotification>
     <div class="row">
         <div class="col-12">
             <asp:Label ID="lblError" runat="server" Visible="false" CssClass="alert alert-danger"></asp:Label>
@@ -821,7 +873,7 @@
                 <asp:Button runat="server" ID="btnTranscribed" ClientIDMode="Static" Style="display: none" OnClick="btnTranscribed_Click" />
                 <div id="divTranscribed" runat="server">
                     <asp:HiddenField ID="hTranscribed" runat="server" Value="0" ClientIDMode="Static"/>
-                    <i class="fa fa-check-circle" aria-hidden="true" style="font-size: 2.5em; cursor: pointer;" onclick="openCPLWindow(document.getElementById('hfVeteranID').value,'Transcribed',document.getElementById('hTranscribed').value)"></i>
+                    <i class="fa fa-check-circle" aria-hidden="true" style="font-size: 2.5em; cursor: pointer;" onclick="document.getElementById('btnTranscribed').click()"></i>
                 </div>
                 <telerik:RadLabel ID="rlTranscribed" runat="server" Text=""></telerik:RadLabel>
             </div>
@@ -1074,7 +1126,7 @@
                 <h3 class="m-2"><b>Documents (JST, Ed Plan, Cert, Portfolio, Etc.) :</b></h3>
                 <div class="student-box">
                     <div class="RadListView">
-                        <asp:SqlDataSource ID="sqlDocument" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="SELECT id, filename, ISNULL(VeteranDocuments.DocumentTypeID, 0) AS 'DocumentTypeID', DocumentTypes.DocumentTypeDescription, CASE WHEN IsBlank = '1' AND VeteranDocuments.DocumentTypeID = 9 THEN '' ELSE 'display: none;' END AS IsBlank, CASE WHEN VeteranDocuments.FileName IS NULL THEN '' ELSE RIGHT(VeteranDocuments.FileName, CHARINDEX('.', REVERSE(VeteranDocuments.FileName)) - 1) END AS FileExtension, CASE WHEN IsRedacted = '0' AND VeteranDocuments.DocumentTypeID = 1 THEN 'unredacted' ELSE 'redacted' END AS IsRedacted FROM VeteranDocuments left join DocumentTypes on DocumentTypes.DocumentTypeID = VeteranDocuments.DocumentTypeID where VeteranID = @veteranid and VeteranID <> 0 and VeteranID IS NOT NULL" SelectCommandType="Text">
+                        <asp:SqlDataSource ID="sqlDocument" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="SELECT id, filename, ISNULL(VeteranDocuments.DocumentTypeID, 0) AS 'DocumentTypeID', DocumentTypes.DocumentTypeDescription, CASE WHEN VeteranDocuments.FileName IS NULL THEN '' ELSE RIGHT(VeteranDocuments.FileName, CHARINDEX('.', REVERSE(VeteranDocuments.FileName)) - 1) END AS FileExtension, CASE WHEN (VeteranDocuments.DocumentTypeID not in (1,9)) OR (IsRedacted = '0' AND VeteranDocuments.DocumentTypeID IN (1,9)) THEN 'shield' ELSE CASE WHEN (IsBlank = '1' AND VeteranDocuments.DocumentTypeID = 9) THEN 'file circle' ELSE 'shield check' END END AS Icon FROM VeteranDocuments left join DocumentTypes on DocumentTypes.DocumentTypeID = VeteranDocuments.DocumentTypeID where VeteranID = @veteranID and VeteranID <> 0 and VeteranID IS NOT NULL" SelectCommandType="Text">
                             <SelectParameters>
                                 <asp:ControlParameter ControlID="hfVeteranID" PropertyName="Value" Name="veteranid" Type="Int32" />
                             </SelectParameters>
@@ -1086,7 +1138,7 @@
                                 <fieldset class="fieldset itemFieldset">
                                     <div class="row">
                                         <div class="col-xxl-1 col-xl-1 col-lg-1 col-md-1 col-sm-1" style="display:contents;">
-                                            <i class="<%# ((string)Eval("IsRedacted").ToString().Trim() == "unredacted") ? "fa-regular fa-shield" : ((string)Eval("IsBlank").ToString().Trim() != "") ? "fa-regular fa-shield-check" : "fa-solid fa-file-circle-exclamation"%>" aria-hidden="true" style="<%#((string)Eval("IsRedacted").ToString().Trim() == "unredacted") ? "color:black;font-size: 1.5em;" : ((string)Eval("IsBlank").ToString().Trim() != "") ? "color:green;font-size: 1.5em;" : "color:black;font-size: 1.5em;"%>" title="<%#((string)Eval("IsRedacted").ToString().Trim() == "unredacted") ? "" : ((string)Eval("IsBlank").ToString().Trim() != "") ? "Redacted" : "No additional education is listed on the JST."%>"></i>
+                                            <i class="<%# ((string)Eval("Icon").ToString().Trim() == "shield") ? "fa-regular fa-shield" : ((string)Eval("Icon").ToString().Trim() == "shield check") ? "fa-regular fa-shield-check" : "fa-solid fa-file-circle-exclamation"%>" aria-hidden="true" style="<%#((string)Eval("Icon").ToString().Trim() == "shield") || ((string)Eval("Icon").ToString().Trim() == "file circle") ? "color:black;font-size: 1.5em;" : "color:green;font-size: 1.5em;"%>" title="<%#((string)Eval("Icon").ToString().Trim() == "shield") ? "Unredacted" : ((string)Eval("Icon").ToString().Trim() == "shield check") ? "Redacted" : "No additional education is listed on the JST."%>"></i>
                                         </div>
                                         <div class="col-xxl-5 col-xl-11 col-lg-11 col-md-11 col-sm-11">
                                             <span style="font-size: 1em;"><%# Eval("filename") %></span>
@@ -1273,9 +1325,9 @@
         <asp:HiddenField ID="hfRowColor" runat="server" />
         <asp:HiddenField ID="hfAceID" runat="server" />
 																		
-        <p class="p-2">Below are the credits for which the student is eligible. Some may already be articulated. For those that need an articulation click on action and choose the appropriate  option. </p>
+        <p id="pInstructions" class="p-2" runat="server">Below are the credits for which the student is eligible. Some may already be articulated. For those that need an articulation click on action and choose the appropriate  option. </p>
 
-        <div style="display:flex;align-items:start;justify-content:space-evenly;margin-bottom:20px;">
+        <div style="display:flex;align-items:start;justify-content:space-evenly;margin-bottom:20px;" id="divLegend" runat="server">
             <div style="padding:0px 15px;"><i class="fa fa-question-circle" aria-hidden="true" style="font-size: 2em;color:red;"></i></div>
             <div>Articulation not yet initiated<br /> with the credit<br /> recommendation.</div>
             <div style="padding:0px 5px;">
@@ -1293,7 +1345,7 @@
             <div style="padding:0px 15px;"><i class="fa fa-check-circle" aria-hidden="true" style="font-size: 2em;color:green;"></i></div>
             <div>Articulation <br />implemented.</div>
         </div>
-        <telerik:RadGrid ID="rgMilitaryCredits" runat="server" CellSpacing="-1" DataSourceID="sqlMilitaryCredits" Width="100%" AllowAutomaticUpdates="true" AllowSorting="true" ShowFooter="true" OnItemDataBound="rgMilitaryCredits_ItemDataBound" OnItemCommand="rgMilitaryCredits_ItemCommand" HeaderStyle-BorderColor="#CFD8DC" HeaderStyle-BorderStyle="Solid" HeaderStyle-BorderWidth="1px" OnPreRender="rgMilitaryCredits_OnPreRender">        
+        <telerik:RadGrid ID="rgMilitaryCredits" runat="server" CellSpacing="-1" DataSourceID="sqlMilitaryCredits" Width="100%" AllowAutomaticUpdates="true" AllowSorting="true" ShowFooter="true" OnItemDataBound="rgMilitaryCredits_ItemDataBound" OnItemCommand="rgMilitaryCredits_ItemCommand" HeaderStyle-BorderColor="#CFD8DC" HeaderStyle-BorderStyle="Solid" HeaderStyle-BorderWidth="1px" OnPreRender="rgMilitaryCredits_OnPreRender" OnSortCommand="rgMilitaryCredits_SortCommand">        
             <GroupingSettings CaseSensitive="false" />
             <ClientSettings Resizing-AllowColumnResize="true" Resizing-ResizeGridOnColumnResize="true">
                 <Scrolling AllowScroll="True" UseStaticHeaders="True" ScrollHeight=""/>
@@ -1359,6 +1411,12 @@
                     </telerik:GridBoundColumn>
                     <telerik:GridBoundColumn UniqueName="RoleName" DataField="RoleName" SortExpression="RoleName" HeaderText="STATUS" AllowFiltering="False" HeaderStyle-Width="120px" HeaderStyle-Font-Bold="true" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains" FilterControlWidth="150px" DefaultInsertValue="">
                     </telerik:GridBoundColumn>
+                    <telerik:GridBoundColumn UniqueName="NonCredCollegeArticulation" DataField="NonCredCollegeArticulation" SortExpression="NonCredCollegeArticulation" HeaderText="ARTICULATING COLLEGES" AllowFiltering="False" HeaderStyle-Font-Bold="true" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains" FilterControlWidth="150px" HeaderStyle-Width="150px">
+                    </telerik:GridBoundColumn>
+                    <telerik:GridBoundColumn UniqueName="NonCredCourseName" DataField="NonCredCourseName" SortExpression="NonCredCourseName" HeaderText="COLLEGE COURSE" AllowFiltering="False" HeaderStyle-Font-Bold="true" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains" FilterControlWidth="150px" HeaderStyle-Width="150px">
+                    </telerik:GridBoundColumn>
+                    <telerik:GridNumericColumn UniqueName="NonCredArticulatedUnits" DataField="NonCredArticulatedUnits" SortExpression="NonCredArticulatedUnits" HeaderText="HIGHEST POTENTIAL CREDITS" AllowFiltering="False" HeaderStyle-Width="100px" HeaderStyle-Font-Bold="true" FilterControlWidth="60px" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center"  DataType="System.Double" DataFormatString="{0:###,##0.0}" EmptyDataText="" ReadOnly="true">
+                    </telerik:GridNumericColumn>
                     <telerik:GridBoundColumn UniqueName="Criteria" DataField="Criteria" SortExpression="Criteria" HeaderText="CREDIT RECOMMENDATIONS (Units)" AllowFiltering="False" HeaderStyle-Font-Bold="true" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains" FilterControlWidth="150px"  Display="false">
                     </telerik:GridBoundColumn>
                     <telerik:GridBoundColumn UniqueName="CriteriaList" DataField="CriteriaList" SortExpression="CriteriaList" HeaderText="CREDIT RECOMMENDATIONS (Units)" AllowFiltering="False" HeaderStyle-Font-Bold="true" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains" FilterControlWidth="150px" HeaderStyle-Width="250px">
@@ -1381,45 +1439,32 @@
                         </ItemTemplate>
                     </telerik:GridTemplateColumn>
                     
-                    <telerik:GridTemplateColumn DataField="CollegeCount" UniqueName="CollegeCount" HeaderText="ARTICULATING COLLEGES" 
-                            HeaderStyle-Width="140px" HeaderStyle-Font-Bold="true" ItemStyle-HorizontalAlign="Center" HeaderStyle-HorizontalAlign="Center">
-                            <ItemTemplate>
-                                <telerik:RadLabel ID="rlCollegeCount" runat="server" 
-                                    Text='<%# Eval("CollegeCount", "{0:N0}") %>' />
-
-                                <telerik:RadToolTip RenderMode="Lightweight" ID="rttCollegeTooltip" runat="server" 
-                                    TargetControlID="rlCollegeCount" RelativeTo="Element" Position="MiddleRight" 
-                                    RenderInPageRoot="true" ShowEvent="OnMouseOver" HideEvent="LeaveTargetAndToolTip" AutoCloseDelay="0" Html="true" 
-                                    Text='<%# DataBinder.Eval(Container, "DataItem.PotentialColleges") %>'>
-                                </telerik:RadToolTip>
-                            </ItemTemplate>
-                        </telerik:GridTemplateColumn>
-
-                    <telerik:GridBoundColumn DataField="HighestPotentialCredits" HeaderText="HIGHEST POTENTIAL CREDITS" UniqueName="HighestPotentialCredits" DataFormatString="{0:N2}" AllowFiltering="False" HeaderStyle-Width="140px" HeaderStyle-Font-Bold="true" FilterControlWidth="40px" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" HeaderTooltip="Highest Potential Credits"/>
                    
-                    <telerik:GridBoundColumn UniqueName="Source" DataField="Source" SortExpression="Source" HeaderText="SOURCE" AllowFiltering="False" HeaderStyle-Font-Bold="true" HeaderStyle-Width="150px" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains" FilterControlWidth="150px">
+
+                   <telerik:GridBoundColumn UniqueName="Source" DataField="Source" SortExpression="Source" HeaderText="SOURCE" AllowFiltering="False" HeaderStyle-Font-Bold="true" HeaderStyle-Width="150px" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains" FilterControlWidth="150px">
                     </telerik:GridBoundColumn>
                     <telerik:GridBoundColumn UniqueName="Level" DataField="Level" HeaderText="LEVEL" AllowFiltering="false" HeaderStyle-Width="70px" EnableHeaderContextMenu="false" HeaderStyle-Font-Bold="true" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" Display="false">
                     </telerik:GridBoundColumn>
                 
 
 
-                    <telerik:GridNumericColumn UniqueName="EligibleCredits" DataField="EligibleCredits" SortExpression="EligibleCredits" HeaderText="POTENTIAL CREDITS" AllowFiltering="False" HeaderStyle-Width="100px" HeaderStyle-Font-Bold="true" FilterControlWidth="40px" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" Aggregate="Sum" DecimalDigits="1" FooterAggregateFormatString="POTENTIAL CREDITS {0:###,##0.0}" FooterStyle-HorizontalAlign="Center" DataType="System.Double" DataFormatString="{0:###,##0.0}" EmptyDataText="" ReadOnly="true" HeaderTooltip="Available Value">
+                    <telerik:GridNumericColumn UniqueName="EligibleCredits" DataField="EligibleCredits" SortExpression="EligibleCredits" HeaderText="POTENTIAL CREDITS" AllowFiltering="False" HeaderStyle-Width="100px" HeaderStyle-Font-Bold="true" FilterControlWidth="40px" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" Aggregate="Sum" DecimalDigits="1" FooterAggregateFormatString="POTENTIAL CREDITS {0:###,##0.0}" FooterStyle-HorizontalAlign="Center" DataType="System.Double" DataFormatString="{0:###,##0.00}" EmptyDataText="" ReadOnly="true" HeaderTooltip="Available Value">
                     </telerik:GridNumericColumn>
-                    <telerik:GridNumericColumn UniqueName="CreditsInReview" DataField="CreditsInReview" SortExpression="CreditsInReview" HeaderText="CREDITS IN REVIEW" AllowFiltering="False" HeaderStyle-Width="100px" HeaderStyle-Font-Bold="true" FilterControlWidth="40px" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" Aggregate="Sum" DecimalDigits="1" FooterAggregateFormatString="CREDITS IN REVIEW {0:###,##0.0}" FooterStyle-HorizontalAlign="Center" DataType="System.Double" DataFormatString="{0:###,##0.0}" EmptyDataText="" ReadOnly="true" HeaderTooltip="Available Value">
+                    <telerik:GridNumericColumn UniqueName="CreditsInReview" DataField="CreditsInReview" SortExpression="CreditsInReview" HeaderText="CREDITS IN REVIEW" AllowFiltering="False" HeaderStyle-Width="100px" HeaderStyle-Font-Bold="true" FilterControlWidth="40px" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" Aggregate="Sum" DecimalDigits="1" FooterAggregateFormatString="CREDITS IN REVIEW {0:###,##0.0}" FooterStyle-HorizontalAlign="Center" DataType="System.Double" DataFormatString="{0:###,##0.00}" EmptyDataText="" ReadOnly="true" HeaderTooltip="Available Value">
                     </telerik:GridNumericColumn>
-                    <telerik:GridNumericColumn UniqueName="Units" DataField="Units" SortExpression="Units" HeaderText="APPLIED CREDITS" AllowFiltering="False" HeaderStyle-Width="100px" HeaderStyle-Font-Bold="true" FilterControlWidth="40px" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" Aggregate="Sum" DecimalDigits="1" FooterAggregateFormatString="APPLIED CREDITS {0:###,##0.0}" FooterStyle-HorizontalAlign="Center" DataType="System.Double" DataFormatString="{0:###,##0.0}" EmptyDataText="" ReadOnly="true" HeaderTooltip="Unit Value will be shown once either the Articulation or Elective has been created">
+                    <telerik:GridNumericColumn UniqueName="Units" DataField="Units" SortExpression="Units" HeaderText="APPLIED CREDITS" AllowFiltering="False" HeaderStyle-Width="100px" HeaderStyle-Font-Bold="true" FilterControlWidth="40px" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" Aggregate="Sum" DecimalDigits="1" FooterAggregateFormatString="APPLIED CREDITS {0:###,##0.00}" FooterStyle-HorizontalAlign="Center" DataType="System.Double" DataFormatString="{0:###,##0.00}" EmptyDataText="" ReadOnly="true" HeaderTooltip="Unit Value will be shown once either the Articulation or Elective has been created">
                     </telerik:GridNumericColumn>
-                    <telerik:GridNumericColumn UniqueName="Transcribed" DataField="Transcribed" SortExpression="Transcribed" HeaderText="TRANSCRIBED CREDITS" AllowFiltering="False" HeaderStyle-Width="100px" HeaderStyle-Font-Bold="true" FilterControlWidth="40px" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" Aggregate="Sum" DecimalDigits="1" FooterAggregateFormatString="TRANSCRIBED CREDITS {0:###,##0.0}" FooterStyle-HorizontalAlign="Center" DataType="System.Double" DataFormatString="{0:###,##0.0}" EmptyDataText="" ReadOnly="true" HeaderTooltip="Unit Value will be shown once either the Articulation or Elective has been created">
+                    <telerik:GridNumericColumn UniqueName="Transcribed" DataField="Transcribed" SortExpression="Transcribed" HeaderText="TRANSCRIBED CREDITS" AllowFiltering="False" HeaderStyle-Width="100px" HeaderStyle-Font-Bold="true" FilterControlWidth="40px" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" Aggregate="Sum" DecimalDigits="1" FooterAggregateFormatString="TRANSCRIBED CREDITS {0:###,##0.0}" FooterStyle-HorizontalAlign="Center" DataType="System.Double" DataFormatString="{0:###,##0.00}" EmptyDataText="" ReadOnly="true" HeaderTooltip="Unit Value will be shown once either the Articulation or Elective has been created">
                     </telerik:GridNumericColumn>
                     <telerik:GridTemplateColumn UniqueName="Notes" DataField="Notes" SortExpression="Notes" HeaderText="NOTES" AllowFiltering="False" HeaderStyle-Width="80px" HeaderStyle-Font-Bold="true" HeaderStyle-HorizontalAlign="Center" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains" FilterControlWidth="150px">
                         <ItemTemplate>																					  				 
-                            <div id="divNotes" runat="server" class="tooltip-element" title='<%# DataBinder.Eval(Container, "DataItem.Notes")%>' style="display: none">
+                            <div id="divNotes" runat="server" class="tooltip-element" title='<%# DataBinder.Eval(Container, "DataItem.Notes")%>' >
                                 <i class='fa fa-commenting fa-lg'></i>
                             </div>
                         </ItemTemplate>
                     </telerik:GridTemplateColumn>
-                    <telerik:GridTemplateColumn UniqueName="CplPlanStatus" SortExpression="CplPlanStatus" HeaderText="CPL PLAN STATUS" AllowFiltering="False" AllowSorting="False" HeaderStyle-Width="80px" HeaderStyle-Font-Bold="true" HeaderStyle-HorizontalAlign="Center" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains" FilterControlWidth="150px" ItemStyle-HorizontalAlign="Center">
+                    <telerik:GridTemplateColumn UniqueName="CplPlanStatus" SortExpression="CplPlanStatusOrder" HeaderText="CPL PLAN STATUS" AllowFiltering="False" AllowSorting="True" HeaderStyle-Width="80px" HeaderStyle-Font-Bold="true" HeaderStyle-HorizontalAlign="Center" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains" FilterControlWidth="150px" ItemStyle-HorizontalAlign="Center" 
+                        HeaderTooltip="Sorts articulations by their status: Implemented → In Progress → NA → Not Started. A second click reverses the order. A third click resets.">
                         <ItemTemplate>
                             <div id="divImplementation" runat="server" style="color: green">
                                 <i class="fa fa-check-circle" aria-hidden="true" style="font-size: 2em;" title="Applied to CPL Plan"></i>
@@ -1625,12 +1670,12 @@
 
                     if (icon && textVisible === "") {
                         const span = document.createElement('span');
-                        span.textContent = ` .`;
+                        span.textContent = ``;
                         span.style.color = 'blue';
                         icon.after(span);
                     } else if (!icon && textVisible === "") {
                         const span = document.createElement('span');
-                        span.textContent = `.`;
+                        span.textContent = ``;
                         span.style.color = 'blue';
                         span.style.fontSize = '12px';
                         span.style.backgroundColor = '#FFFFFF';
@@ -1668,7 +1713,104 @@
     .urlStyle {
          color: red !important; 
     }
+
+    .urlStyle2 {
+      margin-left: -2px !important; 
+      border: 1px solid #CFD8DC !important; 
+    }
     </style>
+    <style>
+    .unit-stepper {  
+        display: flex;
+        align-items: center;
+        border: 1px solid #ccc;
+        border-radius: 4px;
+        padding: 2px 6px;
+        background-color: #fff;
+        width: fit-content;
+        margin-left: 12px;
+    }
+
+    .unit-stepper input {
+        border: none;
+        text-align: left;
+        width: 55px;
+        font-weight: 500;
+        font-size: 14px;
+        outline: none;
+        background-color: transparent;
+    }
+
+    .unit-stepper button {
+        border: none;
+        background: none;
+        font-size: 20px;
+        padding: 0 10px;
+        color: #444;
+        cursor: pointer;
+    }
+
+    .unit-stepper button:hover {
+        color: #000;			 
+    }
+
+    .unit-range-note {
+        font-size: 12px;
+        color: #888;
+        margin-left: 10px;
+        width: 240px;
+        text-align: left;
+        align-self: center;
+    }
+</style>
+    <style type="text/css">
+     .toast-top-cancel {
+        background: #f8d7da;           
+        color: #721c24;                 
+        padding: 18px 24px !important;
+        font-size: 16px;
+        font-weight: 500;
+        border-radius: 8px;  
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        border-left: 5px solid #dc3545;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-family: sans-serif;
+
+        max-width: 300px;
+        width: fit-content;
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        z-index: 9999;
+    }
+    .toast-top-success {
+       background: #d4edda;         
+       color: #155724;                
+       padding: 18px 24px !important;
+       font-size: 16px;
+       font-weight: 500;
+       border-radius: 0px !important;   
+       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+       border-left: 5px solid #28a745;   
+       display: flex;
+       align-items: center;
+       gap: 10px;
+       font-family: sans-serif;
+
+       max-width: 300px;
+       width: fit-content;
+       position: fixed;
+       top: 20px;
+       right: 20px;
+       z-index: 9999;
+    }
+    .urlStyle {
+         color: red !important; 
+    }
+    </style>
+    <script type="text/jscript" src="https://cdn.jsdelivr.net/npm/toastify-js"></script>
     <script type="text/javascript">
 
         // #1253 - warn user if there are unsaved changes before leaving the page
@@ -1833,6 +1975,9 @@
             var radGrid = $find("<%= rgMilitaryCredits.ClientID %>");
             radGrid.get_masterTableView().rebind();
         }
+        function onClientCloseDuplicateStudentPopup(sender, args) {
+            window.close();
+        }
 
         function refreshGrid() {
             var radGrid = $find("<%= rgMilitaryCredits.ClientID %>");
@@ -1901,14 +2046,8 @@
             var radLabel = document.getElementById('<%= radLabelMessage.ClientID %>');
             var modal = $find('<%= modalElectiveUnits.ClientID %>'); 
             // Checks if RadTextBox is empty
-            if (courseType.includes("Area credit") || courseType.includes("Course credit")) {
-                $get('<%= radTextBoxNotes.ClientID %>').parentNode.parentNode.style.display = 'block';
-                radLabel.style.display = 'block';
-
-              } else {
-                $get('<%= radTextBoxNotes.ClientID %>').parentNode.parentNode.style.display = 'none';
-                radLabel.style.display = 'none';
-            }
+            
+              
         }
 
         function refreshPage(sender, args) {
@@ -1947,6 +2086,7 @@
             refreshGrid();
         }
         function refreshPageManuallyAdded(sender, args) {
+            window.onbeforeunload = null;
             var hiddenFieldValue = document.getElementById('encrypVeteranID').value;
             var currentUrl = new URL(window.location.href);
             var searchParams = new URLSearchParams(currentUrl.search);
@@ -2080,25 +2220,109 @@
 
         function openCPLWindow(veteranIDStep, CompletedStep, processValidateColumn) {
 
+            sessionStorage.setItem('CPLProcessAction', 'False');
             var processValidate = processValidateColumn == "1" ? "True" : "False";
-            var oWnd = $find("<%= modalCPLProcess.ClientID %>");
-            oWnd.setSize(600, 550);
-            oWnd.setUrl("../popups/CheckCPLProcessWorkFlow.aspx?veteranIDStep=" + veteranIDStep + "&CompletedStep=" + CompletedStep + "&processValidateColumn=" + processValidate);
-            oWnd.show();
-            return false;
+            if (processValidate == "False") {
+                var oWnd = $find("<%= modalCPLProcess.ClientID %>");
+                oWnd.setSize(600, 550);
+                oWnd.setUrl("../popups/CheckCPLProcessWorkFlow.aspx?veteranIDStep=" + veteranIDStep + "&CompletedStep=" + CompletedStep + "&processValidateColumn=" + processValidate);
+                oWnd.show();
+                return false;
+            } else {
+                switch (CompletedStep) {
+                    case "CPLDoc":
+                        document.getElementById('btnCPLDoc').click();
+                        break;
+                    case "EdPlan":
+                        document.getElementById('btnEdPlan').click();
+                        break;
+                    case "Analysis":
+                        document.getElementById('btnAnalysis').click();
+                        break;
+                    case "Applied":
+                        document.getElementById('btnApplied').click();
+                        break;
+                    case "Counselor":
+                        document.getElementById('btnCounselor').click();
+                        break;
+                    case "Student":
+                        document.getElementById('btnStudent').click();
+                        break;
+                }
+
+                const duration = 3000;
+                setTimeout(() => {
+                    showCancelToast();
+                }, duration);
+            }
         }
 
+        function createToast(icon, message) {
+            const container = document.createElement("div");
+
+            const iconEl = document.createElement("span");
+            iconEl.textContent = icon;
+            iconEl.style.fontSize = "20px";
+
+            const textEl = document.createElement("span");
+            textEl.textContent = message;
+
+            container.appendChild(iconEl);
+            container.appendChild(textEl);
+            return container;
+        }
     
         function onModalClose(sender, args) {
             document.getElementById('<%= btnHiddenPostback.ClientID %>').click();
+            const CPLProcessAction = sessionStorage.getItem('CPLProcessAction');
+            if (CPLProcessAction == "True") {
+                setTimeout(() => {
+                    showSuccessToast();
+                }, 2000);
+            }
         }
 
-         function centerModalAndShowLoader(sender, args) {
-             sender.center(); 
-   
-         }
 
-     function centerRadWindow() {
+        function showCancelToast() {
+            const duration = 3000;
+            Toastify({
+                node: createToast("❌", "Canceled confirmation."),
+                duration: duration,
+                gravity: "top",
+                position: "right",
+                className: "toast-top-cancel"
+
+            }).showToast();
+        }
+
+        function showSuccessToast() {
+            const duration = 3000;
+            Toastify({
+                node: createToast("✅", "Successfully confirmed!"),
+                duration: duration,
+                gravity: "top",
+                position: "right",
+                className: "toast-top-success"
+            }).showToast();
+        }
+
+        function showSuccessToast_Process() {
+            setTimeout(() => {
+                showSuccessToast();
+            }, 1000);
+        }
+
+        function showCancelToast_Process() {
+            setTimeout(() => {
+                showCancelToast();
+            }, 1000);
+        }
+
+        function centerModalAndShowLoader(sender, args) {
+            sender.center(); 
+        }
+
+        function centerRadWindow() {
             var wnd = $find("<%= modalCPLProcess.ClientID %>");
             if (wnd && wnd.isVisible()) {
                 wnd.center();
@@ -2142,8 +2366,33 @@
         // Send the size to the open popups each time `resize` is done.
         window.addEventListener("resize", sendPopupSize);
 
-
+        function resizeWindowAfterGridLoads() {
+            var oWnd = $find("<%= modalDuplicateStudents.ClientID %>");
+            var iframe = oWnd.get_contentFrame();
+            if (iframe && iframe.contentWindow && iframe.contentWindow.document.body) {
+                var newHeight = iframe.contentWindow.document.body.scrollHeight;
+                if (newHeight > 560 && newHeight < 725) {
+                    oWnd.set_height(newHeight + 55);
+                }
+                else if (newHeight > 740) {
+                    oWnd.set_height(780);
+                }
+            }
+            oWnd.center();
+        }
 
     </script>
+     <script type="text/javascript">
+         function adjustUnits(delta) {
+             var txt = document.getElementById('<%= txtManualUnits.ClientID %>');
+             var hidden = document.getElementById('<%= hfManualUnits.ClientID %>');
+             var current = parseFloat(txt.value) || 0;
+
+             current = Math.max(1, Math.min(15, current + delta));
+             txt.value = current.toFixed(2);
+             hidden.value = current.toFixed(2);
+         }
+
+     </script>
 
 </asp:Content>

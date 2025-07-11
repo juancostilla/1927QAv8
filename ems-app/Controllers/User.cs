@@ -67,6 +67,26 @@ namespace ems_app.Controllers
             }
             return result;
         }
+
+        public static string CheckPasswordByEmail(string email, string pwd)
+        {
+            string result = "";
+            using (SqlConnection connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+            {
+                SqlCommand cmd = connection.CreateCommand();
+                connection.Open();
+                try
+                {
+                    cmd.CommandText = $"select [dbo].[CheckPasswordByEmail] ('{email}','{pwd}');";
+                    result = ((string)cmd.ExecuteScalar());
+                }
+                finally
+                {
+                    connection.Close();
+                }
+            }
+            return result;
+        }
         public static bool CheckChangedPassword(int user_id)
         {
             bool exists = false;

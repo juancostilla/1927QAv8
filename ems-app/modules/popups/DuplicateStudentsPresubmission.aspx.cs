@@ -1,0 +1,202 @@
+﻿using System;
+using System.Web;
+using System.Web.UI;
+using System.Web.UI.WebControls;
+
+using System.Data;
+using System.Configuration;
+using System.Web.Security;
+using System.Web.UI.WebControls.WebParts;
+using System.Web.UI.HtmlControls;
+using Telerik.Web.UI;
+using System.Data.SqlClient;
+using System.Collections.Generic;
+using System.Diagnostics;
+
+namespace ems_app.modules.popups
+{
+    public partial class DuplicateStudentsPresubmission : System.Web.UI.Page
+    {
+        protected void Page_Load(object sender, EventArgs e)
+        {
+            hfVeteranID.Value = Session["VeteranID"].ToString();
+            hfDuplicateVeteranID.Value = Session["PotentialDuplicateID"].ToString();
+        }
+
+        protected void rgConflicts_NeedDataSource(object sender, EventArgs e)
+        {
+            rgConflicts.DataSource = GetConflictingInformation();
+            var studentName = GetStudentName();
+            rgConflicts.MasterTableView.Columns.FindByUniqueName("DuplicateStudent").HeaderText = studentName;
+            rgConflicts.MasterTableView.Columns.FindByUniqueName("SelectedStudent").HeaderText = studentName;
+        }
+
+        protected void rgConflicts_ItemDataBound(object sender, GridItemEventArgs e)
+        {
+            if (e.Item is GridDataItem dataItem)
+            {
+                var rowValues = dataItem.DataItem as DataRowView;
+
+                HashSet<string> seen = new HashSet<string>();
+                seen.Add(string.Empty); // For rows with null values do not show
+
+                foreach (var value in rowValues.Row.ItemArray)
+                {
+                    string val = value.ToString();
+                    if (seen.Contains(val))
+                    {
+                        dataItem.Display = false;
+                    }
+                    else
+                    {
+                        seen.Add(val);
+                    }
+                }
+            }
+        }
+
+        protected void rgConflicts_PreRender(object sender, EventArgs e)
+        {
+            RadGrid grid = (RadGrid)sender;
+
+            foreach (GridDataItem dataItem in grid.Items)
+            {
+                if (dataItem.Display == true)
+                {
+                    return;
+                }
+            }
+            rbApply_Click(sender, e);
+        }
+        private DataTable GetConflictingInformation()
+        {
+            // Student ID, Email Address, Phone Number, Transfer Destination, CPL Plan Year, and Branch
+            var dttemp = new DataTable();
+            var dt = new DataTable();
+
+            // Get Temporary Data Table
+            var sql = "SELECT StudentID as 'Student ID', Email, MobilePhone as 'Mobile Phone', TransferDestination as 'Transfer Destination', lcy.CatalogYear aS 'Catalog Year', ls.Description as 'Branch' FROM Veteran v FULL JOIN LookupCatalogYear lcy ON lcy.ID = v.CatalogYear FULL JOIN LookupService ls ON ls.id = ServiceID WHERE v.id = @id1 OR v.id = @id2";
+            using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+            {
+                using (var cmd = new SqlCommand(sql, connection))
+                {
+                    cmd.CommandType = CommandType.Text;
+                    cmd.Parameters.Add(new SqlParameter("@id1", System.Convert.ToInt32(hfVeteranID.Value)));
+                    cmd.Parameters.Add(new SqlParameter("@id2", System.Convert.ToInt32(hfDuplicateVeteranID.Value)));
+                    using (SqlDataAdapter adapter = new SqlDataAdapter())
+                    {
+                        adapter.SelectCommand = cmd;
+                        connection.Open();
+                        adapter.Fill(dttemp);
+                    }
+                }
+            }
+
+            // Transpose the data table
+            dt.Columns.Add("Field");
+            dt.Columns.Add("DuplicateStudent");
+            dt.Columns.Add("SelectedStudent");
+
+            for (int i = 0; i < dttemp.Columns.Count; i++)
+            {
+                DataRow newRow = dt.NewRow();
+                newRow[0] = dttemp.Columns[i].ColumnName;
+
+                for (int j = 0; j < dttemp.Rows.Count; j++)
+                {
+                    newRow[j + 1] = dttemp.Rows[j][i];
+                }
+
+                dt.Rows.Add(newRow);
+            }
+
+            return dt;
+        }
+
+        private string GetStudentName()
+        {
+            var name = "";
+            var sql = "SELECT CONCAT(FirstName, ' ', LastName) as Name FROM Veteran WHERE id = @id";
+            using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+            {
+                using (var cmd = new SqlCommand(sql, connection))
+                {
+                    //cmd.CommandType = CommandType.Text;
+                    cmd.Parameters.Add(new SqlParameter("@id", System.Convert.ToInt32(hfVeteranID.Value)));
+
+                    connection.Open();
+
+                    using (SqlDataReader reader = cmd.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            name = reader["Name"].ToString();
+                            break;
+                        }
+                    }
+                }
+            }
+
+            return name;
+        }
+
+        protected void rbCancel_Click(object sender, EventArgs e)
+        {
+            ScriptManager.RegisterStartupScript(this, GetType(), "close", "closeWindowWithoutReload();", true);
+        }
+
+        protected void rbApply_Click(object sender, EventArgs e)
+        {
+            Dictionary<string, int> updateParams = new Dictionary<string, int>();
+            DataTable dt = GetConflictingInformation();
+
+            for (int i = 0; i < rgConflicts.Items.Count; i++)
+            {
+                GridDataItem item = rgConflicts.Items[i];
+                RadioButton option1 = item.FindControl("DuplicateFieldGroup") as RadioButton;
+                RadioButton option2 = item.FindControl("SelectedFieldGroup") as RadioButton;
+
+                int selectedValue = 0; // By default, select the Selected Student
+
+                // Only change selected value to 1 if the duplicate student parameter is explicitly selected
+                // or if the value of the selected student is empty
+                if (option1.Checked || String.IsNullOrWhiteSpace(dt.Rows[i][2].ToString()))
+                {
+                    selectedValue = 1;
+                }
+                updateParams.Add(dt.Rows[i][0].ToString(), selectedValue);
+            }
+
+            try
+            {
+                using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+                {
+                    connection.Open();
+
+                    using (SqlCommand cmd = new SqlCommand("MergeVeterans", connection))
+                    {
+                        cmd.CommandType = CommandType.StoredProcedure;
+
+                        cmd.Parameters.Add(new SqlParameter("@SelectedVeteranID", System.Convert.ToInt32(hfVeteranID.Value)));
+                        cmd.Parameters.Add(new SqlParameter("@PotentialVeteranID", System.Convert.ToInt32(hfDuplicateVeteranID.Value)));
+
+                        cmd.Parameters.Add(new SqlParameter("@StudentIDBit", updateParams["Student ID"] == 1 ? true : false));
+                        cmd.Parameters.Add(new SqlParameter("@EmailBit", updateParams["Email"] == 1 ? true : false));
+                        cmd.Parameters.Add(new SqlParameter("@MobilePhoneBit", updateParams["Mobile Phone"] == 1 ? true : false));
+                        cmd.Parameters.Add(new SqlParameter("@TransferDestinationBit", updateParams["Transfer Destination"] == 1 ? true : false));
+                        cmd.Parameters.Add(new SqlParameter("@CatalogYearBit", updateParams["Catalog Year"] == 1 ? true : false));
+                        cmd.Parameters.Add(new SqlParameter("@BranchBit", updateParams["Branch"] == 1 ? true : false));
+
+                        cmd.ExecuteNonQuery();
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+
+            }
+            ScriptManager.RegisterStartupScript(this, GetType(), "close", "window.parent.parent.close()", true);
+        }
+    }
+}
+

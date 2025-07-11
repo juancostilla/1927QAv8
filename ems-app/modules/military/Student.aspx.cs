@@ -17,6 +17,7 @@ using ems_app.Common.infrastructure;
 using System.Diagnostics;
 using System.Text;
 using DocumentFormat.OpenXml.Drawing.Diagrams;
+using System.Web;
 
 namespace ems_app.modules.military
 {
@@ -33,7 +34,11 @@ namespace ems_app.modules.military
             {
                 if (!IsPostBack)
                 {
-                    if (IsVeteranCollegeIDMatchingCurrentCollegeID(DecryptVetID_SI(Request["VeteranID"].ToString()), Session["CollegeID"].ToString()) || DecryptVetID_SI(Request["VeteranID"].ToString()) == "0")
+                    var ActionTaken = Session["ActionTakenCplProcess"] == null ? "" : Session["ActionTakenCplProcess"].ToString();
+
+                    string veteranID = ActionTaken == "StudentProfile" ? Session["VeteranID"].ToString() : DecryptVetID_SI(Request["VeteranID"].ToString());
+
+                    if (IsVeteranCollegeIDMatchingCurrentCollegeID(veteranID, Session["CollegeID"].ToString()) || veteranID == "0")
                     {
                         togglePanels(false);
                         hfCollegeID.Value = Session["CollegeID"].ToString();
@@ -42,7 +47,7 @@ namespace ems_app.modules.military
                         confirmCheckbox.Checked = false;
                         rauDocuments.Enabled = false;
                         //radTextBoxNotes.Text = "";
-                        if (Request["VeteranID"] == null || DecryptVetID_SI(Request["VeteranID"].ToString()) == "0")
+                        if (veteranID == null || veteranID == "0")
                         {
                             hfVeteranID.Value = "";
                             btnNewStudent.Text = "Save to Proceed";
@@ -70,7 +75,7 @@ namespace ems_app.modules.military
                         else
                         {
                             togglePanels(true);
-                            hfVeteranID.Value = DecryptVetID_SI(Request["VeteranID"].ToString());
+                            hfVeteranID.Value = veteranID;
                             GetStudent(hfVeteranID.Value);
                             student_status_section.Visible = true;
                             GetStatusStudent();
@@ -85,7 +90,10 @@ namespace ems_app.modules.military
 
                     }
 
-                    ScriptManager.RegisterStartupScript(Page, typeof(Page), "cleanAlabel444", "cleanAlabel();", true);
+                    if (IsPotentialDuplicate())
+                    {
+                        showDuplicateStudentPopup();
+                    }
 
 
                     Logger.LogException(null,
@@ -103,10 +111,23 @@ namespace ems_app.modules.military
                 // set default error message for student information custom validator
                 cvStudentInformation.ErrorMessage = ValidationErrorMessageForErrorsDisplayedOnScreen;
                 hfSaveClicked.Value = "0";
+
             }
             catch (Exception ex)
             {
                 Logger.LogException_Page(ex, "loading Student Page", Logger.GetStandardErrorMessageEnding().ToString(), Response, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
+            }
+            finally
+            {
+                Session.Remove("VeteranID");
+                HttpCookie cookie = new HttpCookie("VeteranID");
+                cookie.Expires = DateTime.Now.AddDays(-1);
+                Response.Cookies.Add(cookie);
+
+                Session.Remove("ActionTaken");
+                HttpCookie cookieActionTaken = new HttpCookie("ActionTaken");
+                cookieActionTaken.Expires = DateTime.Now.AddDays(-1);
+                Response.Cookies.Add(cookieActionTaken);
             }
         }
 
@@ -203,6 +224,21 @@ namespace ems_app.modules.military
             // Ensures that the notifications are updated when the page is loaded
             rlvNotifications.Rebind();
             rgMilitaryCredits.Rebind();
+
+            if (Session["Saved"] != null)
+            {
+                if ((bool)Session["Saved"] == true)
+                {
+                    rnSaveToast.Text = "Saved successfully";
+                    rnSaveToast.Visible = true;
+                }
+                Session.Remove("Saved");
+            }
+            else
+            {
+                rnSaveToast.Visible = false;
+                Session.Remove("Saved");
+            }
         }
 
         public void togglePanels(bool enable)
@@ -474,18 +510,23 @@ namespace ems_app.modules.military
         }
         protected void btnTranscribed_Click(object sender, EventArgs e)
         {
+            string toastStatus = "";
             if (hTranscribed.Value == "0")
             {
                 UpdateStudentStatus(8, 1);
                 hTranscribed.Value = "1";
                 divTranscribed.Style.Add("color", "green");
+                toastStatus = "showSuccessToast_Process()";
             }
             else
             {
                 UpdateStudentStatus(8, 0);
                 hTranscribed.Value = "0";
                 divTranscribed.Style.Remove("color");
+                toastStatus = "showCancelToast_Process()";
             }
+            ScriptManager.RegisterStartupScript(Page, Page.GetType(), "OpenToast", toastStatus, true);
+
             rgMilitaryCredits.DataBind();
         }
         private void UpdateStudentStatus(int nroStatus, int swStatus)
@@ -703,13 +744,13 @@ namespace ems_app.modules.military
 
                 //Validate if it's update or new veteran
                 bool updated = !IsNewStudent();
-
+                bool validated = ValidateStudentInformation();
                 if (ValidateStudentInformation())
                 {
                     if (updated)
                     {
                         Update();
-
+                        Session["Saved"] = true;
                         Logger.LogException(null,
                         "Student Updated",
                         "VeteranID= " + hfVeteranID.Value,
@@ -722,7 +763,8 @@ namespace ems_app.modules.military
                     else
                     {
                         Save();
-                        SaveNotification("Student updated successfully<br><br>", false, true, false);
+                        Session["Saved"] = true;
+                        //SaveNotification("Student updated successfully<br><br>", false, true, false);
 
                         Logger.LogException(null,
                              "Manually add Student",
@@ -734,6 +776,23 @@ namespace ems_app.modules.military
 
                     }
                     hfHasChanges.Value = "0";
+                }
+                else if (ExistName(txtFirstName.Text.Trim(), txtLastName.Text.Trim(), updated))
+                {
+                    if (!updated)
+                    {
+                        // New Student that is a potential duplicate
+                        Save();
+                        ScriptManager.RegisterStartupScript(this, GetType(), "refresh", "refreshPageManuallyAdded();", true);
+
+                        Logger.LogException(null,
+                             "Manually add Student",
+                             "VeteranID= " + hfVeteranID.Value.Trim() + ", Full Name= " + txtName.Text + " " + txtLastName.Text,
+                             Logger.ApplicationLogType.InsertManuallyStudent,
+                             _MenuID,
+                             Int32.Parse(Session["UserID"].ToString()),
+                             null);
+                    }
                 }
                 GetStudent(hfVeteranID.Value);
                 rgMilitaryCredits.Rebind();
@@ -754,42 +813,8 @@ namespace ems_app.modules.military
 
         private void showDuplicateStudentPopup()
         {
-            string cplIds = string.Empty;
-
-            foreach (RadComboBoxItem item in ddlCPLType.CheckedItems)
-            {
-                var startIndex = ddlCPLType.Items.FindItemByValue(item.Value).Text.IndexOf("(");
-                var endIndex = ddlCPLType.Items.FindItemByValue(item.Value).Text.IndexOf(")");
-                cplIds = cplIds + ddlCPLType.Items.FindItemByValue(item.Value).Text.Substring(startIndex + 1, endIndex - startIndex - 1) + ", ";
-            }
-            if (cplIds.Length > 0)
-            {
-                cplIds = cplIds.Substring(0, cplIds.Length - 2);
-            }
-            var newStudents = new List<Dictionary<string, object>>();
-            var newStudentInfo = new Dictionary<string, object> {
-                { "FirstName", txtFirstName.Text } ,
-                { "LastName", txtLastName.Text },
-                { "Email", txtEmail.Text },
-                { "CPLIds", cplIds },
-                { "StudentID", txtID.Text },
-                { "Branch", ddlBranch.SelectedText },
-                { "BranchID", ddlBranch.SelectedValue },
-                { "CollegeID", hfCollegeID.Value },
-                { "ACEIDs", string.Empty },
-                { "MobilePhone", txtPhone.Text},
-                { "CatalogYear", ddlCatalogYear.SelectedValue },
-                { "TransferDestination", rtbTransferDestination.Text},
-                { "CreatedBy", hfUserID.Value },
-                { "Notes", txtNotes.Text },
-                { "DDLGoals", ddlGoals.CheckedItems },
-                { "DDLCPLType", ddlCPLType.CheckedItems},
-                { "RCBModelLearning", rcbModelLearning.CheckedItems },
-                { "DDLProgram", ddlProgram.CheckedItems }
-            };
-            newStudents.Add(newStudentInfo);
-            Session["NewStudents"] = newStudents;
-            var script = "function f(){$find(\"" + modalConfirmDuplicateStudentsPopup.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
+            modalDuplicateStudents.NavigateUrl += string.Format("?VeteranID={0}", Request["VeteranID"]);
+            var script = @"function f(){$find('" + modalDuplicateStudents.ClientID + @"').show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
             ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
         }
 
@@ -825,7 +850,7 @@ namespace ems_app.modules.military
                     {
                         if (allowPopups)
                         {
-                            showDuplicateStudentPopup();
+                            //showDuplicateStudentPopup();
                             //RadWindowManager1.RadConfirm("There is an existing student with the same first name and last name! Do you want to proceed?", "confirmCallbackFn", 400, 200, null, "Confirm");
                             //hfExistVeteran.Value = "1";
                             hfDisplayingValidationPopup.Value = "1";
@@ -1011,7 +1036,6 @@ namespace ems_app.modules.military
                     }
 
                     togglePanels(true);
-
                 }
             }
             catch (Exception ex)
@@ -1126,10 +1150,10 @@ namespace ems_app.modules.military
                     }
                 }
 
-                if (allowPopups)
-                {
-                    SaveNotification("Student updated successfully<br><br>", exists, false, true);
-                }
+                //if (allowPopups)
+                //{
+                //    SaveNotification("Student updated successfully<br><br>", exists, false, true);
+                //}
 
             }
             catch (Exception ex)
@@ -2021,7 +2045,7 @@ namespace ems_app.modules.military
                     RadLabel rlCreditRec = (RadLabel)dataBoundItem.FindControl("rlCreditRecommendations") as RadLabel;
                     rlCreditRec.Visible = false;
 
-                    object tooltipValue = DataBinder.Eval(dataBoundItem.DataItem, "PotentialColleges");
+
 
 
 
@@ -2154,7 +2178,8 @@ namespace ems_app.modules.military
                         HtmlControl divNull = (HtmlControl)dataBoundItem.FindControl("divNull");
                         HtmlControl divNA = (HtmlControl)dataBoundItem.FindControl("divNA");
 
-                        if (dataBoundItem["RoleName"].Text == "Implementation" || dataBoundItem["CourseType"].Text == "Elective credit" || dataBoundItem["CourseType"].Text.Contains("Default Area"))
+                        if (dataBoundItem["RoleName"].Text == "Implementation" || dataBoundItem["CourseType"].Text == "Elective credit"
+                            || dataBoundItem["CourseType"].Text.Contains("Default Area"))
                         {
                             if (divOther != null)
                                 divOther.Style.Add("Display", "none");
@@ -2281,6 +2306,20 @@ namespace ems_app.modules.military
                         "Not Applicable (NA)",
                         "Add/Edit Notes"
                         };
+
+                        FilterDropDownListItems(ddlAction, itemsToShow);
+                    }
+
+                    if (dataBoundItem["CourseType"].Text.Contains("Course credit") && dataBoundItem["VeteranCreditRecommendationIDList"].Text.Contains(","))
+                    {
+                        List<string> itemsToShow = new List<string> {
+                        "ACTION",
+                        "Articulate as Course",
+                        "Articulate as Elective",
+                        "Not Applicable (NA)",
+                        "Add/Edit Notes"
+                        };
+
                         FilterDropDownListItems(ddlAction, itemsToShow);
                     }
 
@@ -2452,7 +2491,7 @@ namespace ems_app.modules.military
                 }
             }
 
-            //  Hides Highest Potential Credits and Articulating Colleges for Credit Colleges
+            //  Shows/Hides fiels for Non-Credit Colleges
             int collegeId = Convert.ToInt32(Session["CollegeID"]);
             string creditCollegeType = null;
 
@@ -2473,9 +2512,9 @@ namespace ems_app.modules.military
             var grid = rgMilitaryCredits.MasterTableView;
 
             // Show these only for Non-Credit colleges
-            grid.GetColumn("HighestPotentialCredits").Visible = isNonCredit;
-            grid.GetColumn("CollegeCount").Visible = isNonCredit;
-            grid.GetColumn("ExhibitTitle").Visible = isNonCredit;
+            grid.GetColumn("NonCredCollegeArticulation").Visible = isNonCredit;
+            grid.GetColumn("NonCredCourseName").Visible = isNonCredit;
+            grid.GetColumn("NonCredArticulatedUnits").Visible = isNonCredit;
 
             // Hide these coulmns for Non-Credit colleges
             bool isCredit = !isNonCredit;
@@ -2488,9 +2527,9 @@ namespace ems_app.modules.military
             grid.GetColumn("Course").Visible = isCredit;
             grid.GetColumn("Notes").Visible = isCredit;
             grid.GetColumn("CourseType").Visible = isCredit;
-            grid.GetColumn("AceExhibit").Visible = isCredit;
-            grid.GetColumn("ExhibitLink").Visible = isCredit;
-
+            grid.GetColumn("CplPlanStatus").Visible = isCredit;
+            pInstructions.Visible = isCredit;
+            divLegend.Visible = isCredit;
 
 
         }
@@ -2823,8 +2862,9 @@ namespace ems_app.modules.military
                                 hfExhibitID.Value = item["AceExhibitID"].Text;
                                 hfExhibitText.Value = item["AceExhibit"].Text;
                                 hfUnits.Value = new String(item["Criteria"].Text.TakeWhile(Char.IsDigit).ToArray());
+                                txtManualUnits.Text = hfUnits.Value;
                                 hfCourseType.Value = item["CourseType"].Text;
-                                rbcUnits.DataBind();
+                                //rbcUnits.DataBind();
                                 script = "function f(){$find(\"" + modalElectiveUnits.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
                                 ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
                             }
@@ -3850,22 +3890,73 @@ namespace ems_app.modules.military
                 }
                 else
                 {
-                    var unit_id = "0";
-                    string note = "";
-                    if (string.IsNullOrEmpty(rbcUnits.SelectedValue))
+                    string unit_id = "0";
+                    string note = radTextBoxNotes.Text;
+                    string manualUnitText = hfManualUnits.Value?.Trim();
+
+
+                    if (double.TryParse(manualUnitText, out double manualUnits))
                     {
-                        rbcUnits.DataBind();
-                        unit_id = rbcUnits.Items.Count > 0 ? rbcUnits.Items[0].Value : "0";
-                        note = radTextBoxNotes.Text;
-                    }
-                    else
-                    {
-                        unit_id = rbcUnits.SelectedValue;
-                        note = radTextBoxNotes.Text;
+                        using (var conn = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+                        {
+                            conn.Open();
+                            string sql = @"
+                            SELECT TOP 1 unit_id 
+                            FROM tblLookupUnits 
+                            WHERE ABS(CAST(unit AS float) - @Units) < 0.01
+                              AND college_id = 1
+                              AND unit_id IN (
+                                  SELECT unit_id 
+                                  FROM Course_IssuedForm 
+                                  WHERE college_id = @CollegeID 
+                                    AND subject_id = (
+                                        SELECT subject_id 
+                                        FROM tblSubjects 
+                                        WHERE COLLEGE_ID = @CollegeID 
+                                          AND SUBJECT = 'CPL' 
+                                          AND iselective = 1
+                                    )
+                              )";
+
+
+                            using (var cmd = new SqlCommand(sql, conn))
+                            {
+                                cmd.Parameters.AddWithValue("@Units", manualUnits);
+                                cmd.Parameters.AddWithValue("@CollegeID", Session["CollegeID"]);
+
+                                var queryResult = cmd.ExecuteScalar();
+                                if (queryResult != null)
+                                {
+                                    unit_id = queryResult.ToString();
+                                }
+                                else
+                                {
+                                    rnElegibleCredits.Text = "No matching elective unit found for the entered credits.";
+                                    rnElegibleCredits.Show();
+                                    return;
+                                }
+                            }
+                        }
                     }
 
+
+
+                    outline_id = Controllers.Course.GetCourseIDByUnits(hfManualUnits.Value, Convert.ToInt32(Session["CollegeID"]));
+
+
                     _ = int.TryParse(hfCriteriaId.Value, out var criteriaId);
-                    var result = Controllers.VeteranEligibleCredits.AddVeteranEligibleCredits(Convert.ToInt32(hfVeteranID.Value), hfExhibitID.Value, Convert.ToInt32(Session["UserID"].ToString()), outline_id, creditRecommendation, Convert.ToInt32(unit_id), 8, note, criteriaId);
+                    var result = Controllers.VeteranEligibleCredits.AddVeteranEligibleCredits(
+                        Convert.ToInt32(hfVeteranID.Value),
+                        hfExhibitID.Value,
+                        Convert.ToInt32(Session["UserID"].ToString()),
+                        outline_id,
+                        creditRecommendation,
+                        Convert.ToInt32(unit_id),
+                        8,
+                        note,
+                        criteriaId
+                    );
+
                     if (result == -1)
                     {
                         rnElegibleCredits.Text = "Eligible credits already exist";
@@ -3879,7 +3970,8 @@ namespace ems_app.modules.military
                         {
                             course_description = $"{course.subject}-{course.course_number} {course.course_title}";
                         }
-                        rnElegibleCredits.Text = $"Success! you set this credit recommendation to elective credit";
+
+                        rnElegibleCredits.Text = "Success! You set this credit recommendation to elective credit.";
                         radTextBoxNotes.Text = "";
                         rnElegibleCredits.Show();
                         rgMilitaryCredits.DataBind();
@@ -4115,6 +4207,44 @@ namespace ems_app.modules.military
                     expression.SortOrder = GridSortOrder.None;
                 }
             }
+
+            if (e.SortExpression == "CplPlanStatusOrder")
+            {
+                GridSortExpression sortExpr;
+                bool exists = tableView.SortExpressions.TryGetExpression("CplPlanStatusOrder", out sortExpr);
+
+                e.Canceled = true; // We always cancel the default sort to control the cycle.
+
+                // Determines the following state of order
+                GridSortOrder nextOrder;
+                if (!exists || sortExpr == null || sortExpr.SortOrder == GridSortOrder.None)
+                {
+                    nextOrder = GridSortOrder.Descending;
+                }
+                else if (sortExpr.SortOrder == GridSortOrder.Descending)
+                {
+                    nextOrder = GridSortOrder.Ascending;
+                }
+                else // Ascending
+                {
+                    nextOrder = GridSortOrder.None;
+                }
+
+                tableView.SortExpressions.Clear();
+
+                if (nextOrder != GridSortOrder.None)
+                {
+                    GridSortExpression expr = new GridSortExpression
+                    {
+                        FieldName = "CplPlanStatusOrder",
+                        SortOrder = nextOrder
+                    };
+                    tableView.SortExpressions.Add(expr);
+                }
+
+                tableView.Rebind();
+                return;
+            }
         }
 
         protected void btnDoRecRepeat_Click(object sender, EventArgs e)
@@ -4216,5 +4346,38 @@ namespace ems_app.modules.military
             GetStatusStudent();
         }
 
+        private bool IsPotentialDuplicate()
+        {
+            bool result = false;
+            using (SqlConnection connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+            {
+                SqlCommand cmd = connection.CreateCommand();
+                connection.Open();
+                try
+                {
+                    SqlCommand command = new SqlCommand("CheckVeteranPotentialDuplicate", connection);
+                    command.CommandType = CommandType.StoredProcedure;
+                    command.Parameters.AddWithValue("@VeteranID", hfVeteranID.Value);
+                    SqlDataReader reader = command.ExecuteReader();
+                    reader.Read();
+                    if (reader.HasRows)
+                    {
+                        if (reader["IsPotentialDuplicate"] is bool)
+                        {
+                            result = (bool)reader["IsPotentialDuplicate"];
+                        }
+                        else
+                        {
+                            result = false;
+                        }
+                    }
+                }
+                finally
+                {
+                    connection.Close();
+                }
+            }
+            return result;
+        }
     }
 }

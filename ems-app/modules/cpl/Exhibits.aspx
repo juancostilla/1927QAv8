@@ -112,13 +112,14 @@
          font-style: normal !important; 
          filter: alpha(opacity = 100);
          opacity:unset; 
-}
+        }
     </style>
 </asp:Content>
 <asp:Content ID="Content2" ContentPlaceHolderID="ContentPlaceHolder2" runat="server">
     <p class="h2">Credit for Prior Learning (CPL) Exhibits</p>
 </asp:Content>
 <asp:Content ID="Content3" ContentPlaceHolderID="ContentPlaceHolder1" runat="server">
+
     <telerik:RadAjaxLoadingPanel ID="RadAjaxLoadingPanel1" runat="server"></telerik:RadAjaxLoadingPanel>
     <telerik:RadWindowManager ID="RadWindowManager1" runat="server" OnClientClose="closeRadWindow">
         <Windows>
@@ -174,8 +175,15 @@
         <Windows>
             <telerik:RadWindow ID="rwArticulationPresubmission" runat="server" Modal="true" Width="800px" Height="650px" Behaviors="Move, Resize, Close" KeepInScreenBounds="true" VisibleStatusbar="false" Title="Pre-submission Validation" OnClientClose="showModalRequest"/>
         </Windows>
+
     </telerik:RadWindowManager>
-    <telerik:RadAjaxPanel ID="RadAjaxPanel1" runat="server" Width="100%" LoadingPanelID="RadAjaxLoadingPanel1">
+    <div class="w-100 text-center">
+        <p class="fs-6  fw-bold" style="color:#455A64">
+            WARNING: All exhibit information will be visible in various public views. Before adding information, verify that your data is free from Personal identifiable information (PII), confidential, or sensitive content.
+        </p>
+    </div>
+    <telerik:RadAjaxPanel ID="RadAjaxPanel1" runat="server" Width="100%" LoadingPanelID="RadAjaxLoadingPanel1" CssClass="Exhibits-Padding">
+        
         <%--<p class="alert alert-warning mt-3" style="text-align: center; font-weight: bold">*** Beta Release ***</p>--%>
         <div id="readOnlyBanner" runat="server" visible="false" class="alert alert-info" style="margin: 10px 0; padding: 10px; background-color: #d1ecf1; border: 1px solid #bee5eb; color: #0c5460; border-radius: 4px;">
             <i class="fa fa-info-circle"></i> <strong>View Only Mode:</strong> You have read-only access to this module. You can view exhibits but cannot create or modify them.
@@ -194,6 +202,8 @@
         <asp:HiddenField ID="hfSourceID" runat="server" />
         <asp:HiddenField ID="hfWorkflow" runat="server" />
         <asp:HiddenField ID="hfSubWorkflow" runat="server" />
+        
+        
         <div class="row">
             <div class="container d-flex justify-content-end">
                 <div class="bg-white buttons p-3">
