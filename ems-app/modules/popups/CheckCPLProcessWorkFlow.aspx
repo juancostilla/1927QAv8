@@ -43,6 +43,83 @@
             top: 0;
             width: 100%;
         }
+
+        .btn-primary {
+            background-color: #203864 !important;
+            color: #ffffff !important;
+            padding: 10px 12px !important;
+        }
+
+        .btn-rounded {
+            border-radius: 4px !important; 
+        }
+
+.email-tag {
+    display: inline-flex;
+    align-items: center;
+    border-radius: 20px;
+    padding: 4px 10px;
+    margin: 4px;
+    font-size: 14px;
+    font-family: Arial, sans-serif;
+    max-width: 100%;
+}
+
+.email-tag .icon {
+    margin-right: 6px;
+    font-size: 16px;
+}
+
+.email-tag .label {
+    margin-right: 6px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.email-tag .note {
+    font-size: 11px;
+    margin-right: 6px;
+    font-weight: bold;
+}
+
+.email-tag .remove {
+    font-size: 16px;
+    cursor: pointer;
+    margin-left: auto;
+}
+
+.email-tag.valid {
+    background-color: #e6fff0;
+    border: 1px solid #a7f3d0;
+    color: #047857;
+}
+
+.email-tag.valid .note {
+    background-color: #d1fae5;
+    color: #047857;
+    border-radius: 5px;
+    padding: 0px 6px;
+}
+
+.email-tag.valid .remove {
+    color: #047857;
+}
+
+.email-tag.invalid {
+    background-color: #ffe6e6;
+    border: 1px solid #f5c2c7;
+    color: #b00020;
+}
+
+.email-tag.invalid .note {
+    color: #b00020;
+}
+
+.email-tag.invalid .remove {
+    color: #b00020;
+}
+
     </style>
 </head>
 <body>
@@ -60,8 +137,13 @@
         <asp:HiddenField ID="hfUserExists" runat="server" ClientIDMode="Static" />
 
         <div class="row" style="margin-bottom: 10px;">
-            <telerik:RadLabel ID="rlNextStep" runat="server" Text="Who should handle the next step ()" Font-Bold="true" Font-Size="12" Style="display: inline;"></telerik:RadLabel>
-            <br />
+            <div class="form-group mt-3">
+                <label for="rcbUser"><i class="fa fa-user-o" aria-hidden="true"></i>  Recipients</label>
+                <div class="input-group">
+                    <telerik:RadLabel ID="rlNextStep" runat="server" Text="Who should handle the next step ()" Font-Bold="true" Font-Size="12" Style="display: inline;"></telerik:RadLabel>
+                </div>
+            </div>
+
 
             <asp:SqlDataSource ID="sqlUser" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="select UserID, FirstName + ' ' + LastName  + ' (' + B.ROLENAME + ')'  as UserName from TBLUSERS A INNER JOIN ROLES B ON B.ROLEID=A.ROLEID where A.collegeid=@CollegeId and A.userid!=@UserId order by A.FirstName + ' ' + A.LastName  + ' (' + B.ROLENAME + ')' ">
                 <SelectParameters>
@@ -70,11 +152,23 @@
                 </SelectParameters>
             </asp:SqlDataSource>
 
-            <telerik:RadComboBox ID="rcbUser" runat="server" Width="92%" Culture="es-ES" EmptyMessage="Select a user" DataSourceID="sqlUser" DataTextField="UserName" DataValueField="UserID" BorderStyle="Solid" Style="border: 0px solid #ccc; border-radius: 4px;" AutoPostBack="true" OnSelectedIndexChanged="rcbUser_SelectedIndexChanged"></telerik:RadComboBox>
+            <telerik:RadComboBox ID="rcbUser" runat="server" Width="75%" Culture="es-ES" EmptyMessage="Select a user" DataSourceID="sqlUser" DataTextField="UserName" DataValueField="UserID" BorderStyle="Solid" Style="border: 0px solid #ccc; border-radius: 4px;" AutoPostBack="true" OnClientSelectedIndexChanged="onComboSelectionChanged" OnSelectedIndexChanged="rcbUser_SelectedIndexChanged"></telerik:RadComboBox>
+            <button id="btnAddEmail" runat="server" class="btn btn-primary btn-rounded" type="button" onclick="addEmailFromCombo()" disabled>Add</button>
+<%--<button id="btnAddEmail" runat="server" class="btn btn-primary btn-rounded" type="button" onclick="executeClientThenServer()" disabled>Add</button>--%>
+
 
             <telerik:RadButton runat="server" ID="rbAddUser" AutoPostBack="false" Font-Size="Larger" Height="38px" Width="38px" OnClientClicked="toggleNewUserPanel">
                 <ContentTemplate><i class='fa fa-plus-circle'></i></ContentTemplate>
             </telerik:RadButton>
+
+            <div id="emailTagsContainer" class="mt-2 d-flex flex-wrap gap-1"></div>
+            <asp:TextBox ID="txtEmail" runat="server" CssClass="form-control w-100" ReadOnly="true" style="width: 90%; height: 50px; font-size: 12px; padding: 5px; display:none;"></asp:TextBox>
+
+
+            <asp:HiddenField ID="hfSelectedEmails" runat="server" />
+            <asp:HiddenField ID="hfSelectedUserIds" runat="server" />
+            <asp:HiddenField ID="hfCurrentUserEmail" runat="server" />
+
 
         </div>
         <br />
@@ -198,8 +292,315 @@
 
 
 <script type="text/jscript" src="https://cdn.jsdelivr.net/npm/toastify-js"></script>
-<script type="text/javascript">
+<script type="text/jscript" src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
 
+<script type="text/javascript">
+    let selectedUsers = [];
+    const maxUsers = 3;
+
+    function pageLoad() {
+        initializeTagsFromHiddenFields();
+    }
+
+    function initializeTagsFromHiddenFields() {
+
+        selectedUsers = [];
+        const container = document.getElementById('emailTagsContainer');
+        if (container) {
+            container.innerHTML = '';
+        }
+
+
+        const emailsField = document.getElementById('<%= hfSelectedEmails.ClientID %>');
+        const idsField = document.getElementById('<%= hfSelectedUserIds.ClientID %>');
+
+
+        if (emailsField && emailsField.value && emailsField.value.trim() !== '' &&
+            idsField && idsField.value && idsField.value.trim() !== '') {
+
+            const emails = emailsField.value.split(';').filter(e => e.trim() !== '');
+            const ids = idsField.value.split(',').filter(id => id.trim() !== '');
+
+
+            if (emails.length > 0) {
+                emails.forEach(function (email, index) {
+                    if (email.trim()) {
+                        const userId = ids[index] || 'email_' + email.replace(/[^a-zA-Z0-9]/g, '_');
+                        const userName = email.split('@')[0];
+
+                        selectedUsers.push({
+                            id: userId,
+                            name: userName,
+                            email: email.trim()
+                        });
+
+                        createEmailTag(userId, userName, email.trim());
+                    }
+                });
+            }
+        }
+    }
+
+    function addEmailFromCombo() {
+        //console.log('addemailfromcombo');
+
+        const emailsField = document.getElementById('<%= hfSelectedEmails.ClientID %>');
+        const idsField = document.getElementById('<%= hfSelectedUserIds.ClientID %>');
+        console.log('emailsField: ' + emailsField.value + ' idsField: ' + idsField.value);
+     
+
+        var txtEmails = document.getElementById('<%= txtEmail.ClientID %>');
+        if (!txtEmails || !txtEmails.value.trim()) {
+            alert('No email');
+            return;
+        }
+
+        var emailsText = txtEmails.value;
+        var emailLines = emailsText.split(';');
+
+        emailLines.forEach(function (line) {
+            line = line.trim();
+            if (line) {
+                var emailMatch = line.match(/([a-zA-Z0-9._-]+@[a-zA-Z0-9._-]+\.[a-zA-Z0-9_-]+)/);
+                if (emailMatch) {
+                    var email = emailMatch[1];
+                    var userName = line.replace(email, '').replace(/[,;]/g, '').trim();
+
+                    if (!userName) {
+                        userName = email.split('@')[0];
+                    }
+
+                    var userId = idsField.value + 'email_' + email.replace(/[^a-zA-Z0-9]/g, '_');
+
+                    if (!selectedUsers.find(u => u.email === email)) {
+                        addEmailTag(userId, userName, email);
+                    }
+                }
+            }
+        });
+
+        const combo = $find('<%= rcbUser.ClientID %>');
+        if (combo) {
+            combo.clearSelection();
+            combo.set_text('');
+        }
+    
+        const currentUserEmail = document.getElementById('<%= hfCurrentUserEmail.ClientID %>');
+        if (currentUserEmail) {
+            currentUserEmail.value = '';
+        }
+    }
+
+    function addEmailTag(userId, userName, email) {
+        if (selectedUsers.length >= maxUsers) {
+            return;
+        }
+        if (selectedUsers.find(u => u.id === userId)) {
+            //alert('User already selected');
+            return;
+        }
+
+        selectedUsers.push({
+            id: userId,
+            name: userName,
+            email: email
+        });
+
+        createEmailTag(userId, userName, email);
+        updateHiddenFields();
+    }
+
+    function updateHiddenFields() {
+        const emailsField = document.getElementById('<%= hfSelectedEmails.ClientID %>');
+        const idsField = document.getElementById('<%= hfSelectedUserIds.ClientID %>');
+
+        if (emailsField && idsField) {
+            emailsField.value = selectedUsers.map(u => u.email).join(';');
+            idsField.value = selectedUsers.map(u => u.id).join(',');
+        }
+    }
+
+    function createEmailTag(userId, userName, email) {
+        const container = document.getElementById('emailTagsContainer');
+        if (!container) return;
+
+        const tag = document.createElement('div');
+        tag.classList.add('email-tag');
+        const isValid = validateEduEmail(email);
+        tag.classList.add(isValid ? 'valid' : 'invalid');
+        tag.setAttribute('data-user-id', userId.toString());
+        tag.innerHTML = isValid
+            ? '<span class="icon"><i class="fa fa-check-circle"></i></span><span class="label"> ' + email + '</span><span class="note">valid</span><span class="remove" onclick="removeTag(this)">&times;</span>'
+            : '<span class="icon"><i class="fa fa-exclamation-circle"></i></span><span class="label">' + email + '</span><span class="note">Must be .edu email <b>invalid</b></span><span class="remove" onclick="removeTag(this)">&times;</span>';
+
+        container.appendChild(tag);
+        //console.log('Created tag with data-user-id:', tag.getAttribute('data-user-id'));
+
+    }
+
+
+    function validateEduEmail(email) {
+        //const pattern = /^[^@\s]+@[^@\s]*\.edu(\.[^@\s]*)?$/i;
+        const pattern = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+        return pattern.test(email);
+    }
+
+    function removeTag(span) {
+        const tag = span.parentNode;
+        const userId = tag.getAttribute('data-user-id');
+
+        const userToRemove = selectedUsers.find(user => user.id === userId);
+
+        if (userToRemove) {
+            //console.log('Eliminando usuario:', userToRemove);
+
+            selectedUsers = selectedUsers.filter(user => user.id !== userId);
+
+            removeEmailFromTextBox(userToRemove.email);
+
+            tag.remove();
+            updateAllHiddenFields();
+
+            const currentUserEmail = document.getElementById('<%= hfCurrentUserEmail.ClientID %>');
+            if (currentUserEmail && currentUserEmail.value === userToRemove.email) {
+                currentUserEmail.value = '';
+            }
+        }
+
+        console.log('selectedUsers: ' + selectedUsers.length)
+    }
+
+    function updateAllHiddenFields() {
+        const emailsField = document.getElementById('<%= hfSelectedEmails.ClientID %>');
+        const idsField = document.getElementById('<%= hfSelectedUserIds.ClientID %>');
+
+        if (emailsField && idsField) {
+            if (selectedUsers.length > 0) {
+                emailsField.value = selectedUsers.map(u => u.email).join(';');
+                idsField.value = selectedUsers.map(u => u.id).join(',');
+            } else {
+                emailsField.value = '';
+                idsField.value = '';
+            }
+        }
+    }
+
+
+    function removeEmailFromTextBox(emailToRemove) {
+        const txtEmails = document.getElementById('<%= txtEmail.ClientID %>');
+        if (!txtEmails || !txtEmails.value) return;
+
+        let content = txtEmails.value;
+
+        const patterns = [
+            emailToRemove + '; ',     
+            emailToRemove + ';',      
+            '; ' + emailToRemove,     
+            emailToRemove             
+        ];
+
+        let found = false;
+        for (let pattern of patterns) {
+            if (content.includes(pattern)) {
+                content = content.replace(pattern, '');
+                found = true;
+                break;
+            }
+        }
+
+        content = content.trim();
+        content = content.replace(/;\s*;/g, ';');  
+        content = content.replace(/;\s*$/, '');    
+        content = content.replace(/^\s*;/, '');    
+
+        if (content && !content.endsWith('; ')) {
+            content = content + '; ';
+        }
+
+        txtEmails.value = content;
+    }
+
+    function clearAllData() {
+        selectedUsers = [];
+
+        const emailsField = document.getElementById('<%= hfSelectedEmails.ClientID %>');
+        const idsField = document.getElementById('<%= hfSelectedUserIds.ClientID %>');
+        const currentUserEmail = document.getElementById('<%= hfCurrentUserEmail.ClientID %>');
+    
+        if (emailsField) emailsField.value = '';
+        if (idsField) idsField.value = '';
+        if (currentUserEmail) currentUserEmail.value = '';
+    
+
+        const txtEmails = document.getElementById('<%= txtEmail.ClientID %>');
+        if (txtEmails) txtEmails.value = '';
+    
+        const container = document.getElementById('emailTagsContainer');
+        if (container) container.innerHTML = '';
+    
+
+        const btnAdd = document.getElementById('<%= btnAddEmail.ClientID %>');
+        if (btnAdd) {
+            btnAdd.disabled = true;
+            btnAdd.classList.remove('btn-primary');
+            btnAdd.classList.add('btn-secondary');
+        }
+    }
+
+    function updateTextBoxFromArray() {
+        const txtEmails = document.getElementById('<%= txtEmail.ClientID %>');
+        if (!txtEmails) return;
+
+        const emails = selectedUsers.map(user => user.email);
+        txtEmails.value = emails.join('; ');
+    }
+
+    function updateHiddenFields() {
+        const emailsField = document.getElementById('<%= hfSelectedEmails.ClientID %>');
+        const idsField = document.getElementById('<%= hfSelectedUserIds.ClientID %>');
+
+        if (emailsField && idsField) {
+            if (selectedUsers.length > 0) {
+                emailsField.value = selectedUsers.map(u => u.email).join(';');
+                idsField.value = selectedUsers.map(u => u.id).join(',');
+            } else {
+                emailsField.value = '';
+                idsField.value = '';
+            }
+        }
+    }
+
+    function onComboSelectionChanged(sender, args) {
+        
+        var btnAdd = document.getElementById('btnAddEmail');
+        var selectedItem = sender.get_selectedItem();
+        var selectedValue = sender.get_value();
+
+        if (selectedItem && selectedItem.get_value() !== '') {
+            btnAdd.disabled = false;
+            btnAdd.classList.remove('btn-secondary');
+            btnAdd.classList.add('btn-primary');
+        } else {
+            btnAdd.disabled = true;
+            btnAdd.classList.remove('btn-primary');
+            btnAdd.classList.add('btn-secondary');
+        }
+    }
+
+    function extractEmailFromText(text) {
+        const emailMatch = text.match(/([a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,})/);
+        if (emailMatch) {
+            return emailMatch[1];
+        }
+        const name = text.split('(')[0].trim();
+        return name.toLowerCase().replace(/\s+/g, '.') + '@norco.edu';
+    }
+
+    if (typeof Sys !== 'undefined') {
+        Sys.Application.add_load(function () {
+            initializeTagsFromHiddenFields();
+        });
+    }
 
     function onRadWindowLoad(sender, args) {
         var window = sender;
@@ -321,69 +722,48 @@
      }
 
     function validEntryData() {
-
-        const rbUser = $find("<%= rcbUser.ClientID %>");
-
-        if (rbUser.get_enabled() == false) {
-            const email = $find("<%= txtdata2.ClientID %>").get_value();
-            const firstname = $find("<%= txtdata1_1.ClientID %>").get_value();
-            const lastname = $find("<%= txtdata1_2.ClientID %>").get_value();
-            const username = $find("<%= txtdata1_3.ClientID %>").get_value();
-            const role = $find("<%= rcbRoles.ClientID %>").get_value();
-
-            if (firstname === "") {
-                showMessage("The first name of the user is not completed.");
-                return false;
-            }
-
-            if (lastname === "") {
-                showMessage("The last name of the user is not completed.");
-                return false;
-            }
-
-            if (username === "") {
-                showMessage("The Username field is not completed.");
-                return false;
-            }
-
-            if (!validEmail(email)) {
-                showMessage("The email is not valid.");
-                return false;
-            }
-            if (role === "") {
-                showMessage("You must select a Role.");
-                return false;
-            }
-        } else {
-            if (rbUser.get_value() === "") {
-                showMessage("You must select a User.");
-                return false;
-            }
-        }
-        const message = $find("<%= txtMultiline.ClientID %>").get_value();
-        if (message === "") {
-            showMessage("You must write a message.");
+        var txtEmails = document.getElementById('<%= txtEmail.ClientID %>');
+    
+        if (!txtEmails || !txtEmails.value.trim()) {
+            showMessage("You must select at least one email recipient.");
             return false;
         }
-        return true;
-
-        function showMessage(message) {
-
-            Toastify({
-                text: message,
-                duration: 2000,
-                gravity: "top",
-                position: "left",
-                backgroundColor: "#4CAF50",
-                className: "toast-big"
-            }).showToast();
-
+    
+        const emailList = txtEmails.value.trim();
+        const emails = emailList.split(';');
+    
+        for (let i = 0; i < emails.length; i++) {
+            const email = emails[i].trim();
+            if (email && !validEmail(email)) {
+                showMessage(`Invalid email format: ${email}`);
+                return false;
+            }
         }
+    
 
-        function validEmail(email) {
-            const pattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-            return pattern.test(email);
-        }
+            const message = $find("<%= txtMultiline.ClientID %>").get_value();
+            if (message === "") {
+                showMessage("You must write a message.");
+                return false;
+            }
+
+            return true;
+
+            function showMessage(message) {
+                Toastify({
+                    text: message,
+                    duration: 2000,
+                    gravity: "top",
+                    position: "left",
+                    backgroundColor: "#4CAF50",
+                    className: "toast-big"
+                }).showToast();
+            }
+
+            function validEmail(email) {
+                const pattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                return pattern.test(email);
+            }
     }
 
     function triggerLostFocus() {
