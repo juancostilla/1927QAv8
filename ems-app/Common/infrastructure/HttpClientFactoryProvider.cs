@@ -9,6 +9,7 @@ namespace ems_app.Common.infrastructure
     public class HttpClientFactoryProvider
     {
         private static IHttpClientFactory _httpClientFactory;
+        private static string _mapApiUrl = null;
 
         public static IHttpClientFactory GetHttpClientFactory()
         {
@@ -27,10 +28,15 @@ namespace ems_app.Common.infrastructure
 
         private static void ConfigureServices(IServiceCollection services)
         {
+            if (_mapApiUrl == null)
+            {
+                _mapApiUrl = Setting.GetMapApiUrl();
+            }
+
             // Register the HttpClientFactory
             services.AddHttpClient("MapApi", client =>
             {
-                client.BaseAddress = new Uri(Setting.GetMapApiUrl());
+                client.BaseAddress = new Uri(_mapApiUrl);
                 if (HttpContext.Current.Session != null)
                 {
                     if (HttpContext.Current.Session["UserID"] != null)

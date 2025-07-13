@@ -39,7 +39,7 @@ namespace ems_app.modules.security
                     "application/json"
                 );
 
-                var responseText = MapApi.Post("api/security/Auth/sessionLogin", Newtonsoft.Json.JsonConvert.SerializeObject(request));
+                var responseText = MapApi.Post("api/security/Auth/oneTimeSessionLogin", Newtonsoft.Json.JsonConvert.SerializeObject(request));
                 var response = Newtonsoft.Json.JsonConvert.DeserializeObject<SessionValidationResponse>(responseText);
 
                 userNameForLogging = response.userName;
