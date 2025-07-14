@@ -35,11 +35,13 @@ namespace ems_app.modules.cpl
                         throw new UriFormatException("URL has been tampered with");
                     }
                     
-                    // Check if user role should have read-only access based on role
-                    _readOnly = Session["RoleName"] != null && 
+                    // SuperUser always has full access - check first
+                    bool isSuperUser = Session["SuperUser"] != null && Convert.ToBoolean(Session["SuperUser"]);
+                    
+                    // Only apply read-only restrictions to non-SuperUsers with Faculty/AO roles
+                    _readOnly = !isSuperUser && Session["RoleName"] != null && 
                                (Session["RoleName"].ToString() == "Faculty" || 
-                                Session["RoleName"].ToString() == "Articulation Officer") &&
-                               !(Session["SuperUser"] != null && Convert.ToBoolean(Session["SuperUser"]));
+                                Session["RoleName"].ToString() == "Articulation Officer");
                     
                     ViewState["NewAceID"] = "";
                     hfCollegeID.Value = Session["CollegeID"].ToString();
@@ -64,8 +66,8 @@ namespace ems_app.modules.cpl
                             }
                         }
                         
-                        // Apply read-only settings if needed
-                        if (_readOnly)
+                        // Apply read-only settings only for non-SuperUsers
+                        if (_readOnly && !isSuperUser)
                         {
                             ApplyReadOnlySettings();
                         }
@@ -86,6 +88,7 @@ namespace ems_app.modules.cpl
                             rcbCPLType.BackColor = System.Drawing.Color.LightYellow;
                             rcbStatus.BackColor = System.Drawing.Color.LightYellow;
                         }
+                        // SuperUser always overrides read-only restrictions
                         if (Convert.ToBoolean(Session["SuperUser"]) == true)
                         {
                             _readOnly = false;

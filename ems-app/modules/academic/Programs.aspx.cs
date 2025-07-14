@@ -19,7 +19,8 @@ namespace ems_app.modules.academic
             // Check if user role should have read-only access
             _readOnly = Session["RoleName"] != null && 
                        (Session["RoleName"].ToString() == "Faculty" || 
-                        Session["RoleName"].ToString() == "Articulation Officer");
+                        Session["RoleName"].ToString() == "Articulation Officer") &&
+                       !(Session["SuperUser"] != null && Convert.ToBoolean(Session["SuperUser"]));
             
             Logger.LogException(null,
                         "Access detected",
@@ -29,6 +30,13 @@ namespace ems_app.modules.academic
                         Int32.Parse(Session["UserID"].ToString()),
                         null);
                         
+            // Show read-only banner if applicable
+            var banner = FindControlRecursive(Page, "readOnlyBanner") as System.Web.UI.HtmlControls.HtmlGenericControl;
+            if (banner != null)
+            {
+                banner.Visible = _readOnly;
+            }
+
             // Apply read-only settings if needed
             if (_readOnly)
             {
@@ -131,6 +139,18 @@ namespace ems_app.modules.academic
             rgPrograms.DataBind();
             rgPrograms.MasterTableView.ClearSelectedItems();
 
+        }
+
+        private Control FindControlRecursive(Control rootControl, string controlID)
+        {
+            if (rootControl.ID == controlID) return rootControl;
+
+            foreach (Control controlToSearch in rootControl.Controls)
+            {
+                Control controlToReturn = FindControlRecursive(controlToSearch, controlID);
+                if (controlToReturn != null) return controlToReturn;
+            }
+            return null;
         }
     }
 }

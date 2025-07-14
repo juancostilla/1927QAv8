@@ -1,4 +1,4 @@
-﻿using DocumentFormat.OpenXml.Office2010.Excel;
+using DocumentFormat.OpenXml.Office2010.Excel;
 using ems_app.Common.infrastructure;
 using ems_app.modules.military;
 using ems_app.UserControls;
@@ -21,28 +21,41 @@ namespace ems_app.modules.cpl
     public partial class ExhibitList : System.Web.UI.Page
     {
         static int _MenuID = 67;
+        private bool _readOnly = false;
+
         protected void Page_Load(object sender, EventArgs e)
         {
             try
             {
-                if (!IsPostBack)
+                // SuperUser always has full access - no read-only restrictions
+                bool isSuperUser = Session["SuperUser"] != null && Convert.ToBoolean(Session["SuperUser"]);
+                
+                // SuperUser overrides all read-only restrictions
+                if (isSuperUser)
                 {
-                    if (Session["CollegeID"] != null)
-                    {
-                        hfCollegeID.Value = Session["CollegeID"].ToString();
-                    }
-                    else
-                    {
-                        // Handle the case where CollegeID is not set
-                        Logger.LogException(null, "Session CollegeID is null", "", 4, _MenuID, 0, null);
-                    }
+                    _readOnly = false;
+                }
+                else
+                {
+                    // Only apply read-only for non-SuperUsers with Faculty/AO roles
+                    _readOnly = Session["RoleName"] != null &&
+                                (Session["RoleName"].ToString() == "Faculty" ||
+                                 Session["RoleName"].ToString() == "Articulation Officer");
+                }
+
+            if (!IsPostBack)
+            {
+                if (Session["CollegeID"] != null)
+                {
+                    hfCollegeID.Value = Session["CollegeID"].ToString();
 
                     BindColleges(Session["CollegeID"].ToString());
                     BindExhibits(false);
                     if (rgCPLExhibits.MasterTableView.Items.Count > 0)
                     {
                         rcbColleges.SelectedValue = Session["CollegeID"].ToString();
-                    } else
+                    }
+                    else
                     {
                         rcbColleges.SelectedValue = "";
                     }
@@ -52,17 +65,44 @@ namespace ems_app.modules.cpl
                     {
                         rtbKeyword.Text = Session["ExhibitFilter"].ToString();
                     }
-                    
+
                     BindExhibits(true);
 
-                    Logger.LogException(null,
-                              "Access detected",
-                              "",
-                              4,
-                              _MenuID,
-                              Int32.Parse(Session["UserID"].ToString()),
-                              null);
+                    int userId = 0;
+                    if (Session["UserID"] != null && int.TryParse(Session["UserID"].ToString(), out userId))
+                    {
+                        Logger.LogException(null,
+                                  "Access detected",
+                                  "",
+                                  4,
+                                  _MenuID,
+                                  userId,
+                                  null);
+                    }
+                    else
+                    {
+                        Logger.LogException(null,
+                                  "Access detected but UserID session is null or invalid",
+                                  "",
+                                  4,
+                                  _MenuID,
+                                  0,
+                                  null);
+                    }
+
+                    // Apply read-only settings only for non-SuperUsers
+                    // SuperUser always bypasses read-only restrictions
+                    if (_readOnly && !isSuperUser)
+                    {
+                        ApplyReadOnlySettings();
+                    }
                 }
+                else
+                {
+                    // Handle the case where CollegeID is not set
+                    Logger.LogException(null, "Session CollegeID is null", "", 4, _MenuID, 0, null);
+                }
+            }
             }
             catch (Exception ex)
             {
@@ -82,10 +122,31 @@ namespace ems_app.modules.cpl
             rgCPLExhibits.Rebind();
         }
 
+        private void ApplyReadOnlySettings()
+        {
+            // Show read-only banner
+            var banner = FindControlRecursive(Page, "readOnlyBanner") as System.Web.UI.HtmlControls.HtmlGenericControl;
+            if (banner != null)
+            {
+                banner.Visible = true;
+            }
+        }
+
         protected void rgCPLExhibits_ItemCommand(object sender, GridCommandEventArgs e)
         {
             try
             {
+                // SuperUser has unrestricted access to all commands
+                bool isSuperUser = Session["SuperUser"] != null && Convert.ToBoolean(Session["SuperUser"]);
+                
+                // Block restricted commands only for read-only users (SuperUser always allowed)
+                if (_readOnly && !isSuperUser && (e.CommandName == "Delete" || e.CommandName == "Clone" || e.CommandName == "EditExhibit"))
+                {
+                    rnMessage.Text = "You have view-only access to this module.";
+                    rnMessage.Title = "Access Denied";
+                    rnMessage.Show();
+                    return;
+                }
 
                 RadGrid grid = (RadGrid)sender;
                 GridDataItem itemDetail = e.Item as GridDataItem;
@@ -108,7 +169,8 @@ namespace ems_app.modules.cpl
                         if ((Convert.ToBoolean(Session["SuperUser"]) == true && Session["RoleName"].ToString() == "Ambassador") || editExhibitDraft_AmbInitiator)
                         {
                             ScriptManager.RegisterStartupScript(Page, Page.GetType(), "popup", $"window.open('{TamperProofUrl.CreateTamperProofUrl(TamperProofUrl.GetBaseUrl() + $"{url}")}','_blank')", true);
-                        } else
+                        }
+                        else
                         {
                             string script = "function f(){$find(\"" + rw_customConfirm.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
                             ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
@@ -167,7 +229,7 @@ namespace ems_app.modules.cpl
 
                         GridBoundColumn titleCol = (GridBoundColumn)rgCPLExhibits.MasterTableView.GetColumnSafe("Title");
                         GridBoundColumn AceIDCol = (GridBoundColumn)rgCPLExhibits.MasterTableView.GetColumnSafe("AceID");
-                        
+
                         // Handle Title filter
                         if (titleCol != null && !string.IsNullOrEmpty(titleCol.CurrentFilterValue))
                         {
@@ -187,11 +249,11 @@ namespace ems_app.modules.cpl
                         {
                             rtbKeyword.Text = filterValue;
                             Session["ExhibitFilter"] = filterValue;
-                            
+
                             // Let the default filter behavior work
                             e.Canceled = false;
                         }
-                        else 
+                        else
                         {
                             // Clear filters if no value
                             ClearAllFilters();
@@ -222,6 +284,8 @@ namespace ems_app.modules.cpl
             if (btnMoveForward != null)
             {
                 btnMoveForward.NavigateUrl = TamperProofUrl.CreateTamperProofUrl(TamperProofUrl.GetBaseUrl() + "Exhibits.aspx");
+                // Hide Add Exhibit button for read-only users
+                btnMoveForward.Visible = !_readOnly;
             }
             if (e.Item is GridDataItem)
             {
@@ -239,6 +303,13 @@ namespace ems_app.modules.cpl
                     btnView.Visible = true;
                     btnEdit.Visible = false;
                     btnDelete.Visible = false;
+                }
+                else
+                {
+                    // Hide Edit, Delete, Clone buttons for read-only users
+                    btnEdit.Visible = !_readOnly;
+                    btnDelete.Visible = !_readOnly;
+                    btnClone.Visible = !_readOnly;
                 }
                 btnClone.Enabled = false;
 
@@ -479,6 +550,26 @@ namespace ems_app.modules.cpl
             GridDataItem itemDetail = e.Item as GridDataItem;
             if (e.CommandName == "StudentIntake")
             {
+                // Block credit recommendation access for read-only users
+                if (_readOnly)
+                {
+                    string userRole = Session["RoleName"]?.ToString() ?? "Unknown";
+                    ShowAccessRestrictedMessage(
+                        "Credit Recommendations - Access Restricted",
+                        $"<div style='text-align: center; padding: 20px;'>" +
+                        $"<i class='fa fa-exclamation-triangle' style='font-size: 48px; color: #f39c12; margin-bottom: 15px;'></i>" +
+                        $"<h3 style='color: #e74c3c; margin-bottom: 15px;'>Access Restricted</h3>" +
+                        $"<p style='font-size: 16px; margin-bottom: 10px;'><strong>User Role:</strong> {userRole}</p>" +
+                        $"<p style='font-size: 14px; line-height: 1.5; margin-bottom: 15px;'>" +
+                        $"You have <strong>view-only access</strong> to this module. Credit recommendation functionality " +
+                        $"is restricted to prevent unauthorized modifications.</p>" +
+                        $"<p style='font-size: 14px; color: #7f8c8d;'>" +
+                        $"Please contact your administrator if you need full access to this functionality.</p>" +
+                        $"</div>"
+                    );
+                    return;
+                }
+                
                 Session["SelectedCreditRecommendation"] = itemDetail["Criteria"].Text;
                 ScriptManager.RegisterStartupScript(Page, typeof(Page), "OpenWindow", "window.open('" + String.Format("../military/StudentList.aspx") + "');", true);
             }
@@ -529,6 +620,26 @@ namespace ems_app.modules.cpl
             GridDataItem itemDetail = e.Item as GridDataItem;
             if (e.CommandName == "View")
             {
+                // Block view status access for read-only users
+                if (_readOnly)
+                {
+                    string userRole = Session["RoleName"]?.ToString() ?? "Unknown";
+                    ShowAccessRestrictedMessage(
+                        "View Status - Access Restricted",
+                        $"<div style='text-align: center; padding: 20px;'>" +
+                        $"<i class='fa fa-lock' style='font-size: 48px; color: #e74c3c; margin-bottom: 15px;'></i>" +
+                        $"<h3 style='color: #e74c3c; margin-bottom: 15px;'>Access Restricted</h3>" +
+                        $"<p style='font-size: 16px; margin-bottom: 10px;'><strong>User Role:</strong> {userRole}</p>" +
+                        $"<p style='font-size: 14px; line-height: 1.5; margin-bottom: 15px;'>" +
+                        $"You have <strong>view-only access</strong> to this module. Articulation status viewing " +
+                        $"functionality is restricted to prevent unauthorized access to detailed course information.</p>" +
+                        $"<p style='font-size: 14px; color: #7f8c8d;'>" +
+                        $"Please contact your administrator if you need full access to this functionality.</p>" +
+                        $"</div>"
+                    );
+                    return;
+                }
+                
                 showArticulation(Convert.ToInt32(itemDetail["ID"].Text), Convert.ToInt32(itemDetail["outline_id"].Text), itemDetail["AceID"].Text, itemDetail["Title"].Text, Convert.ToDateTime(itemDetail["TeamRevd"].Text), Convert.ToInt32(itemDetail["ExhibitID"].Text));
             }
         }
@@ -545,7 +656,8 @@ namespace ems_app.modules.cpl
                 lbView.Visible = false;
                 if (dataBoundItem["ID"].Text != "0")
                 {
-                    lbView.Visible = true;
+                    // Hide view button for read-only users
+                    lbView.Visible = !_readOnly;
                 }
 
             }
@@ -590,7 +702,52 @@ namespace ems_app.modules.cpl
             }
         }
 
-        
+        /// <summary>
+        /// Helper method to display formatted access restricted messages
+        /// </summary>
+        /// <param name="title">The title of the notification</param>
+        /// <param name="htmlContent">The HTML content to display</param>
+        private void ShowAccessRestrictedMessage(string title, string htmlContent)
+        {
+            try
+            {
+                string userRole = Session["RoleName"]?.ToString() ?? "Faculty";
+
+                // Create fitted popup design that uses existing text to fill the box properly
+                string cleanPopup = $@"
+                <div style='width: 100%; height: 100%; font-family: -apple-system, BlinkMacSystemFont, ""Segoe UI"", Roboto, sans-serif; color: #333; text-align: center; display: flex; flex-direction: column; justify-content: center; padding: 25px 20px; box-sizing: border-box; background: transparent;'>
+                    
+                    <h3 style='color: #dc3545; margin: 0 0 20px 0; font-size: 22px; font-weight: 600; line-height: 1.1;'>Access Restricted</h3>
+                    
+                    <div style='margin-bottom: 20px;'>
+                        <span style='background: #e3f2fd; border-radius: 12px; padding: 6px 12px; font-size: 14px; font-weight: 500; color: #1976d2; display: inline-flex; align-items: center;'>
+                            <svg width='14' height='14' viewBox='0 0 24 24' fill='currentColor' style='margin-right: 6px;'>
+                                <path d='M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z'/>
+                            </svg>
+                            Current Role: {userRole}
+                        </span>
+                    </div>
+                    
+                    <p style='margin: 0 0 15px 0; font-size: 18px; line-height: 1.3; color: #333; font-weight: 500;'>You have view-only access to this module.</p>
+                    
+                    <p style='margin: 0 0 20px 0; font-size: 16px; line-height: 1.4; color: #666; padding: 0 10px;'>This functionality is restricted to prevent unauthorized modifications. You can view content but cannot make changes or access advanced features.</p>
+                    
+                    <p style='margin: 0; font-size: 14px; line-height: 1.3; color: #6c757d; font-style: italic;'>Please contact your administrator if you need full access to this functionality.</p>
+                </div>";
+
+                rnMessage.Title = "";  // Hide default title since we have custom header
+                rnLiteral.Text = cleanPopup;
+                rnMessage.Show();
+            }
+            catch (Exception ex)
+            {
+                // Fallback to simple text message if HTML rendering fails
+                rnMessage.Title = "Access Restricted";
+                rnMessage.Text = "You have view-only access to this module. Please contact your administrator for full access.";
+                rnMessage.Show();
+                Logger.LogException_Page(ex, "ShowAccessRestrictedMessage", Logger.GetStandardErrorMessageEnding().ToString(), Response, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
+            }
+        }
 
     }
 }

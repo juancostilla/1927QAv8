@@ -34,11 +34,11 @@ namespace ems_app.modules.military
             {
                 if (!IsPostBack)
                 {
-                    var ActionTaken = Session["ActionTakenCplProcess"]==null?"":Session["ActionTakenCplProcess"].ToString();
+                    var ActionTaken = Session["ActionTakenCplProcess"] == null ? "" : Session["ActionTakenCplProcess"].ToString();
 
                     string veteranID = ActionTaken == "StudentProfile" ? Session["VeteranID"].ToString() : DecryptVetID_SI(Request["VeteranID"].ToString());
 
-                    if (IsVeteranCollegeIDMatchingCurrentCollegeID(veteranID, Session["CollegeID"].ToString()) ||  veteranID == "0")
+                    if (IsVeteranCollegeIDMatchingCurrentCollegeID(veteranID, Session["CollegeID"].ToString()) || veteranID == "0")
                     {
                         togglePanels(false);
                         hfCollegeID.Value = Session["CollegeID"].ToString();
@@ -90,7 +90,7 @@ namespace ems_app.modules.military
 
                     }
 
-                    if(IsPotentialDuplicate())
+                    if (IsPotentialDuplicate())
                     {
                         showDuplicateStudentPopup();
                     }
@@ -614,7 +614,7 @@ namespace ems_app.modules.military
                             hfIsValidPDFFormat.Value = dt.Rows[0].ItemArray[13].ToString();
                             hfPotentialStudent.Value = dt.Rows[0].ItemArray[15].ToString();
                             rsToggleTestStudent.Checked = bool.Parse(dt.Rows[0].ItemArray[16].ToString());
-                          
+
                         }
                     }
                     //Program Goals
@@ -1154,7 +1154,7 @@ namespace ems_app.modules.military
                 //{
                 //    SaveNotification("Student updated successfully<br><br>", exists, false, true);
                 //}
-                
+
             }
             catch (Exception ex)
             {
@@ -1650,7 +1650,7 @@ namespace ems_app.modules.military
                                 GetStatusStudent();
                                 rnStudent.Show();
                             }
-                        
+
                             else
                             {
                                 Logger.LogException(null,
@@ -1670,7 +1670,7 @@ namespace ems_app.modules.military
                                 GetStatusStudent();
                                 rnStudent.Show();
                             }
-                    
+
                         }
                         else
                         {
@@ -1919,7 +1919,7 @@ namespace ems_app.modules.military
                 try
                 {
                     cmd.CommandText = $"SELECT CAST(CASE WHEN EXISTS (SELECT * FROM VeteranCreditRecommendations WHERE Id = @ID AND DNA = 1) THEN 1 ELSE 0 END as bit) AS Result;";
-                    cmd.Parameters.AddWithValue("@ID", ID); 
+                    cmd.Parameters.AddWithValue("@ID", ID);
                     result = (bool)cmd.ExecuteScalar();
                 }
                 finally
@@ -2045,10 +2045,10 @@ namespace ems_app.modules.military
                     RadLabel rlCreditRec = (RadLabel)dataBoundItem.FindControl("rlCreditRecommendations") as RadLabel;
                     rlCreditRec.Visible = false;
 
-                    object tooltipValue = DataBinder.Eval(dataBoundItem.DataItem, "PotentialColleges");
 
-                    
-                   
+
+
+
 
 
 
@@ -2178,7 +2178,8 @@ namespace ems_app.modules.military
                         HtmlControl divNull = (HtmlControl)dataBoundItem.FindControl("divNull");
                         HtmlControl divNA = (HtmlControl)dataBoundItem.FindControl("divNA");
 
-                        if (dataBoundItem["RoleName"].Text == "Implementation" || dataBoundItem["CourseType"].Text == "Elective credit" || dataBoundItem["CourseType"].Text.Contains("Default Area"))
+                        if (dataBoundItem["RoleName"].Text == "Implementation" || dataBoundItem["CourseType"].Text == "Elective credit"
+                            || dataBoundItem["CourseType"].Text.Contains("Default Area"))
                         {
                             if (divOther != null)
                                 divOther.Style.Add("Display", "none");
@@ -2256,7 +2257,7 @@ namespace ems_app.modules.military
                         }
                     }
 
-                   
+
 
 
 
@@ -2305,6 +2306,20 @@ namespace ems_app.modules.military
                         "Not Applicable (NA)",
                         "Add/Edit Notes"
                         };
+
+                        FilterDropDownListItems(ddlAction, itemsToShow);
+                    }
+
+                    if (dataBoundItem["CourseType"].Text.Contains("Course credit") && dataBoundItem["VeteranCreditRecommendationIDList"].Text.Contains(","))
+                    {
+                        List<string> itemsToShow = new List<string> {
+                        "ACTION",
+                        "Articulate as Course",
+                        "Articulate as Elective",
+                        "Not Applicable (NA)",
+                        "Add/Edit Notes"
+                        };
+
                         FilterDropDownListItems(ddlAction, itemsToShow);
                     }
 
@@ -2341,7 +2356,7 @@ namespace ems_app.modules.military
                         RemoveDropDownListItems(ddlAction, itemsToRemove);
                     }
 
-                    
+
 
                     // check if exhibit exists to compare student's cpl type and learning mode to the exhibit
                     List<int> studentCplTypes = ViewState["VeteranCplTypes"] as List<int> ?? new List<int>();
@@ -2476,7 +2491,7 @@ namespace ems_app.modules.military
                 }
             }
 
-            //  Hides Highest Potential Credits and Articulating Colleges for Credit Colleges
+            //  Shows/Hides fiels for Non-Credit Colleges
             int collegeId = Convert.ToInt32(Session["CollegeID"]);
             string creditCollegeType = null;
 
@@ -2497,9 +2512,9 @@ namespace ems_app.modules.military
             var grid = rgMilitaryCredits.MasterTableView;
 
             // Show these only for Non-Credit colleges
-            grid.GetColumn("HighestPotentialCredits").Visible = isNonCredit;
-            grid.GetColumn("CollegeCount").Visible = isNonCredit;
-            grid.GetColumn("ExhibitTitle").Visible = isNonCredit;
+            grid.GetColumn("NonCredCollegeArticulation").Visible = isNonCredit;
+            grid.GetColumn("NonCredCourseName").Visible = isNonCredit;
+            grid.GetColumn("NonCredArticulatedUnits").Visible = isNonCredit;
 
             // Hide these coulmns for Non-Credit colleges
             bool isCredit = !isNonCredit;
@@ -2512,9 +2527,9 @@ namespace ems_app.modules.military
             grid.GetColumn("Course").Visible = isCredit;
             grid.GetColumn("Notes").Visible = isCredit;
             grid.GetColumn("CourseType").Visible = isCredit;
-            grid.GetColumn("AceExhibit").Visible = isCredit;
-            grid.GetColumn("ExhibitLink").Visible = isCredit;
-
+            grid.GetColumn("CplPlanStatus").Visible = isCredit;
+            pInstructions.Visible = isCredit;
+            divLegend.Visible = isCredit;
 
 
         }
@@ -3516,7 +3531,7 @@ namespace ems_app.modules.military
             }
         }
 
-        
+
         #endregion
         #endregion
 
@@ -3889,7 +3904,7 @@ namespace ems_app.modules.military
                             SELECT TOP 1 unit_id 
                             FROM tblLookupUnits 
                             WHERE ABS(CAST(unit AS float) - @Units) < 0.01
-                              AND college_id = @CollegeID
+                              AND college_id = 1
                               AND unit_id IN (
                                   SELECT unit_id 
                                   FROM Course_IssuedForm 
@@ -3956,7 +3971,7 @@ namespace ems_app.modules.military
                             course_description = $"{course.subject}-{course.course_number} {course.course_title}";
                         }
 
-                        rnElegibleCredits.Text = "Success! you set this credit recommendation to elective credit";
+                        rnElegibleCredits.Text = "Success! You set this credit recommendation to elective credit.";
                         radTextBoxNotes.Text = "";
                         rnElegibleCredits.Show();
                         rgMilitaryCredits.DataBind();
@@ -4191,6 +4206,44 @@ namespace ems_app.modules.military
                 {
                     expression.SortOrder = GridSortOrder.None;
                 }
+            }
+
+            if (e.SortExpression == "CplPlanStatusOrder")
+            {
+                GridSortExpression sortExpr;
+                bool exists = tableView.SortExpressions.TryGetExpression("CplPlanStatusOrder", out sortExpr);
+
+                e.Canceled = true; // We always cancel the default sort to control the cycle.
+
+                // Determines the following state of order
+                GridSortOrder nextOrder;
+                if (!exists || sortExpr == null || sortExpr.SortOrder == GridSortOrder.None)
+                {
+                    nextOrder = GridSortOrder.Descending;
+                }
+                else if (sortExpr.SortOrder == GridSortOrder.Descending)
+                {
+                    nextOrder = GridSortOrder.Ascending;
+                }
+                else // Ascending
+                {
+                    nextOrder = GridSortOrder.None;
+                }
+
+                tableView.SortExpressions.Clear();
+
+                if (nextOrder != GridSortOrder.None)
+                {
+                    GridSortExpression expr = new GridSortExpression
+                    {
+                        FieldName = "CplPlanStatusOrder",
+                        SortOrder = nextOrder
+                    };
+                    tableView.SortExpressions.Add(expr);
+                }
+
+                tableView.Rebind();
+                return;
             }
         }
 

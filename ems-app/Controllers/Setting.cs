@@ -43,14 +43,21 @@ namespace ems_app.Controllers
             return GetSetting("Map3Url");
         }
 
-        public static string GetMapApiUrl()
-        {
-            return GetSetting("MapApiUrl");
-        }
-
         public static string GetSessionIdEncryptionKey()
         {
             return GetSetting("SessionIdEncryptionKey");
+        }
+
+        public static string GetMap2ApiKey()
+        {
+            var mapApiKey = GetSetting("Map2ApiKey");
+            return mapApiKey;
+        }
+
+        public static string GetMapApiUrl()
+        {
+            var mapApiUrl = GetSetting("MapApiUrl");
+            return mapApiUrl;
         }
     }
 }

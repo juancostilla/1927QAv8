@@ -45,12 +45,14 @@
             AutoGenerateColumns="false"
             OnNeedDataSource="rgConflicts_NeedDataSource"
             OnItemDataBound="rgConflicts_ItemDataBound"
-            OnPreRender="rgConflicts_PreRender">
+            OnPreRender="rgConflicts_PreRender"
+            MasterTableView-TableLayout="Fixed">
             <MasterTableView>
                 <Columns>
-                    <telerik:GridBoundColumn DataField="Field" UniqueName="Field" Display="true" HeaderText="Field"></telerik:GridBoundColumn>
 
-                    <telerik:GridTemplateColumn UniqueName="DuplicateStudent">
+                    <telerik:GridBoundColumn DataField="Field" UniqueName="Field" Display="true" HeaderText="Field" HeaderStyle-Width="20%"></telerik:GridBoundColumn>
+
+                    <telerik:GridTemplateColumn UniqueName="DuplicateStudent" HeaderStyle-Width="40%" HeaderStyle-CssClass="header-name">
                         <ItemTemplate>
                             <div class="field-value">
                                 <%# Eval("DuplicateStudent") %>
@@ -61,7 +63,7 @@
                         </ItemTemplate>
                     </telerik:GridTemplateColumn>
                     
-                    <telerik:GridTemplateColumn UniqueName="SelectedStudent">
+                    <telerik:GridTemplateColumn UniqueName="SelectedStudent" HeaderStyle-Width="40%" HeaderStyle-CssClass="header-name">
                         <ItemTemplate>
                             <div class="field-value">
                                 <%# Eval("SelectedStudent") %>
@@ -92,13 +94,27 @@
         
     </script>
     <style>
-        .action-buttons {
-            display: flex !important;
-            justify-content: flex-end !important;
-            padding: 0 20px !important;
+        html, body {
+            margin: 0;
+            padding: 0;
+            overflow: auto;
         }
-        .field-radio-button {
+        .action-buttons {
+            position: fixed !important;
+            right: 20px !important;
+            bottom: 20px !important;
+            z-index: 10;
+        }
+        .field-value, .field-radio-button {
+            overflow-wrap: break-word !important;
+            max-width: fit-content;
+            white-space: normal;
             text-align: center;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        .header-name {
+            text-align: center !important;
         }
         .alert-message {
             background-color: #fff8e1;
@@ -107,6 +123,10 @@
             margin: 10px;
             font-size: 14px;
             line-height: 1.5;
+        }
+        .notes {
+            width: 60% !important;
+            text-align: center;
         }
     </style>
 </body>
