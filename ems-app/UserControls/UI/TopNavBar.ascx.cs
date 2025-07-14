@@ -7,10 +7,12 @@ using System.Linq;
 using System.Web;
 using System.Web.Configuration;
 using System.Web.Security;
+using System.Web.SessionState;
 using System.Web.UI;
 using System.Web.UI.HtmlControls;
 using System.Web.UI.WebControls;
 using ems_app.Common.infrastructure;
+using ems_app.Controllers;
 
 namespace ems_app.UserControls.UI
 {
@@ -102,19 +104,7 @@ namespace ems_app.UserControls.UI
 
         protected void linkTopLogout_Click(object sender, EventArgs e)
         {
-            FormsAuthentication.SignOut();
-            Session.Abandon();
-
-            HttpCookie cookie1 = new HttpCookie(FormsAuthentication.FormsCookieName, "");
-            cookie1.Expires = DateTime.Now.AddYears(-1);
-            Response.Cookies.Add(cookie1);
-
-            SessionStateSection sessionStateSection = (SessionStateSection)WebConfigurationManager.GetSection("system.web/sessionState");
-            HttpCookie cookie2 = new HttpCookie(sessionStateSection.CookieName, "");
-            cookie2.Expires = DateTime.Now.AddYears(-1);
-            Response.Cookies.Add(cookie2);
-
-            Response.Redirect(GlobalUtil.ReadSetting("RedirectLoginPage"));
+            SessionManager.SignOutAndGoToLoginPage();
         }
 
         private string GetPotentialUsersCount(string CollegeID)
