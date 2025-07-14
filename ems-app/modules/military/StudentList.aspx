@@ -1112,7 +1112,7 @@ SA:  Standarized Assessment	">
             sessionStorage.setItem('CPLProcessAction', 'False');
             if (processValidateColumn == "False") {
                 var oWnd = $find("<%= modalCPLProcess.ClientID %>");
-                oWnd.setSize(600, 550);
+                oWnd.setSize(600, 620);
                 oWnd.setUrl("../popups/CheckCPLProcessWorkFlow.aspx?veteranIDStep=" + veteranIDStep + "&CompletedStep=" + CompletedStep + "&processValidateColumn=" + processValidateColumn);
                 oWnd.show();
                 return false;
