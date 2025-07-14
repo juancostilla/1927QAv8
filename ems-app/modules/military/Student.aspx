@@ -173,7 +173,7 @@
   </div>
 
  
- <telerik:RadWindow RenderMode="Lightweight" ID="modalCPLProcess" runat="server" Title="Advance CPL Status to the Next Step" Width="600px" Height="500px" Modal="true" VisibleStatusbar="false" CenterIfModal="true" KeepInScreenBounds="true" NavigateUrl="~/modules/popups/CheckCPLProcessWorkFlow.aspx"  OnClientClose="onModalClose">
+ <telerik:RadWindow RenderMode="Lightweight" ID="modalCPLProcess" runat="server" Title="Advance CPL Status to the Next Step" Width="600px" Height="800px" Modal="true" VisibleStatusbar="false" CenterIfModal="true" KeepInScreenBounds="true" NavigateUrl="~/modules/popups/CheckCPLProcessWorkFlow.aspx"  OnClientClose="onModalClose">
  </telerik:RadWindow>
 
  <telerik:RadButton runat="server" ID="btnHiddenPostback" Text="" OnClick="btnHiddenPostback_Click" AutoPostBack="true" Style="display: none;" />
@@ -1734,7 +1734,7 @@
     .unit-stepper input {
         border: none;
         text-align: left;
-        width: 55px;
+        width: 62px;
         font-weight: 500;
         font-size: 14px;
         outline: none;
