@@ -219,7 +219,7 @@
     <asp:HiddenField ID="hfSaveClicked" runat="server" ClientIDMode="Static" Value="0" />
     <asp:HiddenField ID="hfRepeatSelected" runat="server" ClientIDMode="Static" />
     <asp:HiddenField ID="hfPotentialStudent" runat="server" ClientIDMode="Static" />
-    <asp:HiddenField ID="hfManualUnits" runat="server" />
+    <asp:HiddenField ID="hfManualUnits" runat="server" ClientIDMode="Static"/>
 
     
 
@@ -2382,6 +2382,7 @@
         }
 
     </script>
+
      <script type="text/javascript">
          function adjustUnits(delta) {
              var txt = document.getElementById('<%= txtManualUnits.ClientID %>');
