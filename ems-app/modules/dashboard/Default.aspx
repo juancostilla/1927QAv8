@@ -306,6 +306,7 @@
                                 </asp:SqlDataSource>    
                             </div>
                         </div>
+                        <div style="overflow-x: auto; white-space: nowrap;">
                         <telerik:RadGrid ID="rgArticulationCourses" runat="server" AllowSorting="True" AllowAutomaticDeletes="true" AutoGenerateColumns="False" Culture="es-ES" DataSourceID="sqlArticulationCourses" AllowFilteringByColumn="True" AllowPaging="True" GroupingSettings-CaseSensitive="false" AllowAutomaticUpdates="true" OnItemCommand="rgArticulationCourses_ItemCommand" RenderMode="Lightweight" OnItemDataBound="rgArticulationCourses_ItemDataBound" OnPreRender="gridInprocess_PreRender" FilterType="HeaderContext" EnableHeaderContextMenu="true" EnableHeaderContextFilterMenu="true" OnFilterCheckListItemsRequested="rgArticulationCourses_FilterCheckListItemsRequested" AllowMultiRowSelection="true" Width="100%">
                             <ClientSettings AllowRowsDragDrop="false" AllowColumnsReorder="false" ReorderColumnsOnClient="false" EnableRowHoverStyle="false" Resizing-AllowColumnResize="true">
                                 <Selecting AllowRowSelect="True" EnableDragToSelectRows="False" />
@@ -559,6 +560,7 @@
                                 </Columns>
                             </MasterTableView>
                         </telerik:RadGrid>
+                            </div>
                 </div>
                 <telerik:RadNotification RenderMode="Lightweight" ID="rnDashboardNotification" runat="server" Text="" Position="Center" AutoCloseDelay="0" Width="400" Height="230" Title="Veteran Outreach" EnableRoundedCorners="true" >
                 </telerik:RadNotification>

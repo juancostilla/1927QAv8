@@ -1355,7 +1355,7 @@
 
                     <div class="commandItems commandItemsEligibleCredits">
                         <div class="row">
-                            <div class="col-11" style="float:left;"> 
+                            <div class="col-11 d-flex flex-wrap" style="float:left; row-gap: 10px;">
                                 <telerik:RadButton runat="server" ID="btnViewCPLPlan" CommandName="ViewCPLPlan" Text="VIEW CPL PLAN"  ToolTip="" Font-Bold="true">
                                 </telerik:RadButton>
                                 <telerik:RadButton runat="server" ID="btnViewJST" CommandName="ViewJST" Text="VIEW JST" ToolTip=""  Font-Bold="true">
