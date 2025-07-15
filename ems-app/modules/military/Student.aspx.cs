@@ -18,6 +18,7 @@ using System.Diagnostics;
 using System.Text;
 using DocumentFormat.OpenXml.Drawing.Diagrams;
 using System.Web;
+using System.Globalization;
 
 namespace ems_app.modules.military
 {
@@ -3892,7 +3893,9 @@ namespace ems_app.modules.military
                 {
                     string unit_id = "0";
                     string note = radTextBoxNotes.Text;
-                    string manualUnitText = hfManualUnits.Value?.Trim();
+                    string manualUnitText = string.IsNullOrWhiteSpace(hfManualUnits.Value)
+                    ? unitsPart
+                    : hfManualUnits.Value.Trim();
 
 
                     if (double.TryParse(manualUnitText, out double manualUnits))
@@ -3941,7 +3944,8 @@ namespace ems_app.modules.military
 
 
 
-                    outline_id = Controllers.Course.GetCourseIDByUnits(hfManualUnits.Value, Convert.ToInt32(Session["CollegeID"]));
+                    string manualUnitsStr = manualUnits.ToString("0.##", CultureInfo.InvariantCulture);
+                    outline_id = Controllers.Course.GetCourseIDByUnits(manualUnitsStr, Convert.ToInt32(Session["CollegeID"]));
 
 
                     _ = int.TryParse(hfCriteriaId.Value, out var criteriaId);
