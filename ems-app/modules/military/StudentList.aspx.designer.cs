@@ -492,11 +492,11 @@ namespace ems_app.modules.military
         protected global::System.Web.UI.WebControls.HiddenField _Exhibit;
 
         /// <summary>
-        /// Control _CPLDocsStatus.
+        /// _CPLDocsStatus control.
         /// </summary>
         /// <remarks>
-        /// Campo generado automáticamente.
-        /// Para modificarlo, mueva la declaración del campo del archivo del diseñador al archivo de código subyacente.
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
         protected global::System.Web.UI.WebControls.HiddenField _CPLDocsStatus;
 

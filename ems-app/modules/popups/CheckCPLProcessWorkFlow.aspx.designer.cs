@@ -121,15 +121,6 @@ public partial class CheckCPLProcessWorkFlow
     protected global::Telerik.Web.UI.RadComboBox rcbUser;
 
     /// <summary>
-    /// Control btnAddEmail.
-    /// </summary>
-    /// <remarks>
-    /// Campo generado automáticamente.
-    /// Para modificarlo, mueva la declaración del campo del archivo del diseñador al archivo de código subyacente.
-    /// </remarks>
-    protected global::System.Web.UI.HtmlControls.HtmlButton btnAddEmail;
-
-    /// <summary>
     /// Control rbAddUser.
     /// </summary>
     /// <remarks>
@@ -137,42 +128,6 @@ public partial class CheckCPLProcessWorkFlow
     /// Para modificarlo, mueva la declaración del campo del archivo del diseñador al archivo de código subyacente.
     /// </remarks>
     protected global::Telerik.Web.UI.RadButton rbAddUser;
-
-    /// <summary>
-    /// Control txtEmail.
-    /// </summary>
-    /// <remarks>
-    /// Campo generado automáticamente.
-    /// Para modificarlo, mueva la declaración del campo del archivo del diseñador al archivo de código subyacente.
-    /// </remarks>
-    protected global::System.Web.UI.WebControls.TextBox txtEmail;
-
-    /// <summary>
-    /// Control hfSelectedEmails.
-    /// </summary>
-    /// <remarks>
-    /// Campo generado automáticamente.
-    /// Para modificarlo, mueva la declaración del campo del archivo del diseñador al archivo de código subyacente.
-    /// </remarks>
-    protected global::System.Web.UI.WebControls.HiddenField hfSelectedEmails;
-
-    /// <summary>
-    /// Control hfSelectedUserIds.
-    /// </summary>
-    /// <remarks>
-    /// Campo generado automáticamente.
-    /// Para modificarlo, mueva la declaración del campo del archivo del diseñador al archivo de código subyacente.
-    /// </remarks>
-    protected global::System.Web.UI.WebControls.HiddenField hfSelectedUserIds;
-
-    /// <summary>
-    /// Control hfCurrentUserEmail.
-    /// </summary>
-    /// <remarks>
-    /// Campo generado automáticamente.
-    /// Para modificarlo, mueva la declaración del campo del archivo del diseñador al archivo de código subyacente.
-    /// </remarks>
-    protected global::System.Web.UI.WebControls.HiddenField hfCurrentUserEmail;
 
     /// <summary>
     /// Control pnlNewUser.

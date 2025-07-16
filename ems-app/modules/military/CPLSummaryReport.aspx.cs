@@ -11,7 +11,6 @@ using Telerik.Web.UI;
 using SendGrid.Helpers.Mail;
 using System.Net;
 using System.Web;
-using System.Web.UI;
 
 namespace ems_app.modules.military
 {
@@ -55,19 +54,6 @@ namespace ems_app.modules.military
 
                     }
 
-                    string userData = "";
-                    using (SqlConnection conn = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
-                    {
-                        string sql = "SELECT CONCAT(u.FirstName, ' ',u.LastName) as uFullName FROM TBLUSERS u WHERE u.UserID = @UserID";
-                        SqlCommand cmd = new SqlCommand(sql, conn);
-                        cmd.Parameters.AddWithValue("@UserID", Session["UserID"]);
-
-                        conn.Open();
-                        var result = cmd.ExecuteScalar();
-                        userData = result != null ? result.ToString() : null;
-                        Session["userData"] = userData;
-                    }
-
                     var grid = rgApprovedCredits.MasterTableView;
 
                     litHeader.Text = isNonCredit
@@ -87,12 +73,7 @@ namespace ems_app.modules.military
                     grid.GetColumn("Level").Visible = !isNonCredit;
                     grid.GetColumn("VersionNumber").Visible = !isNonCredit;
 
-                    string message = "Hi,\r\n" +
-                    "The credit for prior learning (CPL) report is now available for one of your students. It can be accessed through the attached document.\r\n\r\n" +
-                    "If you have any questions about this plan, please reach out to me or the MAP support team (mapsupport@theinfotechpartners.com).\r\n\r\n" +
-                    "Best,\r\n" + userData;
 
-                    txtMessage.Text = message;
 
                     string reportName = isNonCredit ? "NonCreditCPL" : "MilitaryCredits";
 
@@ -104,7 +85,6 @@ namespace ems_app.modules.military
                     HttpCookie cookie = new HttpCookie("VeteranID");
                     cookie.Expires = DateTime.Now.AddDays(-1);
                     Response.Cookies.Add(cookie);
-
                 }
                 else
                 {
@@ -440,19 +420,14 @@ namespace ems_app.modules.military
                     Disposition = "attachment"
                 };
 
-                string userName = Session["userData"].ToString();
-                if (GlobalUtil.SendEmail2("Credit For Prior Learning Report", $@"<p>Hi,</p>
-                   <p>The credit for prior learning (CPL) report is now available for one of your students. It can be accessed through the attached document.</p>
-                   <p>If you have any questions about this plan, please reach out to me or the MAP support team (mapsupport@theinfotechpartners.com)</p>
-                   <p>Best,<br/>{userName}</p>
-                   <p style=""color: red;"">Disclaimer: This email contains Personally Identifiable Information (PII) and educational records. Recipients are responsible for ensuring compliance with the Family Educational Rights and Privacy Act (FERPA).</p>", "mapadmin@mappingarticulatedpathways.org", txtSendEmail.Text, "", true, att))
+                if (GlobalUtil.SendEmail2("Credit For Prior Learning Report", $@"<p>Greetings,</p><br/>
+                   <p>The Credit for Prior Learning (CPL) report is now available for {studentName}. It can be accessed through the attached document.</p>
+                   <p>If you have any questions about the plan, please contact your campus MAP Ambassador or our support team: <a href='mailto:Chelsea.marada@theinfotechpartners.com'>Chelsea.marada@theinfotechpartners.com</a>.</p><br/>
+                   <p>Best regards,<br/><br/>MAP Initiative Support Team</p>", "mapadmin@mappingarticulatedpathways.org", txtSendEmail.Text, "", true, att))
                 {
-                    //rnMessages.Text = "Email sent successfully";
-                    //rnMessages.Show();
+                    rnMessages.Text = "Email sent successfully";
+                    rnMessages.Show();
                     txtSendEmail.Text = string.Empty;
-                    string script = "function f(){ closeModal(); } window.onload = f;";
-                    ScriptManager.RegisterStartupScript(this, this.GetType(), "CloseRadWindow", script, true);
-
                 }
                 else
                 {
@@ -488,7 +463,7 @@ namespace ems_app.modules.military
 
             if (email.EndsWith("."))
             {
-                return false;
+                return false; // suggested by @TK-421
             }
             try
             {
