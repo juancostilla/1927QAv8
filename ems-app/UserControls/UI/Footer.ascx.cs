@@ -33,6 +33,18 @@ namespace ems_app.UserControls.UI
                         dvTOSLog.Visible = false;
                     }
                 }
+                
+                if (HttpContext.Current.Session["SuperUser"].ToString() == "False")
+                {
+                    if(!Session["RoleName"].ToString().Equals("Ambassador"))
+                    {
+                        dvEventLog.Visible = false;
+                    }
+                    else
+                    {
+                        dvEventLog.Visible = true;
+                    }
+                }
             }
         }
     }

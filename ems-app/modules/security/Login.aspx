@@ -200,9 +200,9 @@
                             <p style="color: #FFFFFF; background-color: #31597D; font-size: 14px;">Mozilla Firefox recommended browser.</p>
                         </div>
                         <div class="col-12 text-center">
-                            <h2 style="display: none;">
-                                <asp:Label ID="lblBussinesName" runat="server" Text=""></asp:Label></h2>
-                            <p style="color: #FFFFFF; background-color: #31597D; font-size: 14px;">© 2017-2024 California MAP Initiative. All Rights Reserved.</p>
+                            <h3 style="display: none;">
+                                <asp:Label ID="lblBussinesName" runat="server" Text=""></asp:Label></h3>
+                            <p>© 2017-2025 California MAP Initiative. All Rights Reserved.</p>
                             <div style="width: 590px; margin: 0 auto;">    
                                 <div class="d-flex flex-column">
                                     <p style="color: #FFFFFF; background-color: #31597D; font-size: 14px;">MAP Initiative technology, training, and support services are provided at no cost to colleges and are made possible by the:<br />
@@ -266,7 +266,7 @@
                                         </telerik:RadPanelItem>
                                     </Items>
                                 </telerik:RadPanelBar>
-                                                                <telerik:RadPanelBar RenderMode="Lightweight" runat="server" ID="rpbPrivacyNotice" Width="100%" CssClass="mb-2">
+                                <telerik:RadPanelBar RenderMode="Lightweight" runat="server" ID="rpbPrivacyNotice" Width="100%" CssClass="mb-2">
                                     <Items>
                                         <telerik:RadPanelItem Text="MAP Privacy Notice" Expanded="false" EnableTheming="false" ToolTip="Click here to collapse/expand this area">
                                             <HeaderTemplate>
@@ -651,7 +651,7 @@
             return "";
         }
 
-    </script>
+     </script>
      <!-- Loading handler -->
 <script>
     document.onreadystatechange = function () {
