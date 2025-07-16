@@ -488,11 +488,11 @@
     <Content Include="modules\notifications\ViewMessageDetails.aspx" />
     <Content Include="modules\popups\ArticulationConfirmation.aspx" />
     <Content Include="modules\popups\ArticulationPresubmission.aspx" />
+    <Content Include="modules\popups\CheckCPLProcessWorkFlow.aspx" />
     <Content Include="modules\popups\ConfirmDuplicateStudent.aspx" />
     <Content Include="modules\popups\CreateArticulationOfficer.aspx" />
     <Content Include="modules\popups\CreateFacultyUserWithSubject.aspx" />
     <Content Include="modules\popups\CreateSystemNotification.aspx" />
-    <Content Include="modules\popups\CheckCPLProcessWorkFlow.aspx" />
     <Content Include="modules\popups\DuplicateStudentsPresubmission.aspx" />
     <Content Include="modules\popups\EditSystemNotification.aspx" />
     <Content Include="modules\popups\HistoryUpdateSystemNotification.aspx" />

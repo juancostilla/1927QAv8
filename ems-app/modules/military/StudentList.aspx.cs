@@ -197,7 +197,7 @@ namespace ems_app.modules.military
                 if (e.CommandArgument.ToString() == "Transcribed")
                 {
                     UpdateStudentStatus(Session["CollegeID"].ToString(), Session["UserID"].ToString(), "8", itemDetail["Transcribed"].Text == "True" ? "0" : "1", itemDetail["id"].Text);
-              
+
                     string toastStatus = "";
                     if (itemDetail["Transcribed"].Text == "True")
                     {
@@ -213,7 +213,7 @@ namespace ems_app.modules.military
                     return;
                 }
 
-               
+
                 if (itemDetail[e.CommandArgument.ToString()].Text == "True")
                 {
                     switch (e.CommandArgument)
@@ -247,7 +247,7 @@ namespace ems_app.modules.military
                     }
                     rgStudents.Rebind();
                 }
-            
+
             }
 
             if (e.CommandName == "Delete")
@@ -1212,7 +1212,7 @@ namespace ems_app.modules.military
                 {
                     dtBirthDate = new DateTime(2021, 1, 1);   //DEFAULT DATE! 
                 }
-                
+
 
 
                 // 855 - 6/11/2025 This portion may need to go as uploading JSTs will now always make a new student when on student intake page
@@ -1266,7 +1266,7 @@ namespace ems_app.modules.military
                     {
                         sqlVeteran.InsertParameters["CollegeID"].DefaultValue = "1";
                     }
-                    
+
                     sqlVeteran.InsertParameters["ServiceID"].DefaultValue = serviceID == null ? "" : serviceID.ToString();
 
                     int result = sqlVeteran.Insert();
@@ -1614,7 +1614,7 @@ namespace ems_app.modules.military
                     learningModeComboBox.SelectedValue = String.Empty;
                     ViewState["rdLearningMode"] = String.Empty;
                 }
-                
+
                 // CPLType RadComboBox
                 var cplTypeComboBox = (Telerik.Web.UI.RadComboBox)filterItem.FindControl("RadComboBoxCPLType");
                 if (cplTypeComboBox != null)
@@ -1630,7 +1630,7 @@ namespace ems_app.modules.military
                     catalogYearComboBox.SelectedValue = String.Empty;
                     ViewState["rdCatalogYear"] = String.Empty;
                 }
-                
+
                 // Uploaded RadComboBox
                 var uploadedComboBox = (Telerik.Web.UI.RadComboBox)filterItem.FindControl("rcbUploaded");
                 if (uploadedComboBox != null)
@@ -2112,7 +2112,7 @@ namespace ems_app.modules.military
                     {
                         learningModeComboBox.SelectedValue = ViewState["rdLearningMode"].ToString();
                     }
-                }               
+                }
 
                 // CPLType RadComboBox
                 var cplTypeComboBox = (Telerik.Web.UI.RadComboBox)filterItem.FindControl("RadComboBoxCPLType");
@@ -2135,7 +2135,7 @@ namespace ems_app.modules.military
                         catalogYearComboBox.SelectedValue = ViewState["rdCatalogYear"].ToString();
                     }
                 }
-                
+
                 // Uploaded CPL Doc RadComboBox
                 var uploadedCPLDocComboBox = (Telerik.Web.UI.RadComboBox)filterItem.FindControl("rcbUploaded");
                 if (uploadedCPLDocComboBox != null)
