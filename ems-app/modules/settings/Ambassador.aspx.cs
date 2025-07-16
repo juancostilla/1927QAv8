@@ -31,7 +31,11 @@ namespace ems_app.modules.settings
             {
                 if (Session["RoleName"].ToString() != "Ambassador")
                 {
-                    _readOnly = true;
+                    // Check if user is SuperUser to bypass readonly restriction
+                    if (Session["SuperUser"] == null || Session["SuperUser"].ToString() != "True")
+                    {
+                        _readOnly = true;
+                    }
                 }
 
                 if (!IsPostBack)
@@ -355,6 +359,15 @@ namespace ems_app.modules.settings
         {
             try
             {
+                // Check if user has permission to edit (Ambassador role or SuperUser)
+                bool canEdit = Session["RoleName"].ToString() == "Ambassador" || 
+                              (Session["SuperUser"] != null && Session["SuperUser"].ToString() == "True");
+                
+                if (!canEdit)
+                {
+                    return; // Exit if user doesn't have permission
+                }
+                
                 var bypassCheckbox = (System.Web.UI.WebControls.CheckBox)sender;
                 // Find the parent GridDataItem
                 GridDataItem bypassCheckboxContainer = (GridDataItem)bypassCheckbox.NamingContainer;
@@ -421,6 +434,15 @@ namespace ems_app.modules.settings
         protected void rtChangeManager_Changed(object sender, EventArgs e)
         {
             try { 
+                // Check if user has permission to edit (Ambassador role or SuperUser)
+                bool canEdit = Session["RoleName"].ToString() == "Ambassador" || 
+                              (Session["SuperUser"] != null && Session["SuperUser"].ToString() == "True");
+                
+                if (!canEdit)
+                {
+                    return; // Exit if user doesn't have permission
+                }
+                
                 if (sender is RadTextBox)
                 {
                     RadTextBox tb = (RadTextBox)sender;
@@ -1559,22 +1581,44 @@ namespace ems_app.modules.settings
 
         private void MakeFormReadOnly()
         {
-            pnlAdditionalContacts.Enabled = false;
-            chkAutoApproveByMajority.Enabled = false;
-            chkAutoPublish.Enabled = false;
-            chkSharedCurriculum.Enabled = false;
-            rgWorkflow.MasterTableView.CommandItemSettings.ShowSaveChangesButton = false;
-            rgWorkflow.MasterTableView.CommandItemSettings.ShowCancelChangesButton = false;
-            ucCourseEdit.ReadOnly = true;
-            ducCourses.Visible = false;
-            ducSLOs.Visible = false;
-            ducCrossListed.Visible = false;
-            ducExistingArticulations.Visible = false;
-            rgPrograms.MasterTableView.CommandItemSettings.ShowSaveChangesButton = false;
-            rgPrograms.MasterTableView.CommandItemSettings.ShowCancelChangesButton = false;
-            ducPrograms.Visible = false;
+            // SuperUser should never have read-only restrictions applied
+            bool isSuperUser = GetSessionValueAsBool("SuperUser") || GetSessionValueAsBool("DistrictAdministrator");
+            
+            if (!isSuperUser)
+            {
+                pnlAdditionalContacts.Enabled = false;
+                chkAutoApproveByMajority.Enabled = false;
+                chkAutoPublish.Enabled = false;
+                chkSharedCurriculum.Enabled = false;
+                rgWorkflow.MasterTableView.CommandItemSettings.ShowSaveChangesButton = false;
+                rgWorkflow.MasterTableView.CommandItemSettings.ShowCancelChangesButton = false;
+                ucCourseEdit.ReadOnly = true;
+                ducCourses.Visible = false;
+                ducSLOs.Visible = false;
+                ducCrossListed.Visible = false;
+                ducExistingArticulations.Visible = false;
+                rgPrograms.MasterTableView.CommandItemSettings.ShowSaveChangesButton = false;
+                rgPrograms.MasterTableView.CommandItemSettings.ShowCancelChangesButton = false;
+                ducPrograms.Visible = false;
+            }
+        }
 
-
+        /// <summary>
+        /// Safely gets a session value as boolean with null checking
+        /// </summary>
+        /// <param name="sessionKey">The session key to retrieve</param>
+        /// <param name="defaultValue">Default value if session is null</param>
+        /// <returns>Session value as boolean or default value</returns>
+        private bool GetSessionValueAsBool(string sessionKey, bool defaultValue = false)
+        {
+            var sessionValue = Session[sessionKey]?.ToString();
+            if (string.IsNullOrEmpty(sessionValue))
+                return defaultValue;
+            
+            if (bool.TryParse(sessionValue, out bool result))
+                return result;
+            
+            return defaultValue;
         }
 
         protected void chkAutoAdoptArticulations_CheckedChanged(object sender, EventArgs e)
