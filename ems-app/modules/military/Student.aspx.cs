@@ -2095,7 +2095,8 @@ namespace ems_app.modules.military
                         HtmlControl divNull = (HtmlControl)dataBoundItem.FindControl("divNull");
                         HtmlControl divNA = (HtmlControl)dataBoundItem.FindControl("divNA");
 
-                        if (dataBoundItem["RoleName"].Text == "Implementation" || dataBoundItem["CourseType"].Text == "Elective credit" || dataBoundItem["CourseType"].Text.Contains("Default Area"))
+                        if (dataBoundItem["RoleName"].Text == "Implementation" || dataBoundItem["CourseType"].Text == "Elective credit" 
+                            || dataBoundItem["CourseType"].Text.Contains("Default Area"))
                         {
                             if (divOther != null)
                                 divOther.Style.Add("Display", "none");
@@ -2218,6 +2219,20 @@ namespace ems_app.modules.military
                         "Not Applicable (NA)",
                         "Add/Edit Notes"
                         };
+
+                        FilterDropDownListItems(ddlAction, itemsToShow);
+                    }
+
+                    if (dataBoundItem["CourseType"].Text.Contains("Course credit") && dataBoundItem["VeteranCreditRecommendationIDList"].Text.Contains(","))
+                    {
+                        List<string> itemsToShow = new List<string> {
+                        "ACTION",
+                        "Articulate as Course",
+                        "Articulate as Elective",
+                        "Not Applicable (NA)",
+                        "Add/Edit Notes"
+                        };
+
                         FilterDropDownListItems(ddlAction, itemsToShow);
                     }
 
@@ -2758,8 +2773,9 @@ namespace ems_app.modules.military
                                 hfExhibitID.Value = item["AceExhibitID"].Text;
                                 hfExhibitText.Value = item["AceExhibit"].Text;
                                 hfUnits.Value = new String(item["Criteria"].Text.TakeWhile(Char.IsDigit).ToArray());
+                                txtManualUnits.Text = hfUnits.Value;
                                 hfCourseType.Value = item["CourseType"].Text;
-                                rbcUnits.DataBind();
+                                //rbcUnits.DataBind();
                                 script = "function f(){$find(\"" + modalElectiveUnits.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
                                 ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
                             }
@@ -3710,22 +3726,73 @@ namespace ems_app.modules.military
                 }
                 else
                 {
-                    var unit_id = "0";
-                    string note = "";
-                    if (string.IsNullOrEmpty(rbcUnits.SelectedValue))
+                    string unit_id = "0";
+                    string note = radTextBoxNotes.Text;
+                    string manualUnitText = hfManualUnits.Value?.Trim();
+
+
+                    if (double.TryParse(manualUnitText, out double manualUnits))
                     {
-                        rbcUnits.DataBind();
-                        unit_id = rbcUnits.Items.Count > 0 ? rbcUnits.Items[0].Value : "0";
-                        note = radTextBoxNotes.Text;
-                    }
-                    else
-                    {
-                        unit_id = rbcUnits.SelectedValue;
-                        note = radTextBoxNotes.Text;
+                        using (var conn = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+                        {
+                            conn.Open();
+                            string sql = @"
+                            SELECT TOP 1 unit_id 
+                            FROM tblLookupUnits 
+                            WHERE ABS(CAST(unit AS float) - @Units) < 0.01
+                              AND college_id = @CollegeID
+                              AND unit_id IN (
+                                  SELECT unit_id 
+                                  FROM Course_IssuedForm 
+                                  WHERE college_id = @CollegeID 
+                                    AND subject_id = (
+                                        SELECT subject_id 
+                                        FROM tblSubjects 
+                                        WHERE COLLEGE_ID = @CollegeID 
+                                          AND SUBJECT = 'CPL' 
+                                          AND iselective = 1
+                                    )
+                              )";
+
+
+                            using (var cmd = new SqlCommand(sql, conn))
+                            {
+                                cmd.Parameters.AddWithValue("@Units", manualUnits);
+                                cmd.Parameters.AddWithValue("@CollegeID", Session["CollegeID"]);
+
+                                var queryResult = cmd.ExecuteScalar();
+                                if (queryResult != null)
+                                {
+                                    unit_id = queryResult.ToString();
+                                }
+                                else
+                                {
+                                    rnElegibleCredits.Text = "No matching elective unit found for the entered credits.";
+                                    rnElegibleCredits.Show();
+                                    return;
+                                }
+                            }
+                        }
                     }
 
+
+
+                    outline_id = Controllers.Course.GetCourseIDByUnits(hfManualUnits.Value, Convert.ToInt32(Session["CollegeID"]));
+
+
                     _ = int.TryParse(hfCriteriaId.Value, out var criteriaId);
-                    var result = Controllers.VeteranEligibleCredits.AddVeteranEligibleCredits(Convert.ToInt32(hfVeteranID.Value), hfExhibitID.Value, Convert.ToInt32(Session["UserID"].ToString()), outline_id, creditRecommendation, Convert.ToInt32(unit_id), 8, note, criteriaId);
+                    var result = Controllers.VeteranEligibleCredits.AddVeteranEligibleCredits(
+                        Convert.ToInt32(hfVeteranID.Value),
+                        hfExhibitID.Value,
+                        Convert.ToInt32(Session["UserID"].ToString()),
+                        outline_id,
+                        creditRecommendation,
+                        Convert.ToInt32(unit_id),
+                        8,
+                        note,
+                        criteriaId
+                    );
+
                     if (result == -1)
                     {
                         rnElegibleCredits.Text = "Eligible credits already exist";
@@ -3739,7 +3806,8 @@ namespace ems_app.modules.military
                         {
                             course_description = $"{course.subject}-{course.course_number} {course.course_title}";
                         }
-                        rnElegibleCredits.Text = $"Success! you set this credit recommendation to elective credit";
+
+                        rnElegibleCredits.Text = "Success! You set this credit recommendation to elective credit.";
                         radTextBoxNotes.Text = "";
                         rnElegibleCredits.Show();
                         rgMilitaryCredits.DataBind();
@@ -3974,6 +4042,44 @@ namespace ems_app.modules.military
                 {
                     expression.SortOrder = GridSortOrder.None;
                 }
+            }
+
+            if (e.SortExpression == "CplPlanStatusOrder")
+            {
+                GridSortExpression sortExpr;
+                bool exists = tableView.SortExpressions.TryGetExpression("CplPlanStatusOrder", out sortExpr);
+
+                e.Canceled = true; // We always cancel the default sort to control the cycle.
+
+                // Determines the following state of order
+                GridSortOrder nextOrder;
+                if (!exists || sortExpr == null || sortExpr.SortOrder == GridSortOrder.None)
+                {
+                    nextOrder = GridSortOrder.Descending;
+                }
+                else if (sortExpr.SortOrder == GridSortOrder.Descending)
+                {
+                    nextOrder = GridSortOrder.Ascending;
+                }
+                else // Ascending
+                {
+                    nextOrder = GridSortOrder.None;
+                }
+
+                tableView.SortExpressions.Clear();
+
+                if (nextOrder != GridSortOrder.None)
+                {
+                    GridSortExpression expr = new GridSortExpression
+                    {
+                        FieldName = "CplPlanStatusOrder",
+                        SortOrder = nextOrder
+                    };
+                    tableView.SortExpressions.Add(expr);
+                }
+
+                tableView.Rebind();
+                return;
             }
         }
 
