@@ -493,7 +493,6 @@ namespace ems_app.modules.military
 
         /// <summary>
         /// sqlVeteran control.
-        /// Control sqlVeteran.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
