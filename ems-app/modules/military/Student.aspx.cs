@@ -3948,6 +3948,7 @@ namespace ems_app.modules.military
                     outline_id = Controllers.Course.GetCourseIDByUnits(manualUnitsStr, Convert.ToInt32(Session["CollegeID"]));
 
 
+
                     _ = int.TryParse(hfCriteriaId.Value, out var criteriaId);
                     var result = Controllers.VeteranEligibleCredits.AddVeteranEligibleCredits(
                         Convert.ToInt32(hfVeteranID.Value),
@@ -3979,7 +3980,6 @@ namespace ems_app.modules.military
                         radTextBoxNotes.Text = "";
                         rnElegibleCredits.Show();
                         rgMilitaryCredits.DataBind();
-                        hfManualUnits.Value = "";
                     }
                     radTextBoxNotes.Text = "";
                 }
