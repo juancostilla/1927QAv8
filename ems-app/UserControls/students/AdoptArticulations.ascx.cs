@@ -4,6 +4,7 @@ using System.Linq;
 using System.Web;
 using System.Web.UI;
 using System.Web.UI.WebControls;
+using System.Web.UI.HtmlControls;
 using Telerik.Web.UI;
 
 namespace ems_app.UserControls
@@ -172,6 +173,8 @@ namespace ems_app.UserControls
             {
                 if (e.CommandName == "View" || e.CommandName == "ViewDocuments" || e.CommandName == "Adopt")
                 {
+                    // Store the current event args for use in ExecuteCommands
+                    HttpContext.Current.Items["CurrentGridCommandEventArgs"] = e;
                     ExecuteCommands(e.CommandName);
                 }
             }
@@ -204,7 +207,20 @@ namespace ems_app.UserControls
                     chkbx.Enabled = false;
                     lblLegend.BackColor = System.Drawing.Color.LightBlue;
                     lblLegend.ToolTip = "Articulation(s) already exists";
+                    
+                    // Show implementation status for adopted articulations
+                    System.Web.UI.HtmlControls.HtmlGenericControl divImplementation = (System.Web.UI.HtmlControls.HtmlGenericControl)dataBoundItem.FindControl("divImplementation");
+                    if (divImplementation != null)
+                        divImplementation.Visible = true;
                 }
+                else
+                {
+                    // Show needs action status for non-adopted articulations
+                    System.Web.UI.HtmlControls.HtmlGenericControl divNull = (System.Web.UI.HtmlControls.HtmlGenericControl)dataBoundItem.FindControl("divNull");
+                    if (divNull != null)
+                        divNull.Visible = true;
+                }
+                
                 int documents = Convert.ToInt32(dataBoundItem["Document"].Text);
                 LinkButton btnDocument = e.Item.FindControl("btnDocuments") as LinkButton;
                 if (documents != 0)
@@ -216,6 +232,25 @@ namespace ems_app.UserControls
                 {
                     lblLegend.BackColor = System.Drawing.Color.LightPink;
                     lblLegend.ToolTip = "Denied Articulation(s)";
+                    
+                    // Show NA status for denied articulations
+                    System.Web.UI.HtmlControls.HtmlGenericControl divNull = (System.Web.UI.HtmlControls.HtmlGenericControl)dataBoundItem.FindControl("divNull");
+                    System.Web.UI.HtmlControls.HtmlGenericControl divNA = (System.Web.UI.HtmlControls.HtmlGenericControl)dataBoundItem.FindControl("divNA");
+                    if (divNull != null)
+                        divNull.Visible = false;
+                    if (divNA != null)
+                        divNA.Visible = true;
+                }
+                
+                // Disable adopt button for already adopted or denied articulations
+                LinkButton btnAdoptArticulation = e.Item.FindControl("btnAdoptArticulation") as LinkButton;
+                if (btnAdoptArticulation != null)
+                {
+                    if (adopted == "True" || dont_articulate == "False")
+                    {
+                        btnAdoptArticulation.Enabled = false;
+                        btnAdoptArticulation.CssClass = "btn btn-link m-2 disabled";
+                    }
                 }
             }
 
@@ -250,6 +285,41 @@ namespace ems_app.UserControls
 
             try
             {
+                // Check if command came from direct button click (not from selection)
+                if (command == "View" || command == "Adopt" || command == "ViewDocuments")
+                {
+                    GridCommandEventArgs args = HttpContext.Current.Items["CurrentGridCommandEventArgs"] as GridCommandEventArgs;
+                    if (args != null && args.Item is GridDataItem)
+                    {
+                        GridDataItem item = args.Item as GridDataItem;
+                        switch (command)
+                        {
+                            case "Adopt":
+                                var adopted = item["adopted"].Text;
+                                var dont_articulate = item["Articulate"].Text;
+                                if (adopted != "True" && dont_articulate != "False")
+                                {
+                                    articulations.Add(Convert.ToInt32(item["id"].Text), 0);
+                                    ConfirmAdopt(string.Join(", ", articulations.Select(art => art.Key)), user_id, college_id, 800, 500);
+                                    rgOtherCollegeArticulations.DataBind();
+                                }
+                                else
+                                {
+                                    DisplayMessagesControl.DisplayMessage(false, "This articulation cannot be adopted.");
+                                }
+                                return;
+                            case "View":
+                                showArticulation(Convert.ToInt32(item["id"].Text), Convert.ToInt32(item["ArticulationType"].Text), Convert.ToInt32(item["outline_id"].Text), item["AceID"].Text, item["Title"].Text, Convert.ToDateTime(item["TeamRevd"].Text), true, Convert.ToInt32(item["CollegeID"].Text), true, item["College"].Text, "NewTab", 0, 0, Convert.ToInt32(item["ExhibitID"].Text));
+                                return;
+                            case "ViewDocuments":
+                                var url = String.Format("~/modules/popups/ArticulationDocuments.aspx?id={0}&ReadOnly=true", item["id"].Text);
+                                RadWindowManagerAdopt.Windows.Add(GlobalUtil.CreateRadWindow(url, true, true, false, 900, 500));
+                                return;
+                        }
+                    }
+                }
+                
+                // Handle traditional selection-based commands
                 if (rgOtherCollegeArticulations.SelectedItems.Count <= 0)
                 {
                     DisplayMessagesControl.DisplayMessage(false, "Select an Articulation.");
@@ -263,7 +333,12 @@ namespace ems_app.UserControls
                             switch (command)
                             {
                                 case "Adopt":
-                                    articulations.Add(Convert.ToInt32(item["id"].Text), 0);
+                                    var adopted = item["adopted"].Text;
+                                    var dont_articulate = item["Articulate"].Text;
+                                    if (adopted != "True" && dont_articulate != "False")
+                                    {
+                                        articulations.Add(Convert.ToInt32(item["id"].Text), 0);
+                                    }
                                     break;
                                 case "View":
                                     DisplayMessagesControl.DisplayMessage(false, "You can review only one articulation");
@@ -283,7 +358,16 @@ namespace ems_app.UserControls
                             switch (command)
                             {
                                 case "Adopt":
-                                    articulations.Add(Convert.ToInt32(item["id"].Text), 0);
+                                    var adopted = item["adopted"].Text;
+                                    var dont_articulate = item["Articulate"].Text;
+                                    if (adopted != "True" && dont_articulate != "False")
+                                    {
+                                        articulations.Add(Convert.ToInt32(item["id"].Text), 0);
+                                    }
+                                    else
+                                    {
+                                        DisplayMessagesControl.DisplayMessage(false, "This articulation cannot be adopted.");
+                                    }
                                     break;
                                 case "View":
                                     showArticulation(Convert.ToInt32(item["id"].Text), Convert.ToInt32(item["ArticulationType"].Text), Convert.ToInt32(item["outline_id"].Text), item["AceID"].Text, item["Title"].Text, Convert.ToDateTime(item["TeamRevd"].Text), true, Convert.ToInt32(item["CollegeID"].Text), true, item["College"].Text, "NewTab", 0, 0, Convert.ToInt32(item["ExhibitID"].Text));
@@ -297,7 +381,7 @@ namespace ems_app.UserControls
                             }
                         }
                     }
-                    if (command == "Adopt")
+                    if (command == "Adopt" && articulations.Count > 0)
                     {
                         ConfirmAdopt(string.Join(", ", articulations.Select(art => art.Key)), user_id, college_id, 800, 500);
                         rgOtherCollegeArticulations.DataBind();
