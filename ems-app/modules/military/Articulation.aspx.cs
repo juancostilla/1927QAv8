@@ -21,10 +21,15 @@ namespace ems_app.modules.military
         
         protected void Page_Load(object sender, EventArgs e)
         {
+            // Check if user is in superuser mode
+            bool isInSuperUserMode = Convert.ToBoolean(Session["isSuperUser"]) || Convert.ToBoolean(Session["isAdministrator"]);
+            
             // Check if user role should have read-only access
+            // Faculty and AO roles should not be read-only if in superuser mode
             _readOnly = Session["RoleName"] != null && 
                        (Session["RoleName"].ToString() == "Faculty" || 
-                        Session["RoleName"].ToString() == "Articulation Officer");
+                        Session["RoleName"].ToString() == "Articulation Officer") &&
+                       !isInSuperUserMode;
                         
             if (!IsPostBack)
             {
@@ -280,10 +285,18 @@ namespace ems_app.modules.military
 
         public void showAssignArticulation(Int32 outline_id, String AceID, String Title, DateTime TeamRevd)
         {
-            // Add read-only parameter for Faculty and AO roles
-            string readOnlyParam = _readOnly ? "&ReadOnly=True" : "";
-            RadWindowManager1.Windows.Add(GlobalUtil.CreateRadWindow(String.Format("../popups/AssignArticulation.aspx?outline_id={0}&AceID={1}&Title={2}&TeamRevd={3}{4}", 
-                outline_id.ToString(), AceID, Title, TeamRevd.ToString(), readOnlyParam), true, true, false, 1000, 600));
+            // Check if user is in superuser mode
+            bool isInSuperUserMode = Convert.ToBoolean(Session["isSuperUser"]) || Convert.ToBoolean(Session["isAdministrator"]);
+            
+            // Add read-only parameter for Faculty and AO roles, but not if in superuser mode
+            string readOnlyParam = _readOnly ? "&isReadOnly=True" : "";
+            string superUserParam = isInSuperUserMode ? "&isSuperUser=True" : "";
+            
+            // Create the URL with all necessary parameters
+            string url = String.Format("../popups/AssignArticulation.aspx?outline_id={0}&AceID={1}&Title={2}&TeamRevd={3}{4}{5}", 
+                outline_id.ToString(), AceID, Title, TeamRevd.ToString(), readOnlyParam, superUserParam);
+                
+            RadWindowManager1.Windows.Add(GlobalUtil.CreateRadWindow(url, true, true, false, 1000, 600));
         }
 
         protected void ACECourses_RowDrop(object sender, GridDragDropEventArgs e)

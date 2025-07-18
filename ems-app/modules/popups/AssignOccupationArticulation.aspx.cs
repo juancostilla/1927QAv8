@@ -184,24 +184,36 @@ namespace ems_app.modules.popups
                     reAssignNotes.Enabled = false;
                     reJustification.Enabled = false;
                     reArticulationOfficer.Enabled = false;
+                    
+                    // Delete button visibility logic - SuperUser has priority over all other roles
                     rbDelete.Visible = false;
-                    if (IsFacultyOrAO(Convert.ToInt32(Session["UserID"])))
-                    {
-                        rbDelete.Visible = false;
-                    }
-                    if ((Convert.ToBoolean(Session["isAdministrator"]) == true || Convert.ToBoolean(Session["SuperUser"]) == true) ||
-                            Session["RoleName"].ToString() == "Initiator" ||
-                            Convert.ToBoolean(Session["SuperUser"]) == true ||
-                            Session["RoleName"].ToString() == "Ambassador")
+                    rbDelete.Enabled = false;
+                    
+                    // SuperUser should always have delete access regardless of base role
+                    if (isSuperUser)
                     {
                         rbDelete.Visible = true;
                         rbDelete.Enabled = true;
                     }
-
-                if (IsFacultyOrAO())
-                    rbDelete.Visible = false;
-                else
-                    rbDelete.Visible = true;
+                    // Administrator always has delete access
+                    else if (Convert.ToBoolean(Session["isAdministrator"]))
+                    {
+                        rbDelete.Visible = true;
+                        rbDelete.Enabled = true;
+                    }
+                    // Ambassador and Initiator have delete access (but not Faculty/AO unless they're SuperUser)
+                    else if (Session["RoleName"].ToString() == "Ambassador" || 
+                             Session["RoleName"].ToString() == "Initiator")
+                    {
+                        rbDelete.Visible = true;
+                        rbDelete.Enabled = true;
+                    }
+                    // Faculty and Articulation Officer do NOT have delete access (unless SuperUser)
+                    else if (IsFacultyOrAO())
+                    {
+                        rbDelete.Visible = false;
+                        rbDelete.Enabled = false;
+                    }
             }
                 // SuperUser should have full access regardless of base role
                 if (Session["RoleName"].ToString() == "Ambassador" || Session["RoleName"].ToString() == "Initiator" || isSuperUser)
@@ -431,10 +443,13 @@ namespace ems_app.modules.popups
         {
             try
             {
-                if ((Convert.ToBoolean(Session["isAdministrator"]) == true || Convert.ToBoolean(Session["SuperUser"]) == true) ||
-                        Session["RoleName"].ToString() == "Initiator" ||
-                        Convert.ToBoolean(Session["SuperUser"]) == true ||
-                        Session["RoleName"].ToString() == "Ambassador")
+                // SuperUser should always have delete access, regardless of base role
+                bool isSuperUser = Session["SuperUser"] != null && Convert.ToBoolean(Session["SuperUser"]);
+                
+                if (isSuperUser || 
+                    Convert.ToBoolean(Session["isAdministrator"]) ||
+                    Session["RoleName"].ToString() == "Initiator" ||
+                    Session["RoleName"].ToString() == "Ambassador")
                 {
                     GlobalUtil.DeleteArticulation(Convert.ToInt32(hvId.Value), Convert.ToInt32(Session["UserID"]));
                     DisplayMessage(false, "Articulation successfully deleted");
