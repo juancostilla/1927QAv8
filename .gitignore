@@ -365,5 +365,3 @@ FodyWeavers.xsd
 # Terms of Service Files
 /ems-app/Common/TOS
 /ems-app/telerik-license.txt
-/ems-app/web.config
-/ems-app/UserControls/ExhibitArticulations.ascx
