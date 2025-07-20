@@ -554,7 +554,7 @@ SA:  Standarized Assessment	">
                             </telerik:RadComboBox>
                         </FilterTemplate>
                     </telerik:GridTemplateColumn>
-                    <telerik:GridNumericColumn ReadOnly="true" DataField="HighestPotentialCredits" UniqueName="HighestPotentialCredits" HeaderText="Highest Potential Credits" HeaderStyle-Font-Bold="true" AutoPostBackOnFilter="true" CurrentFilterFunction="EqualTo" HeaderStyle-HorizontalAlign="Center" DataFormatString="{0:###,##0.0}" Aggregate="Sum" DecimalDigits="1" FooterAggregateFormatString="{0:###,##0.0}" HeaderStyle-Width="100px" FilterControlWidth="40px" FooterStyle-HorizontalAlign="Center" ItemStyle-Width="40px" ItemStyle-HorizontalAlign="Center" HeaderTooltip="Highest Potential Credits" EnableHeaderContextMenu="true" HeaderStyle-Font-Underline="true" SortExpression="EligibleCredits">
+                    <telerik:GridNumericColumn ReadOnly="true" DataField="HighestPotentialCredits" UniqueName="HighestPotentialCredits" HeaderText="Highest Potential Credits" HeaderStyle-Font-Bold="true" AutoPostBackOnFilter="true" CurrentFilterFunction="EqualTo" HeaderStyle-HorizontalAlign="Center" DataFormatString="{0:###,##0.0}" Aggregate="Sum" DecimalDigits="1" FooterAggregateFormatString="{0:###,##0.0}" HeaderStyle-Width="100px" FilterControlWidth="60px" FooterStyle-HorizontalAlign="Center" ItemStyle-Width="40px" ItemStyle-HorizontalAlign="Center" HeaderTooltip="Highest Potential Credits" EnableHeaderContextMenu="true" HeaderStyle-Font-Underline="true" SortExpression="EligibleCredits">
                     </telerik:GridNumericColumn>
                     <telerik:GridTemplateColumn 
                         DataField="CollegeCount" 

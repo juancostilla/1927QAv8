@@ -112,13 +112,14 @@
          font-style: normal !important; 
          filter: alpha(opacity = 100);
          opacity:unset; 
-}
+        }
     </style>
 </asp:Content>
 <asp:Content ID="Content2" ContentPlaceHolderID="ContentPlaceHolder2" runat="server">
     <p class="h2">Credit for Prior Learning (CPL) Exhibits</p>
 </asp:Content>
 <asp:Content ID="Content3" ContentPlaceHolderID="ContentPlaceHolder1" runat="server">
+
     <telerik:RadAjaxLoadingPanel ID="RadAjaxLoadingPanel1" runat="server"></telerik:RadAjaxLoadingPanel>
     <telerik:RadWindowManager ID="RadWindowManager1" runat="server" OnClientClose="closeRadWindow">
         <Windows>
@@ -174,8 +175,15 @@
         <Windows>
             <telerik:RadWindow ID="rwArticulationPresubmission" runat="server" Modal="true" Width="800px" Height="650px" Behaviors="Move, Resize, Close" KeepInScreenBounds="true" VisibleStatusbar="false" Title="Pre-submission Validation" OnClientClose="showModalRequest"/>
         </Windows>
+
     </telerik:RadWindowManager>
-    <telerik:RadAjaxPanel ID="RadAjaxPanel1" runat="server" Width="100%" LoadingPanelID="RadAjaxLoadingPanel1">
+    <div class="w-100 text-center">
+        <p class="fs-6  fw-bold" style="color:#455A64">
+            WARNING: All exhibit information will be visible in various public views. Before adding information, verify that your data is free from Personal identifiable information (PII), confidential, or sensitive content.
+        </p>
+    </div>
+    <telerik:RadAjaxPanel ID="RadAjaxPanel1" runat="server" Width="100%" LoadingPanelID="RadAjaxLoadingPanel1" CssClass="Exhibits-Padding">
+        
         <%--<p class="alert alert-warning mt-3" style="text-align: center; font-weight: bold">*** Beta Release ***</p>--%>
         <asp:HiddenField ID="hfCollegeID" runat="server" ClientIDMode="Static" />
         <asp:HiddenField ID="hfExhibitCollegeID" runat="server" ClientIDMode="Static" />
@@ -191,6 +199,8 @@
         <asp:HiddenField ID="hfSourceID" runat="server" />
         <asp:HiddenField ID="hfWorkflow" runat="server" />
         <asp:HiddenField ID="hfSubWorkflow" runat="server" />
+        
+        
         <div class="row">
             <div class="container d-flex justify-content-end">
                 <div class="bg-white buttons p-3">
@@ -382,7 +392,7 @@
                                         </div>
                                     </div>
                                     <div class="mb-3">
-                                        <asp:SqlDataSource ID="sqlCreditRecommendations" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="SELECT (SELECT CASE WHEN ( (CIF.CIDNumber IS NULL OR CIF.CIDNumber = '') AND ISNULL((SELECT TOP 1 [C-ID_Descriptor] from MASTER_CID WHERE [C-ID]= CIF.CIDNumber AND Institution LIKE '%' + COL.College + '%' ORDER BY Approval_date DESC ),'') = '' ) THEN 'College' ELSE 'C-ID' END FROM   course_issuedform CIF  LEFT OUTER JOIN LookupColleges COL ON CIF.college_id = COL.CollegeID WHERE  CIF.outline_id = ec.OutlineID) CRType, ec.* FROM [ExhibitCriteria] ec WHERE ExhibitID = @ExhibitID ORDER BY ec.Criteria" DeleteCommand="DELETE FROM [ExhibitCriteria] WHERE CriteriaID = @CriteriaID" DeleteCommandType="Text" UpdateCommand="UPDATE [ExhibitCriteria] SET Criteria = @Criteria, Notes = @Notes WHERE CriteriaID = @CriteriaID" UpdateCommandType="Text">
+                                        <asp:SqlDataSource ID="sqlCreditRecommendations" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="SELECT (SELECT CASE WHEN ( (CIF.CIDNumber IS NULL OR CIF.CIDNumber = '') AND ISNULL((SELECT TOP 1 [C-ID_Descriptor] from MASTER_CID WHERE [C-ID]= CIF.CIDNumber AND Institution LIKE '%' + COL.College + '%' ORDER BY Approval_date DESC ),'') = '' ) THEN 'College' ELSE 'C-ID' END FROM   course_issuedform CIF  LEFT OUTER JOIN LookupColleges COL ON CIF.college_id = COL.CollegeID WHERE  CIF.outline_id = ec.OutlineID) CRType, ec.* FROM [ExhibitCriteria] ec WHERE ExhibitID = @ExhibitID ORDER BY ec.Criteria" DeleteCommand="DELETE FROM [ExhibitCriteria] WHERE CriteriaID = @CriteriaID" DeleteCommandType="Text" UpdateCommand="UPDATE [ExhibitCriteria] SET Criteria = @Criteria, Notes = @Notes WHERE CriteriaID = @CriteriaID" UpdateCommandType="Text" OnUpdating="rgCreditRecommendations_UpdateCommand">
                                             <SelectParameters>
                                                 <asp:ControlParameter ControlID="hfExhibitID" PropertyName="Value" Name="ExhibitID" Type="Int32" />
                                             </SelectParameters>

@@ -900,6 +900,36 @@ namespace ems_app.modules.cpl
         }
 
 
+     
+        protected void rgCreditRecommendations_UpdateCommand(object sender, SqlDataSourceCommandEventArgs e)
+        {
+            var criteria = e.Command.Parameters[0].Value;
+            var id = e.Command.Parameters[2].Value;
+       
+            if (criteria != null && id !=null)
+            {
+                UpdateCreditRecommendationNotAceExhibits(id.ToString(), criteria.ToString());
+            }
+        }
+
+        public static int UpdateCreditRecommendationNotAceExhibits(string criteria_id, string criteriaNormalized)
+        {
+            int id = 0;
+
+            using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+            {
+                connection.Open();
+
+                using (SqlCommand cmd = new SqlCommand("UPDATE [ExhibitCriteria] SET CriteriaNormalized = @CriteriaNormalized WHERE CriteriaID = @CriteriaID and SourceID = 4", connection))
+                {
+                    cmd.CommandType = CommandType.Text;
+                    cmd.Parameters.Add(new SqlParameter("@CriteriaID", criteria_id));
+                    cmd.Parameters.Add(new SqlParameter("@CriteriaNormalized", criteriaNormalized));
+                    cmd.ExecuteNonQuery();
+                }
+                return id;
+            }
+        }
         private void ValidateGenerationExhibitID()
         {
             rbUpdate.Enabled = false;
