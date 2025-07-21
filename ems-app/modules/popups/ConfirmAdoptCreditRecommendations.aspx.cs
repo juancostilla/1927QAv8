@@ -80,6 +80,9 @@ namespace ems_app.modules.popups
                     DisplayMessage(false, "Unable to create articulation. Please correct errors shown on the page.");
                     return;
                 }
+                
+                // Check if user is a SuperUser - they should always have full access
+                bool isSuperUser = Session["SuperUser"] != null && Convert.ToBoolean(Session["SuperUser"]);
 
                 int counter = 0;
                 Label _outline_id = new Label();
@@ -88,16 +91,22 @@ namespace ems_app.modules.popups
                 Label _cid_number = new Label();
                 Label _selected_criteria = new Label();
                 RadComboBox combobox = new RadComboBox();
-                foreach (GridDataItem item in rgArticulations.MasterTableView.Items)
+                
+                // SuperUsers bypass the articulation existence check
+                if (!isSuperUser)
                 {
-                    GridNestedViewItem nestedItem = (GridNestedViewItem)item.ChildItem;
-                    combobox = (RadComboBox)nestedItem.FindControl("rcbCourses");
-                    if (CheckArticulationExists(Convert.ToInt32(combobox.SelectedValue), Convert.ToInt32(item["ExhibitID"].Text), Convert.ToInt32(item["CriteriaID"].Text)) == 1)
+                    foreach (GridDataItem item in rgArticulations.MasterTableView.Items)
                     {
-                        counter++;
+                        GridNestedViewItem nestedItem = (GridNestedViewItem)item.ChildItem;
+                        combobox = (RadComboBox)nestedItem.FindControl("rcbCourses");
+                        if (CheckArticulationExists(Convert.ToInt32(combobox.SelectedValue), Convert.ToInt32(item["ExhibitID"].Text), Convert.ToInt32(item["CriteriaID"].Text)) == 1)
+                        {
+                            counter++;
+                        }
                     }
                 }
-                if (counter == 0)
+                
+                if (counter == 0 || isSuperUser)
                 {
                     DataTable selectedArticulations = GlobalUtil.GetAdoptSelectedArticulations(hfArticulations.Value);
                     if (selectedArticulations != null)
