@@ -24,16 +24,32 @@ namespace ems_app.modules.popups
 
         private void disableButtons()
         {
-            rbAssign.Enabled = false;
-            // Only disable delete button if not a superuser override role
-            if (!isSuperUserOverride)
+            // Skip disabling buttons for superusers
+            if (isSuperUserOverride)
             {
-                rbDelete.Enabled = false;
+                // Always enable delete button for superusers
+                rbDelete.Enabled = true;
+                rbDelete.Visible = true;
+                
+                // Enable key functionality for superusers
+                rbAssign.Enabled = true;
+                rbSaveFacultyNotes.Enabled = true;
+                rbSaveInitiatorNotes.Enabled = true;
+                rbSaveARticulationNotes.Enabled = true;
+                rbDontArticulate.Enabled = true;
+                rbArchive.Enabled = true;
+                reArticulationOfficer.Enabled = true;
+                reAssignNotes.Enabled = true;
+                reJustification.Enabled = true;
+                return;
             }
+            
+            // Regular disable logic for non-superusers
+            rbAssign.Enabled = false;
+            rbDelete.Enabled = false;
             rbSaveFacultyNotes.Enabled = false;
             rbSaveInitiatorNotes.Enabled = false;
             rbSaveARticulationNotes.Enabled = false;
-            //rbDontArticulate.Enabled = false;
             rbArchive.Enabled = false;
             btnSubmit.Enabled = false;
             rgOtherRecommendations.Enabled = false;
@@ -256,6 +272,10 @@ namespace ems_app.modules.popups
 
         public void DisableCriteria()
         {
+            // Skip disabling criteria for superusers
+            if (isSuperUserOverride)
+                return;
+                
             pnlCriteria.Enabled = false;
             rgCriteria.Enabled = false;
             rbClearCriteria.Enabled = false;
