@@ -228,6 +228,27 @@
             color: #4b5563;
             font-style: italic;
         }
+        /*        first design*/
+        .action-buttons{
+            width: 100%;
+            background-color: white;
+            display: flex;
+            justify-content: flex-end;
+            flex-wrap: wrap;
+            gap: 10px;
+            padding: 10px;
+            padding-right: 20px;
+            margin-bottom: -20px;
+            left: 0px;
+        }
+
+        body{
+            overflow: hidden;
+        }
+        .RadAjaxPanel{
+            height: 480px;
+            overflow: auto;
+        }
 
 
     </style>
