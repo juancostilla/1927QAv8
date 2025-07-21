@@ -26,6 +26,7 @@
                 oWindow = window.frameElement.radWindow;
             return oWindow;
         }
+
     </script>
     <telerik:RadStyleSheetManager id="RadStyleSheetManager1" runat="server" />
 </head>
@@ -36,6 +37,7 @@
 
         <asp:HiddenField ID="hfVeteranID" runat="server" ClientIDMode="Static" />
         <asp:HiddenField ID="hfDuplicateVeteranID" runat="server" ClientIDMode="Static" />
+        <asp:HiddenField ID="hfdDuplicateRowCount" runat="server" ClientIDMode="Static" />
 
         <div class="alert-message">
             Select the correct information to update the student profile.
@@ -54,7 +56,7 @@
 
                     <telerik:GridTemplateColumn UniqueName="DuplicateStudent" HeaderStyle-Width="40%" HeaderStyle-CssClass="header-name">
                         <ItemTemplate>
-                            <div class="field-value">
+                            <div class="field-value selectStudent">
                                 <%# Eval("DuplicateStudent") %>
                             </div>
                             <div class="field-radio-button">
@@ -83,7 +85,7 @@
 
         <div class="notes">
             *Note: Documents from both students will be added into the combined profile.
-        </div>
+        </div>  
         <div class="action-buttons">
             <telerik:RadButton ID="rbCancel" runat="server" Text="Cancel" ButtonType="StandardButton" onClick="rbCancel_Click" CausesValidation="false" AutoPostBack="true"/>
             <telerik:RadButton ID="rbApply" runat="server" Text="Update" ButtonType="StandardButton" Primary="true" onClick="rbApply_Click" CausesValidation="false" AutoPostBack="true"/>
@@ -91,7 +93,22 @@
 
     </form>
     <script type="text/javascript">
-        
+
+        function resizeWindow() {
+            var win = window.radWindow || (window.frameElement && window.frameElement.radWindow);
+
+            var totalRows = document.querySelectorAll('.selectStudent').length;
+            var hiddenRows = document.querySelectorAll('#rgConflicts tr[style*="display:none"]').length;
+
+            var count = totalRows - hiddenRows;
+
+            if (count > 6) { count = 6 }
+            if (win) {
+                height = (48 * count) + 250;
+                win.setSize(600, height)
+            }
+        }
+        Sys.Application.add_load(resizeWindow);
     </script>
     <style>
         html, body {
