@@ -234,8 +234,8 @@
 
                          
                         <div class="form-group mt-3">
-                            <label for="txtMessage">Message text</label>
-                            <telerik:RadTextBox ID="txtMessage" runat="server" TextMode="MultiLine" Rows="9" Width="100%" />                           
+                            <label for="txtMessage"><i class="fa-regular fa-file-lines"></i> Message text</label>
+                            <telerik:RadTextBox ID="txtMessage" runat="server" TextMode="MultiLine" Rows="9" Width="100%" Style="border: 1px solid #ccc; border-radius: 4px;" />                           
                         </div>
 
                         <div class="form-group mt-3">
@@ -248,7 +248,7 @@
                         <div class="form-group mt-3">
                             <div class="form-check d-flex align-items-start">
                                 <input type="checkbox" class="form-check-input me-2" style="width: 30px; height: 18px;" id="chkConfirm" checked />
-                                <label class="form-check-label" for="chkConfirm" style="font-size: 13px; line-height: 1.4; text-align: center;">
+                                <label class="form-check-label" for="chkConfirm" style="font-size: 13px; line-height: 1.4; text-align: center; color: #FF0000;">
                                     By clicking 'Send Email', you acknowledge that you are authorized to share this personally identifiable information (PII) and educational record and that your actions comply with FERPA and all applicable institutional policies.
                                 </label>
                             </div>
