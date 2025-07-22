@@ -94,6 +94,15 @@ public partial class CheckCPLProcessWorkFlow
     protected global::System.Web.UI.WebControls.HiddenField hfUserExists;
 
     /// <summary>
+    /// Control rlblRecipients.
+    /// </summary>
+    /// <remarks>
+    /// Campo generado automáticamente.
+    /// Para modificarlo, mueva la declaración del campo del archivo del diseñador al archivo de código subyacente.
+    /// </remarks>
+    protected global::Telerik.Web.UI.RadLabel rlblRecipients;
+
+    /// <summary>
     /// Control rlNextStep.
     /// </summary>
     /// <remarks>
@@ -317,6 +326,24 @@ public partial class CheckCPLProcessWorkFlow
     /// Para modificarlo, mueva la declaración del campo del archivo del diseñador al archivo de código subyacente.
     /// </remarks>
     protected global::Telerik.Web.UI.RadComboBox rcbSubjects;
+
+    /// <summary>
+    /// Control btnCancelNewUserForm.
+    /// </summary>
+    /// <remarks>
+    /// Campo generado automáticamente.
+    /// Para modificarlo, mueva la declaración del campo del archivo del diseñador al archivo de código subyacente.
+    /// </remarks>
+    protected global::Telerik.Web.UI.RadButton btnCancelNewUserForm;
+
+    /// <summary>
+    /// Control rbSaveNewUserForm.
+    /// </summary>
+    /// <remarks>
+    /// Campo generado automáticamente.
+    /// Para modificarlo, mueva la declaración del campo del archivo del diseñador al archivo de código subyacente.
+    /// </remarks>
+    protected global::Telerik.Web.UI.RadButton rbSaveNewUserForm;
 
     /// <summary>
     /// Control btnbConfirmWSending.
