@@ -19,6 +19,7 @@ namespace ems_app.modules.cpl
         int fileId;
         byte[] fileData;
         string fileName;
+        List<string> checkedOutlineIds;
         NORCODataContext db = new NORCODataContext();
         private bool _readOnly = false;
         private bool _readOnlyOverride = false;
@@ -305,6 +306,42 @@ namespace ems_app.modules.cpl
             var script = string.Empty;
             script = "function f(){$find(\"" + modalWorkflow.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
             ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
+
+            // check and create course in case of variable course selected
+            string connectionString = ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString;
+
+            var checkedValues = rcbCourses.CheckedItems.Cast<RadComboBoxItem>()
+                .Select(item => item.Value)
+                .ToList();
+            string courses = string.Join(",", rcbCourses.CheckedItems.Cast<RadComboBoxItem>().Select(item => item.Text));
+            string result = "";
+
+            using (SqlConnection connection = new SqlConnection(connectionString))
+            {
+                using (SqlCommand command = new SqlCommand("spCheckVariableUnitCourseExhibit", connection))
+                {
+                    command.CommandType = CommandType.StoredProcedure;
+                    command.Parameters.Add(new SqlParameter("@Courses", courses.Trim()));
+                    command.Parameters.Add(new SqlParameter("@CollegeID", Convert.ToInt32(Session["CollegeID"].ToString())));
+
+                    var resultParam = new SqlParameter("@OutlineIdList", SqlDbType.VarChar, 500)
+                    {
+                        Direction = ParameterDirection.Output
+                    };
+                    command.Parameters.Add(resultParam);
+
+                    connection.Open();
+                    command.ExecuteNonQuery();
+
+                    result = resultParam.Value?.ToString();
+                }
+            }
+
+            checkedOutlineIds = result.Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries)
+                         .Select(s => s.Trim())
+                         .ToList();
+
+            Session["CheckedOutlineIDs"] = checkedOutlineIds;
         }
 
         public static int AddCreditRecommendation(string exhibit_id, string outline_id, string criteria, string notes, string created_by)
@@ -1328,14 +1365,18 @@ namespace ems_app.modules.cpl
             string info = "";
             string role = Session["RoleName"].ToString() == "Ambassador" ? "Initiator" : Session["RoleName"].ToString();
             List<string> courses = new List<string>();
-            var collection = rcbCourses.CheckedItems;
-            if (collection.Count != 0)
-            {
-                foreach (var item in collection)
-                {
-                    courses.Add(item.Value);
-                }
-            }
+            //var collection = rcbCourses.CheckedItems;
+            //if (collection.Count != 0)
+            //{
+            //    foreach (var item in collection)
+            //    {
+            //        courses.Add(item.Value);
+            //    }
+            //}
+
+            // user selected outline id
+            courses = Session["CheckedOutlineIDs"] as List<string>;
+
             DataTable course_list = GetCoursesCreditRecommendations(string.Join(",", courses));
             if (course_list != null)
             {
@@ -1520,19 +1561,38 @@ namespace ems_app.modules.cpl
             {
                 List<int> selectedSubjectIds = new List<int>();
                 List<int> selectedOutlineIds = new List<int>();
-                foreach (RadComboBoxItem course in rcbCourses.CheckedItems)
+
+                // if the user selected courses from the checkbox set list to selected outline ids 
+                checkedOutlineIds = Session["CheckedOutlineIDs"] as List<string>;
+                if (checkedOutlineIds.Count > 0)
                 {
-                    int outline_id = Convert.ToInt32(course.Value);
-                    if (!selectedOutlineIds.Contains(outline_id))
+                    selectedOutlineIds = checkedOutlineIds.Select(int.Parse).ToList();
+                    foreach (int outline_id in selectedOutlineIds)
                     {
-                        selectedOutlineIds.Add(outline_id);
-                    }
-                    int subject_id = GetSubjectIdFromOutlineId(outline_id);
-                    if (!selectedSubjectIds.Contains(subject_id))
-                    {
-                        selectedSubjectIds.Add(subject_id);
+                        int subject_id = GetSubjectIdFromOutlineId(outline_id);
+                        if (!selectedSubjectIds.Contains(subject_id))
+                        {
+                            selectedSubjectIds.Add(subject_id);
+                        }
                     }
                 }
+                else
+                {
+                    foreach (RadComboBoxItem course in rcbCourses.CheckedItems)
+                    {
+                        int outline_id = Convert.ToInt32(course.Value);
+                        if (!selectedOutlineIds.Contains(outline_id))
+                        {
+                            selectedOutlineIds.Add(outline_id);
+                        }
+                        int subject_id = GetSubjectIdFromOutlineId(outline_id);
+                        if (!selectedSubjectIds.Contains(subject_id))
+                        {
+                            selectedSubjectIds.Add(subject_id);
+                        }
+                    }
+                }
+                    
                 string subjectIds = string.Join("-", selectedSubjectIds);
                 string outlineIds = string.Join("-", selectedOutlineIds);
                 rwArticulationPresubmission.NavigateUrl = $"../popups/ArticulationPresubmission.aspx?subjectIDs={subjectIds}&outlineIDs={outlineIds}&sendToStage={rcbRoles.SelectedItem.Text.Replace(" ", "")}";
