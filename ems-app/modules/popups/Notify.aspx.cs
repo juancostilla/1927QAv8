@@ -343,7 +343,8 @@ namespace ems_app.modules.popups
                     reComments.Content = "Please review articulation package<br/>";
                     if (Request["Action"] == "CriteriaPackage")
                     {
-                        reComments.Content += $"Course : {package_courses} <br>Credit Recommendation : {criteria_list}";
+                        string[] courseTitleArr = package_courses.Split('-');
+                        reComments.Content += $"Course : {string.Join("-", courseTitleArr.Take(courseTitleArr.Length - 1))} <br>Credit Recommendation : {criteria_list}";
                     }
                     else
                     {
