@@ -246,7 +246,7 @@
             overflow: hidden;
         }
         .RadAjaxPanel{
-            height: 480px;
+            height: 545px;
             overflow: auto;
         }
 

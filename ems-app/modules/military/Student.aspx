@@ -232,7 +232,7 @@
     <telerik:RadWindowManager RenderMode="Lightweight" ID="RadWindowManager1" runat="server" DestroyOnClose="true" EnableViewState="false" EnableShadow="true" InitialBehaviors="Close" OnClientClose="closeRadWindow" AsyncPostBackTimeout="300" OnAsyncPostBackError="RadScriptManager1_AsyncPostBackError">
         <Windows>
             <telerik:RadWindow ID="modalViewFile" runat="server" Modal="true" Width="1100px" Height="700px" KeepInScreenBounds="true" OnClientClose="onClientCloseHandler" VisibleStatusbar="false"/>
-            <telerik:RadWindow RenderMode="Lightweight" ID="modalDuplicateStudents" runat="server" Width="1100px" Height="600px" Modal="true" VisibleStatusbar="false" NavigateUrl="~/modules/popups/DuplicateStudents.aspx" CenterIfModal="true" KeepInScreenBounds="true" VisibleOnPageLoad="False" OnClientClose="onClientCloseDuplicateStudentPopup" Behaviors="Move, Resize" OnClientPageLoad="resizeWindowAfterGridLoads"></telerik:RadWindow>
+            <telerik:RadWindow RenderMode="Lightweight" ID="modalDuplicateStudents" runat="server" Width="1100px" Height="650px" Modal="true" VisibleStatusbar="false" NavigateUrl="~/modules/popups/DuplicateStudents.aspx" CenterIfModal="true" KeepInScreenBounds="true" VisibleOnPageLoad="False" OnClientClose="onClientCloseDuplicateStudentPopup" Behaviors="Move, Resize" OnClientPageLoad="resizeWindowAfterGridLoads"></telerik:RadWindow>
             <telerik:RadWindow RenderMode="Lightweight" ID="modalUpload" runat="server" Width="720px" Height="240px" Behaviors="Close" Modal="true" OffsetElementID="main" Title="Upload Files" OnClientClose="OnClientCloseExclude" OnClientShow="onPopupShow">
             <ContentTemplate>
                 <div class="row">
