@@ -385,6 +385,14 @@ namespace ems_app.modules.popups
 
         public void NotifyPopup(string action, int user_stage_id, string user_name, int user_id, int college_id, int width, int height, int criteriaPackageID, string criteriaPackageCourses, string criteria, bool auto_adopt, int total_courses_district)
         {
+            if (!string.IsNullOrEmpty(hfUnits.Value))
+            {
+                string unitsValue = hfUnits.Value;
+                string[] courseText = criteriaPackageCourses.Split('-');
+                courseText[courseText.Length - 2] = " Units : " + unitsValue;
+
+                criteriaPackageCourses = string.Join("-", courseText);
+            }
             string url = $"/modules/popups/Notify.aspx?Action={action}&UserStageID={user_stage_id}&UserName={user_name}&UserID={user_id}&CollegeID={college_id}&CriteriaPackageID={criteriaPackageID}&CriteriaPackageCourses={criteriaPackageCourses}&Criteria={criteria}&AutoAdopt={auto_adopt}&TotalCoursesInDistrict={total_courses_district}&CreatePackage=true";
             if (Request["AreaCredit"] != null)
             {
@@ -576,6 +584,21 @@ namespace ems_app.modules.popups
             // get subject id from course outline id to be passed in
             int subject_id = GetSubjectIdFromOutlineId(Convert.ToInt32(rcbCourses.SelectedValue));
             rwArticulationPresubmission.NavigateUrl = $"ArticulationPresubmission.aspx?subjectIDs={subject_id}&outlineIDs={rcbCourses.SelectedValue}";
+
+            // get unit value from course text
+            string[] courseArr = rcbCourses.SelectedItem.Text.Split(':');
+            string units = courseArr[courseArr.Length - 1].Trim();
+            if (units.Contains("-"))
+            {
+                hfUnits.Value = units.Split(new[] { " - " }, StringSplitOptions.None)[0].ToString();
+                hfUnitsMin.Value = units.Split(new[] { " - " }, StringSplitOptions.None)[0].ToString();
+                hfUnitsMax.Value = units.Split(new[] { " - " }, StringSplitOptions.None)[1].ToString();
+            }
+            else
+            {
+                hfUnits.Value = units;
+
+            }
         }
 
         private bool CheckAutoAdoptArticulations(int college_id)
@@ -687,14 +710,15 @@ namespace ems_app.modules.popups
                 {
                     cbox.Enabled = false;
                 }
+
                 hfUnitsID.Value = cbox.SelectedValue;
             }
         }
 
-        protected void rbcUnits_SelectedIndexChanged(object sender, RadComboBoxSelectedIndexChangedEventArgs e)
-        {
-            hfUnitsID.Value = e.Value;
-        }
+        //protected void rbcUnits_SelectedIndexChanged(object sender, RadComboBoxSelectedIndexChangedEventArgs e)
+        //{
+        //    hfUnitsID.Value = e.Value;
+        //}
 
         private int GetSubjectIdFromOutlineId(int outlineId)
         {
