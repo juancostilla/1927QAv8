@@ -1899,7 +1899,7 @@ namespace ems_app.modules.settings
                         if (tookaction)
                         {
                             string style_gray = "#B2B2B2";
-                            CriteriaPackage += $"<tr style='background-color:#F7F7F7;'><td width='20%' style='{style_cell}'><div style='display:flex;'><a style='background-color:{style_gray};{style_button_grey}' href='javascript:;'>Approve</a><a style='background-color:{style_gray};{style_button_grey}' href='javascript:;'>Deny</a></div></td>";
+                            CriteriaPackage += $"<tr style='background-color:#F7F7F7;'><td width='20%' style='{style_cell}'><div style='display:flex;'><a style='background-color:{style_gray};{style_button}' href='javascript:;'>Approve</a><a style='background-color:{style_gray};{style_button}' href='javascript:;'>Deny</a></div></td>";
                         }
                         else
                         {
@@ -2072,17 +2072,8 @@ namespace ems_app.modules.settings
                 RadNumericTextBox rntStudentCount = (RadNumericTextBox)item["StudentHeadCount"].Controls[0];
                 rntStudentCount.Style.Add("text-align", "center");
             }
-            if (e.Item is GridDataItem)
-            {
-                GridDataItem item = (GridDataItem)e.Item;
-                if (item.GetDataKeyValue("CurrentYear").ToString() == "0")
-                {
-                    ElasticButton editButton = (ElasticButton)item["StudentCountGridEdit"].Controls[0];
-                    editButton.Visible = false;
-                }
-            }
+            // Remove the restriction that hides the edit button for previous years
         }
-
         protected void rgStudentCount_UpdateCommand(object sender, GridCommandEventArgs e)
         {
             var editableItem = ((GridEditableItem)e.Item);
@@ -2122,10 +2113,5 @@ namespace ems_app.modules.settings
                 }
             }
         }
-
-        
-
-  
-
     }
 }
