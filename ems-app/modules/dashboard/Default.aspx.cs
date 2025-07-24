@@ -1,5 +1,6 @@
-﻿using DocumentFormat.OpenXml.Drawing.Charts;
+﻿﻿using DocumentFormat.OpenXml.Drawing.Charts;
 using ems_app.Common.infrastructure;
+using ems_app.Controllers;
 using ems_app.modules.military;
 using System;
 using System.Collections;
@@ -138,16 +139,24 @@ namespace ems_app
                         RadComboBoxStageFilter.DataBind();
                     sqlArticulationCourses.SelectParameters["ShowDenied"].DefaultValue = hfShowDenied.Value;
                     //if ( Convert.ToBoolean(Session["isAdministrator"]) == true || Convert.ToBoolean(Session["SuperUser"]) == true)
-                    if (Session["RoleName"].ToString() == "Ambassador")
-                        {
-                        RadComboBoxStageFilter.SelectedValue = "0";
-                        sqlArticulationCourses.SelectParameters["StageFilter"].DefaultValue = firstStage.ToString();
-                        sqlCourseMatches.SelectParameters["StageFilter"].DefaultValue = firstStage.ToString();
-                    } else
+                    // NEW: Set default stage filter based on user roles
+                    var userRoles = (List<string>)Session["UserRoles"];
+                    var defaultStageFilter = ems_app.Controllers.RolePermissions.GetDefaultStageFilter(userRoles);
+                    if (defaultStageFilter == "All")
                     {
-                        RadComboBoxStageFilter.SelectedValue = userStageID.ToString();
-                        sqlArticulationCourses.SelectParameters["StageFilter"].DefaultValue = userStageID.ToString();
-                        sqlCourseMatches.SelectParameters["StageFilter"].DefaultValue = userStageID.ToString();
+                        RadComboBoxStageFilter.SelectedValue = "0";
+                        sqlArticulationCourses.SelectParameters["StageFilter"].DefaultValue = "0";
+                        sqlCourseMatches.SelectParameters["StageFilter"].DefaultValue = "0";
+                    }
+                    else
+                    {
+                        var stageItem = RadComboBoxStageFilter.Items.Cast<Telerik.Web.UI.RadComboBoxItem>().FirstOrDefault(item => item.Text == defaultStageFilter);
+                        if (stageItem != null)
+                        {
+                            RadComboBoxStageFilter.SelectedValue = stageItem.Value;
+                            sqlArticulationCourses.SelectParameters["StageFilter"].DefaultValue = stageItem.Value;
+                            sqlCourseMatches.SelectParameters["StageFilter"].DefaultValue = stageItem.Value;
+                        }
                     }
                     sqlArticulationCourses.SelectParameters["StageFilter"].DefaultValue = RadComboBoxStageFilter.SelectedValue;
                     sqlCourseMatches.SelectParameters["StageFilter"].DefaultValue = RadComboBoxStageFilter.SelectedValue;
@@ -155,37 +164,14 @@ namespace ems_app
                     //rlbAdopt.Enabled = false;
                     //rlbAdopt.Primary = false;
 
-                    rpbMyArticulations.Visible = false;
-                    if (Convert.ToBoolean(Session["isAdministrator"]) == true || Convert.ToBoolean(Session["SuperUser"]) == true || Session["RoleName"].ToString() == "Ambassador")
-                    {
-                        if (norco_db.GetStageIDByRoleId(Convert.ToInt32(Session["CollegeID"]), Convert.ToInt32(Session["RoleID"])) == firstStage || Convert.ToBoolean(Session["SuperUser"]) == true || Session["RoleName"].ToString() == "Ambassador")
-                        {
-                            //rlbAdopt.Enabled = true;
-                            //rlbAdopt.Primary = true;
-                            rpbMyArticulations.Visible = true;
-                            //rlbAdopt.Visible = true;
-                            rlbStudentIntake.Enabled = true;
-                        } else { 
-                        rpbMyArticulations.Visible = false;
-                            //rlbAdopt.Visible = false;
-                            rlbStudentIntake.Visible = false;
-                        }
-                    }
-                    // Check if active user role is the first role, then grant access to Adopt Articulations and Student/CPL Intake buttons
-                    else if ( norco_db.GetStageOrderByRoleId(Convert.ToInt32(Session["CollegeID"]), Convert.ToInt32(Session["RoleID"])) == 1 )
-                    {
-                        //rlbAdopt.Enabled = true;
-                        //rlbAdopt.Primary = true;
-                        rpbMyArticulations.Visible = true;
-                        //rlbAdopt.Visible = true;
-                        rlbStudentIntake.Visible = true;
-                    }
-                    else
-                    {
-                        rpbMyArticulations.Visible = false;
-                        //rlbAdopt.Visible = false;
-                        rlbStudentIntake.Visible = false;
-                    }
+                    // NEW: Show panels based on user roles
+                    rpbMyArticulations.Visible = ems_app.Controllers.RolePermissions.HasRole(userRoles, "Initiator") || 
+                                                ems_app.Controllers.RolePermissions.HasRole(userRoles, "Ambassador") || 
+                                                ems_app.Controllers.RolePermissions.HasRole(userRoles, "Superuser");
+                    
+                    rlbStudentIntake.Visible = ems_app.Controllers.RolePermissions.HasRole(userRoles, "Ambassador") || 
+                                              ems_app.Controllers.RolePermissions.HasRole(userRoles, "Initiator") || 
+                                              ems_app.Controllers.RolePermissions.HasRole(userRoles, "Student Intake Aide");
                     sqlArticulationCourses.DataBind();
                     rgArticulationCourses.DataBind();
                     if (userStageID == lastStage)
@@ -275,7 +261,8 @@ namespace ems_app
                             {
                                 foreach (GridDataItem item in grid.SelectedItems)
                                 {
-                                    if (Session["RoleName"].ToString() == "Initiator" || Convert.ToBoolean(Session["SuperUser"]) == true || Convert.ToBoolean(Session["isAdministrator"]) == true || Session["RoleName"].ToString() == "Ambassador")
+                                    var userRoles = (List<string>)Session["UserRoles"];
+                                    if (ems_app.Controllers.RolePermissions.CanDelete(userRoles))
                                     {
                                         GlobalUtil.DeleteCourseArticulations(Convert.ToInt32(item["outline_id"].Text), Convert.ToInt32(Session["UserID"]), Convert.ToInt32(RadComboBoxStageFilter.SelectedValue
                                             ));
@@ -286,7 +273,8 @@ namespace ems_app
                             {
                                 foreach (GridDataItem item in grid.SelectedItems)
                                 {
-                                    if (Session["RoleName"].ToString() == "Initiator" || Convert.ToBoolean(Session["SuperUser"]) == true || Convert.ToBoolean(Session["isAdministrator"]) == true || Session["RoleName"].ToString() == "Ambassador")
+                                    var userRoles = (List<string>)Session["UserRoles"];
+                                    if (ems_app.Controllers.RolePermissions.CanDelete(userRoles))
                                     {
                                         GlobalUtil.DeleteArticulation(Convert.ToInt32(item["id"].Text), Convert.ToInt32(Session["UserID"]));
                                     }
@@ -655,10 +643,49 @@ namespace ems_app
             rgArticulationCourses.DataBind();
         }
 
+        protected void chkShowMyQueue_CheckedChanged(object sender, EventArgs e)
+        {
+            UpdateApprovalButtons();
+            RefreshArticulationInprocess();
+        }
+
+        private void UpdateApprovalButtons()
+        {
+            try
+            {
+                var userRoles = (List<string>)Session["UserRoles"];
+                if (userRoles == null) return;
+                
+                var selectedStage = RadComboBoxStageFilter.SelectedItem?.Text ?? "All";
+                var showQueue = chkShowMyQueue.Checked;
+                
+                var commandItems = rgArticulationCourses.MasterTableView.GetItems(GridItemType.CommandItem);
+                if (commandItems.Length == 0) return;
+                
+                GridCommandItem cmdItem = (GridCommandItem)commandItems[0];
+                RadButton btnMoveForward = (RadButton)cmdItem.FindControl("btnMoveForward");
+                RadButton btnDenied = (RadButton)cmdItem.FindControl("btnDenied");
+                
+                if (btnMoveForward != null && btnDenied != null)
+                {
+                    // Use new role-based approval button logic
+                    bool showButtons = ems_app.Controllers.RolePermissions.ShowApprovalButtons(userRoles, selectedStage, showQueue);
+                    
+                    btnMoveForward.Visible = showButtons;
+                    btnDenied.Visible = showButtons;
+                }
+            }
+            catch
+            {
+                // Ignore errors during grid initialization
+            }
+        }
+
         protected void RadComboBoxStageFilter_SelectedIndexChanged(object sender, RadComboBoxSelectedIndexChangedEventArgs e)
         {
             sqlArticulationCourses.SelectParameters["StageFilter"].DefaultValue = RadComboBoxStageFilter.SelectedValue;
             sqlCourseMatches.SelectParameters["StageFilter"].DefaultValue = RadComboBoxStageFilter.SelectedValue;
+            UpdateApprovalButtons();
             sqlArticulationCourses.DataBind();
             rgArticulationCourses.DataBind();
             if (hfStageID.Value != hfLastStageID.Value)
@@ -782,14 +809,10 @@ namespace ems_app
             //    }
             //}
 
-            btnDelete.Enabled = false;
-            if ((Convert.ToBoolean(Session["isAdministrator"]) == true || Convert.ToBoolean(Session["SuperUser"]) == true) ||
-                Session["RoleName"].ToString() == "Initiator" ||
-                Session["RoleName"].ToString() == "Ambassador")
-            {
-                btnDelete.Enabled = true;
-
-            }
+            // NEW: Use role-based permissions for delete button
+            var userRoles = (List<string>)Session["UserRoles"];
+            btnDelete.Enabled = ems_app.Controllers.RolePermissions.CanDelete(userRoles);
+            btnDelete.Visible = ems_app.Controllers.RolePermissions.CanDelete(userRoles);
 
             if (IsFacultyOrAO())
                 btnDelete.Visible = false;
@@ -807,7 +830,8 @@ namespace ems_app
             {
                 btnDelete.Visible = false;
             }
-            if (Session["RoleName"].ToString() == "Ambassador")
+            // NEW: Ambassador-only users cannot approve/deny
+            if (ems_app.Controllers.RolePermissions.HasRole(userRoles, "Ambassador") && !ems_app.Controllers.RolePermissions.HasRole(userRoles, "Initiator"))
             {
                 btnMoveForward.Visible = false;
                 btnDenied.Visible = false;

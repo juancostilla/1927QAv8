@@ -288,7 +288,9 @@
                                         <telerik:RadComboBoxItem Value="0" Text="All" Selected="true" />
                                     </Items>
                                 </telerik:RadComboBox>
-                                
+                                <asp:CheckBox ID="chkShowMyQueue" runat="server" Text="Show items in my queue" 
+                                              AutoPostBack="true" OnCheckedChanged="chkShowMyQueue_CheckedChanged" 
+                                              CssClass="mt-2" />
                             </div>
                         </div>
                     </div>

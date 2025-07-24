@@ -46,6 +46,11 @@ namespace ems_app.Controllers
             HttpContext.Current.Session["Enable2FAForTesting"] = userData.Enable2FAForTesting;
             HttpContext.Current.Session["AcceptedTOS"] = userData.AcceptedTOS;
             
+            // Store user roles for new permission system
+            var userRoles = RolePermissions.GetUserRoles(userData.UserID);
+            HttpContext.Current.Session["UserRoles"] = userRoles;
+            HttpContext.Current.Session["HighestRole"] = RolePermissions.GetHighestRole(userRoles);
+            
             // store the user's encrypted session cookie in the database for use by the next.js application
             var cookie = Security.CookieHelper.GetCookie("ASP.NET_SessionId");
             if (cookie != null)

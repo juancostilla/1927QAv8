@@ -45,24 +45,8 @@ namespace ems_app.Controllers
 
         public static int InitiatorRoleIsAvailable(string userID)
         {
-            const string connectionString = "NORCOConnectionString";
-            int result = 0;
-            using (SqlConnection connection = new SqlConnection(ConfigurationManager.ConnectionStrings[connectionString].ConnectionString))
-            {
-                SqlCommand cmd = connection.CreateCommand();
-                connection.Open();
-                try
-                {
-                    cmd.CommandText = "SELECT CASE WHEN EXISTS ( SELECT * FROM ROLES_USER RU JOIN ROLES R ON RU.RoleID = R.RoleID JOIN Stages S ON R.RoleID = S.RoleId WHERE RU.UserID = @UserID AND S.[Order] = 1 ) THEN 1 ELSE 0 END ;";
-                    cmd.Parameters.AddWithValue("@UserID", userID);
-                    result = (int)cmd.ExecuteScalar();
-                }
-                catch (SqlException ex)
-                {
-                    throw ex;
-                }
-            }
-            return result;
+            // Use new permission system
+            return RolePermissions.CanCreateArticulation(int.Parse(userID)) ? 1 : 0;
         }
 
         public static (int RolelID, string RoleName) GetInitiatorRole(string userID)
