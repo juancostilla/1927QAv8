@@ -1,22 +1,23 @@
 ﻿using System;
-using System.Web;
-using System.Web.UI;
-using System.Web.UI.WebControls;
-
-using System.Data;
-using System.Configuration;
-using System.Web.Security;
-using System.Web.UI.WebControls.WebParts;
-using System.Web.UI.HtmlControls;
-using Telerik.Web.UI;
-using System.Data.SqlClient;
 using System.Collections.Generic;
+using System.Configuration;
+using System.Data;
+using System.Data.SqlClient;
 using System.Diagnostics;
+using System.Text;
+using System.Web;
+using System.Web.Security;
+using System.Web.UI;
+using System.Web.UI.HtmlControls;
+using System.Web.UI.WebControls;
+using System.Web.UI.WebControls.WebParts;
+using Telerik.Web.UI;
 
 namespace ems_app.modules.popups
 {
     public partial class DuplicateStudentsPresubmission : System.Web.UI.Page
     {
+
         protected void Page_Load(object sender, EventArgs e)
         {
             hfVeteranID.Value = Session["VeteranID"].ToString();
