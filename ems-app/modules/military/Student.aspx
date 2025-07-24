@@ -219,7 +219,7 @@
     <asp:HiddenField ID="hfSaveClicked" runat="server" ClientIDMode="Static" Value="0" />
     <asp:HiddenField ID="hfRepeatSelected" runat="server" ClientIDMode="Static" />
     <asp:HiddenField ID="hfPotentialStudent" runat="server" ClientIDMode="Static" />
-    <asp:HiddenField ID="hfManualUnits" runat="server" />
+    <asp:HiddenField ID="hfManualUnits" runat="server" ClientIDMode="Static"/>
 
     
 
@@ -590,7 +590,7 @@
                     <p></p>
                     <div class="row">
                         <div class="row">
-                            <div>Note :</div> 
+                            <div>Notes (optional) :</div> 
                         
                             <telerik:RadTextBox RenderMode="Lightweight" runat="server" ID="radTextBoxNotes" Width="320px" Height="80px" CssClass="urlStyle2" TextMode="MultiLine" Resize="None" EmptyMessage="" Text=""></telerik:RadTextBox>
                         </div>
