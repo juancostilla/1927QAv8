@@ -111,7 +111,7 @@
                 <telerik:RadTextBox ID="rtbKeyword" runat="server" Width="400px" BackColor="LightYellow" AutoPostBack="true" CssClass="mt-1 mb-1" EmptyMessage="Search by any Keyword..."></telerik:RadTextBox>
                 &nbsp;&nbsp;&nbsp;&nbsp;
                 <asp:SqlDataSource ID="sqlCollaborative" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="SELECT * FROM [CPLCollaborative] ORDER BY SortOrder"></asp:SqlDataSource>
-                <telerik:RadLabel ID="RadLabel1" runat="server" Text="Collaborative : " Font-Size="Small" Font-Bold="false"></telerik:RadLabel>
+                <telerik:RadLabel ID="RadLabel1" runat="server" Text="Collaborative : " Font-Size="Small" Font-Bold="false" Style="white-space: nowrap;"></telerik:RadLabel>
                 <telerik:RadComboBox ID="rcbCollaborative" DataSourceID="sqlCollaborative" DataTextField="Description" DataValueField="ID" runat="server" Width="250px" CheckBoxes="true" OnSelectedIndexChanged="rcbCollaborative_SelectedIndexChanged" EnableCheckAllItemsCheckBox="true" AppendDataBoundItems="true" AutoPostBack="true">
                 </telerik:RadComboBox>
             </div>
@@ -124,7 +124,7 @@
                 </SelectParameters>
                 </asp:SqlDataSource>
                 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-                <telerik:RadLabel ID="RadLabel7" runat="server" Text="Originator College : " Font-Size="Small" Font-Bold="false"></telerik:RadLabel>
+                <telerik:RadLabel ID="RadLabel7" runat="server" Text="Originator College : " Font-Size="Small" Font-Bold="false" Style="white-space: nowrap;"></telerik:RadLabel>
                 <telerik:RadComboBox ID="rcbColleges" DataSourceID="sqlColleges" DataTextField="College" DataValueField="CollegeID" Height="400px" Width="190px" DropDownAutoWidth="Enabled" runat="server" AutoPostBack="true" CssClass="mt-1 mb-1" AppendDataBoundItems="true">
                     <Items>
                         <telerik:RadComboBoxItem Value="" Text="All" />
@@ -174,11 +174,11 @@
                         <telerik:RadButton ID="btnExcel" runat="server" Text=" Export" ButtonType="StandardButton" CommandName="ExportToExcel" ToolTip="Click here to export Exhibits">
                             <ContentTemplate>
                                 <i class='fa fa-file-excel-o'></i> Export to Excel
-                              </ContentTemplate>
+                            </ContentTemplate>
                         </telerik:RadButton>
                         <telerik:RadButton ID="btnClear" runat="server" Text="Clear Filters" ButtonType="StandardButton" CommandName="Clear">
                             <ContentTemplate>
-                                <i class='fa fa-refresh'></i>CLEAR FILTERS
+                                <i class='fa fa-refresh'></i> CLEAR FILTERS
                             </ContentTemplate>
                         </telerik:RadButton>
                     </div>
@@ -309,12 +309,12 @@
                     </telerik:GridBoundColumn>
                     <telerik:GridTemplateColumn UniqueName="TemplateColumn" HeaderStyle-Width="55px" ItemStyle-HorizontalAlign="Center" ReadOnly="true" AllowFiltering="false" Exportable="false" Groupable="false">
                         <ItemTemplate>
-                            <div style="display:flex; width:55px;">
-                            <asp:LinkButton runat="server" ToolTip="Clone Exhibit" CommandName="Clone" ID="btnClone" Text='<i class="fa fa-clone" aria-hidden="true"></i>' CssClass="m-1 action-button" />
-                            <asp:LinkButton runat="server" ToolTip="View Exhibit" CommandName="View" ID="btnView" Text='<i class="fa fa-eye" aria-hidden="true"></i>' CssClass="m-1 action-button" />
-                            <asp:LinkButton runat="server" ToolTip="Edit Exhibit" CommandName="EditExhibit" ID="btnEdit" Text='<i class="fa fa-pencil-square-o" aria-hidden="true"></i>' CssClass="m-1 action-button" />
-                            <asp:LinkButton runat="server" ToolTip="Print Exhibit" CommandName="PrintExhibit" ID="btnPrint" Text='<i class="fa fa-print" aria-hidden="true"></i>' CssClass="m-1 action-button" />
-                            <asp:LinkButton runat="server" ToolTip="Delete Exhibit" CommandName="Delete" ID="btnDelete" Text='<i class="fa fa-trash" aria-hidden="true"></i>' CssClass="m-1 delete-button"  />
+                            <div style="display: flex; width: 75px;">
+                                <asp:LinkButton runat="server" ToolTip="Clone Exhibit" CommandName="Clone" ID="btnClone" Text='<i class="fa fa-clone" aria-hidden="true"></i>' CssClass="m-1 action-button" />
+                                <asp:LinkButton runat="server" ToolTip="View Exhibit" CommandName="View" ID="btnView" Text='<i class="fa fa-eye" aria-hidden="true"></i>' CssClass="m-1 action-button" />
+                                <asp:LinkButton runat="server" ToolTip="Edit Exhibit" CommandName="EditExhibit" ID="btnEdit" Text='<i class="fa fa-pencil-square-o" aria-hidden="true"></i>' CssClass="m-1 action-button" />
+                                <asp:LinkButton runat="server" ToolTip="Print Exhibit" CommandName="PrintExhibit" ID="btnPrint" Text='<i class="fa fa-print" aria-hidden="true"></i>' CssClass="m-1 action-button" />
+                                <asp:LinkButton runat="server" ToolTip="Delete Exhibit" CommandName="Delete" ID="btnDelete" Text='<i class="fa fa-trash" aria-hidden="true"></i>' CssClass="m-1 delete-button" />
                             </div>
                         </ItemTemplate>
                     </telerik:GridTemplateColumn>
