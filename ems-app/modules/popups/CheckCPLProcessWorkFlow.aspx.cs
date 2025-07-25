@@ -26,14 +26,20 @@ using DocumentFormat.OpenXml.Presentation;
 using ems_app.Common.infrastructure;
 using System.Linq;
 using ems_app.Utility;
+using System.Web.Services;
+using System.Web.Script.Services;
+using static QRCoder.PayloadGenerator;
+using DocumentFormat.OpenXml.Drawing;
+using DocumentFormat.OpenXml.ExtendedProperties;
+using DocumentFormat.OpenXml.Math;
+using DocumentFormat.OpenXml.Spreadsheet;
+using System.Diagnostics.Metrics;
+using Telerik.Windows.Documents.Spreadsheet.Expressions.Functions;
 
 
 public partial class CheckCPLProcessWorkFlow : System.Web.UI.Page
 {
     static int _MenuID = 64;
-
-
-
 
     protected void Page_Load(object sender, EventArgs e)
     {
@@ -55,7 +61,6 @@ public partial class CheckCPLProcessWorkFlow : System.Web.UI.Page
 
             string script = "function f(){ toggleNewUserPanelNewUser(); } window.onload = f;";
             ScriptManager.RegisterStartupScript(this, this.GetType(), "changesize", script, true);
-
             return;
         }
         if (!IsPostBack)
@@ -64,6 +69,11 @@ public partial class CheckCPLProcessWorkFlow : System.Web.UI.Page
             txtdata1_2.Attributes["autocomplete"] = "off";
             txtdata1_3.Attributes["autocomplete"] = "off";
             txtdata2.Attributes["autocomplete"] = "off";
+
+            hfSelectedEmails.Value = string.Empty;
+            hfSelectedUserIds.Value = string.Empty;
+            txtEmail.Text = string.Empty;
+            hfCurrentUserEmail.Value = string.Empty;
 
             string veteranIDStep = Request.QueryString["veteranIDStep"];
             string CompletedStep = Request.QueryString["CompletedStep"];
@@ -112,20 +122,64 @@ public partial class CheckCPLProcessWorkFlow : System.Web.UI.Page
             Session["veteranIDStep"] = veteranIDStep;
             Session["CPLProcessAction"] = "False";
             rlNextStep.Text = $"Who should handle the next step ({NextStep})?";
-      
+
             SetTemplateText("0");
-            int ambassadorVal = GetAmbasadorValidator(Convert.ToInt32(Session["UserID"]));
+            int ambassadorVal = GetAmbasadorValidator(System.Convert.ToInt32(Session["UserID"]));
 
             if (ambassadorVal == 0)
             {
                 rbAddUser.Enabled = false;
             }
+
         }
         else
         {
             if (hfToggleIndicator.Value == "0") 
             {
                 rcbUser.Enabled = true;
+            }
+
+            if (hfNewUser.Value == "2")
+            {
+                sqlUser.SelectCommand = @"WITH LastUser AS (
+                                            SELECT TOP 1 
+                                                A.UserID, 
+                                                FirstName + ' ' + LastName + ' (' + B.ROLENAME + ')' + ' - NEW' as UserName,
+                                                0 as SortOrder
+                                            FROM TBLUSERS A 
+                                            INNER JOIN ROLES B ON B.ROLEID = A.ROLEID 
+                                            WHERE A.collegeid = 1 
+                                              AND A.userid != 22 
+                                              AND B.RoleName NOT IN ('Faculty', 'Articulation Officer', 'Student Intake Aide')
+                                            ORDER BY A.UserID DESC
+                                        )
+                                        SELECT 
+                                            UserID, 
+                                            UserName,
+	                                        SortOrder
+                                        FROM LastUser
+
+                                        UNION ALL
+
+                                        SELECT 
+                                            A.UserID, 
+                                            FirstName + ' ' + LastName + ' (' + B.ROLENAME + ')' as UserName,
+                                            1 as SortOrder
+                                        FROM TBLUSERS A 
+                                        INNER JOIN ROLES B ON B.ROLEID = A.ROLEID 
+                                        WHERE A.collegeid = 1 
+                                          AND A.userid != 22 
+                                          AND A.UserID NOT IN (SELECT UserID FROM LastUser)
+                                          AND B.RoleName NOT IN ('Faculty', 'Articulation Officer', 'Student Intake Aide')
+                                        ORDER BY SortOrder, UserName";
+            }
+
+
+            if (hfSelectedEmails.Value == "") {
+                hfSelectedEmails.Value = string.Empty;
+                hfSelectedUserIds.Value = string.Empty;
+                txtEmail.Text = string.Empty;
+                hfCurrentUserEmail.Value = string.Empty;
             }
         }
     }
@@ -138,12 +192,109 @@ public partial class CheckCPLProcessWorkFlow : System.Web.UI.Page
 
     protected void rcbUser_SelectedIndexChanged(object sender, RadComboBoxSelectedIndexChangedEventArgs e)
     {
-        SetTemplateText(rcbUser.SelectedValue);
+        try
+        {
+            List<string> currentEmails = new List<string>();
+            List<string> currentIds = new List<string>();
+
+            if (!string.IsNullOrEmpty(hfSelectedEmails.Value))
+            {
+                currentEmails = hfSelectedEmails.Value.Split(new char[] { ';' }, StringSplitOptions.RemoveEmptyEntries)
+                                                      .Select(email => email.Trim())
+                                                      .ToList();
+            }
+
+            if (!string.IsNullOrEmpty(hfSelectedUserIds.Value))
+            {
+                currentIds = hfSelectedUserIds.Value.Split(new char[] { ',' }, StringSplitOptions.RemoveEmptyEntries)
+                                                    .Select(id => id.Trim())
+                                                    .ToList();
+            }
+
+            if (currentEmails.Count >= 3)
+            {
+                rcbUser.ClearSelection();
+                foreach (RadComboBoxItem item in rcbUser.Items)
+                {
+                    if (!currentIds.Contains(item.Value))
+                    {
+                        item.Checked = false;
+                    }
+                }
+                return;
+            }
+
+
+            var checkedItems = rcbUser.CheckedItems;
+
+            foreach (RadComboBoxItem checkedItem in checkedItems)
+            {
+                string userId = checkedItem.Value;
+
+                if (!currentIds.Contains(userId))
+                {
+                    string[] userInfo = GetUserEmail(userId);
+                    if (userInfo != null && userInfo.Length >= 2)
+                    {
+                        string userEmail = userInfo[0];
+
+                        if (currentEmails.Count < 4)
+                        {
+                            currentEmails.Add(userEmail);
+                            currentIds.Add(userId);
+
+                            hfCurrentUserEmail.Value = userEmail;
+                            hfSelectedUserIds.Value = userId;
+                            btnAddEmail.Disabled = false;
+                            btnAddEmail.Attributes["class"] = "btn btn-primary btn-rounded"; 
+
+                        }
+                        else
+                        {
+                            checkedItem.Checked = false;
+                        }
+                    }
+                }
+            }
+
+            List<string> checkedIds = checkedItems.Select(item => item.Value).ToList();
+
+            for (int i = currentIds.Count - 1; i >= 0; i--)
+            {
+                if (!checkedIds.Contains(currentIds[i]))
+                {
+                    currentIds.RemoveAt(i);
+                    if (i < currentEmails.Count)
+                    {
+                        currentEmails.RemoveAt(i);
+                    }
+                }
+            }
+
+            hfSelectedEmails.Value = string.Join(";", currentEmails);
+            hfSelectedUserIds.Value = string.Join(",", currentIds);
+
+            txtEmail.Text = currentEmails.Count > 0 ? string.Join("; ", currentEmails) + "; " : "";
+
+            if (checkedItems.Count == 0)
+            {
+                hfCurrentUserEmail.Value = "";
+                btnAddEmail.Disabled = true;
+                //btnAddEmail.Attributes["class"] = "btn btn-secondary";
+                rcbUser.ClearSelection();
+            }
+        }
+        catch (Exception ex)
+        {
+            string error = ex.ToString();
+            throw;
+        }
     }
+
 
     private void SetTemplateText(string selectedUserId)
     {
-        int userID = Convert.ToInt32(Session["UserID"]);
+        int userID = System.Convert.ToInt32(Session["UserID"]);
         string userData = GetUserData(userID);
         string[] userInfo = GetUserEmail(selectedUserId);
 
@@ -157,7 +308,8 @@ public partial class CheckCPLProcessWorkFlow : System.Web.UI.Page
             userNameCB = txtdata1_1.Text.Trim();
         }
 
-        txtMultiline.Text = $"Hi {userNameCB},\r\n\r\nI have analyzed the student's potential CPL credits. The next step is for you to review.\r\n\r\nYou can view the student profile here: StudentProfileLink \r\n\r\nThanks! \r\n\r\n{userData}";
+        //txtMultiline.Text = $"Hi {userNameCB},\r\n\r\nI have analyzed the student's potential CPL credits. The next step is for you to review.\r\n\r\nYou can view the student profile here: StudentProfileLink \r\n\r\nThanks! \r\n\r\n{userData}";
+        txtMultiline.Text = $"Hi,\r\n\r\nI have analyzed the student's potential CPL credits. The next step is for you to review.\r\n\r\nYou can view the student profile here: StudentProfileLink \r\n\r\nThanks! \r\n\r\n{userData}";
     }
 
     private string[] GetUserEmail(string selectedUserId)
@@ -250,6 +402,36 @@ public partial class CheckCPLProcessWorkFlow : System.Web.UI.Page
         }
         return cipherText;
     }
+    protected void rbSaveNewUserForm_Click(object sender, EventArgs e)
+    {
+        if (string.IsNullOrWhiteSpace(txtdata1_1.Text) ||
+            string.IsNullOrWhiteSpace(txtdata1_2.Text) ||
+            string.IsNullOrWhiteSpace(txtdata1_3.Text) ||
+            string.IsNullOrWhiteSpace(txtdata2.Text) ||
+            string.IsNullOrWhiteSpace(rcbRoles.SelectedValue))
+        {
+            return;
+        }
+        else
+        {
+            string nextUserID = createNewUser().ToString();
+
+            if (nextUserID != "-1")
+            {
+                txtdata1_1.Text = string.Empty;
+                txtdata1_2.Text = string.Empty;
+                txtdata1_3.Text = string.Empty;
+                txtdata2.Text = string.Empty;
+                rcbRoles.ClearSelection();
+                rcbSubjects.ClearCheckedItems();
+                hfNewUser.Value = "2";
+
+                string script_ = "function g(){ closeAfterSave(); } window.onload = g;";
+                ScriptManager.RegisterStartupScript(this, this.GetType(), "closeAS", script_, true);
+            }
+        }
+    }
+
 
     protected async void rbConfirmCPLProcess_Click(object sender, EventArgs e)
     {
@@ -263,59 +445,95 @@ public partial class CheckCPLProcessWorkFlow : System.Web.UI.Page
 
     private async void settingCplProcess(string flagSentMesage)
     {
-        string nextUserID = "0";
-        string flagNewUser = "0";
-        if (rcbUser.Enabled)
+        try
         {
-            nextUserID = rcbUser.SelectedValue.ToString();
-        }
-        else
-        {
-            nextUserID = createNewUser().ToString();
-            flagNewUser = "1";
-        }
-        if (nextUserID != "-1")
-        {
-            string message = txtMultiline.Text;
-            string flagSent = flagSentMesage;
-
-            if (flagSentMesage == "1")
+            string nextUserID = "0";
+            string flagNewUser = "0";
+            if (rcbUser.Enabled)
             {
-                string[] userInfo = GetUserEmail(nextUserID);
-                string userEmail = userInfo[0];
-                string userNameCB = userInfo[1];
-                string UserName = userInfo[2];
-                string UserPass = userInfo[3];
-                string subject = "Action Required: Review of CPL for Student";
-                string body = txtMultiline.Text.Trim();
-                string StudentProfileLink = string.Empty;
+                //nextUserID = rcbUser.SelectedValue.ToString();
+                string userID_ = hfSelectedUserIds.Value.ToString();
+                string userId = userID_.Split(',')[0];
+                nextUserID = userId;
+                //int numericId = int.Parse(userId);
+            }
+            else
+            {
+                nextUserID = createNewUser().ToString();
+                flagNewUser = "1";
+            }
+            if (nextUserID != "-1")
+            {
+                string message = txtMultiline.Text;
+                string flagSent = flagSentMesage;
 
-                if (!string.IsNullOrEmpty(UserName) && !string.IsNullOrEmpty(UserPass))
+                if (flagSentMesage == "1")
                 {
-                    StudentProfileLink = CreateStudentProfileLink(UserName, UserPass, Convert.ToInt32(Session["veteranIDStep"]));
-                }
-                string htmlBody = body.Replace("\r\n", "<br>");
-                htmlBody = htmlBody.Replace("StudentProfileLink", StudentProfileLink);
+                    string firstEmail = string.Empty;
+                    if (!string.IsNullOrEmpty(txtEmail.Text))
+                    {
+                        string[] emailArray = txtEmail.Text.Split(new char[] { ';' }, StringSplitOptions.RemoveEmptyEntries);
+                        if (emailArray.Length > 0)
+                        {
+                            firstEmail = emailArray[0].Trim();
+                        }
+                    }
 
-                string htmlWithTemplate = GetMessage(htmlBody);
+                    string[] userInfo = GetUserEmail(nextUserID);
+                    //string userEmail = userInfo[0];
+                    string userNameCB = userInfo[1];
+                    string UserName = userInfo[2];
+                    string UserPass = userInfo[3];
+                    //string subject = "Action Required: Review of CPL for Student";
+                    string subject = rtbSubjectText.Text;
+                    string body = txtMultiline.Text.Trim();
+                    string StudentProfileLink = string.Empty;
 
-                if (!string.IsNullOrWhiteSpace(userEmail) && !string.IsNullOrWhiteSpace(body))
-                {
-                    Task<int> emailsTask = EmailProgram.Send_Email_CPL_ProcessAsync(userEmail, subject, htmlWithTemplate);
-                    int emails = await emailsTask;
+                    string userEmail = firstEmail;
+
+                    if (!string.IsNullOrEmpty(UserName) && !string.IsNullOrEmpty(UserPass))
+                    {
+                        StudentProfileLink = CreateStudentProfileLink(UserName, UserPass, System.Convert.ToInt32(Session["veteranIDStep"]));
+                    }
+                    string htmlBody = body.Replace("\r\n", "<br>");
+                    htmlBody = htmlBody.Replace("StudentProfileLink", StudentProfileLink);
+
+                    string htmlWithTemplate = GetMessage(htmlBody);
+
+                    if (!string.IsNullOrWhiteSpace(userEmail) && !string.IsNullOrWhiteSpace(body))
+                    {
+                        string[] emailsL = txtEmail.Text.Split(new char[] { ';' }, StringSplitOptions.RemoveEmptyEntries);
+
+                        foreach (string email in emailsL)
+                        {
+                            string cleanEmail = email.Trim();
+                            if (!string.IsNullOrEmpty(cleanEmail))
+                            {
+                                Task<int> emailTask = EmailProgram.Send_Email_CPL_ProcessAsync(cleanEmail, subject, htmlWithTemplate);
+                                int result = await emailTask;
+                            }
+                        }
+                    }
                 }
+
+                UpdateVeteranStatusbyStep(nextUserID, flagNewUser, message, flagSent);
+
+                string script = "function f(){ closeWindowAction(); } window.onload = f;";
+                ScriptManager.RegisterStartupScript(this, this.GetType(), "CloseRadWindow", script, true);
+
+
+            }
+            else
+            {
+                hfUserExists.Value = "true";
             }
 
-            UpdateVeteranStatusbyStep(nextUserID, flagNewUser, message, flagSent);
-         
-            string script = "function f(){ closeWindowAction(); } window.onload = f;";
-            ScriptManager.RegisterStartupScript(this, this.GetType(), "CloseRadWindow", script, true);
-
 
         }
-        else
+        catch (Exception ex)
         {
-             hfUserExists.Value= "true";
+            string error = ex.ToString();
+            throw;
         }
     }
 
@@ -356,7 +574,7 @@ public partial class CheckCPLProcessWorkFlow : System.Web.UI.Page
         catch (Exception ex)
         {
 
-            Logger.LogException_Page(ex, "Updating Student Status", Logger.GetStandardErrorMessageEnding().ToString(), Response, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
+            Logger.LogException_Page(ex, "Updating Student Status", Logger.GetStandardErrorMessageEnding().ToString(), Response, 1, _MenuID, System.Convert.ToInt32(Session["UserID"]), null);
         }
     }
 
@@ -374,7 +592,7 @@ public partial class CheckCPLProcessWorkFlow : System.Web.UI.Page
             string userPasswordValue = autoGeneratePassword();
             string roleName = rcbRoles.Text.Trim();
 
-            insertUser = ems_app.Controllers.User.InsertUser(userName, GlobalUtil.Encrypt(userPasswordValue), firstName, lastnames, email, Convert.ToInt32(rcbRoles.SelectedValue), Convert.ToInt32(Session["CollegeID"]), true, true, false, false, true);
+            insertUser = ems_app.Controllers.User.InsertUser(userName, GlobalUtil.Encrypt(userPasswordValue), firstName, lastnames, email, System.Convert.ToInt32(rcbRoles.SelectedValue), System.Convert.ToInt32(Session["CollegeID"]), true, true, false, false, true);
 
             if (insertUser > 0)
             {
@@ -402,14 +620,13 @@ public partial class CheckCPLProcessWorkFlow : System.Web.UI.Page
                     }
                 }
 
-
                 hfUserID.Value = insertUser.ToString();
                 sendCredentialsEmail("User Credentials", insertUser.ToString(), userName, firstName, lastnames, userPasswordValue, email, roleName);
             }
         }
         catch (Exception ex)
         {
-            Logger.LogException_Page(ex, "Save new student button", Logger.GetStandardErrorMessageEnding().ToString(), Response, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
+            Logger.LogException_Page(ex, "Save new student button", Logger.GetStandardErrorMessageEnding().ToString(), Response, 1, _MenuID, System.Convert.ToInt32(Session["UserID"]), null);
 
         }
         return insertUser;
@@ -422,7 +639,7 @@ public partial class CheckCPLProcessWorkFlow : System.Web.UI.Page
     private void sendCredentialsEmail(string subject, string userID, string userName, string firstName, string lastName, string password, string email, string roleName)
     {
         string userToken = "";
-        userToken = GenerateToken(Convert.ToInt32(hfUserID.Value));
+        userToken = GenerateToken(System.Convert.ToInt32(hfUserID.Value));
         var systemNotificationEmail = GlobalUtil.ReadSetting("SystemNotificationEmail");
         var decryptedPwd = password;
         var _subject = subject;

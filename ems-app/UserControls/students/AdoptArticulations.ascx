@@ -49,6 +49,31 @@
     </SelectParameters>
 </asp:SqlDataSource>
 <asp:SqlDataSource ID="sqlRoles" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="select distinct r.RoleName from Stages s left outer join ROLES  r on s.RoleId = r.RoleID"></asp:SqlDataSource>
+<style>
+    .btn-link {
+        display: flex;
+        justify-content: center;
+        flex-direction: column;
+        align-items: center;
+        text-decoration: none;
+        color: #203864;
+    }
+    
+    .btn-link p {
+        margin: 0;
+        text-align: center;
+    }
+    
+    .btn-link i {
+        font-size: 1.2em;
+    }
+    
+    .btn-link.disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+</style>
+
 <div class="row">
     <div class="col-sm-6">
         <telerik:RadCheckBox ID="rchkExcludeAdopted" AutoPostBack="true" runat="server" CausesValidation="false"  Text=" Exclude existing articulations" OnCheckedChanged="rchkExcludeAdopted_CheckedChanged"></telerik:RadCheckBox>
@@ -110,6 +135,36 @@
                 <ItemTemplate>
                     <div class="d-flex align-items-center gap-3">
                     <div class="mr-2"><asp:Label runat="server" ID="lblLegend" Width="16px" Height="16px"></asp:Label></div>                  
+                    </div>
+                </ItemTemplate>
+            </telerik:GridTemplateColumn>
+            <telerik:GridTemplateColumn UniqueName="ProgressStatus" HeaderText="PROGRESS STATUS" HeaderStyle-Width="120px" AllowFiltering="false" EnableHeaderContextMenu="false" Exportable="false" HeaderStyle-Font-Bold="true" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center">
+                <ItemTemplate>
+                    <div id="divImplementation" runat="server" style="color: green" visible="false">
+                        <i class="fa fa-check-circle" aria-hidden="true" style="font-size: 2em;" title="Applied to CPL Plan"></i>
+                    </div>
+                    <div id="divOther" runat="server" style="color: #ffef33" title="In Process" visible="false">
+                        <i class="fa fa-exclamation-triangle" aria-hidden="true" style="font-size: 2em;"></i>
+                    </div>
+                    <div id="divNull" runat="server" style="color: red" title="Needs Action" visible="false">
+                        <i class="fa fa-question-circle" aria-hidden="true" style="font-size: 2em;"></i>
+                    </div>
+                    <div id="divNA" runat="server" style="color: gray; font-size: 1.5em;" title="Not Applicable" visible="false">
+                        <span><strong>NA</strong></span>
+                    </div>
+                </ItemTemplate>
+            </telerik:GridTemplateColumn>
+            <telerik:GridTemplateColumn UniqueName="ActionButtons" HeaderText="ACTION" HeaderStyle-Width="120px" AllowFiltering="false" EnableHeaderContextMenu="false" Exportable="false" HeaderStyle-Font-Bold="true" HeaderStyle-HorizontalAlign="Center">
+                <ItemTemplate>
+                    <div class="d-flex align-items-center justify-content-center">
+                        <asp:LinkButton runat="server" ToolTip="View Articulation Details" CommandName="View" ID="btnViewArticulation" CssClass="btn btn-link m-2" Width="60px">
+                            <p><i class="fa fa-eye" aria-hidden="true"></i></p>
+                            <p>View</p>
+                        </asp:LinkButton>
+                        <asp:LinkButton runat="server" ToolTip="Adopt Articulation" CommandName="Adopt" ID="btnAdoptArticulation" CssClass="btn btn-link m-2" Width="60px">
+                            <p><i class="fa fa-clone" aria-hidden="true"></i></p>
+                            <p>Adopt</p>
+                        </asp:LinkButton>
                     </div>
                 </ItemTemplate>
             </telerik:GridTemplateColumn>
