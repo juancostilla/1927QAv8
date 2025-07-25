@@ -206,7 +206,7 @@ where A.collegeid=@CollegeId and A.userid!=@UserId and (B.RoleName != 'Faculty' 
 
 
             <div id="emailTagsContainer" class="mt-2 d-flex flex-wrap gap-1"></div>
-            <asp:TextBox ID="txtEmail" runat="server" CssClass="form-control w-100" ReadOnly="true" style="width: 90%; height: 50px; font-size: 12px; display:block;"></asp:TextBox>
+            <asp:TextBox ID="txtEmail" runat="server" CssClass="form-control w-100" ReadOnly="true" style="width: 90%; height: 50px; font-size: 12px; display:none;"></asp:TextBox>
 
 
             <asp:HiddenField ID="hfSelectedEmails" runat="server" />
