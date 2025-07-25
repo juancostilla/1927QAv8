@@ -215,8 +215,8 @@
                 <ContentTemplate>
                     <div style="padding: 0px 10px;">
                         <div class="form-group mt-3">
-                            <label for="txtRecipients"><i class="fa fa-user-o" aria-hidden="true"></i>  Recipients</label>
-                            <div class="input-group">
+                            <label for="txtRecipients" style="font-weight: bold; font-size: 14px; color: #607d8b !important;"><i class="fa fa-user-o" aria-hidden="true"></i>  Recipient(s)</label>
+                           <div class="input-group">
                                 <input type="text" id="txtRecipients" class="form-control" style="margin-right: 10px;" placeholder="Enter email address(es): four entries max" onkeyup="handleEmailInput(this, event)" />
                                 <button id="btnAddEmail" class="btn btn-primary btn-rounded" type="button" onclick="addEmailFromInput()" disabled>Add</button>
                             </div>
@@ -224,22 +224,22 @@
                         </div>
 
                         <div class="form-group mt-3">
-                            <label for="txtMessage2"><i class="fa fa-envelope-o" aria-hidden="true"></i>  Message</label>
+                            <label for="txtMessage2" style="font-weight: bold; font-size: 14px; color: #607d8b !important;"><i class="fa fa-envelope-o" aria-hidden="true"></i>  Message</label>
                         </div>
 
                         <div class="form-group d-flex align-items-center mb-3 mt-3">
-                            <label for="txtSubject" class="fw-bold me-2 mb-0" style="text-align:right;">Subject:</label>
+                            <label for="txtSubject" class="fw-bold me-2 mb-0" style="text-align:right; font-weight: bold; font-size: 14px; color: #607d8b !important;">Subject:</label>
                             <input type="text" id="txtSubject" class="form-control" value="Credit for Prior Learning Student Report" />
                         </div>
 
                          
                         <div class="form-group mt-3">
-                            <label for="txtMessage"><i class="fa-regular fa-file-lines"></i> Message text</label>
+                            <label for="txtMessage" style="font-weight: bold; font-size: 14px; color: #607d8b !important;"><i class="fa-regular fa-file-lines"></i> Message text</label>
                             <telerik:RadTextBox ID="txtMessage" runat="server" TextMode="MultiLine" Rows="9" Width="100%" Style="border: 1px solid #ccc; border-radius: 4px;" />                           
                         </div>
 
                         <div class="form-group mt-3">
-                            <label for="txtMessage2"><i class="fa-regular fa-lock"></i>  Footer or email</label>
+                            <label for="txtMessage2" style="font-weight: bold; font-size: 14px; color: #607d8b !important;"><i class="fa-regular fa-lock"></i>  Footer of email</label>
                             <small class="text-muted mt-2 d-block" style="font-size: 12px;">
                                 Disclaimer: This email contains Personally Identifiable Information (PII) and educational records. Recipients are responsible for ensuring compliance with the Family Educational Rights and Privacy Act (FERPA).
                             </small>
