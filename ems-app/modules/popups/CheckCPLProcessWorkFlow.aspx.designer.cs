@@ -184,6 +184,24 @@ public partial class CheckCPLProcessWorkFlow
     protected global::System.Web.UI.WebControls.HiddenField hfCurrentUserEmail;
 
     /// <summary>
+    /// Control hfDeselectedUser.
+    /// </summary>
+    /// <remarks>
+    /// Campo generado automáticamente.
+    /// Para modificarlo, mueva la declaración del campo del archivo del diseñador al archivo de código subyacente.
+    /// </remarks>
+    protected global::System.Web.UI.WebControls.HiddenField hfDeselectedUser;
+
+    /// <summary>
+    /// Control hfNewUser.
+    /// </summary>
+    /// <remarks>
+    /// Campo generado automáticamente.
+    /// Para modificarlo, mueva la declaración del campo del archivo del diseñador al archivo de código subyacente.
+    /// </remarks>
+    protected global::System.Web.UI.WebControls.HiddenField hfNewUser;
+
+    /// <summary>
     /// Control pnlNewUser.
     /// </summary>
     /// <remarks>
@@ -373,13 +391,13 @@ public partial class CheckCPLProcessWorkFlow
     protected global::Telerik.Web.UI.RadLabel RadLabel3;
 
     /// <summary>
-    /// Control RadLabel10.
+    /// Control rtbSubjectText.
     /// </summary>
     /// <remarks>
     /// Campo generado automáticamente.
     /// Para modificarlo, mueva la declaración del campo del archivo del diseñador al archivo de código subyacente.
     /// </remarks>
-    protected global::Telerik.Web.UI.RadLabel RadLabel10;
+    protected global::Telerik.Web.UI.RadTextBox rtbSubjectText;
 
     /// <summary>
     /// Control RadLabel4.

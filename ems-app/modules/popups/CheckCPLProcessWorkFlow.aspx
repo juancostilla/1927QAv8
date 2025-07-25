@@ -188,10 +188,10 @@ where A.collegeid=@CollegeId and A.userid!=@UserId and (B.RoleName != 'Faculty' 
                 </SelectParameters>
             </asp:SqlDataSource>
 
-            <telerik:RadComboBox ID="rcbUser" runat="server" Width="75%" Culture="es-ES" EmptyMessage="Select a user(s): three entries max" DataSourceID="sqlUser" DataTextField="UserName" DataValueField="UserID" BorderStyle="Solid" Style="border: 0px solid #ccc; border-radius: 4px;" AutoPostBack="true" OnClientSelectedIndexChanged="onComboSelectionChanged" OnSelectedIndexChanged="rcbUser_SelectedIndexChanged" OnClientItemChecked="onItemChecked" CheckBoxes="true" ShowMoreResultsBox="false" EnableCheckAllItemsCheckBox="false">
+            <telerik:RadComboBox ID="rcbUser" runat="server" Width="88%" Culture="es-ES" EmptyMessage="Select a user(s): three entries max" DataSourceID="sqlUser" DataTextField="UserName" DataValueField="UserID" BorderStyle="Solid" Style="border: 0px solid #ccc; border-radius: 4px;" AutoPostBack="true" OnClientSelectedIndexChanged="onComboSelectionChanged" OnSelectedIndexChanged="rcbUser_SelectedIndexChanged" OnClientItemChecked="onItemChecked" CheckBoxes="true" ShowMoreResultsBox="false" EnableCheckAllItemsCheckBox="false">
                     <HeaderTemplate>
                         <div style="padding: 8px; border-bottom: 1px solid #ccc;">
-                            <a href="#" onclick="openAddNewUser(); return false;" style="color: #0066cc; text-decoration: none;">
+                            <a href="javascript:void(0);" onclick="openAddNewUser(); return false;" style="color: #0066cc; text-decoration: none;">
                                 <span style="color: #00cc66; font-size: 18px; vertical-align: middle;">+</span> 
                                 Add new user
                             </a>
@@ -199,7 +199,6 @@ where A.collegeid=@CollegeId and A.userid!=@UserId and (B.RoleName != 'Faculty' 
                     </HeaderTemplate>
             </telerik:RadComboBox>
             <button id="btnAddEmail" runat="server" class="btn btn-primary btn-rounded" type="button" onclick="addEmailFromCombo()" disabled>Add</button>
-<%--<button id="btnAddEmail" runat="server" class="btn btn-primary btn-rounded" type="button" onclick="executeClientThenServer()" disabled>Add</button>--%>
 
                 <telerik:RadButton runat="server" ID="rbAddUser" AutoPostBack="false" Font-Size="Larger" Height="38px" Width="38px" OnClientClicked="toggleNewUserPanel" Style="display: none;">
                     <ContentTemplate><i class='fa fa-plus-circle'></i></ContentTemplate>
@@ -207,12 +206,14 @@ where A.collegeid=@CollegeId and A.userid!=@UserId and (B.RoleName != 'Faculty' 
 
 
             <div id="emailTagsContainer" class="mt-2 d-flex flex-wrap gap-1"></div>
-            <asp:TextBox ID="txtEmail" runat="server" CssClass="form-control w-100" ReadOnly="true" style="width: 90%; height: 50px; font-size: 12px; padding: 5px; display:none;"></asp:TextBox>
+            <asp:TextBox ID="txtEmail" runat="server" CssClass="form-control w-100" ReadOnly="true" style="width: 90%; height: 50px; font-size: 12px; display:block;"></asp:TextBox>
 
 
             <asp:HiddenField ID="hfSelectedEmails" runat="server" />
             <asp:HiddenField ID="hfSelectedUserIds" runat="server" />
             <asp:HiddenField ID="hfCurrentUserEmail" runat="server" />
+            <asp:HiddenField ID="hfDeselectedUser" runat="server" />
+            <asp:HiddenField ID="hfNewUser" runat="server" />
 
 
         </div>
@@ -223,11 +224,11 @@ where A.collegeid=@CollegeId and A.userid!=@UserId and (B.RoleName != 'Faculty' 
             <br />
             <telerik:RadLabel ID="RadLabel7" runat="server" Text="First Name:" Font-Size="12" Style="display: inline;" />
             <br />
-            <telerik:RadTextBox runat="server" ID="txtdata1_1" Width="90%" BorderStyle="Solid" Style="border: 1px solid #ccc; border-radius: 4px; margin-left: 12px;" AutoCompleteType="None"/><br />
+            <telerik:RadTextBox runat="server" ID="txtdata1_1" Width="90%" BorderStyle="Solid" Style="border: 1px solid #ccc; border-radius: 4px; margin-left: 12px;" /><br />
             <br />
             <telerik:RadLabel ID="RadLabel1" runat="server" Text="Last Name:" Font-Size="12" Style="display: inline;" />
             <br />
-            <telerik:RadTextBox runat="server" ID="txtdata1_2" Width="90%" BorderStyle="Solid" Style="border: 1px solid #ccc; border-radius: 4px; margin-left: 12px;" AutoCompleteType="None"/><br />
+            <telerik:RadTextBox runat="server" ID="txtdata1_2" Width="90%" BorderStyle="Solid" Style="border: 1px solid #ccc; border-radius: 4px; margin-left: 12px;" /><br />
             <br />
             <telerik:RadLabel ID="RadLabel2" runat="server" Text="Username:" Font-Size="12" Style="display: inline;" />
             <br />
@@ -263,24 +264,26 @@ where A.collegeid=@CollegeId and A.userid!=@UserId and (B.RoleName != 'Faculty' 
                  </telerik:RadComboBox>
              </div>
             <div class="button-container">
-                <telerik:RadButton runat="server" ID="btnCancelNewUserForm" OnClientClicked="toggleNewUserPanel" Text="Cancel" Style="text-transform: none;" />
+                <telerik:RadButton runat="server" ID="btnCancelNewUserForm" AutoPostBack="false" OnClientClicked="toggleNewUserPanel" Text="Cancel" Style="text-transform: none;" />
                 <telerik:RadButton runat="server" ID="rbSaveNewUserForm" OnClientClicked="validateForm" OnClick="rbSaveNewUserForm_Click" Text="Save" BackColor="#203864" ForeColor="White" Style="text-transform: none;" />
             </div>
 
+            
+                 <telerik:RadButton runat="server" ID="btnbConfirmWSending" Text="" OnClick="rbConfirmCPLProcessWSending_Click" AutoPostBack="true" Style="display: none;" />
+                 <telerik:RadButton runat="server" ID="btnbConfirmSending" Text="" OnClick="rbConfirmCPLProcess_Click" AutoPostBack="true" Style="display: none;" />
+            
 
-             <telerik:RadButton runat="server" ID="btnbConfirmWSending" Text="" OnClick="rbConfirmCPLProcessWSending_Click" AutoPostBack="true" Style="display: none;" />
-            <telerik:RadButton runat="server" ID="btnbConfirmSending" Text="" OnClick="rbConfirmCPLProcess_Click" AutoPostBack="true" Style="display: none;" />
               <br />
         </div>
 
-        <div class="row" style="margin-bottom: 10px; width=103%;">
-          
-             <div style="display: inline;">
+        <div class="row" style="margin-bottom: 5px; width: 90%;">
+           <div style="display: inline; width: 100%;">
               <telerik:RadLabel ID="RadLabel3" runat="server" Text="Subject:" Font-Bold="true" Font-Size="12" Style="display: inline;" />
-              <telerik:RadLabel ID="RadLabel10" runat="server" Text="Action Required: Review of CPL for Student" Font-Bold="false" Font-Size="12" Style="display: inline; margin-left: -4px;" />
-            </div>           
-            <br />
-             <br />
+              <telerik:RadTextBox ID="rtbSubjectText" runat="server" Text="Action Required: Review of CPL for Student" EmptyMessage="Action Required: Review of CPL for Student" Width="70%" Font-Bold="false" Font-Size="12" Style="display: inline; margin-left: -4px;" ClientEvents-OnBlur="OnClientBlur" />
+            </div>
+        </div>
+
+        <div class="row" style="margin-bottom: 10px; width=103%;">
             <telerik:RadLabel ID="RadLabel4" runat="server" Text="Message" Font-Bold="true" Font-Size="12" Style="display: inline;" />
             <br />
             <telerik:RadTextBox runat="server" ID="txtMultiline" TextMode="MultiLine" Rows="5" Columns="50" Width="103%" Height="250px" EmptyMessage="Write your message here.." BorderStyle="Solid" Style="border: 1px solid #ccc; border-radius: 4px; margin-left: -15px;" />
@@ -290,7 +293,8 @@ where A.collegeid=@CollegeId and A.userid!=@UserId and (B.RoleName != 'Faculty' 
         </div>
 
         <div class="row" style="display: flex; justify-content: space-between; align-items: center;">
-            <div style="display: flex; gap: 10px;">
+            <%--<div style="display: flex; gap: 10px;">--%>
+                <div style="width:98%; text-align: right;">
                 <telerik:RadButton runat="server" ID="rbCancel" Text="Cancel" Style="text-transform: none;" OnClientClicked="closeWindow" AutoPostBack="false" BackColor="white" />
                 <telerik:RadButton runat="server" ID="rbConfirmWSending" Text="Confirm without sending" OnClientClicked="confirmWSending" AutoPostBack="false" Style="text-transform: none;" />
                 <telerik:RadButton runat="server" ID="rbConfirmSending" Text="Confirm and send" OnClientClicked="confirmSending" AutoPostBack="false" BackColor="#203864" ForeColor="White" Style="text-transform: none;" />
@@ -345,6 +349,18 @@ where A.collegeid=@CollegeId and A.userid!=@UserId and (B.RoleName != 'Faculty' 
 <script type="text/jscript" src="https://cdn.jsdelivr.net/npm/toastify-js"></script>
 <script type="text/jscript" src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
 <script type="text/javascript">
+
+</script>
+<script type="text/javascript">
+    let selectedUsers = [];
+    const maxUsers = 3;
+    
+
+    function pageLoad() {
+        initializeTagsFromHiddenFields();
+    }
+
+
     function closeAfterSave() {
         console.log('closing after save');
         var wnd = GetRadWindow();
@@ -355,6 +371,9 @@ where A.collegeid=@CollegeId and A.userid!=@UserId and (B.RoleName != 'Faculty' 
         var iconContainer = button.get_element().querySelector("i");
         var comboBox = $find("<%= rcbUser.ClientID %>");
 
+        const emailsField = document.getElementById('<%= hfSelectedEmails.ClientID %>');
+        const idsField = document.getElementById('<%= hfSelectedUserIds.ClientID %>');
+
         var panel = document.getElementById("pnlNewUser");
         panel.style.display = "none";
         wnd.set_height(currentHeight - heightDelta);
@@ -363,121 +382,263 @@ where A.collegeid=@CollegeId and A.userid!=@UserId and (B.RoleName != 'Faculty' 
         comboBox.set_enabled(true);
         document.getElementById("hfToggleIndicator").value = "0";
         __doPostBack('<%= rcbUser.UniqueID %>', '');
-    }
-</script>
-<script type="text/javascript">
-    let selectedUsers = [];
-    const maxUsers = 3;
 
-    function pageLoad() {
-        initializeTagsFromHiddenFields();
+        console.log('selectedUsers.length: ' + selectedUsers.length);
+
+        var hfNewUser = document.getElementById('<%= hfNewUser.ClientID %>');
+        hfNewUser.value = hfNewUser.value + 1;
+
+
+    }
+
+    function OnClientBlur(sender, args) {
+        if (!sender.get_value() || sender.get_value().trim() === "") {
+            sender.set_value("Action Required: Review of CPL for Student");
+        }
     }
 
     function initializeTagsFromHiddenFields() {
 
-        selectedUsers = [];
+        const emailsField = document.getElementById('<%= hfSelectedEmails.ClientID %>');
+        const idsField = document.getElementById('<%= hfSelectedUserIds.ClientID %>');
+        let userName = "";
+
         const container = document.getElementById('emailTagsContainer');
         if (container) {
             container.innerHTML = '';
         }
 
-
-        const emailsField = document.getElementById('<%= hfSelectedEmails.ClientID %>');
-        const idsField = document.getElementById('<%= hfSelectedUserIds.ClientID %>');
-
-        console.log('idsField:' + idsField.value);
-
-        if (emailsField && emailsField.value && emailsField.value.trim() !== '' &&
-            idsField && idsField.value && idsField.value.trim() !== '') {
+        if (emailsField && emailsField.value && emailsField.value.trim() !== '' && idsField && idsField.value && idsField.value.trim() !== '')
+        {
 
             const emails = emailsField.value.split(';').filter(e => e.trim() !== '');
             const ids = idsField.value.split(',').filter(id => id.trim() !== '');
-
             const minLength = Math.min(emails.length, ids.length);
 
-            for (let i = 0; i < minLength; i++) {
-                const email = emails[i].trim();
-                const userId = ids[i].trim();
+            var txtEmails = document.getElementById('<%= txtEmail.ClientID %>');
+            var hf = document.getElementById('<%= hfDeselectedUser.ClientID %>');
+            var combo = $find('<%= rcbUser.ClientID %>');
+            var hfNewUser = document.getElementById('<%= hfNewUser.ClientID %>');
 
-                if (email && userId) {
-                    const userName = email.split('@')[0];
+            console.log('txtEmails: ' + txtEmails.value + '\n\remails.length: ' + emails.length + '\n\remails: ' + emails + '\n\rhf:' + hf.value + '\n\rhfNewUser:' + hfNewUser.value);
 
-                    console.log('Loading user:', i, 'ID:', userId, 'Email:', email);
 
-                    selectedUsers.push({
-                        id: userId,
-                        name: userName,
-                        email: email
-                    });
+            if (hfNewUser.value == 2) {
 
-                    if (selectedUsers.length >= 2) {
-                        console.log('selectedUsers_0:' + selectedUsers[0].id);
-                        createEmailTag(selectedUsers[0].id, selectedUsers[0].name, selectedUsers[0].email);
+                if (combo) {
+                    console.log('inside hfNewUser combo')
+                    var items = combo.get_items();
+                    if (items.get_count() > 0) {
+                        var firstItem = items.getItem(0);
+                        firstItem.select();
+                        firstItem.set_checked(true);
                     }
-                    
-                   // createEmailTag(userId, userName, email);
                 }
+
+                if (minLength == 3) {
+                    console.log('minLength 3: ' + minLength);
+                    if (emails.length > 0) {
+                        emails.forEach((email, index) => {
+                            const userName = email.split('@')[0];
+                            const userId = ids[index];
+                            createEmailTag(userId, userName, email);
+                            selectedUsers.push({
+                                id: userId,
+                                name: userName,
+                                email: email
+                            });
+                        });
+                    }
+
+                    return;
+                }
+
+                if (minLength == 2) {
+                    const userName = emails[0].trim().split('@')[0];
+                    createEmailTag(ids[0].trim(), userName, emails[0].trim());
+                    const userName2 = emails[1].trim().split('@')[0];
+                    createEmailTag(ids[1].trim(), userName2, emails[1].trim());
+
+                    if (emails.length > 0) {
+                        emails.forEach((email, index) => {
+                            const userName = email.split('@')[0];
+                            const userId = ids[index];
+                            selectedUsers.push({
+                                id: userId,
+                                name: userName,
+                                email: email
+                            });
+                        });
+                    }
+
+                    if (combo) {
+                        console.log('inside combo minlength');
+                        var items = combo.get_items();
+                        items.forEach(function (item) {
+                            var value = item.get_value();
+                            var text = item.get_text();
+                            if (ids[0].trim() == value || ids[1].trim() == value) {
+                                //console.log("ID (value): " + value);
+                                //console.log("Name (text): " + text);
+                                item.set_checked(true);
+                            }
+                        });
+                    }
+
+                    return;
+                }
+                if (minLength == 1) {
+                    const userName = emails[0].trim().split('@')[0];
+                    createEmailTag(ids[0].trim(), userName, emails[0].trim());
+                    if (combo) {
+                        var items = combo.get_items();
+                        items.forEach(function (item) {
+                            var value = item.get_value();
+                            var text = item.get_text();
+                            if (ids[0].trim() == value) {
+                                //console.log("ID (value): " + value);
+                                //console.log("Name (text): " + text);
+                                item.set_checked(true);
+                            }
+                        });
+                    }
+                    return;
+                }
+                hfNewUser.value = '';
             }
+
+            if (hf.value == 1) 
+            {
+                var combo = $find('<%= rcbUser.ClientID %>');
+                if (combo) {
+                    var items = combo.get_items();
+                    if (items.get_count() > 0) {
+                        var firstItem = items.getItem(0);
+                        firstItem.select();
+                        firstItem.set_checked(true);
+                        
+                    }
+                }
+
+                if (minLength == 2) {
+                    const userName = emails[0].trim().split('@')[0];
+                    createEmailTag(ids[0].trim(), userName, emails[0].trim());
+                    const userName2 = emails[1].trim().split('@')[1];
+                    createEmailTag(ids[1].trim(), userName2, emails[1].trim());
+                }
+                if (minLength == 1) {
+                    const userName = emails[0].trim().split('@')[0];
+                    createEmailTag(ids[0].trim(), userName, emails[0].trim());
+                }
+
+                hf.value = '';
+                return;
+            }
+
+
+            if (minLength > 0) {
+                console.log('selectecUser_end_init: ' + selectedUsers.length);
+                for (let i = 0; i < minLength; i++) {
+                    const email = emails[i].trim();
+                    const userId = ids[i].trim();
+                    if (email && userId) {
+                        userName = email.split('@')[0];
+                        selectedUsers.push({
+                            id: userId,
+                            name: userName,
+                            email: email
+                        });
+                    }
+                }
+                
+                if (selectedUsers.length == 2 && minLength == 2) {
+                    createEmailTag(selectedUsers[0].id, selectedUsers[0].name, selectedUsers[0].email);
+                }
+
+                if (selectedUsers.length == 3 && minLength == 3) {
+                    createEmailTag(selectedUsers[0].id, selectedUsers[0].name, selectedUsers[0].email);
+                    createEmailTag(selectedUsers[1].id, selectedUsers[1].name, selectedUsers[1].email);
+                }
+            } 
+
+
+
         }
-        console.log('Initialized selectedUsers:', selectedUsers.map(u => ({ id: u.id, email: u.email })));
     }
 
     function onItemChecked(sender, args) {
-        console.log('onItemChecked event');
+
         const item = args.get_item();
         const isChecked = item.get_checked();
+        var txtEmails = document.getElementById('<%= txtEmail.ClientID %>');
+        var hf = document.getElementById('<%= hfDeselectedUser.ClientID %>');
 
         if (isChecked) {
             if (selectedUsers.length >= maxUsers) {
+                console.log('selected');
                 item.set_checked(false);
                 alert('Maximum ' + maxUsers + ' users allowed');
                 return;
             }
-        
+        } else {
+            const index = selectedUsers.findIndex(user => user.id === item.get_value());
+            console.log('diselected item: ' + item.get_value() + ' selectedUsers: ' + selectedUsers.length + ' index: ' + index);
+            const container = document.getElementById('emailTagsContainer');
+            selectedUsers = selectedUsers.filter(user => user.id !== item.get_value());
+            console.log('remove from dropdown: ' + selectedUsers.length);
+            updateAllHiddenFields();
+            
+            hf.value = hf.value + 1;             
         }
-
 
         var btnAdd = document.getElementById('btnAddEmail');
 
-
-        console.log('item: ' + item.get_value());
         if (item && item.get_value() !== '') {
-            console.log('in the if');
+            //console.log('in the if');
         } else {
-            console.log('else');
+            //console.log('else');
         }
 
         __doPostBack('<%= rcbUser.UniqueID %>', '');
     }
 
     function addEmailFromCombo() {
-        //console.log('addemailfromcombo');
 
         if (selectedUsers.length >= 1) {
-            const container = document.getElementById('emailTagsContainer');
-            if (container) {
-                container.innerHTML = '';
-            }
+            //const container = document.getElementById('emailTagsContainer');
+            //if (container) {
+            //    container.innerHTML = '';
+            //}
+        }
+
+        const container = document.getElementById('emailTagsContainer');
+        if (container) {
+            container.innerHTML = '';
         }
 
         const emailsField = document.getElementById('<%= hfSelectedEmails.ClientID %>');
         const idsField = document.getElementById('<%= hfSelectedUserIds.ClientID %>');
-        console.log('emailsField: ' + emailsField.value + ' idsField: ' + idsField.value);
-     
+        const emails = emailsField.value.split(';').filter(e => e.trim() !== '');
+        const ids = idsField.value.split(',').filter(id => id.trim() !== '');
+        const minLength = Math.min(emails.length, ids.length);
 
-        var txtEmails = document.getElementById('<%= txtEmail.ClientID %>');
+        if (emails.length > 0) {
+            emails.forEach((email, index) => {
+                console.log('Email ' + index + ': ' + email);
+                const userName = email.split('@')[0];
+                const userId = ids[index];
+                createEmailTag(userId, userName, email);
+            });
+        }
+
+<%--        var txtEmails = document.getElementById('<%= txtEmail.ClientID %>');
         if (!txtEmails || !txtEmails.value.trim()) {
             alert('No email');
             return;
         }
-        console.log('txtemails:' + txtEmails.value)
-        var emailsText = txtEmails.value;
-        var emailLines = emailsText.split(';');
-
 
         if (selectedUsers.length > 0) {
             selectedUsers.forEach((user, index) => {
-                console.log('Usuario ' + index + ':' + user.id + '-' + user.email);
                 createEmailTag(user.id, user.name, user.email);
             });
         }
@@ -491,7 +652,8 @@ where A.collegeid=@CollegeId and A.userid!=@UserId and (B.RoleName != 'Faculty' 
         const currentUserEmail = document.getElementById('<%= hfCurrentUserEmail.ClientID %>');
         if (currentUserEmail) {
             currentUserEmail.value = '';
-        }
+        }--%>
+
     }
 
     function addEmailTag(userId, userName, email) {
@@ -508,7 +670,7 @@ where A.collegeid=@CollegeId and A.userid!=@UserId and (B.RoleName != 'Faculty' 
             name: userName,
             email: email
         });
-
+        
         createEmailTag(userId, userName, email);
         updateHiddenFields();
     }
@@ -552,6 +714,7 @@ where A.collegeid=@CollegeId and A.userid!=@UserId and (B.RoleName != 'Faculty' 
 
             selectedUsers = selectedUsers.filter(user => user.id !== userId);
             updateTextBoxFromSelectedUsers();
+            
 
 /*            removeEmailFromTextBox(userToRemove.email);*/
             tag.remove();
@@ -845,8 +1008,8 @@ where A.collegeid=@CollegeId and A.userid!=@UserId and (B.RoleName != 'Faculty' 
         if (selectedItem && selectedItem.get_value() !== '') {
             console.log('disable button');
             //btnAdd.disabled = false;
-            btnAdd.classList.remove('btn btn-secondary btn-rounded');
-            btnAdd.classList.add('btn btn-primary btn-rounded');
+            //btnAdd.classList.remove('btn btn-secondary btn-rounded');
+            //btnAdd.classList.add('btn btn-primary btn-rounded');
         } else {
             console.log('enable button');
             //btnAdd.disabled = true;
@@ -862,12 +1025,6 @@ where A.collegeid=@CollegeId and A.userid!=@UserId and (B.RoleName != 'Faculty' 
         }
         const name = text.split('(')[0].trim();
         return name.toLowerCase().replace(/\s+/g, '.') + '@norco.edu';
-    }
-
-    if (typeof Sys !== 'undefined') {
-        Sys.Application.add_load(function () {
-            initializeTagsFromHiddenFields();
-        });
     }
 
     function onRadWindowLoad(sender, args) {
@@ -931,14 +1088,11 @@ where A.collegeid=@CollegeId and A.userid!=@UserId and (B.RoleName != 'Faculty' 
     function toggleNewUserPanelNewUser() {
         var wnd = GetRadWindow();
         var heightDelta = 280;
-        var currentHeight =550;
+        var currentHeight = 550;
         var currentTop = wnd.get_top();
         var button = $find("<%= rbAddUser.ClientID %>");
         //var iconContainer = button.get_element().querySelector("i");
-     
-
         var panel = document.getElementById("pnlNewUser");
-     
         panel.style.display = "block";
         wnd.set_height(currentHeight + heightDelta);
         wnd.set_top(currentTop - (heightDelta / 2));
