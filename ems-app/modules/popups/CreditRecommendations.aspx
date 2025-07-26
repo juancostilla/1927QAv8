@@ -112,6 +112,9 @@
             background-color: yellow;
             font-weight: bold;
         }
+        #rgCreditRecommendations_GridHeader{
+            margin-right: 0px !important;
+        }
     </style>
     <script type="text/javascript">
         // #1255 - these scripts need to be in the header in order to be available for calling from the code behind in a startup script
@@ -162,7 +165,7 @@
                     </div>
                 </asp:Panel>
                 <div class="row">
-                    <div class="col-sm-3">
+                    <div class="col-lg-3 col-md-6 col-12">
                         <div id="pnlSelectCourse" runat="server">
                             <telerik:RadComboBox ID="rcbCourses" DataSourceID="sqlCourses" DataTextField="CourseDescription" DataValueField="outline_id" MaxHeight="200px" Width="100%" EmptyMessage="Select College Course..." AllowCustomText="false" ToolTip="Search for a college course (i.e. BUS 10) " runat="server" MarkFirstMatch="true" Filter="Contains" DropDownAutoWidth="Enabled" Label="Course : " AutoPostBack="true" Font-Bold="true" OnSelectedIndexChanged="rcbCourses_SelectedIndexChanged" OnClientSelectedIndexChanged="SelectedIndexChanged" BackColor="#ffffe0" AppendDataBoundItems="true">
                                 <Items>
@@ -240,10 +243,39 @@
                             </SelectParameters>
                         </asp:SqlDataSource>
                     </div>
-                    <div class="col-sm-5" style="margin-top: 100px">
-                        <div class="d-none" style="display: none;">
-                            <asp:TextBox ID="tbSelectedItems" runat="server" ClientIDMode="Static" Text="0" />
-                        </div>                        
+                    <div class="col-lg-9 col-md-12 col-12 mt-3">
+                        <div class="row">
+                            <div class="col-lg-7 col-md-6 col-12" style="padding: 0px !important">
+                            </div>
+                            <div class="col-lg-5 col-md-12 col-12" style="padding: 0px !important">
+                                <div class="col-7" style="padding: 0px !important">
+                                    <asp:RangeValidator ID="rvSelectedItems" ControlToValidate="tbSelectedItems" MinimumValue="1" MaximumValue="2147483647" Type="Integer" Text="Please select at least an Exhibit per Credit Recommendation(s)" runat="server" CssClass="alert alert-danger" ErrorMessage="Please select a Recommendation Criteria" Display="Dynamic" ValidationGroup="CriteriaValidation" EnableClientScript="true" />
+                                </div>
+                                <div class="col-12 d-flex justify-content-end" style="padding: 0px !important">
+                                    <telerik:RadLabel ID="rlExclude" runat="server" Text="Exclude Exhibits over "></telerik:RadLabel>
+                                    <telerik:RadSwitch ID="rsExclude" runat="server" Width="65px" AutoPostBack="true" Checked="false" OnCheckedChanged="rsExclude_CheckedChanged">
+                                        <ToggleStates>
+                                            <ToggleStateOn Text="Yes" />
+                                            <ToggleStateOff Text="No" />
+                                        </ToggleStates>
+                                    </telerik:RadSwitch>
+                                </div>
+                                <div class="col-12 d-flex justify-content-end" style="padding: 0px !important">
+                                    <telerik:RadLabel ID="rlInclude" runat="server" Text="Include MAP Exhibits"></telerik:RadLabel>
+                                    <telerik:RadSwitch ID="rsInclude" runat="server" Width="65px" AutoPostBack="true" Checked="false" OnCheckedChanged="rsInclude_CheckedChanged">
+                                        <ToggleStates>
+                                            <ToggleStateOn Text="Yes" />
+                                            <ToggleStateOff Text="No" />
+                                        </ToggleStates>
+                                    </telerik:RadSwitch>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-lg-7 col-md-6 col-12 mt-3" style="padding: 5px !important">
+                                <div class="d-none" style="display: none;">
+                                    <asp:TextBox ID="tbSelectedItems" runat="server" ClientIDMode="Static" Text="0" />
+                                </div>                        
 
                                 <telerik:RadGrid ID="rgCreditRecommendations" runat="server" EnableViewState="false" AllowPaging="False" AllowSorting="False" AutoGenerateColumns="False" Culture="es-ES" EnableHeaderContextMenu="False" Width="100%" AllowFilteringByColumn="True" GroupingSettings-CaseSensitive="false" MasterTableView-GroupLoadMode="Client" DataSourceID="sqlCriteriaGroup" Skin="Material" Height="510px" AllowMultiRowSelection="true" EnableHierarchyExpandAll="false" MasterTableView-HierarchyDefaultExpanded="true" OnItemDataBound="rgCreditRecommendations_ItemDataBound" OnPreRender="rgCreditRecommendations_PreRender" MasterTableView-ExpandCollapseColumn-Visible="true">
                                     <GroupingSettings CollapseAllTooltip="Collapse all groups" />
@@ -309,88 +341,67 @@
                                                     <telerik:RadComboBox ID="rcbCondition" runat="server" Width="80px" DropDownAutoWidth="Enabled" ToolTip="Use the & / Or condition to indicate the credit recommendations relationship that justifies this articulation" Font-Bold="true">
                                                         <Items>
                                                     
-                                                    <telerik:RadComboBoxItem Value="1" Text="&" />
-                                                    <telerik:RadComboBoxItem Value="2" Text="Or" />
-                                                </Items>
-                                            </telerik:RadComboBox>
-                                        </ItemTemplate>
-                                    </telerik:GridTemplateColumn>                                          
-                                    <telerik:GridBoundColumn DataField="CriteriaDescription" HeaderText="Credit Recommendation" SortExpression="CriteriaDescription" UniqueName="CriteriaDescription" HeaderStyle-Font-Bold="true" Display="false">
-                                    </telerik:GridBoundColumn>
-                                    <telerik:GridBoundColumn DataField="Criteria" FilterControlAltText="Filter Criteria column" HeaderText="Credit Recommendation" SortExpression="Criteria" UniqueName="Criteria" HeaderStyle-Font-Bold="true" ReadOnly="true" ItemStyle-Font-Bold="true" ItemStyle-CssClass="myClass" HeaderStyle-Font-Size="20" HeaderStyle-CssClass="myClass">
-                                    </telerik:GridBoundColumn>
-                                    <telerik:GridBoundColumn DataField="Occurances" HeaderText="Occurences" SortExpression="Occurances" UniqueName="Occurances" HeaderStyle-Font-Bold="true" ItemStyle-Font-Bold="true" HeaderStyle-Width="80px" ItemStyle-HorizontalAlign="Center" Display="false">
-                                    </telerik:GridBoundColumn>
-                                    <telerik:GridDropDownColumn DataField="Condition" FilterControlAltText="Filter Condition column" HeaderText="&/or" SortExpression="Condition" UniqueName="Condition" DataSourceID="sqlConditions" ListTextField="ConditionSymbol" EmptyListItemValue="" ListValueField="id" HeaderStyle-Width="50px" ItemStyle-HorizontalAlign="Center" AllowFiltering="false" Visible="false"  EnableHeaderContextMenu="false">
-                                    </telerik:GridDropDownColumn>
-                                </Columns>
-                            </MasterTableView>
-                        </telerik:RadGrid>
+                                                            <telerik:RadComboBoxItem Value="1" Text="&" />
+                                                            <telerik:RadComboBoxItem Value="2" Text="Or" />
+                                                        </Items>
+                                                    </telerik:RadComboBox>
+                                                </ItemTemplate>
+                                            </telerik:GridTemplateColumn>                                          
+                                            <telerik:GridBoundColumn DataField="CriteriaDescription" HeaderText="Credit Recommendation" SortExpression="CriteriaDescription" UniqueName="CriteriaDescription" HeaderStyle-Font-Bold="true" Display="false">
+                                            </telerik:GridBoundColumn>
+                                            <telerik:GridBoundColumn DataField="Criteria" FilterControlAltText="Filter Criteria column" HeaderText="Credit Recommendation" SortExpression="Criteria" UniqueName="Criteria" HeaderStyle-Font-Bold="true" ReadOnly="true" ItemStyle-Font-Bold="true" ItemStyle-CssClass="myClass" HeaderStyle-Font-Size="20" HeaderStyle-CssClass="myClass">
+                                            </telerik:GridBoundColumn>
+                                            <telerik:GridBoundColumn DataField="Occurances" HeaderText="Occurences" SortExpression="Occurances" UniqueName="Occurances" HeaderStyle-Font-Bold="true" ItemStyle-Font-Bold="true" HeaderStyle-Width="80px" ItemStyle-HorizontalAlign="Center" Display="false">
+                                            </telerik:GridBoundColumn>
+                                            <telerik:GridDropDownColumn DataField="Condition" FilterControlAltText="Filter Condition column" HeaderText="&/or" SortExpression="Condition" UniqueName="Condition" DataSourceID="sqlConditions" ListTextField="ConditionSymbol" EmptyListItemValue="" ListValueField="id" HeaderStyle-Width="50px" ItemStyle-HorizontalAlign="Center" AllowFiltering="false" Visible="false"  EnableHeaderContextMenu="false">
+                                            </telerik:GridDropDownColumn>
+                                        </Columns>
+                                    </MasterTableView>
+                                </telerik:RadGrid>
 
 
-                        <asp:SqlDataSource runat="server" ID="sqlCriteriaGroup" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" ProviderName="System.Data.SqlClient" SelectCommand="GetCriteriaGroup" CancelSelectOnNullParameter="false" SelectCommandType="StoredProcedure">
-                            <SelectParameters>
-                                <asp:ControlParameter Name="SelectedCriteria" DbType="String" ControlID="hfSelectedCriteria" PropertyName="Value" />
-                                <asp:ControlParameter Name="outline_id" Type="String" ControlID="hfSelectedCourse" PropertyName="Value" />
-                                <asp:ControlParameter ControlID="hfExcludeArticulationOverYears" DbType="Int32" Name="ExcludeArticulationOverYears" PropertyName="Value" />
-                            </SelectParameters>
-                        </asp:SqlDataSource>
-                        <asp:SqlDataSource runat="server" ID="sqlCriteriaDetails" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" ProviderName="System.Data.SqlClient" SelectCommand="GetCriteriaDetails" SelectCommandType="StoredProcedure" CancelSelectOnNullParameter="false">
-                            <SelectParameters>
-                                <asp:Parameter Name="Criteria" DbType="String" />
-                                <asp:ControlParameter Name="outline_id" Type="String" ControlID="hfSelectedCourse" PropertyName="Value" />
-                                <asp:ControlParameter ControlID="hfExcludeArticulationOverYears" DbType="Int32" Name="ExcludeArticulationOverYears" PropertyName="Value" />
-                                <asp:SessionParameter Name="SelectedAceID" SessionField="SelectedAceID" Type="String" ConvertEmptyStringToNull="true" />
-                                <asp:SessionParameter Name="SelectedAceExhibitID" SessionField="SelectedAceExhibitID" Type="String" ConvertEmptyStringToNull="true"  />
-                                <asp:SessionParameter Name="SelectedCriteriaID" SessionField="SelectedCriteriaID" Type="Int32" ConvertEmptyStringToNull="true"  />
-                                <asp:Parameter Name="Source" Type="Int32" DefaultValue="1" /> 
-                            </SelectParameters>
-                        </asp:SqlDataSource>
-                        <asp:SqlDataSource runat="server" ID="sqlConditions" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" ProviderName="System.Data.SqlClient" SelectCommand="select * from tblLookupConditions" CancelSelectOnNullParameter="false"></asp:SqlDataSource>
-                        <div class="row mt-1">
-                            <div class="col-4">
-                                <h3 style="display:none;" class="mb-3 mt-3">Notes : </h3>
-                            </div>
-                            <div class="col-8 d-flex justify-content-center">
-                                <telerik:RadAsyncUpload Localization-Select="Upload Document(s)" Visible="false" RenderMode="Lightweight" runat="server" ID="AsyncUpload1" MultipleFileSelection="Disabled" Width="200px" />
-                                <telerik:RadProgressArea RenderMode="Lightweight" runat="server" Visible="false" ID="RadProgressArea1" />
-                            </div>
-                        </div>
+                                <asp:SqlDataSource runat="server" ID="sqlCriteriaGroup" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" ProviderName="System.Data.SqlClient" SelectCommand="GetCriteriaGroup" CancelSelectOnNullParameter="false" SelectCommandType="StoredProcedure">
+                                    <SelectParameters>
+                                        <asp:ControlParameter Name="SelectedCriteria" DbType="String" ControlID="hfSelectedCriteria" PropertyName="Value" />
+                                        <asp:ControlParameter Name="outline_id" Type="String" ControlID="hfSelectedCourse" PropertyName="Value" />
+                                        <asp:ControlParameter ControlID="hfExcludeArticulationOverYears" DbType="Int32" Name="ExcludeArticulationOverYears" PropertyName="Value" />
+                                    </SelectParameters>
+                                </asp:SqlDataSource>
+                                <asp:SqlDataSource runat="server" ID="sqlCriteriaDetails" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" ProviderName="System.Data.SqlClient" SelectCommand="GetCriteriaDetails" SelectCommandType="StoredProcedure" CancelSelectOnNullParameter="false">
+                                    <SelectParameters>
+                                        <asp:Parameter Name="Criteria" DbType="String" />
+                                        <asp:ControlParameter Name="outline_id" Type="String" ControlID="hfSelectedCourse" PropertyName="Value" />
+                                        <asp:ControlParameter ControlID="hfExcludeArticulationOverYears" DbType="Int32" Name="ExcludeArticulationOverYears" PropertyName="Value" />
+                                        <asp:SessionParameter Name="SelectedAceID" SessionField="SelectedAceID" Type="String" ConvertEmptyStringToNull="true" />
+                                        <asp:SessionParameter Name="SelectedAceExhibitID" SessionField="SelectedAceExhibitID" Type="String" ConvertEmptyStringToNull="true"  />
+                                        <asp:SessionParameter Name="SelectedCriteriaID" SessionField="SelectedCriteriaID" Type="Int32" ConvertEmptyStringToNull="true"  />
+                                        <asp:Parameter Name="Source" Type="Int32" DefaultValue="1" /> 
+                                    </SelectParameters>
+                                </asp:SqlDataSource>
+                                <asp:SqlDataSource runat="server" ID="sqlConditions" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" ProviderName="System.Data.SqlClient" SelectCommand="select * from tblLookupConditions" CancelSelectOnNullParameter="false"></asp:SqlDataSource>
+                                <div class="row mt-1">
+                                    <div class="col-4">
+                                        <h3 style="display:none;" class="mb-3 mt-3">Notes : </h3>
+                                    </div>
+                                    <div class="col-8 d-flex justify-content-center">
+                                        <telerik:RadAsyncUpload Localization-Select="Upload Document(s)" Visible="false" RenderMode="Lightweight" runat="server" ID="AsyncUpload1" MultipleFileSelection="Disabled" Width="200px" />
+                                        <telerik:RadProgressArea RenderMode="Lightweight" runat="server" Visible="false" ID="RadProgressArea1" />
+                                    </div>
+                                </div>
                        
-                    </div>
-                    <div class="col-sm-4">
-                        <div class="row">
-                            <div class="col-7">
-                                <asp:RangeValidator ID="rvSelectedItems" ControlToValidate="tbSelectedItems" MinimumValue="1" MaximumValue="2147483647" Type="Integer" Text="Please select at least an Exhibit per Credit Recommendation(s)" runat="server" CssClass="alert alert-danger" ErrorMessage="Please select a Recommendation Criteria" Display="Dynamic" ValidationGroup="CriteriaValidation" EnableClientScript="true" />
                             </div>
-                            <div class="col-12 d-flex justify-content-end">
-                                <telerik:RadLabel ID="rlExclude" runat="server" Text="Exclude Exhibits over "></telerik:RadLabel>
-                                <telerik:RadSwitch ID="rsExclude" runat="server" Width="65px" AutoPostBack="true" Checked="false" OnCheckedChanged="rsExclude_CheckedChanged">
-                                    <ToggleStates>
-                                        <ToggleStateOn Text="Yes" />
-                                        <ToggleStateOff Text="No" />
-                                    </ToggleStates>
-                                </telerik:RadSwitch>
+                            <div class="col-lg-5 col-md-12 col-12 mt-3" style="padding: 5px !important">                                
+                                <telerik:RadLabel ID="rlSelectedCRiteria" Font-Bold="true" runat="server" CssClass="hidden-label"></telerik:RadLabel>
+                                <div class="text-center p-2" style="background: #F1F1F1; color: #455A64; font-size: 18px; border: 1px solid #CFD8DC; z-index: 9999;">
+                                    Exhibit Information
+                                </div>
+                                <div class="text-center mt-2" id="defaultMessage">
+                                    Click an exhibit title to view this information
+                                </div>                        
+                                <div class="text-center scrollable-div" id="exhibitDetails">
+                                    show info exhibit
+                                </div>
                             </div>
-                            <div class="col-12 d-flex justify-content-end">
-                                <telerik:RadLabel ID="rlInclude" runat="server" Text="Include MAP Exhibits"></telerik:RadLabel>
-                                <telerik:RadSwitch ID="rsInclude" runat="server" Width="65px" AutoPostBack="true" Checked="false" OnCheckedChanged="rsInclude_CheckedChanged">
-                                    <ToggleStates>
-                                        <ToggleStateOn Text="Yes" />
-                                        <ToggleStateOff Text="No" />
-                                    </ToggleStates>
-                                </telerik:RadSwitch>
-                            </div>
-                        </div>
-                        <telerik:RadLabel ID="rlSelectedCRiteria" Font-Bold="true" runat="server" CssClass="hidden-label"></telerik:RadLabel>
-                        <div class="text-center p-2" style="background: #F1F1F1; color: #455A64; font-size: 18px; border: 1px solid #CFD8DC; z-index: 9999;">
-                            Exhibit Information
-                        </div>
-                        <div class="text-center mt-2" id="defaultMessage">
-                            Click an exhibit title to view this information
-                        </div>                        
-                        <div class="text-center scrollable-div" id="exhibitDetails">
-                            show info exhibit
                         </div>
                     </div>
                 </div>
@@ -612,6 +623,33 @@
         });
     }
 
+    function adjustPopupSize(width, height) {        
+        var oWindow = window.frameElement.radWindow;
+        oWindow.setSize(width * 0.95, height * 0.95);
+        oWindow.center();
+    }
+
+    // Detect if it is in a `RadWindow` and request size from the parent
+    document.addEventListener("DOMContentLoaded", function () {
+        // CreditRecommendations.aspx opened as a popup.
+        if (window !== window.parent) {
+            window.parent.postMessage("requestSize", "*");
+        }
+    });
+
+    // Receive size from home page (if applicable)
+    window.addEventListener("message", function (event) {
+        if (event.data.type === "resizePopup") {
+            adjustPopupSize(event.data.width, event.data.height);
+        }
+    }, false);
+
+    // Receive size from home page (if applicable)
+    window.addEventListener("message", function (event) {
+        if (event.data.type === "resizePopup") {
+            adjustPopupSize(event.data.width, event.data.height);
+        }
+    }, false);
 </script>
 
 </body>

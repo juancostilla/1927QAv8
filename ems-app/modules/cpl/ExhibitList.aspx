@@ -104,16 +104,18 @@
             </ContentTemplate>
         </telerik:RadNotification>
         <div class="row">
-            <div class="col-2" style="display: flex; justify-content: start; align-items: baseline;">
+            <div class="col-lg-2 col-md-2 col-sm-12" style="display: flex; justify-content: start; align-items: baseline;">
                 <h2 style="padding-top: 10px;">MAP Exhibits</h2>
             </div>
-            <div class="col-10" style="display: flex; justify-content: end; align-items: baseline;">
+            <div class="col-lg-5 col-md-6 col-sm-12" style="display: flex; justify-content: end; align-items: baseline;">
                 <telerik:RadTextBox ID="rtbKeyword" runat="server" Width="400px" BackColor="LightYellow" AutoPostBack="true" CssClass="mt-1 mb-1" EmptyMessage="Search by any Keyword..."></telerik:RadTextBox>
                 &nbsp;&nbsp;&nbsp;&nbsp;
                 <asp:SqlDataSource ID="sqlCollaborative" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="SELECT * FROM [CPLCollaborative] ORDER BY SortOrder"></asp:SqlDataSource>
-                <telerik:RadLabel ID="RadLabel1" runat="server" Text="Collaborative : " Font-Size="Small" Font-Bold="false"></telerik:RadLabel>
+                <telerik:RadLabel ID="RadLabel1" runat="server" Text="Collaborative : " Font-Size="Small" Font-Bold="false" Style="white-space: nowrap;"></telerik:RadLabel>
                 <telerik:RadComboBox ID="rcbCollaborative" DataSourceID="sqlCollaborative" DataTextField="Description" DataValueField="ID" runat="server" Width="250px" CheckBoxes="true" OnSelectedIndexChanged="rcbCollaborative_SelectedIndexChanged" EnableCheckAllItemsCheckBox="true" AppendDataBoundItems="true" AutoPostBack="true">
                 </telerik:RadComboBox>
+            </div>
+            <div class="col-lg-5 col-md-6 col-sm-12" style="display: flex; justify-content: end; align-items: baseline;">
                 <%--<asp:SqlDataSource ID="sqlColleges" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" runat="server" SelectCommand="select * from LookupColleges lc  where DistrictID is not null and lc.collegeid in(select distinct collegeid from ACEExhibit where SourceID = 4)
                 order by college"></asp:SqlDataSource>--%>
                 <asp:SqlDataSource ID="sqlColleges" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="GetCohortColleges" SelectCommandType="StoredProcedure" >
@@ -122,7 +124,7 @@
                 </SelectParameters>
                 </asp:SqlDataSource>
                 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-                <telerik:RadLabel ID="RadLabel7" runat="server" Text="Originator College : " Font-Size="Small" Font-Bold="false"></telerik:RadLabel>
+                <telerik:RadLabel ID="RadLabel7" runat="server" Text="Originator College : " Font-Size="Small" Font-Bold="false" Style="white-space: nowrap;"></telerik:RadLabel>
                 <telerik:RadComboBox ID="rcbColleges" DataSourceID="sqlColleges" DataTextField="College" DataValueField="CollegeID" Height="400px" Width="190px" DropDownAutoWidth="Enabled" runat="server" AutoPostBack="true" CssClass="mt-1 mb-1" AppendDataBoundItems="true">
                     <Items>
                         <telerik:RadComboBoxItem Value="" Text="All" />
@@ -151,12 +153,15 @@
         <asp:SqlDataSource ID="sqlStatus" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="SELECT * FROM ViewExhibitStatus WHERE Active = 1 ORDER BY SortOrder"></asp:SqlDataSource>
         <asp:SqlDataSource ID="sqlView" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" runat="server" SelectCommand="SELECT 'Public' as ViewDesc UNION SELECT 'Private' as ViewDesc"></asp:SqlDataSource>
         <asp:SqlDataSource ID="sqlModeLearning" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" runat="server" SelectCommand="SELECT ID, CPLModeofLearningDescription FROM CPLModeofLearning WHERE Active = 1 ORDER BY SortOrder"></asp:SqlDataSource>
+        <div class="row" style="width: 100%;">
         <telerik:RadGrid ID="rgCPLExhibits" runat="server" CellSpacing="-1" DataSourceID="sqlExhibits" EnableHeaderContextMenu="true" AllowFilteringByColumn="true" AllowPaging="True" AllowSorting="True" AutoGenerateColumns="False" Width="100%" AllowAutomaticDeletes="true" OnItemCommand="rgCPLExhibits_ItemCommand" OnItemDataBound="rgCPLExhibits_ItemDataBound" ActiveItemStyle-BackColor="#99ccff">
             <ExportSettings ExportOnlyData="true" FileName="CPLExhibits" IgnorePaging="true" Excel-DefaultCellAlignment="Left" Excel-FileExtension="xls" Excel-Format="Biff" OpenInNewWindow="true">
             </ExportSettings>
             <GroupingSettings CaseSensitive="false" />
             <ClientSettings AllowColumnsReorder="true" ReorderColumnsOnClient="true" EnableRowHoverStyle="true">
                 <Selecting AllowRowSelect="True" EnableDragToSelectRows="false"></Selecting>
+                <%--<Scrolling AllowScroll="True" UseStaticHeaders="True" />--%>
+                <Scrolling AllowScroll="True" ScrollHeight=""/>
             </ClientSettings>
             <MasterTableView DataSourceID="sqlExhibits" DataKeyNames="ID" CommandItemDisplay="Top" PageSize="12" AllowMultiColumnSorting="true" EnableHeaderContextMenu="true" HeaderStyle-Font-Bold="true" CommandItemSettings-SaveChangesText="Save" EditFormSettings-EditColumn-EditText="Save" HierarchyLoadMode="ServerBind">
                 <CommandItemTemplate>
@@ -169,11 +174,11 @@
                         <telerik:RadButton ID="btnExcel" runat="server" Text=" Export" ButtonType="StandardButton" CommandName="ExportToExcel" ToolTip="Click here to export Exhibits">
                             <ContentTemplate>
                                 <i class='fa fa-file-excel-o'></i> Export to Excel
-                              </ContentTemplate>
+                            </ContentTemplate>
                         </telerik:RadButton>
                         <telerik:RadButton ID="btnClear" runat="server" Text="Clear Filters" ButtonType="StandardButton" CommandName="Clear">
                             <ContentTemplate>
-                                <i class='fa fa-refresh'></i>CLEAR FILTERS
+                                <i class='fa fa-refresh'></i> CLEAR FILTERS
                             </ContentTemplate>
                         </telerik:RadButton>
                     </div>
@@ -186,10 +191,10 @@
                     </telerik:GridBoundColumn>
                     <telerik:GridBoundColumn DataField="SourceName" UniqueName="SourceName" Display="false">
                     </telerik:GridBoundColumn>
-                    <telerik:GridDropDownColumn DataSourceID="sqlStatus" ListTextField="Description" ListValueField="Description" UniqueName="StatusDesc" SortExpression="StatusDesc" HeaderText="Status" DataField="StatusDesc" AllowFiltering="true" HeaderStyle-Width="80px" ReadOnly="true" ItemStyle-HorizontalAlign="Center" HeaderStyle-HorizontalAlign="Center">
+                    <telerik:GridDropDownColumn DataSourceID="sqlStatus" ListTextField="Description" ListValueField="Description" UniqueName="StatusDesc" SortExpression="StatusDesc" HeaderText="Status" DataField="StatusDesc" AllowFiltering="true" HeaderStyle-Width="80px" FilterControlWidth="80px" ReadOnly="true" ItemStyle-HorizontalAlign="Center" HeaderStyle-HorizontalAlign="Center">
                         <FilterTemplate>
                             <telerik:RadComboBox ID="RadComboBoxStatus" DataSourceID="sqlStatus" DataTextField="Description"
-                                DataValueField="Description" Height="130px" Width="130px" AppendDataBoundItems="true" SelectedValue='<%# ((GridItem)Container).OwnerTableView.GetColumn("StatusDesc").CurrentFilterValue %>'
+                                DataValueField="Description" Height="130px" Width="90px" AppendDataBoundItems="true" SelectedValue='<%# ((GridItem)Container).OwnerTableView.GetColumn("StatusDesc").CurrentFilterValue %>'
                                 runat="server" OnClientSelectedIndexChanged="StatusIndexChanged" DropDownAutoWidth="Enabled">
                                 <Items>
                                     <telerik:RadComboBoxItem Text="All" />
@@ -304,12 +309,12 @@
                     </telerik:GridBoundColumn>
                     <telerik:GridTemplateColumn UniqueName="TemplateColumn" HeaderStyle-Width="55px" ItemStyle-HorizontalAlign="Center" ReadOnly="true" AllowFiltering="false" Exportable="false" Groupable="false">
                         <ItemTemplate>
-                            <div style="display:flex; width:55px;">
-                            <asp:LinkButton runat="server" ToolTip="Clone Exhibit" CommandName="Clone" ID="btnClone" Text='<i class="fa fa-clone" aria-hidden="true"></i>' CssClass="m-1 action-button" />
-                            <asp:LinkButton runat="server" ToolTip="View Exhibit" CommandName="View" ID="btnView" Text='<i class="fa fa-eye" aria-hidden="true"></i>' CssClass="m-1 action-button" />
-                            <asp:LinkButton runat="server" ToolTip="Edit Exhibit" CommandName="EditExhibit" ID="btnEdit" Text='<i class="fa fa-pencil-square-o" aria-hidden="true"></i>' CssClass="m-1 action-button" />
-                            <asp:LinkButton runat="server" ToolTip="Print Exhibit" CommandName="PrintExhibit" ID="btnPrint" Text='<i class="fa fa-print" aria-hidden="true"></i>' CssClass="m-1 action-button" />
-                            <asp:LinkButton runat="server" ToolTip="Delete Exhibit" CommandName="Delete" ID="btnDelete" Text='<i class="fa fa-trash" aria-hidden="true"></i>' CssClass="m-1 delete-button"  />
+                            <div style="display: flex; width: 75px;">
+                                <asp:LinkButton runat="server" ToolTip="Clone Exhibit" CommandName="Clone" ID="btnClone" Text='<i class="fa fa-clone" aria-hidden="true"></i>' CssClass="m-1 action-button" />
+                                <asp:LinkButton runat="server" ToolTip="View Exhibit" CommandName="View" ID="btnView" Text='<i class="fa fa-eye" aria-hidden="true"></i>' CssClass="m-1 action-button" />
+                                <asp:LinkButton runat="server" ToolTip="Edit Exhibit" CommandName="EditExhibit" ID="btnEdit" Text='<i class="fa fa-pencil-square-o" aria-hidden="true"></i>' CssClass="m-1 action-button" />
+                                <asp:LinkButton runat="server" ToolTip="Print Exhibit" CommandName="PrintExhibit" ID="btnPrint" Text='<i class="fa fa-print" aria-hidden="true"></i>' CssClass="m-1 action-button" />
+                                <asp:LinkButton runat="server" ToolTip="Delete Exhibit" CommandName="Delete" ID="btnDelete" Text='<i class="fa fa-trash" aria-hidden="true"></i>' CssClass="m-1 delete-button" />
                             </div>
                         </ItemTemplate>
                     </telerik:GridTemplateColumn>
@@ -594,6 +599,7 @@
                 </NestedViewTemplate>
             </MasterTableView>
         </telerik:RadGrid>
+        </div>
     </telerik:RadAjaxPanel>
 </asp:Content>
 <asp:Content ID="Content4" ContentPlaceHolderID="cphScripts" runat="server">

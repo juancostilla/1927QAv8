@@ -68,25 +68,10 @@
       <HintPath>..\packages\EntityFramework.6.1.3\lib\net45\EntityFramework.SqlServer.dll</HintPath>
       <Private>True</Private>
     </Reference>
-																									  
-																					   
-				
-																										 
-																							   
-				
-																										   
-																								  
-				
     <Reference Include="log4net, Version=2.0.17.0, Culture=neutral, PublicKeyToken=669e0ddf0bb1aa2a, processorArchitecture=MSIL">
       <HintPath>..\packages\log4net.2.0.17\lib\net45\log4net.dll</HintPath>
     </Reference>
     <Reference Include="Microsoft.CSharp" />
-																																	   
-																						
-				
-																																					  
-																													  
-				
     <Reference Include="Microsoft.Rest.ClientRuntime, Version=2.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
       <HintPath>..\packages\Microsoft.Rest.ClientRuntime.2.3.20\lib\net461\Microsoft.Rest.ClientRuntime.dll</HintPath>
     </Reference>
@@ -103,10 +88,7 @@
     </Reference>
     <Reference Include="Otp.NET, Version=1.4.0.0, Culture=neutral, PublicKeyToken=38a48df817e173a6, processorArchitecture=MSIL">
       <HintPath>..\packages\Otp.NET.1.4.0\lib\net461\Otp.NET.dll</HintPath>
-    </Reference>
-																															 
-																  
-				
+    </Reference>	
     <Reference Include="PresentationCore" />
     <Reference Include="PresentationFramework" />
     <Reference Include="QRCoder, Version=1.6.0.0, Culture=neutral, PublicKeyToken=c4ed5b9ae8358a28, processorArchitecture=MSIL">
@@ -432,18 +414,18 @@
     <Content Include="modules\popups\ArticulationConfirmation.aspx" />
     <Content Include="modules\popups\ArticulationPresubmission.aspx" />
     <Content Include="modules\popups\CheckCPLProcessWorkFlow.aspx" />
+    <Content Include="modules\popups\ConfirmDuplicateStudent.aspx" />
     <Content Include="modules\popups\CreateArticulationOfficer.aspx" />
     <Content Include="modules\popups\CreateFacultyUserWithSubject.aspx" />
     <Content Include="modules\popups\CreateSystemNotification.aspx" />
-																	 
-																			
+    <Content Include="modules\popups\DuplicateStudentsPresubmission.aspx" />
     <Content Include="modules\popups\EditSystemNotification.aspx" />
     <Content Include="modules\popups\HistoryUpdateSystemNotification.aspx" />
     <Content Include="modules\popups\InternalErrorMessage.aspx" />
     <Content Include="modules\popups\BatchJstDownload.aspx" />
     <Content Include="modules\popups\RequestAccount.aspx" />
     <Content Include="modules\popups\OcupationExhibitsStudents.aspx" />
-															   
+    <Content Include="modules\popups\DuplicateStudents.aspx" />
     <Content Include="modules\popups\UpdateFacultyUserWithSubject.aspx" />
     <Content Include="modules\popups\UpdateUserWithArticulationOfficer.aspx" />
 	<Content Include="modules\reports\NonCreditCPL.aspx" />													   
@@ -4420,7 +4402,6 @@
       <DesignTime>True</DesignTime>
       <DependentUpon>Messages.resx</DependentUpon>
     </Compile>
-																		   
     <Compile Include="Common\infrastructure\Database.cs" />
     <Compile Include="Common\infrastructure\Logger.cs" />
     <Compile Include="Common\infrastructure\Parser.cs" />
@@ -4878,13 +4859,13 @@
     <Compile Include="modules\popups\ConfirmDownloadExhibit.aspx.designer.cs">
       <DependentUpon>ConfirmDownloadExhibit.aspx</DependentUpon>
     </Compile>
-																	  
-																 
-									   
-			  
-																			   
-																 
-			  
+    <Compile Include="modules\popups\ConfirmDuplicateStudent.aspx.cs">
+      <DependentUpon>ConfirmDuplicateStudent.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="modules\popups\ConfirmDuplicateStudent.aspx.designer.cs">
+      <DependentUpon>ConfirmDuplicateStudent.aspx</DependentUpon>
+    </Compile>
     <Compile Include="modules\popups\CreateArticulation.aspx.cs">
       <DependentUpon>CreateArticulation.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
@@ -4918,13 +4899,6 @@
     <Compile Include="modules\popups\CreditRecommendations.aspx.designer.cs">
       <DependentUpon>CreditRecommendations.aspx</DependentUpon>
     </Compile>
-																	  
-																 
-									   
-			  
-																			   
-																 
-			  
     <Compile Include="modules\popups\CreditRecommendationsMultiple.aspx.cs">
       <DependentUpon>CreditRecommendationsMultiple.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
@@ -4939,13 +4913,13 @@
     <Compile Include="modules\popups\CreditRecommendationsMultipleNA.aspx.designer.cs">
       <DependentUpon>CreditRecommendationsMultipleNA.aspx</DependentUpon>
     </Compile>
-																			 
-																		
-									   
-			  
-																					  
-																		
-			  
+    <Compile Include="modules\popups\DuplicateStudentsPresubmission.aspx.cs">
+      <DependentUpon>DuplicateStudentsPresubmission.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="modules\popups\DuplicateStudentsPresubmission.aspx.designer.cs">
+      <DependentUpon>DuplicateStudentsPresubmission.aspx</DependentUpon>
+    </Compile>
     <Compile Include="modules\popups\EditSystemNotification.aspx.cs">
       <DependentUpon>EditSystemNotification.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
@@ -5142,13 +5116,13 @@
     <Compile Include="modules\popups\BatchJstDownload.aspx.designer.cs">
       <DependentUpon>BatchJstDownload.aspx</DependentUpon>
     </Compile>
-																
-														   
-									   
-			  
-																		 
-														   
-			  
+    <Compile Include="modules\popups\DuplicateStudents.aspx.cs">
+      <DependentUpon>DuplicateStudents.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="modules\popups\DuplicateStudents.aspx.designer.cs">
+      <DependentUpon>DuplicateStudents.aspx</DependentUpon>
+    </Compile>
     <Compile Include="modules\popups\TESReport.aspx.cs">
       <DependentUpon>TESReport.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>

@@ -159,7 +159,7 @@
     }
 </style>
 <div class="row">
-    <div class="col-3" style="border-right: 1px solid #c1c1c1;">
+    <div class="col-5 col-md-4" style="border-right: 1px solid #c1c1c1;">
         <div>
             <asp:HiddenField ID="hfCollegeID" runat="server" />
             <asp:HiddenField ID="hfUserID" runat="server" />
@@ -510,14 +510,14 @@
                         </telerik:RadGrid>
                     </telerik:RadPageView>
                 </telerik:RadMultiPage>
-            </div>
+                </div>
             <div class="row d-flex justify-content-center">
                 <asp:HiddenField ID="hfFilePath" runat="server" />
                 <telerik:RadButton ID="rbSaveChanges" runat="server" Width="200px" Primary="true" Text="Save Changes" OnClick="btnSave_Click"></telerik:RadButton>
             </div>
         </div>
     </div>
-    <div class="col-9" style="padding-left: 10px !important;">
+    <div class="col-7 col-md-7" style="padding-left: 10px !important;">
         <asp:Literal runat="server" ID="CustomStyles" />
         <iframe
             id="inlineFramePreview"
