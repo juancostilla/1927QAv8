@@ -638,7 +638,8 @@
                                             </div>
                                         </div>
                                         <div style="text-align: center;">
-                                            <telerik:RadLabel runat="server" Text="Note: Only students in the current catalog year can be edited, please utilize the help chat if you need support"></telerik:RadLabel>
+ <%--                                           <telerik:RadLabel runat="server" Text="Note: Only students in the current catalog year can be edited, please utilize the help chat if you need support"></telerik:RadLabel>
+     --%>
                                         </div>
                                     </div>
                                 </ContentTemplate>
