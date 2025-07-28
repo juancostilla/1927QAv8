@@ -2474,8 +2474,5 @@ namespace ems_app.modules.settings
             e.Canceled = true;
             rgElectiveSubjects.Rebind();
         }
-
-
-
     }
 }
