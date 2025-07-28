@@ -565,7 +565,7 @@
                 </ContentTemplate>
             </telerik:RadWindow>
            
-            <telerik:RadWindow RenderMode="Lightweight" ID="modalElectiveUnits" runat="server" Title="Articulate as Elective" Width="550px"  Behaviors="Close" Modal="true" VisibleStatusbar="false" OnClientClose="refreshGrid" OnClientBeforeShow = "validateRadTextBox" CssClass = "customRadWindow">
+            <telerik:RadWindow RenderMode="Lightweight" ID="modalElectiveUnits" runat="server" Title="Articulate as Elective" Width="550px" Height="350px" Behaviors="Close" Modal="true" VisibleStatusbar="false" OnClientClose="refreshGrid" OnClientBeforeShow = "validateRadTextBox" CssClass = "customRadWindow">
                 <ContentTemplate>
                     <asp:SqlDataSource ID="sqlUnits" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="SELECT unit_id,unit FROM tblLookupUnits WHERE college_id = 1 AND CAST(unit AS float) <= @Units AND unit_id IN (SELECT unit_id FROM Course_IssuedForm WHERE college_id = @CollegeID AND subject_id = (SELECT subject_id FROM tblSubjects WHERE COLLEGE_ID = @CollegeID AND SUBJECT = 'CPL' and iselective = 1)) ORDER BY CAST(unit AS float) DESC" SelectCommandType="Text">
                         <SelectParameters>
@@ -591,6 +591,30 @@
                         </div>
                         <asp:CompareValidator runat="server" ID="rfvUnits" ValidationGroup="validateUnits" ValueToCompare="0" Display="Dynamic" Operator="GreaterThan" ControlToValidate="txtManualUnits" ErrorMessage="* Required" ForeColor="Red" />
                     </div>
+                        <asp:SqlDataSource ID="sqlElectiveSubjectsDropdown" runat="server"
+                            ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>"
+                            SelectCommand="SELECT e.subject_id, s.SubjectName 
+                                           FROM tblElectiveSubjects e 
+                                           INNER JOIN tblSubjects s ON s.subject_id = e.subject_id 
+                                           WHERE e.college_id = @CollegeID">
+                            <SelectParameters>
+                                <asp:SessionParameter Name="CollegeID" SessionField="CollegeID" Type="Int32" />
+                            </SelectParameters>
+                        </asp:SqlDataSource>
+                    <div class="row">
+                        <div class="row">
+                            <div>Elective Subject:</div>
+                            <asp:DropDownList ID="ddlElectiveSubject" runat="server"
+                                DataSourceID="sqlElectiveSubjectsDropdown"
+                                DataTextField="SubjectName"
+                                DataValueField="subject_id"
+                                AppendDataBoundItems="true"
+                                CssClass="form-control" Width="320px">
+                                <asp:ListItem Text="-- Select Subject --" Value="" />
+                            </asp:DropDownList>
+                        </div>
+                    </div>
+                    <p></p>
                     <p></p>
                     <div class="row">
                         <div class="row">

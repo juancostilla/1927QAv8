@@ -2257,7 +2257,235 @@ namespace ems_app.modules.settings
             }
         }
 
-        
+        protected void rgSubjects_ItemCommand(object sender, GridCommandEventArgs e)
+        {
+            if (e.CommandName == RadGrid.PerformInsertCommandName || e.CommandName == RadGrid.UpdateCommandName)
+            {
+                GridEditableItem item = (GridEditableItem)e.Item;
+
+                string subject = (item["subject"].Controls[0] as TextBox)?.Text.Trim();
+                string subjectName = (item["subjectname"].Controls[0] as TextBox)?.Text.Trim();
+                RadioButtonList rblType = item.FindControl("rblType") as RadioButtonList;
+
+                int isAreaCredit = rblType.SelectedValue == "Area" ? 1 : 0;
+                int isElective = rblType.SelectedValue == "Elective" ? 1 : 0;
+
+                if (rblType != null)
+                {
+                    if (rblType.SelectedValue == "Area")
+                    {
+                        isAreaCredit = 1;
+                        isElective = 0;
+                    }
+                    else if (rblType.SelectedValue == "Elective")
+                    {
+                        isAreaCredit = 0;
+                        isElective = 1;
+                    }
+                }
+
+
+
+                // Validations
+                if (string.IsNullOrWhiteSpace(subject))
+                {
+                    ShowNotification("Validation Error", "Subject code is required.");
+                    e.Canceled = true;
+                    return;
+                }
+
+                if (subject.Length > 10)
+                {
+                    ShowNotification("Validation Error", "Subject code must be 10 characters or less.");
+                    e.Canceled = true;
+                    return;
+                }
+
+                if (!Regex.IsMatch(subject, @"^[A-Za-z0-9]+$"))
+                {
+                    ShowNotification("Validation Error", "Subject code must be alphanumeric with no spaces.");
+                    e.Canceled = true;
+                    return;
+                }
+
+                if (string.IsNullOrWhiteSpace(subjectName))
+                {
+                    ShowNotification("Validation Error", "Subject name is required.");
+                    e.Canceled = true;
+                    return;
+                }
+
+                if (subjectName.Length > 100)
+                {
+                    ShowNotification("Validation Error", "Subject name must be 100 characters or less.");
+                    e.Canceled = true;
+                    return;
+                }
+
+                // Set insert parameters
+                SqlDataSource sql = (SqlDataSource)Page.FindControl("sqlSubjects");
+                sql.InsertParameters["isareacredit"].DefaultValue = isAreaCredit.ToString();
+                sql.InsertParameters["iselective"].DefaultValue = isElective.ToString();
+
+                sql.UpdateParameters["isareacredit"].DefaultValue = isAreaCredit.ToString();
+                sql.UpdateParameters["iselective"].DefaultValue = isElective.ToString();
+            }
+        }
+
+
+        protected void rgSubjects_InsertCommand(object sender, GridCommandEventArgs e)
+        {
+            GridEditableItem item = (GridEditableItem)e.Item;
+
+            string subject = (item["subject"].Controls[0] as TextBox)?.Text.Trim();
+            string subjectName = (item["subjectname"].Controls[0] as TextBox)?.Text.Trim();
+            RadioButtonList rblType = item.FindControl("rblType") as RadioButtonList;
+
+            int isAreaCredit = rblType?.SelectedValue == "Area" ? 1 : 0;
+            int isElective = rblType?.SelectedValue == "Elective" ? 1 : 0;
+
+            // Validate inputs
+            if (string.IsNullOrWhiteSpace(subject) || subject.Length > 10 || !Regex.IsMatch(subject, @"^[A-Za-z0-9]+$"))
+            {
+                ShowNotification("Validation Error", "Invalid subject code.");
+                e.Canceled = true;
+                return;
+            }
+
+            if (string.IsNullOrWhiteSpace(subjectName) || subjectName.Length > 100)
+            {
+                ShowNotification("Validation Error", "Invalid subject name.");
+                e.Canceled = true;
+                return;
+            }
+
+            SqlDataSource sql = (SqlDataSource)this.FindControlRecursive("sqlSubjects");
+            sql.InsertParameters["subject"].DefaultValue = subject;
+            sql.InsertParameters["subjectname"].DefaultValue = subjectName;
+            sql.InsertParameters["secondary_key"].DefaultValue = subject;
+            sql.InsertParameters["isareacredit"].DefaultValue = isAreaCredit.ToString();
+            sql.InsertParameters["iselective"].DefaultValue = isElective.ToString();
+
+            sql.Insert();
+            e.Canceled = true; // Prevent Telerik from re-processing
+            rgSubjects.Rebind(); // Refresh the grid
+        }
+
+        public static Control FindControlRecursive(Control root, string id)
+        {
+            if (root.ID == id) return root;
+
+            foreach (Control c in root.Controls)
+            {
+                Control t = FindControlRecursive(c, id);
+                if (t != null) return t;
+            }
+            return null;
+        }
+
+        public Control FindControlRecursive(string id)
+        {
+            return FindControlRecursive(this.Page, id);
+        }
+
+
+        protected void rgSubjects_UpdateCommand(object sender, GridCommandEventArgs e)
+        {
+            GridEditableItem item = (GridEditableItem)e.Item;
+
+            int subjectId = Convert.ToInt32(item.GetDataKeyValue("subject_id"));
+            string subject = (item["subject"].Controls[0] as TextBox)?.Text.Trim();
+            string subjectName = (item["subjectname"].Controls[0] as TextBox)?.Text.Trim();
+            RadioButtonList rblType = item.FindControl("rblType") as RadioButtonList;
+
+            int isAreaCredit = rblType?.SelectedValue == "Area" ? 1 : 0;
+            int isElective = rblType?.SelectedValue == "Elective" ? 1 : 0;
+
+            if (string.IsNullOrWhiteSpace(subject) || subject.Length > 10 || !Regex.IsMatch(subject, @"^[A-Za-z0-9]+$"))
+            {
+                ShowNotification("Validation Error", "Invalid subject code.");
+                e.Canceled = true;
+                return;
+            }
+
+            if (string.IsNullOrWhiteSpace(subjectName) || subjectName.Length > 100)
+            {
+                ShowNotification("Validation Error", "Invalid subject name.");
+                e.Canceled = true;
+                return;
+            }
+
+            SqlDataSource sql = (SqlDataSource)this.FindControlRecursive("sqlSubjects");
+            sql.UpdateParameters["subject"].DefaultValue = subject;
+            sql.UpdateParameters["subjectname"].DefaultValue = subjectName;
+            sql.UpdateParameters["isareacredit"].DefaultValue = isAreaCredit.ToString();
+            sql.UpdateParameters["iselective"].DefaultValue = isElective.ToString();
+            sql.UpdateParameters["subject_id"].DefaultValue = subjectId.ToString();
+
+            sql.Update();
+            e.Canceled = true;
+            rgSubjects.Rebind();
+        }
+
+        protected void rgSubjects_DeleteCommand(object sender, GridCommandEventArgs e)
+        {
+            GridDataItem item = (GridDataItem)e.Item;
+            int subjectId = Convert.ToInt32(item.GetDataKeyValue("subject_id"));
+            int collegeId = Convert.ToInt32(Session["CollegeID"]);
+
+            using (SqlConnection conn = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ToString()))
+            {
+                conn.Open();
+                using (SqlCommand cmd = new SqlCommand("SELECT dbo.fn_IsSubjectInUse(@subject_id, @college_id)", conn))
+                {
+                    cmd.Parameters.AddWithValue("@subject_id", subjectId);
+                    cmd.Parameters.AddWithValue("@college_id", collegeId);
+
+                    bool isInUse = Convert.ToBoolean(cmd.ExecuteScalar());
+
+                    if (isInUse)
+                    {
+                        ShowNotification("Manage Subjects", "This subject is currently in use in an Area or Elective Course and cannot be deleted.");
+                        e.Canceled = true;
+                        return;
+                    }
+                }
+            }
+
+            // If it's safe to delete, execute the delete manually (since AutoDeletes is false)
+            SqlDataSource sql = (SqlDataSource)this.FindControlRecursive("sqlSubjects");
+            sql.DeleteParameters["subject_id"].DefaultValue = subjectId.ToString();
+            sql.Delete();
+            e.Canceled = true;
+            rgSubjects.Rebind();
+        }
+
+        protected void rgElectiveSubjects_InsertCommand(object sender, GridCommandEventArgs e)
+        {
+            var item = (GridEditableItem)e.Item;
+            var ddl = item.FindControl("ddlSubject") as DropDownList;
+            if (ddl != null && int.TryParse(ddl.SelectedValue, out int subjectId))
+            {
+                SqlDataSource sql = (SqlDataSource)this.FindControlRecursive("sqlElectiveSubjects");
+                sql.InsertParameters["subject_id"].DefaultValue = subjectId.ToString();
+                sql.Insert();
+            }
+            e.Canceled = true;
+            rgElectiveSubjects.Rebind();
+        }
+
+        protected void rgElectiveSubjects_DeleteCommand(object sender, GridCommandEventArgs e)
+        {
+            var subjectId = Convert.ToInt32((e.Item as GridDataItem).GetDataKeyValue("subject_id"));
+            SqlDataSource sql = (SqlDataSource)this.FindControlRecursive("sqlElectiveSubjects");
+            sql.DeleteParameters["subject_id"].DefaultValue = subjectId.ToString();
+            sql.Delete();
+            e.Canceled = true;
+            rgElectiveSubjects.Rebind();
+        }
+
+
+
 
     }
 }
