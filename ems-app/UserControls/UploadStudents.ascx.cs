@@ -332,7 +332,7 @@ namespace ems_app.UserControls
                     dataBoundItem["FirstName"].BackColor = System.Drawing.Color.LightSalmon;
                     errorInRow = true;
                 }
-                else if (string.IsNullOrEmpty(dataBoundItem["Email"].Text) || dataBoundItem["Email"].Text == "&nbsp;" || !dataBoundItem["Email"].Text.Contains("@"))
+                if (string.IsNullOrEmpty(dataBoundItem["Email"].Text) || dataBoundItem["Email"].Text == "&nbsp;" || !dataBoundItem["Email"].Text.Contains("@"))
                 {
                     dataBoundItem["Email"].ForeColor = System.Drawing.Color.Red;
                     dataBoundItem["Email"].BackColor = System.Drawing.Color.LightSalmon;
