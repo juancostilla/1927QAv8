@@ -67,7 +67,7 @@
     </div>
     <div class="row">
         <asp:Panel runat="server" ID="pnlStudentList" CssClass="col-12">
-            <asp:Panel runat="server" ID="pnlStudentListError" CssClass="col-12">
+            <asp:Panel runat="server" ID="pnlStudentListError">
                 <div id="divErrorMessage" runat="server" style="font-size: 14px; font-weight: 500; color: red; margin: 5px; padding: 10px; border: solid 1px; border-color: red; border-radius: 5px">
                     <%--<i class="fa-regular fa-circle-exclamation" style="font-weight: 500; font-size: 14px;"></i>  Highlighted fields are either empty or contain invalid information. Please update accordingly and select "<i class="fa-solid fa-floppy-disk"></i>  Save changes".--%>
                 </div>
