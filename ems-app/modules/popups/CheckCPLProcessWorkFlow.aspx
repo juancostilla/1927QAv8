@@ -206,7 +206,7 @@ where A.collegeid=@CollegeId and A.userid!=@UserId and (B.RoleName != 'Faculty' 
 
 
             <div id="emailTagsContainer" class="mt-2 d-flex flex-wrap gap-1"></div>
-            <asp:TextBox ID="txtEmail" runat="server" CssClass="form-control w-100" ReadOnly="true" style="width: 90%; height: 50px; font-size: 12px; display:none;"></asp:TextBox>
+            <asp:TextBox ID="txtEmail" runat="server" CssClass="form-control w-100" ReadOnly="true" style="width: 90%; height: 50px; font-size: 12px; display:block;"></asp:TextBox>
 
 
             <asp:HiddenField ID="hfSelectedEmails" runat="server" />
@@ -362,7 +362,7 @@ where A.collegeid=@CollegeId and A.userid!=@UserId and (B.RoleName != 'Faculty' 
 
 
     function closeAfterSave() {
-        console.log('closing after save');
+        //console.log('closing after save');
         var wnd = GetRadWindow();
         var heightDelta = 280;
         var currentHeight = wnd.get_height();
@@ -370,9 +370,6 @@ where A.collegeid=@CollegeId and A.userid!=@UserId and (B.RoleName != 'Faculty' 
         var button = $find("<%= rbAddUser.ClientID %>");
         var iconContainer = button.get_element().querySelector("i");
         var comboBox = $find("<%= rcbUser.ClientID %>");
-
-        const emailsField = document.getElementById('<%= hfSelectedEmails.ClientID %>');
-        const idsField = document.getElementById('<%= hfSelectedUserIds.ClientID %>');
 
         var panel = document.getElementById("pnlNewUser");
         panel.style.display = "none";
@@ -383,12 +380,8 @@ where A.collegeid=@CollegeId and A.userid!=@UserId and (B.RoleName != 'Faculty' 
         document.getElementById("hfToggleIndicator").value = "0";
         __doPostBack('<%= rcbUser.UniqueID %>', '');
 
-        console.log('selectedUsers.length: ' + selectedUsers.length);
-
         var hfNewUser = document.getElementById('<%= hfNewUser.ClientID %>');
         hfNewUser.value = hfNewUser.value + 1;
-
-
     }
 
     function OnClientBlur(sender, args) {
@@ -426,7 +419,6 @@ where A.collegeid=@CollegeId and A.userid!=@UserId and (B.RoleName != 'Faculty' 
             if (hfNewUser.value == 2) {
 
                 if (combo) {
-                    console.log('inside hfNewUser combo')
                     var items = combo.get_items();
                     if (items.get_count() > 0) {
                         var firstItem = items.getItem(0);
@@ -436,7 +428,7 @@ where A.collegeid=@CollegeId and A.userid!=@UserId and (B.RoleName != 'Faculty' 
                 }
 
                 if (minLength == 3) {
-                    console.log('minLength 3: ' + minLength);
+                    console.log('minLength 3: ' + minLength );
                     if (emails.length > 0) {
                         emails.forEach((email, index) => {
                             const userName = email.split('@')[0];
@@ -449,7 +441,16 @@ where A.collegeid=@CollegeId and A.userid!=@UserId and (B.RoleName != 'Faculty' 
                             });
                         });
                     }
-
+                    if (combo) {
+                        var items = combo.get_items();
+                        items.forEach(function (item) {
+                            var value = item.get_value();
+                            var text = item.get_text();
+                            if (ids[0].trim() == value || ids[1].trim() == value) {
+                                item.set_checked(true);
+                            }
+                        });
+                    }
                     return;
                 }
 
@@ -472,14 +473,11 @@ where A.collegeid=@CollegeId and A.userid!=@UserId and (B.RoleName != 'Faculty' 
                     }
 
                     if (combo) {
-                        console.log('inside combo minlength');
                         var items = combo.get_items();
                         items.forEach(function (item) {
                             var value = item.get_value();
                             var text = item.get_text();
                             if (ids[0].trim() == value || ids[1].trim() == value) {
-                                //console.log("ID (value): " + value);
-                                //console.log("Name (text): " + text);
                                 item.set_checked(true);
                             }
                         });
@@ -487,6 +485,7 @@ where A.collegeid=@CollegeId and A.userid!=@UserId and (B.RoleName != 'Faculty' 
 
                     return;
                 }
+
                 if (minLength == 1) {
                     const userName = emails[0].trim().split('@')[0];
                     createEmailTag(ids[0].trim(), userName, emails[0].trim());
@@ -496,8 +495,6 @@ where A.collegeid=@CollegeId and A.userid!=@UserId and (B.RoleName != 'Faculty' 
                             var value = item.get_value();
                             var text = item.get_text();
                             if (ids[0].trim() == value) {
-                                //console.log("ID (value): " + value);
-                                //console.log("Name (text): " + text);
                                 item.set_checked(true);
                             }
                         });
@@ -537,7 +534,6 @@ where A.collegeid=@CollegeId and A.userid!=@UserId and (B.RoleName != 'Faculty' 
 
 
             if (minLength > 0) {
-                console.log('selectecUser_end_init: ' + selectedUsers.length);
                 for (let i = 0; i < minLength; i++) {
                     const email = emails[i].trim();
                     const userId = ids[i].trim();
