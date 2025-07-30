@@ -414,10 +414,16 @@ public partial class CheckCPLProcessWorkFlow : System.Web.UI.Page
         }
         else
         {
+            string newUserEmail = txtdata2.Text.Trim();
+            string newUserFirstName = txtdata1_1.Text.Trim();
+            string newUserLastName = txtdata1_2.Text.Trim();
+            string newUserRole = rcbRoles.SelectedItem.Text;
+
             string nextUserID = createNewUser().ToString();
 
             if (nextUserID != "-1")
             {
+                UpdateHiddenFieldsWithNewUser(nextUserID, newUserEmail, newUserFirstName, newUserLastName, newUserRole);
                 txtdata1_1.Text = string.Empty;
                 txtdata1_2.Text = string.Empty;
                 txtdata1_3.Text = string.Empty;
@@ -429,6 +435,40 @@ public partial class CheckCPLProcessWorkFlow : System.Web.UI.Page
                 string script_ = "function g(){ closeAfterSave(); } window.onload = g;";
                 ScriptManager.RegisterStartupScript(this, this.GetType(), "closeAS", script_, true);
             }
+        }
+    }
+    private void UpdateHiddenFieldsWithNewUser(string userId, string email, string firstName, string lastName, string role)
+    {
+        List<string> currentEmails = new List<string>();
+        List<string> currentIds = new List<string>();
+
+        if (!string.IsNullOrEmpty(hfSelectedEmails.Value))
+        {
+            currentEmails = hfSelectedEmails.Value.Split(new char[] { ';' }, StringSplitOptions.RemoveEmptyEntries)
+                                                  .Select(e => e.Trim())
+                                                  .ToList();
+        }
+
+        if (!string.IsNullOrEmpty(hfSelectedUserIds.Value))
+        {
+            currentIds = hfSelectedUserIds.Value.Split(new char[] { ',' }, StringSplitOptions.RemoveEmptyEntries)
+                                                .Select(id => id.Trim())
+                                                .ToList();
+        }
+
+        if (currentEmails.Count < 3)
+        {
+            currentEmails.Add(email);
+            currentIds.Add(userId);
+
+            hfSelectedEmails.Value = string.Join(";", currentEmails);
+            hfSelectedUserIds.Value = string.Join(",", currentIds);
+            hfCurrentUserEmail.Value = email;
+
+            txtEmail.Text = string.Join("; ", currentEmails) + "; ";
+
+            btnAddEmail.Disabled = false;
+            btnAddEmail.Attributes["class"] = "btn btn-primary btn-rounded";
         }
     }
 

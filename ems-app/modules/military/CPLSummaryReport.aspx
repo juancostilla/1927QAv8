@@ -239,15 +239,15 @@
                         </div>
 
                         <div class="form-group mt-3">
-                            <label for="txtMessage2" style="font-weight: bold; font-size: 14px; color: #607d8b !important;"><i class="fa-regular fa-lock"></i>  Footer of email</label>
+                            <label for="txtMessage2" style="font-weight: bold; font-size: 14px; color: #607d8b !important;"><i class="fa-regular fa-lock"></i> <span style="text-decoration: underline; text-decoration-thickness: 2px;">Footer of email:</span> </label>
                             <small class="text-muted mt-2 d-block" style="font-size: 12px;">
-                                Disclaimer: This email contains Personally Identifiable Information (PII) and educational records. Recipients are responsible for ensuring compliance with the Family Educational Rights and Privacy Act (FERPA).
+                                <span style="font-weight: bolder;">Disclaimer:</span> This email contains Personally Identifiable Information (PII) and educational records. Recipients are responsible for ensuring compliance with the Family Educational Rights and Privacy Act (FERPA).
                             </small>
                         </div>
 
                         <div class="form-group mt-3">
                             <div class="form-check d-flex align-items-start">
-                                <input type="checkbox" class="form-check-input me-2" style="width: 30px; height: 18px;" id="chkConfirm" checked />
+                                <input type="checkbox" class="form-check-input me-2" style="width: 30px; height: 18px;" id="chkConfirm" />
                                 <label class="form-check-label" for="chkConfirm" style="font-size: 13px; line-height: 1.4; text-align: center; color: #FF0000;">
                                     By clicking 'Send Email', you acknowledge that you are authorized to share this personally identifiable information (PII) and educational record and that your actions comply with FERPA and all applicable institutional policies.
                                 </label>
@@ -694,7 +694,17 @@
             return pattern.test(email);
         }
 
-        function collectEmailsBeforeSubmit() {
+        function collectEmailsBeforeSubmit(sender, args) {
+            var checkbox = document.getElementById('chkConfirm');
+            if (!checkbox || !checkbox.checked) {
+                alert('Please check the authorization checkbox before sending the email.');
+
+                if (args) {
+                    args.set_cancel(true);
+                }
+                return false;
+            }
+
             const tags = document.querySelectorAll('#emailTagsContainer .label');
             const emails = Array.from(tags).map(tag => tag.textContent.trim());
             const txtSendEmail = $find("<%= txtSendEmail.ClientID %>");
