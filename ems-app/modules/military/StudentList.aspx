@@ -209,8 +209,6 @@
     <telerik:RadWindowManager ID="RadWindowManager11" runat="server" OnClientClose="closeRadWindow" EnableViewState="false"  AsyncPostBackTimeout="300" OnAsyncPostBackError="RadScriptManager11_AsyncPostBackError">
 
             <Windows>
-            <telerik:RadWindow RenderMode="Lightweight" ID="modalConfirmDuplicateStudentsPopup" runat="server" Title="Action Required" Width="1100px" Height="780px" Modal="true" VisibleStatusbar="false" NavigateUrl="~/modules/popups/ConfirmDuplicateStudent.aspx" CenterIfModal="true" KeepInScreenBounds="true" OnClientClose="OnClientCloseDuplicateStudent" DestroyOnClose="true" VisibleOnPageLoad="false">
-            </telerik:RadWindow>
             <telerik:RadWindow RenderMode="Lightweight" ID="modalConfirm" runat="server" Title="" Width="550px" Height="250px" Behaviors="Close" Modal="true" VisibleStatusbar="false">
                 <ContentTemplate>
                     <div class="row">
@@ -320,7 +318,7 @@
                         MultipleFileSelection="Automatic" ToolTip="" >
                     </telerik:RadAsyncUpload>    
                     <div id="loadingDiv" class="loadingDiv" runat="server" style="display: none; width:340px; margin:0 auto;">
-                        <img src="../../Common/images/hb.gif" height="95" width="340" />
+                        <img src="../../Common/images/hb.gif" alt="loading div" height="95" width="340" />
                     </div>
                 </div>
             </div>
@@ -371,7 +369,7 @@
                             </div>
                             <div class="col-1">
                                 <a class="rpExpandable">
-                                    <span class="rpExpandHandle"><i class="fa fa-angle-down" aria-hidden="true"></i></span>
+                                    <span class="rpExpandHandle"><i class="fa fa-angle-down"></i></span>
                                 </a>
                             </div>
                         </div>
@@ -407,7 +405,9 @@ SELECT 0, 'All', '',0 ) A order by SortOrder"></asp:SqlDataSource>
         <asp:HiddenField ID="_Exhibit" runat="server" Value="" />
         <asp:HiddenField ID="_CPLDocsStatus" runat="server" Value="" />
         <asp:SqlDataSource ID="sqlVeteran" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>"
-            InsertCommand="INSERT INTO [dbo].[Veteran] (CampaignID,[FirstName],[LastName],[BirthDate],[Rank],[CollegeID],[ServiceID],IsValidPDFFormat,CPLDoc, CatalogYear) VALUES(@CampaignID,@FirstName,@LastName,@BirthDate,@Rank,@CollegeID,@ServiceID,@IsValidPDFFormat,@CPLDoc, (SELECT ID FROM LookupCatalogYear WHERE GETDATE() > StartDate AND GETDATE() < EndDate))" 
+            InsertCommand="[AddVeteranStudentIntake]"
+            InsertCommandType="StoredProcedure"
+            OnInserted="sqlVeteran_Inserted"
             DeleteCommand="DELETE FROM [Veteran] WHERE [ID] = @ID" 
             UpdateCommand="UPDATE Veteran SET   UpdatedBy = @UpdatedBy, UpdatedOn = getdate(), CampaignID = @CampaignID, CollegeID = @CollegeID, IsValidPDFFormat = @IsValidPDFFormat, CPLDoc = @CPLDoc WHERE [ID] = @id">
             <DeleteParameters>
@@ -415,7 +415,6 @@ SELECT 0, 'All', '',0 ) A order by SortOrder"></asp:SqlDataSource>
             </DeleteParameters>
             <InsertParameters>
                 <asp:Parameter Name="CampaignID" Type="Int32" />
-                <asp:Parameter Name="StudentID" Type="String" />
                 <asp:Parameter Name="FirstName" Type="String" />
                 <asp:Parameter Name="LastName" Type="String" />
                 <asp:Parameter Name="BirthDate" Type="DateTime" />
@@ -424,6 +423,7 @@ SELECT 0, 'All', '',0 ) A order by SortOrder"></asp:SqlDataSource>
                 <asp:Parameter Name="ServiceID" Type="Int32" ConvertEmptyStringToNull="true" />
                 <asp:Parameter Name="IsValidPDFFormat" Type="Boolean" />
                 <asp:Parameter Name="CPLDoc" Type="Int32" />
+                <asp:Parameter Name="veteranID" Type="Int32" Direction="Output" />
             </InsertParameters>
             <UpdateParameters>
                 <asp:Parameter Name="id" Type="Int32" />
@@ -480,7 +480,7 @@ SELECT 0, 'All', '',0 ) A order by SortOrder"></asp:SqlDataSource>
                     </div>
                 </CommandItemTemplate>
                 <Columns>
-                    <telerik:GridClientSelectColumn UniqueName="selectSingleJst" HeaderStyle-Width="25px"></telerik:GridClientSelectColumn>
+                    <telerik:GridClientSelectColumn UniqueName="selectSingleJst" HeaderStyle-Width="25px"  ></telerik:GridClientSelectColumn>
                     <telerik:GridTemplateColumn HeaderText="Public Upload" AllowFiltering="true" HeaderStyle-Width="70px" HeaderStyle-HorizontalAlign="Center" ItemStyle-Width="10px" ReadOnly="true" HeaderStyle-Font-Bold="true" HeaderTooltip="Students contacting your college using the public MAP Search feature will be identified with this icon." EnableHeaderContextMenu="true" AllowSorting="true" DataField="PotentialStudent" SortExpression="PotentialStudent" Exportable="false" HeaderStyle-Font-Underline="true">
                         <FilterTemplate>
                             <div style="text-align: center;">
@@ -494,19 +494,18 @@ SELECT 0, 'All', '',0 ) A order by SortOrder"></asp:SqlDataSource>
                         </FilterTemplate>
                         <ItemTemplate>
                             <div style="text-align: center;">
-                                <asp:LinkButton runat="server" CommandName="btnPublicUpload" ID="btnPublicUpload" Text='<i class="fa fa-map-marker" aria-hidden="true" style="font-size: 1.5em;"></i>' Visible="false" Enabled="false" ToolTip="This is a prospective student. To confirm this student attends your college, please add their student ID." />
+                                <asp:LinkButton runat="server" CommandName="btnPublicUpload" ID="btnPublicUpload" Text='<i class="fa fa-map-marker" style="font-size: 1.5em;"></i>' Visible="false" Enabled="false" ToolTip="This is a prospective student. To confirm this student attends your college, please add their student ID." />
                             </div>
                         </ItemTemplate>
                     </telerik:GridTemplateColumn>
                     <telerik:GridTemplateColumn HeaderText="CPL Plan" AllowFiltering="false" HeaderStyle-Width="45px" HeaderStyle-HorizontalAlign="Center" ItemStyle-Width="10px" ReadOnly="true" HeaderStyle-Font-Bold="true" HeaderTooltip="View and export student's MAP CPL Summary Report." EnableHeaderContextMenu="true" Exportable="false" HeaderStyle-Font-Underline="true">
                         <ItemTemplate>
-                            <asp:LinkButton runat="server" CommandName="ViewMilitarCredits" ID="btnViewMilitarCredits" ToolTip="View CPL Summary Report" Text='<i class="fa fa-file-text-o" aria-hidden="true" style="font-size: 1.5em;"></i>' />
+                            <asp:LinkButton runat="server" CommandName="ViewMilitarCredits" ID="btnViewMilitarCredits" ToolTip="View CPL Summary Report" Text='<i class="fa fa-file-text-o" style="font-size: 1.5em;"></i>' />
                         </ItemTemplate>
                     </telerik:GridTemplateColumn>
                     <telerik:GridTemplateColumn HeaderText="Edit" AllowFiltering="false" HeaderStyle-HorizontalAlign="Center" HeaderStyle-Width="40px" ItemStyle-Width="10px" ReadOnly="true" HeaderStyle-Font-Bold="true" HeaderTooltip="Edit student." Exportable="false">
                         <ItemTemplate>
-                            <asp:LinkButton runat="server" CommandName="btnEditStudent" ID="btnEditStudent" ToolTip="Edit CPL Student" Text='<i class="fa-regular fa-pen-to-square" aria-hidden="true" style="font-size: 1.5em;"></i>' />
-                            <%--<asp:LinkButton runat="server" ToolTip="Edit student" CommandName="btnEditStudent"  ID="btnEditStudent" Text='<i class="fa fa-pencil-square-o" aria-hidden="true"></i>' />--%>
+                            <asp:LinkButton runat="server" CommandName="btnEditStudent" ID="btnEditStudent" ToolTip="Edit CPL Student" Text='<i class="fa-regular fa-pen-to-square" style="font-size: 1.5em;"></i>' />
                         </ItemTemplate>
                     </telerik:GridTemplateColumn>
 
@@ -685,7 +684,7 @@ SA:  Standarized Assessment	">
                         </FilterTemplate>
                         <ItemTemplate>
                             <div style="text-align: center;">
-                                <asp:LinkButton ID="btnCPLDoc" CommandName="UpdateStatus" CommandArgument="CPLDoc" runat="server"  OnClientClick='<%# string.Format("openCPLWindow({0}, \"CPLDoc\", \"{1}\");", Eval("ID"), Eval("CPLDoc")) %>' ToolTip="" ><i class="fa fa-check-circle" id="linkIconCPLDoc" aria-hidden="true" runat="server" style="font-size: 2em; color: #455A64;"></i></asp:LinkButton>
+                                <asp:LinkButton ID="btnCPLDoc" CommandName="UpdateStatus" CommandArgument="CPLDoc" runat="server"  OnClientClick='<%# string.Format("openCPLWindow({0}, \"CPLDoc\", \"{1}\");", Eval("ID"), Eval("CPLDoc")) %>' ToolTip="" ><i class="fa fa-check-circle" id="linkIconCPLDoc" runat="server" style="font-size: 2em; color: #455A64;"></i></asp:LinkButton>
                             </div>
                         </ItemTemplate>
                     </telerik:GridTemplateColumn>
@@ -722,7 +721,7 @@ SA:  Standarized Assessment	">
                     <telerik:GridBoundColumn DataField="GlobalCR" UniqueName="GlobalCR" Display="false" />
                     <telerik:GridTemplateColumn UniqueName="GlobalCRTemplate" DataField="GlobalCR" HeaderStyle-Width="60px" HeaderStyle-Font-Bold="true" ItemStyle-HorizontalAlign="Center" AllowFiltering="false" HeaderText="Global CR" SortExpression="GlobalCR" AllowSorting="true" Display="false" EnableHeaderContextMenu="true" Exportable="false">
                         <ItemTemplate>
-                            <asp:LinkButton ID="btnGlobalCR" CommandName="UpdateStatus" CommandArgument="GlobalCR" runat="server" ToolTip=""><i class="fa fa-check-circle" id="linkIconGlobalCR" aria-hidden="true" runat="server" style="font-size: 2em; color: #455A64;"></i></asp:LinkButton>
+                            <asp:LinkButton ID="btnGlobalCR" CommandName="UpdateStatus" CommandArgument="GlobalCR" runat="server" ToolTip=""><i class="fa fa-check-circle" id="linkIconGlobalCR" runat="server" style="font-size: 2em; color: #455A64;"></i></asp:LinkButton>
                         </ItemTemplate>
                     </telerik:GridTemplateColumn>
                     <telerik:GridBoundColumn DataField="Analysis" UniqueName="Analysis" Display="false" />
@@ -865,6 +864,10 @@ SA:  Standarized Assessment	">
         </telerik:RadGrid>
     </telerik:RadAjaxPanel>
     <telerik:RadAjaxLoadingPanel ID="RadAjaxLoadingPanel1" runat="server"></telerik:RadAjaxLoadingPanel>
+    <script>
+
+    </script>
+
 </asp:Content>
 <asp:Content ID="mostCommonCreditRecommendationIframe" ContentPlaceHolderID="cphScriptsHead" runat="server">
     <!-- Attached to main.Master page to preload necessary scripts for the mcr iframe so it is available -->
@@ -1112,7 +1115,7 @@ SA:  Standarized Assessment	">
             sessionStorage.setItem('CPLProcessAction', 'False');
             if (processValidateColumn == "False") {
                 var oWnd = $find("<%= modalCPLProcess.ClientID %>");
-                oWnd.setSize(600, 550);
+                oWnd.setSize(600, 620);
                 oWnd.setUrl("../popups/CheckCPLProcessWorkFlow.aspx?veteranIDStep=" + veteranIDStep + "&CompletedStep=" + CompletedStep + "&processValidateColumn=" + processValidateColumn);
                 oWnd.show();
                 return false;
@@ -1196,7 +1199,7 @@ SA:  Standarized Assessment	">
         window.addEventListener("resize", centerRadWindow);
         window.addEventListener("scroll", centerRadWindow);--%>
 
-  
+
         //CPLPROCESS CODE===============================================================
     </script>
 </asp:Content>
