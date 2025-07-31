@@ -519,7 +519,7 @@
                     </div>
                 </ContentTemplate>
             </telerik:RadWindow>
-            <telerik:RadWindow RenderMode="Lightweight" ID="modalDefaultAreaCreditNotApplicable" runat="server" Title="Default Area Credit Not Applicable" Width="500px" Height="200px" Behaviors="Close" Modal="true" VisibleStatusbar="false" OnClientClose="refreshGrid">
+            <telerik:RadWindow RenderMode="Lightweight" ID="modalDefaultAreaCreditNotApplicable" runat="server" Title="Default Area Credit Not Applicable" Width="500px" Height="200px" Behaviors="Close" Modal="true" VisibleStatusbar="false" OnClientClose="refreshGrid" Visible="false">
                 <ContentTemplate>
                     <div class="row" style="padding: 40px !important">
                         <div class="col" style="text-align:right">
@@ -533,7 +533,7 @@
                     </div>
                 </ContentTemplate>
             </telerik:RadWindow>
-            <telerik:RadWindow RenderMode="Lightweight" ID="modalReverseDefaultAreaCreditNotApplicable" runat="server" Title="Undo NA - Default Credit" Width="500px" Height="200px" Behaviors="Close" Modal="true" VisibleStatusbar="false">
+            <telerik:RadWindow RenderMode="Lightweight" ID="modalReverseDefaultAreaCreditNotApplicable" runat="server" Title="Undo NA - Default Credit" Width="500px" Height="200px" Behaviors="Close" Modal="true" VisibleStatusbar="false" Visible="false">
                 <ContentTemplate>
                     <div class="row" style="padding: 40px !important">
                         <div class="col" style="text-align:right">
