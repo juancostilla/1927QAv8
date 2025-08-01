@@ -38,19 +38,35 @@ namespace ems_app.Controllers
             HttpContext.Current.Session["ChangedPassword"] = Controllers.User.CheckChangedPassword(userData.UserID);
             HttpContext.Current.Session["SystemNotificationUpdate"] = true;
             HttpContext.Current.Session["SystemNotificationAlert"] = true;
-            HttpContext.Current.Session["rcRoleID"] = "";
+
+            // Union-of-Roles: Initialize comprehensive role data
+            var userRoles = RolePermissions.GetUserRoles(userData.UserID); // Declare and initialize userRoles here
+            HttpContext.Current.Session["UserRoles"] = userRoles;
+            HttpContext.Current.Session["HighestRole"] = RolePermissions.GetHighestRole(userRoles);
+
+            // Union-of-Roles: Set active role ID based on contextual role
+            var activeRoleId = RolePermissions.GetActiveRoleId(userRoles, userData.UserID, userData.CollegeID ?? 0);
+            HttpContext.Current.Session["rcRoleID"] = activeRoleId;
             HttpContext.Current.Session["rcCollegeID"] = "";
             HttpContext.Current.Session["isTestCollege"] = userData.IsTestCollege;
             HttpContext.Current.Session["TwoFactorAuthentication"] = userData.TwoFactorAuthentication;
             HttpContext.Current.Session["TwoFactorActivationDate"] = userData.TwoFactorActivationDate;
             HttpContext.Current.Session["Enable2FAForTesting"] = userData.Enable2FAForTesting;
             HttpContext.Current.Session["AcceptedTOS"] = userData.AcceptedTOS;
-            
-            // Store user roles for new permission system
-            var userRoles = RolePermissions.GetUserRoles(userData.UserID);
-            HttpContext.Current.Session["UserRoles"] = userRoles;
-            HttpContext.Current.Session["HighestRole"] = RolePermissions.GetHighestRole(userRoles);
-            
+
+            // Set contextual active role based on current page/context
+            var contextualRole = RolePermissions.GetContextualActiveRole(userRoles);
+            HttpContext.Current.Session["ContextualRole"] = contextualRole;
+
+            // Update session with union-of-roles data
+            RolePermissions.UpdateSessionWithUnionRoles(userData.UserID, userData.CollegeID ?? 0);
+
+            // Log session initialization for audit purposes
+            if (userRoles.Count > 0)
+            {
+                System.Diagnostics.Debug.WriteLine($"AUDIT: Union-of-roles session initialized for user {userData.UserID} with roles: {string.Join(", ", userRoles)}");
+            }
+
             // store the user's encrypted session cookie in the database for use by the next.js application
             var cookie = Security.CookieHelper.GetCookie("ASP.NET_SessionId");
             if (cookie != null)

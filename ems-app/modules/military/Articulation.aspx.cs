@@ -1,4 +1,4 @@
-﻿using System;
+﻿﻿using System;
 using System.Collections;
 using System.Collections.Specialized;
 using System.Collections.Generic;
@@ -7,6 +7,8 @@ using System.Web;
 using System.Web.UI;
 using System.Web.UI.WebControls;
 using Telerik.Web.UI;
+using ems_app.Common;
+using ems_app.Controllers;
 
 namespace ems_app.modules.military
 {
@@ -21,15 +23,14 @@ namespace ems_app.modules.military
         
         protected void Page_Load(object sender, EventArgs e)
         {
+            // Initialize union-of-roles session data
+            Common.RoleAccessControl.UpdateSessionRoles();
+            
             // Check if user is in superuser mode
             bool isInSuperUserMode = Convert.ToBoolean(Session["isSuperUser"]) || Convert.ToBoolean(Session["isAdministrator"]);
             
-            // Check if user role should have read-only access
-            // Faculty and AO roles should not be read-only if in superuser mode
-            _readOnly = Session["RoleName"] != null && 
-                       (Session["RoleName"].ToString() == "Faculty" || 
-                        Session["RoleName"].ToString() == "Articulation Officer") &&
-                       !isInSuperUserMode;
+            // Use union-of-roles for read-only determination
+            _readOnly = !isInSuperUserMode && IsPageReadOnlyFallback(); // Ensure IsPageReadOnlyFallback is the intended method
                         
             if (!IsPostBack)
             {
@@ -74,6 +75,15 @@ namespace ems_app.modules.military
                     column.Display = false;
                 }
             }
+        }
+
+        private bool IsPageReadOnlyFallback()
+        {
+            // Use union-of-roles model for read-only determination
+            var userRoles = Session["UserRoles"] as List<string>;
+            if (userRoles == null) return true;
+            
+            return RolePermissions.IsPageReadOnly(userRoles);
         }
 
         protected void ProgramCourses_ItemCommand(object sender, Telerik.Web.UI.GridCommandEventArgs e)
@@ -301,12 +311,23 @@ namespace ems_app.modules.military
 
         public void showAssignArticulation(Int32 outline_id, String AceID, String Title, DateTime TeamRevd)
         {
+            // Check if user has Initiator role using union-of-roles model
+            var userId = Session["UserID"];
+            if (userId == null || !RolePermissions.CanCreateArticulation(Convert.ToInt32(userId)))
+            {
+                DisplayMessage(true, "You do not have permission to create articulations. Only users with the Initiator role can create articulations.");
+                return;
+            }
+            
             // Check if user is in superuser mode
             bool isInSuperUserMode = Convert.ToBoolean(Session["isSuperUser"]) || Convert.ToBoolean(Session["isAdministrator"]);
             
             // Add read-only parameter for Faculty and AO roles, but not if in superuser mode
             string readOnlyParam = _readOnly ? "&isReadOnly=True" : "";
             string superUserParam = isInSuperUserMode ? "&isSuperUser=True" : "";
+            
+            // Log the action with Initiator role for audit purposes
+            RolePermissions.LogActionWithRole(Convert.ToInt32(Session["UserID"]), "create", $"Opening articulation assignment for {Title}");
             
             // Create the URL with all necessary parameters
             string url = String.Format("../popups/AssignArticulation.aspx?outline_id={0}&AceID={1}&Title={2}&TeamRevd={3}{4}{5}", 
@@ -342,6 +363,14 @@ namespace ems_app.modules.military
                         
                         if (outline_id > 0)
                         {
+                            // Check if user has Initiator role using union-of-roles model
+                            var userId = Session["UserID"];
+                            if (userId == null || !RolePermissions.CanCreateArticulation(Convert.ToInt32(userId)))
+                            {
+                                DisplayMessage(true, "You do not have permission to create articulations. Only users with the Initiator role can create articulations.");
+                                return;
+                            }
+                            
                             //int isPublished = norco_db.CheckCourseIsPublished(outline_id);
                             //if (isPublished == 1)
                             //{

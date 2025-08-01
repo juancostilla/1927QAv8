@@ -1,4 +1,5 @@
-﻿﻿using DocumentFormat.OpenXml.Drawing.Charts;
+﻿using DocumentFormat.OpenXml.Drawing.Charts;
+using ems_app.Common;
 using ems_app.Common.infrastructure;
 using ems_app.Controllers;
 using ems_app.modules.military;
@@ -13,7 +14,7 @@ using System.Web;
 using System.Web.UI;
 using System.Web.UI.WebControls;
 using Telerik.Web.UI;
-
+                        
 namespace ems_app
 {
     public partial class Default1 : System.Web.UI.Page
@@ -27,14 +28,23 @@ namespace ems_app
         static int _MenuID = 1;
         protected void Page_Load(object sender, EventArgs e)
         {
+            // Initialize union-of-roles session data
+            Common.RoleAccessControl.UpdateSessionRoles();
+            
             MyMessages.UserName = Session["UserName"].ToString();
             MyMessages.CollegeID = Convert.ToInt32(Session["CollegeID"]);
             MyMessages.UserID = Convert.ToInt32(Session["UserID"]);
             MyMessages.UserStageID = Convert.ToInt32(Session["UserStageID"]);
             MyMessages.FirstStage = (int)norco_db.GetMinimumStageId(Convert.ToInt32(Session["CollegeID"].ToString()));
             MyMessages.LastStage = (int)norco_db.GetMaximumStageId(Convert.ToInt32(Session["CollegeID"].ToString()));
-            MyMessages.IsFaculty = Convert.ToBoolean(Session["reviewArticulations"].ToString());
-            lblMyNotifications.Text = string.Format("{0} Notifications", Session["RoleName"].ToString());
+            
+            // Use union-of-roles for faculty check
+            var sessionRoles = Session["UserRoles"] as List<string>;
+            MyMessages.IsFaculty = sessionRoles != null && Controllers.RolePermissions.HasRole(sessionRoles, "Faculty");
+            
+            // Show active role in notifications header
+            var activeRole = Session["ActiveRole"] != null ? Session["ActiveRole"].ToString() : "Unknown";
+            lblMyNotifications.Text = string.Format("{0} Notifications", activeRole);
 
             if (Request.Cookies["VeteranID"] != null)
             {
@@ -140,8 +150,8 @@ namespace ems_app
                     sqlArticulationCourses.SelectParameters["ShowDenied"].DefaultValue = hfShowDenied.Value;
                     //if ( Convert.ToBoolean(Session["isAdministrator"]) == true || Convert.ToBoolean(Session["SuperUser"]) == true)
                     // NEW: Set default stage filter based on user roles
-                    var userRoles = (List<string>)Session["UserRoles"];
-                    var defaultStageFilter = ems_app.Controllers.RolePermissions.GetDefaultStageFilter(userRoles);
+                    var currentSessionUserRoles = (List<string>)Session["UserRoles"];
+                    var defaultStageFilter = ems_app.Controllers.RolePermissions.GetDefaultStageFilter(currentSessionUserRoles);
                     if (defaultStageFilter == "All")
                     {
                         RadComboBoxStageFilter.SelectedValue = "0";
@@ -165,13 +175,13 @@ namespace ems_app
                     //rlbAdopt.Primary = false;
 
                     // NEW: Show panels based on user roles
-                    rpbMyArticulations.Visible = ems_app.Controllers.RolePermissions.HasRole(userRoles, "Initiator") || 
-                                                ems_app.Controllers.RolePermissions.HasRole(userRoles, "Ambassador") || 
-                                                ems_app.Controllers.RolePermissions.HasRole(userRoles, "Superuser");
+                    rpbMyArticulations.Visible = ems_app.Controllers.RolePermissions.HasRole(currentSessionUserRoles, "Initiator") || 
+                                                ems_app.Controllers.RolePermissions.HasRole(currentSessionUserRoles, "Ambassador") || 
+                                                ems_app.Controllers.RolePermissions.HasRole(currentSessionUserRoles, "Superuser");
                     
-                    rlbStudentIntake.Visible = ems_app.Controllers.RolePermissions.HasRole(userRoles, "Ambassador") || 
-                                              ems_app.Controllers.RolePermissions.HasRole(userRoles, "Initiator") || 
-                                              ems_app.Controllers.RolePermissions.HasRole(userRoles, "Student Intake Aide");
+                    rlbStudentIntake.Visible = ems_app.Controllers.RolePermissions.HasRole(currentSessionUserRoles, "Ambassador") || 
+                                              ems_app.Controllers.RolePermissions.HasRole(currentSessionUserRoles, "Initiator") || 
+                                              ems_app.Controllers.RolePermissions.HasRole(currentSessionUserRoles, "Student Intake Aide");
                     sqlArticulationCourses.DataBind();
                     rgArticulationCourses.DataBind();
                     if (userStageID == lastStage)
@@ -478,7 +488,7 @@ namespace ems_app
                         {
                             articulations.Add(Convert.ToInt32(item["id"].Text), 0);
                         }
-                        ConfirmDeny(string.Join(", ", articulations.Select(art => art.Key)), 1000, 700);
+ConfirmDeny(string.Join(", ", articulations.Select(art => art.Key)), 1000, 700);
                    }
                 }
             }
@@ -1077,3 +1087,4 @@ namespace ems_app
         }
     }
 }
+

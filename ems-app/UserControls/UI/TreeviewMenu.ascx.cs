@@ -5,6 +5,8 @@ using System.Web;
 using System.Web.UI;
 using System.Web.UI.WebControls;
 using Telerik.Web.UI;
+using ems_app.Common;
+using ems_app.Controllers;
 
 namespace ems_app.UserControls.UI
 {
@@ -43,8 +45,25 @@ namespace ems_app.UserControls.UI
         {
             if (!IsPostBack)
             {
+                // Update session roles for union-of-roles model
+                RoleAccessControl.UpdateSessionRoles();
+                
                 sqlMenu.SelectParameters["CollegeID"].DefaultValue = CollegeID.ToString();
-                sqlMenu.SelectParameters["RoleID"].DefaultValue = RoleID.ToString();
+                
+                // Use contextual active role for menu display
+                var sessionRoles = Session["UserRoles"] as List<string>;
+                if (sessionRoles != null)
+                {
+                    // Get the active role ID for menu context
+                    var activeRoleId = RolePermissions.GetActiveRoleId(sessionRoles, UserID, CollegeID);
+                    sqlMenu.SelectParameters["RoleID"].DefaultValue = activeRoleId.ToString();
+                }
+                else
+                {
+                    // Fallback to current role
+                    sqlMenu.SelectParameters["RoleID"].DefaultValue = RoleID.ToString();
+                }
+                
                 sqlMenu.SelectParameters["ApplicationID"].DefaultValue = ApplicationID.ToString();
                 sqlMenu.SelectParameters["UserID"].DefaultValue = UserID.ToString();
                 hfUserID.Value = UserID.ToString();
@@ -70,3 +89,4 @@ namespace ems_app.UserControls.UI
 
     }
 }
+

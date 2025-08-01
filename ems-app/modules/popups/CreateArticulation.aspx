@@ -205,37 +205,151 @@
     </form>
     <!-- jQuery -->
     <script src="<%= this.ResolveUrl("~/Common/vendors/jquery/dist/jquery.min.js") %>"></script>
-    <script src="<%= this.ResolveUrl("~/Common/js/main.js") %>?ver=<%=DateTime.Now.Ticks.ToString()%>"></script>
+    <script src="<%= this.ResolveUrl("~/Common/js/main.js") %>"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/mark.js/8.11.1/jquery.mark.es6.js"></script>
     <script>
         $(document).ready(function () {
-            const queryString = window.location.search;
-            const urlParams = new URLSearchParams(queryString);
-            const criteria = urlParams.get('CreditRecommendations')
-            var criteriaArray = criteria.split(',');
-            $("div.context").mark(criteriaArray, {
-                "separateWordSearch": false,
-                "ignoreJoiners": true,
-                "acrossElements": true
-            });
+            try {
+                console.log('CreateArticulation page loaded');
+                console.log('Current URL: ' + window.location.href);
+                
+                // Debug: Log all query parameters
+                var queryString = window.location.search;
+                var urlParams = new URLSearchParams(queryString);
+                console.log('Query parameters:');
+                
+                // Check for required parameters
+                var aceId = urlParams.get('AceID');
+                var teamRevd = urlParams.get('TeamRevd');
+                
+                console.log('AceID: ' + aceId);
+                console.log('TeamRevd: ' + teamRevd);
+                
+                if (!aceId || !teamRevd) {
+                    console.error('Missing required parameters - AceID: ' + aceId + ', TeamRevd: ' + teamRevd);
+                    alert('Missing required parameters. Please try opening the dialog again.');
+                    return;
+                }
+                
+                // Check if main content is visible
+                var mainContent = document.querySelector('.row');
+                if (mainContent) {
+                    console.log('Main content found and should be visible');
+                } else {
+                    console.error('Main content not found - this may be why the dialog appears blank');
+                }
+                
+                // Check if RadComboBox is properly initialized
+                var comboBox = document.querySelector('[id*="rcbCourses"]');
+                if (comboBox) {
+                    console.log('Course combo box found');
+                } else {
+                    console.error('Course combo box not found');
+                }
+                
+                var criteria = urlParams.get('CreditRecommendations');
+                
+                if (criteria) {
+                    var criteriaArray = criteria.split(',');
+                    $("div.context").mark(criteriaArray, {
+                        "separateWordSearch": false,
+                        "ignoreJoiners": true,
+                        "acrossElements": true
+                    });
+                    console.log('Criteria highlighting applied: ' + criteriaArray.join(', '));
+                }
+                
+                // Force visibility check after a short delay
+                setTimeout(function() {
+                    var form = document.getElementById('form1');
+                    if (form && form.style.display === 'none') {
+                        console.warn('Form is hidden, making it visible');
+                        form.style.display = 'block';
+                    }
+                    
+                    var ajaxPanel = document.querySelector('[id*="RadAjaxPanel1"]');
+                    if (ajaxPanel && ajaxPanel.style.display === 'none') {
+                        console.warn('Ajax panel is hidden, making it visible');
+                        ajaxPanel.style.display = 'block';
+                    }
+                }, 100);
+                
+            } catch (e) {
+                console.error('Error in document ready: ' + e.message);
+                alert('JavaScript error occurred. Please check the console for details.');
+            }
         });
+        
         function GetRadWindow() {
             var oWindow = null;
-            if (window.radWindow)
-                oWindow = window.radWindow;
-            else if (window.frameElement && window.frameElement.radWindow)
-                oWindow = window.frameElement.radWindow;
+            try {
+                if (window.radWindow)
+                    oWindow = window.radWindow;
+                else if (window.frameElement && window.frameElement.radWindow)
+                    oWindow = window.frameElement.radWindow;
+                else if (window.parent && window.parent.radWindow)
+                    oWindow = window.parent.radWindow;
+            } catch (e) {
+                console.log('Error getting RadWindow:', e);
+            }
             return oWindow;
         }
+        
         function CloseModal() {
-            setTimeout(function () {
-                GetRadWindow().close();
-                top.location.href = top.location.href;
-            }, 0);
+            try {
+                var radWindow = GetRadWindow();
+                if (radWindow) {
+                    setTimeout(function () {
+                        radWindow.close();
+                        if (top && top.location) {
+                            top.location.href = top.location.href;
+                        }
+                    }, 100);
+                } else {
+                    // Fallback for non-RadWindow scenarios
+                    if (window.parent && window.parent !== window) {
+                        window.parent.location.reload();
+                    } else {
+                        window.close();
+                    }
+                }
+            } catch (e) {
+                console.log('Error closing modal:', e);
+                // Final fallback
+                if (window.parent) {
+                    window.parent.location.reload();
+                }
+            }
         }
+        
         function closeRadWindow() {
-            $find("<%= RadAjaxPanel1.ClientID %>").ajaxRequest();
+            try {
+                // Find the ajax panel by looking for elements with RadAjaxPanel in their ID
+                var ajaxPanels = document.querySelectorAll('[id*="RadAjaxPanel"]');
+                if (ajaxPanels.length > 0) {
+                    var ajaxPanel = $find(ajaxPanels[0].id);
+                    if (ajaxPanel) {
+                        ajaxPanel.ajaxRequest();
+                    }
+                }
+            } catch (e) {
+                console.log('Error in closeRadWindow: ' + e.message);
+            }
         }
+        
+        // Handle escape key to close modal
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'Escape') {
+                CloseModal();
+            }
+        });
+        
+        // Prevent form submission on Enter key in course selection
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'Enter' && event.target.tagName !== 'BUTTON') {
+                event.preventDefault();
+            }
+        });
     </script>
 </body>
 </html>

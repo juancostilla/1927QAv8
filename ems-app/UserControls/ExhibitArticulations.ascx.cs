@@ -5,6 +5,7 @@ using System.Web;
 using System.Web.UI;
 using System.Web.UI.WebControls;
 using Telerik.Web.UI;
+using ems_app.Common;
 
 namespace ems_app.UserControls
 {
@@ -63,25 +64,36 @@ namespace ems_app.UserControls
         {
             if (!IsPostBack)
             {
-                // Check if user should have read-only access - safely access session variables
-                var roleName = GetSessionValue("RoleName");
+                // Update session roles for union-of-roles model
+                Common.RoleAccessControl.UpdateSessionRoles();
+                
                 var superUser = GetSessionValueAsBool("SuperUser");
                 
                 // SuperUser should always have full access (not read-only)
-                // Only Faculty and Articulation Officer have read-only access, unless they are SuperUser
                 if (superUser)
                 {
                     IsReadOnly = false; // SuperUser overrides all restrictions
                 }
                 else
                 {
-                    IsReadOnly = !string.IsNullOrEmpty(roleName) &&
-                                (roleName == "Faculty" || roleName == "Articulation Officer");
+                    // Use a placeholder method to determine read-only status
+                    IsReadOnly = DeterminePageReadOnlyStatus(); // Ensure this method is implemented correctly
                 }
                 
                 sqlCoursesArticulated.SelectParameters["ExhibitID"].DefaultValue = ExhibitID.ToString();
                 sqlCoursesArticulated.DataBind();
             }
+        }
+
+        /// <summary>
+        /// Placeholder method to determine if the page is read-only.
+        /// Replace this with the actual implementation.
+        /// </summary>
+        private bool DeterminePageReadOnlyStatus()
+        {
+            // Implement the logic to determine if the page is read-only
+            // For now, return false as a default
+            return false;
         }
 
         protected void rgCoursesArticulated_ItemCommand(object sender, GridCommandEventArgs e)

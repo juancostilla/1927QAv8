@@ -1,5 +1,4 @@
-﻿
-using ems_app.Common.infrastructure;
+﻿using ems_app.Common.infrastructure;
 using ems_app.Controllers;
 using System;
 using System.Collections.Generic;
@@ -1165,23 +1164,40 @@ namespace ems_app.modules.cpl
                 {
                     case "Articulate":
                         hfSubWorkflow.Value = "1";
-                        if (Session["RoleName"].ToString() == "Ambassador")
+                        // Use union-of-roles model - users with Initiator role can create articulations directly
+                        var userRoles = Session["UserRoles"] as List<string>;
+                        bool canCreateArticulationForArticulate = Controllers.RolePermissions.CanCreateArticulation(Convert.ToInt32(Session["UserID"]));
+
+                        if (canCreateArticulationForArticulate)
                         {
-                            var scriptConfirm = "function f(){$find(\"" + modalConfirm.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
-                            ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", scriptConfirm, true);
+                            // User has Initiator role, proceed directly to articulation creation
+                            script = "function f(){$find(\"" + modalRequestArticulate.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
+                            ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
                         }
-                        script = "function f(){$find(\"" + modalRequestArticulate.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
-                        ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
+                        else
+                        {
+                            // User does not have Initiator role, show access denied message
+                            rnLiteral.Text = "You do not have permission to create articulations. Only users with the Initiator role can create articulations.";
+                            rnMessage.Show();
+                        }
                         break;
                     case "Override":
                         hfSubWorkflow.Value = "2";
-                        if (Session["RoleName"].ToString() == "Ambassador")
+                        // Use union-of-roles model - users with Initiator role can override directly
+                        bool canCreateArticulationForOverride = Controllers.RolePermissions.CanCreateArticulation(Convert.ToInt32(Session["UserID"]));
+
+                        if (canCreateArticulationForOverride)
                         {
-                            var scriptConfirm = "function f(){$find(\"" + modalConfirm.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
-                            ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", scriptConfirm, true);
+                            // User has Initiator role, proceed directly to override
+                            script = "function f(){$find(\"" + modalOverride.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
+                            ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
                         }
-                        script = "function f(){$find(\"" + modalOverride.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
-                        ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
+                        else
+                        {
+                            // User does not have Initiator role, show access denied message
+                            rnLiteral.Text = "You do not have permission to override articulations. Only users with the Initiator role can override articulations.";
+                            rnMessage.Show();
+                        }
                         break;
                     case "NoAction":
                         rnLiteral.Text = AddCourses(3);
@@ -1259,23 +1275,39 @@ namespace ems_app.modules.cpl
                 {
                     case "1": // Request Articulate
                         hfWorkflow.Value = "1";
-                        if (Session["RoleName"].ToString() == "Ambassador")
+                        // Use union-of-roles model - users with Initiator role can request articulation directly
+                        bool canCreateArticulationForRequest = Controllers.RolePermissions.CanCreateArticulation(Convert.ToInt32(Session["UserID"]));
+
+                        if (canCreateArticulationForRequest)
                         {
-                            var scriptConfirm = "function f(){$find(\"" + modalConfirm.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
-                            ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", scriptConfirm, true);
+                            // User has Initiator role, proceed directly to request articulation
+                            script = "function f(){$find(\"" + modalRequestArticulate.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
+                            ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
                         }
-                        script = "function f(){$find(\"" + modalRequestArticulate.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
-                        ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
+                        else
+                        {
+                            // User does not have Initiator role, show access denied message
+                            rnLiteral.Text = "You do not have permission to request articulations. Only users with the Initiator role can request articulations.";
+                            rnMessage.Show();
+                        }
                         break;
                     case "2": // Override Approval Process
                         hfWorkflow.Value = "2";
-                        if (Session["RoleName"].ToString() == "Ambassador")
+                        // Use union-of-roles model - users with Initiator role can override directly
+                        bool canCreateArticulationForOverride = Controllers.RolePermissions.CanCreateArticulation(Convert.ToInt32(Session["UserID"]));
+
+                        if (canCreateArticulationForOverride)
                         {
-                            var scriptConfirm = "function f(){$find(\"" + modalConfirm.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
-                            ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", scriptConfirm, true);
+                            // User has Initiator role, proceed directly to override
+                            script = "function f(){$find(\"" + modalOverride.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
+                            ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
                         }
-                        script = "function f(){$find(\"" + modalOverride.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
-                        ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
+                        else
+                        {
+                            // User does not have Initiator role, show access denied message
+                            rnLiteral.Text = "You do not have permission to override articulations. Only users with the Initiator role can override articulations.";
+                            rnMessage.Show();
+                        }
                         break;
                 }
             }
@@ -1490,15 +1522,20 @@ namespace ems_app.modules.cpl
 
         protected void modalConfirm_PreRender(object sender, EventArgs e)
         {
-            if (Role.InitiatorRoleIsAvailable(Session["UserID"].ToString()) == 1)
+            // This popup should no longer be used with union-of-roles model
+            // Users with Initiator role should bypass this popup entirely
+            bool canCreateArticulation = Controllers.RolePermissions.CanCreateArticulation(Convert.ToInt32(Session["UserID"]));
+
+            if (canCreateArticulation)
             {
-                //var roleData = Role.GetRoleData(Convert.ToInt32(Session["CollegeID"]));
-                var roleData = Role.GetInitiatorRole(Session["UserID"].ToString());
-                lblMessage.InnerText = $"Articulations can only be made from the {roleData.RoleName.ToString()} role. Would you like to switch roles?";
+                // User has Initiator role, they should not see this popup at all
+                lblMessage.InnerText = "";
+                btnConfirm.Visible = false;
             }
             else
             {
-                lblMessage.InnerText = "You are not authorized to make articulations.";
+                // User does not have Initiator role, show access denied message
+                lblMessage.InnerText = "You do not have permission to create articulations. Only users with the Initiator role can create articulations.";
                 btnConfirm.Visible = false;
             }
         }
@@ -1506,22 +1543,10 @@ namespace ems_app.modules.cpl
 
         protected void btnConfirm_Click(object sender, EventArgs e)
         {
-            //var roleData = Role.GetRoleData(Convert.ToInt32(Session["CollegeID"]));
-            var roleData = Role.GetInitiatorRoleData(Convert.ToInt32(Session["CollegeID"]));
-            Session["RoleName"] = roleData.RoleName.ToString();
-            Session["RoleID"] = roleData.RolelID.ToString();
-            Session["rcRoleID"] = roleData.RolelID.ToString();
-            UpdateRoleName();
-            if (hfWorkflow.Value == "1" || hfSubWorkflow.Value == "1")
-            {
-                var script = "function f(){$find(\"" + modalRequestArticulate.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
-                ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
-            }
-            if (hfWorkflow.Value == "2" || hfSubWorkflow.Value == "2")
-            {
-                var script = "function f(){$find(\"" + modalOverride.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
-                ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
-            }
+            // This method is no longer needed with union-of-roles model
+            // Users with Initiator role bypass this popup entirely
+            // Users without Initiator role are denied access
+            Response.Redirect(Request.RawUrl);
         }
 
         private void UpdateRoleName()

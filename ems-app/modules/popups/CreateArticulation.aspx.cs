@@ -17,64 +17,253 @@ namespace ems_app.modules.popups
         {
             if (!IsPostBack)
             {
-                hvCollegeID.Value = Session["CollegeID"].ToString();
-                hvUserID.Value = Session["UserID"].ToString();
-                //hvUnits.Value = Request["Units"].ToString();
-                if (Request["OutlineID"].ToString() != "0")
+                try
                 {
-                    hvOutlineID.Value = Request["OutlineID"].ToString();
-                    rcbCourses.SelectedValue = Request["OutlineID"].ToString();
+                    // Debug logging for troubleshooting
+                    System.Diagnostics.Debug.WriteLine("CreateArticulation Page_Load started");
+                    
+                    // Validate session variables
+                    var collegeId = Session["CollegeID"]?.ToString();
+                    var userId = Session["UserID"]?.ToString();
+                    
+                    if (string.IsNullOrEmpty(collegeId) || collegeId == "0")
+                    {
+                        System.Diagnostics.Debug.WriteLine("WARNING: CollegeID is missing or invalid");
+                        rnMessage.Text = "Session expired. Please log in again.";
+                        rnMessage.Show();
+                        return;
+                    }
+                    
+                    if (string.IsNullOrEmpty(userId) || userId == "0")
+                    {
+                        System.Diagnostics.Debug.WriteLine("WARNING: UserID is missing or invalid");
+                        rnMessage.Text = "Session expired. Please log in again.";
+                        rnMessage.Show();
+                        return;
+                    }
+                    
+                    // Set session values with validation
+                    hvCollegeID.Value = collegeId;
+                    hvUserID.Value = userId;
+                    
+                    System.Diagnostics.Debug.WriteLine($"Session values set - CollegeID: {collegeId}, UserID: {userId}");
+                    
+                    // Validate required query parameters
+                    var aceId = Request["AceID"];
+                    var teamRevd = Request["TeamRevd"];
+                    
+                    if (string.IsNullOrEmpty(aceId) || string.IsNullOrEmpty(teamRevd))
+                    {
+                        System.Diagnostics.Debug.WriteLine($"WARNING: Missing required parameters - AceID: {aceId}, TeamRevd: {teamRevd}");
+                        rnMessage.Text = "Missing required parameters. Please try opening the dialog again.";
+                        rnMessage.Show();
+                        return;
+                    }
+                    
+                    System.Diagnostics.Debug.WriteLine($"Query parameters - AceID: {aceId}, TeamRevd: {teamRevd}");
+                    
+                    // Check user roles for access using union-of-roles model
+                    var userRoles = Session["UserRoles"] as List<string>;
+                    if (userRoles == null)
+                    {
+                        System.Diagnostics.Debug.WriteLine("WARNING: UserRoles not found in session, attempting to reload");
+                        // Try to reload user roles
+                        if (int.TryParse(userId, out int userIdInt))
+                        {
+                            userRoles = RolePermissions.GetUserRoles(userIdInt);
+                            Session["UserRoles"] = userRoles;
+                            // Update session with union-of-roles data
+                            if (int.TryParse(collegeId, out int collegeIdInt))
+                            {
+                                RolePermissions.UpdateSessionWithUnionRoles(userIdInt, collegeIdInt);
+                            }
+                        }
+                    }
+                    
+                    // Use union-of-roles model - check if user has Initiator role among their roles
+                    if (userRoles == null || !RolePermissions.CanCreateArticulation(int.Parse(userId)))
+                    {
+                        System.Diagnostics.Debug.WriteLine($"WARNING: User does not have permission to create articulations. Roles: {(userRoles != null ? string.Join(", ", userRoles) : "null")}");
+                        rnMessage.Text = "You do not have permission to create articulations. Only users with the Initiator role can create articulations.";
+                        rnMessage.Show();
+                        return;
+                    }
+                    
+                    System.Diagnostics.Debug.WriteLine($"User has Initiator role access. Roles: {string.Join(", ", userRoles)}");
+                    
+                    // Handle OutlineID parameter with null checking
+                    var outlineId = Request["OutlineID"];
+                    if (!string.IsNullOrEmpty(outlineId) && outlineId != "0")
+                    {
+                        hvOutlineID.Value = outlineId;
+                        rcbCourses.SelectedValue = outlineId;
+                        System.Diagnostics.Debug.WriteLine($"OutlineID set: {outlineId}");
+                    }
+                    
+                    // Handle AreaCredit parameter
+                    if (Request["AreaCredit"] != null)
+                    {
+                        System.Diagnostics.Debug.WriteLine("AreaCredit parameter detected, configuring for area credits");
+                        sqlCourses.SelectParameters["CourseType"].DefaultValue = "2";
+                        sqlCourses.DataBind();
+                        rcbCourses.Label = "Area Credit : ";
+                        rcbCourses.EmptyMessage = "Select Area Credit...";
+                        rcbCourses.DataBind();
+                        pnlDisclaimer.Visible = true;
+                    }
+                    
+                    // Force data binding to ensure controls are populated
+                    try
+                    {
+                        sqlCourses.DataBind();
+                        rcbCourses.DataBind();
+                        System.Diagnostics.Debug.WriteLine("Data binding completed successfully");
+                    }
+                    catch (Exception dbEx)
+                    {
+                        System.Diagnostics.Debug.WriteLine($"ERROR during data binding: {dbEx.Message}");
+                        rnMessage.Text = "Error loading course data. Please check your database connection.";
+                        rnMessage.Show();
+                        return;
+                    }
+                    
+                    System.Diagnostics.Debug.WriteLine("CreateArticulation Page_Load completed successfully");
                 }
-                if (Request["AreaCredit"] != null)
+                catch (Exception ex)
                 {
-                    sqlCourses.SelectParameters["CourseType"].DefaultValue = "2";
-                    sqlCourses.DataBind();
-                    rcbCourses.Label = "Area Credit : ";
-                    rcbCourses.EmptyMessage = "Select Area Credit...";
-                    rcbCourses.DataBind();
-                   // pnlDisclaimer.Visible = true;
+                    // Enhanced error logging
+                    System.Diagnostics.Debug.WriteLine($"ERROR in CreateArticulation Page_Load: {ex.Message}");
+                    System.Diagnostics.Debug.WriteLine($"Stack trace: {ex.StackTrace}");
+                    rnMessage.Text = $"Error loading page: {ex.Message}. Please try again or contact support.";
+                    rnMessage.Show();
                 }
             }
         }
 
         protected void Page_Init(object sender, EventArgs e)
         {
-            if (!HttpContext.Current.User.Identity.IsAuthenticated || HttpContext.Current.Session["UserID"] == null)
+            try
             {
-                SessionManager.SignOutAndGoToLoginPage(false, Page.Session, Page.Response);
+                if (!HttpContext.Current.User.Identity.IsAuthenticated || HttpContext.Current.Session["UserID"] == null)
+                {
+                    // For popup windows, we need to handle this differently
+                    if (Request.QueryString["popup"] != null || Request.UrlReferrer?.AbsolutePath.Contains("popup") == true)
+                    {
+                        // Close popup and redirect parent window
+                        Response.Write("<script>if(window.parent){window.parent.location.href='/modules/security/Login.aspx';}else{window.location.href='/modules/security/Login.aspx';}</script>");
+                        Response.End();
+                    }
+                    else
+                    {
+                        SessionManager.SignOutAndGoToLoginPage();
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"ERROR in CreateArticulation Page_Init: {ex.Message}");
+                // Fallback - redirect to login
+                Response.Redirect("~/modules/security/Login.aspx");
             }
         }
         protected void rbCreate_Click(object sender, EventArgs e)
         {
-            int articulation_id = 0;
-            int exhibit = 99;
-            string outline = hvOutlineID.Value == String.Empty ? rcbCourses.SelectedValue : hvOutlineID.Value;
-            var articulationExists = Controllers.Articulation.CheckArticulationExists(Convert.ToInt32(outline), Request["AceID"].ToString(), Convert.ToDateTime(Request["TeamRevd"].ToString()));
-            if (articulationExists == 0)
+            try
             {
-                try
+                // Check if user has Initiator role using union-of-roles model
+                var userRoles = Session["UserRoles"] as List<string>;
+                var userId = Session["UserID"];
+                
+                if (userId == null || !RolePermissions.CanCreateArticulation(Convert.ToInt32(userId)))
                 {
-                    if (Session["AceExhibitID"] != null)
+                    rnMessage.Text = "You do not have permission to create articulations. Only users with the Initiator role can create articulations.";
+                    rnMessage.Show();
+                    return;
+                }
+
+                // Validate required parameters
+                if (string.IsNullOrEmpty(rcbCourses.SelectedValue) || rcbCourses.SelectedValue == "0")
+                {
+                    rnMessage.Text = "Please select a course.";
+                    rnMessage.Show();
+                    return;
+                }
+
+                var aceId = Request["AceID"];
+                var teamRevd = Request["TeamRevd"];
+                var title = Request["Title"];
+                var articulationType = Request["ArticulationType"];
+                var sourceId = Request["SourceID"];
+
+                if (string.IsNullOrEmpty(aceId) || string.IsNullOrEmpty(teamRevd) || 
+                    string.IsNullOrEmpty(articulationType) || string.IsNullOrEmpty(sourceId))
+                {
+                    rnMessage.Text = "Missing required parameters. Please try again.";
+                    rnMessage.Show();
+                    return;
+                }
+
+                int articulation_id = 0;
+                int exhibit = 99;
+                string outline = hvOutlineID.Value == String.Empty ? rcbCourses.SelectedValue : hvOutlineID.Value;
+                
+                DateTime teamRevdDate;
+                if (!DateTime.TryParse(teamRevd, out teamRevdDate))
+                {
+                    rnMessage.Text = "Invalid date format. Please try again.";
+                    rnMessage.Show();
+                    return;
+                }
+
+                var articulationExists = Controllers.Articulation.CheckArticulationExists(Convert.ToInt32(outline), aceId, teamRevdDate);
+                if (articulationExists == 0)
+                {
+                    // Handle exhibit ID
+                    if (Session["AceExhibitID"] != null && !string.IsNullOrEmpty(Session["AceExhibitID"].ToString()))
                     {
-                        if (Session["AceExhibitID"].ToString() != "")
+                        if (int.TryParse(Session["AceExhibitID"].ToString(), out int exhibitId))
                         {
-                            exhibit = Convert.ToInt32(Session["AceExhibitID"].ToString());
+                            exhibit = exhibitId;
                         }
                     }
-                    articulation_id = Controllers.Articulation.AddArticulation(Convert.ToInt32(rcbCourses.SelectedValue), Request["AceID"].ToString(), Convert.ToDateTime(Request["TeamRevd"].ToString()), Request["Title"].ToString(), "", "", "", "", Convert.ToInt32(Request["ArticulationType"].ToString()), Convert.ToInt32(hvUserID.Value), Convert.ToInt32(hvCollegeID.Value), false, Convert.ToInt32(Request["SourceID"].ToString()), false, exhibit, Session["Criteria"].ToString(), Session["CriteriaID"].ToString());
-                    rnMessage.Text = "Articulation has been created.";
+                    
+                    // Log the action with the role that grants permission for audit purposes
+                    RolePermissions.LogActionWithRole(Convert.ToInt32(hvUserID.Value), "create", $"Articulation for {title ?? "Unknown"}");
+                    
+                    // Get criteria and criteriaID with null checking
+                    var criteria = Session["Criteria"]?.ToString() ?? "";
+                    var criteriaId = Session["CriteriaID"]?.ToString() ?? "";
+                    
+                    articulation_id = Controllers.Articulation.AddArticulation(
+                        Convert.ToInt32(rcbCourses.SelectedValue), 
+                        aceId, 
+                        teamRevdDate, 
+                        title ?? "", 
+                        "", "", "", "", 
+                        Convert.ToInt32(articulationType), 
+                        Convert.ToInt32(hvUserID.Value), 
+                        Convert.ToInt32(hvCollegeID.Value), 
+                        false, 
+                        Convert.ToInt32(sourceId), 
+                        false, 
+                        exhibit, 
+                        criteria, 
+                        criteriaId);
+                        
+                    rnMessage.Text = "Articulation has been created successfully.";
                     rnMessage.Show();
                     ScriptManager.RegisterStartupScript(this, GetType(), "close", "CloseModal();", true);
                 }
-                catch (Exception ex)
+                else
                 {
-                    rnMessage.Text = ex.Message;
+                    rnMessage.Text = "Articulation already exists for this course and exhibit.";
                     rnMessage.Show();
                 }
             }
-            else
+            catch (Exception ex)
             {
-                rnMessage.Text = "Articulation already exists.";
+                System.Diagnostics.Debug.WriteLine($"ERROR in CreateArticulation rbCreate_Click: {ex.Message}");
+                rnMessage.Text = $"Error creating articulation: {ex.Message}";
                 rnMessage.Show();
             }
         }

@@ -118,11 +118,16 @@ namespace ems_app.modules.popups
                 {
                     sqlCourses.SelectParameters["CourseType"].DefaultValue = "1";
                 }
-                if (Session["RoleName"].ToString() == "Ambassador")
+                // Check if user has permission to create articulations using union-of-roles model
+                var userId = Session["UserID"];
+                if (userId != null && !RolePermissions.CanCreateArticulation(Convert.ToInt32(userId)))
                 {
-                    var script = "function f(){$find(\"" + modalConfirm.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
-                    ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
+                    // User does not have Initiator role, show access denied message
+                    rnMessage.Text = "You do not have permission to create articulations. Only users with the Initiator role can create articulations.";
+                    rnMessage.Show();
+                    return;
                 }
+                // User has Initiator role, proceed without role switching popup
             }
             else {
                 int SourceNum = Convert.ToInt32(Request.QueryString["ExhibitSourceID"]);
