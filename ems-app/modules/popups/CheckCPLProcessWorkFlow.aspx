@@ -206,7 +206,7 @@ where A.collegeid=@CollegeId and A.userid!=@UserId and (B.RoleName != 'Faculty' 
 
 
             <div id="emailTagsContainer" class="mt-2 d-flex flex-wrap gap-1"></div>
-            <asp:TextBox ID="txtEmail" runat="server" CssClass="form-control w-100" ReadOnly="true" style="width: 90%; height: 50px; font-size: 12px; display:block;"></asp:TextBox>
+            <asp:TextBox ID="txtEmail" runat="server" CssClass="form-control w-100" ReadOnly="true" style="width: 90%; height: 50px; font-size: 12px; display:none;"></asp:TextBox>
 
 
             <asp:HiddenField ID="hfSelectedEmails" runat="server" />
@@ -265,7 +265,7 @@ where A.collegeid=@CollegeId and A.userid!=@UserId and (B.RoleName != 'Faculty' 
              </div>
             <div class="button-container">
                 <telerik:RadButton runat="server" ID="btnCancelNewUserForm" AutoPostBack="false" OnClientClicked="toggleNewUserPanel" Text="Cancel" Style="text-transform: none;" />
-                <telerik:RadButton runat="server" ID="rbSaveNewUserForm" OnClientClicked="validateForm" OnClick="rbSaveNewUserForm_Click" Text="Save" BackColor="#203864" ForeColor="White" Style="text-transform: none;" />
+                <telerik:RadButton runat="server" ID="rbSaveNewUserForm" AutoPostBack="false" OnClientClicked="validateForm" OnClick="rbSaveNewUserForm_Click" Text="Save" BackColor="#203864" ForeColor="White" Style="text-transform: none;" />
             </div>
 
             
@@ -391,174 +391,68 @@ where A.collegeid=@CollegeId and A.userid!=@UserId and (B.RoleName != 'Faculty' 
     }
 
     function initializeTagsFromHiddenFields() {
-
+        console.log('initializeT');
         const emailsField = document.getElementById('<%= hfSelectedEmails.ClientID %>');
         const idsField = document.getElementById('<%= hfSelectedUserIds.ClientID %>');
-        let userName = "";
-
+        const emails = emailsField.value.split(';').filter(e => e.trim() !== '');
+        const ids = idsField.value.split(',').filter(id => id.trim() !== '');   
+        console.log('emails: ' + emails + ' ids: ' + ids);
+        var combo = $find('<%= rcbUser.ClientID %>');
+        var txtEmails = document.getElementById('<%= txtEmail.ClientID %>');
         const container = document.getElementById('emailTagsContainer');
+        var hf = document.getElementById('<%= hfDeselectedUser.ClientID %>');
+        var hfNewUser = document.getElementById('<%= hfNewUser.ClientID %>');
+        console.log('hfNewUser.value: ' + hfNewUser.value + ' hf.value: ' + hf.value)
+
         if (container) {
             container.innerHTML = '';
         }
 
-        if (emailsField && emailsField.value && emailsField.value.trim() !== '' && idsField && idsField.value && idsField.value.trim() !== '')
-        {
+        if (hfNewUser.value == 2) {
+            if (emails.length > 0) {
+                emails.forEach((email, index) => {
+                    const userName = email.split('@')[0];
+                    const userId = ids[index];
+                    var item = combo.findItemByValue(userId);
 
-            const emails = emailsField.value.split(';').filter(e => e.trim() !== '');
-            const ids = idsField.value.split(',').filter(id => id.trim() !== '');
-            const minLength = Math.min(emails.length, ids.length);
+                    console.log(userName + ' ***** ' + userId + ' item: ' + item);
+                    //var items = combo.get_items();
+                    //items.getItem(index).set_checked(true);
 
-            var txtEmails = document.getElementById('<%= txtEmail.ClientID %>');
-            var hf = document.getElementById('<%= hfDeselectedUser.ClientID %>');
-            var combo = $find('<%= rcbUser.ClientID %>');
-            var hfNewUser = document.getElementById('<%= hfNewUser.ClientID %>');
+                    if (item) {
+                        var value = item.get_value();
+                        if (ids[index].trim() == value) {
+                            var index_dd = item.get_index();
+                            console.log('index to select: ' + index_dd + ' and id: ' + ids[index].trim());
+                            var items = combo.get_items();
+                            items.getItem(index_dd).set_checked(true);
 
-            console.log('txtEmails: ' + txtEmails.value + '\n\remails.length: ' + emails.length + '\n\remails: ' + emails + '\n\rhf:' + hf.value + '\n\rhfNewUser:' + hfNewUser.value);
 
-
-            if (hfNewUser.value == 2) {
-
-                if (combo) {
-                    var items = combo.get_items();
-                    if (items.get_count() > 0) {
-                        var firstItem = items.getItem(0);
-                        firstItem.select();
-                        firstItem.set_checked(true);
-                    }
-                }
-
-                if (minLength == 3) {
-                    console.log('minLength 3: ' + minLength );
-                    if (emails.length > 0) {
-                        emails.forEach((email, index) => {
-                            const userName = email.split('@')[0];
-                            const userId = ids[index];
-                            createEmailTag(userId, userName, email);
-                            selectedUsers.push({
-                                id: userId,
-                                name: userName,
-                                email: email
-                            });
-                        });
-                    }
-                    if (combo) {
-                        var items = combo.get_items();
-                        items.forEach(function (item) {
-                            var value = item.get_value();
-                            var text = item.get_text();
-                            if (ids[0].trim() == value || ids[1].trim() == value) {
-                                item.set_checked(true);
-                            }
-                        });
-                    }
-                    return;
-                }
-
-                if (minLength == 2) {
-                    const userName = emails[0].trim().split('@')[0];
-                    createEmailTag(ids[0].trim(), userName, emails[0].trim());
-                    const userName2 = emails[1].trim().split('@')[0];
-                    createEmailTag(ids[1].trim(), userName2, emails[1].trim());
-
-                    if (emails.length > 0) {
-                        emails.forEach((email, index) => {
-                            const userName = email.split('@')[0];
-                            const userId = ids[index];
-                            selectedUsers.push({
-                                id: userId,
-                                name: userName,
-                                email: email
-                            });
-                        });
+                        }
+                    } else {
+                        console.warn("position item " + index + " is null");
                     }
 
-                    if (combo) {
-                        var items = combo.get_items();
-                        items.forEach(function (item) {
-                            var value = item.get_value();
-                            var text = item.get_text();
-                            if (ids[0].trim() == value || ids[1].trim() == value) {
-                                item.set_checked(true);
-                            }
-                        });
-                    }
-
-                    return;
-                }
-
-                if (minLength == 1) {
-                    const userName = emails[0].trim().split('@')[0];
-                    createEmailTag(ids[0].trim(), userName, emails[0].trim());
-                    if (combo) {
-                        var items = combo.get_items();
-                        items.forEach(function (item) {
-                            var value = item.get_value();
-                            var text = item.get_text();
-                            if (ids[0].trim() == value) {
-                                item.set_checked(true);
-                            }
-                        });
-                    }
-                    return;
-                }
-                hfNewUser.value = '';
+                });
             }
+            addEmailFromCombo();
+            console.log('nuevo usuario: --> ' + emails.length)
+            //hfNewUser.value = '';
+            return;
+        }
 
-            if (hf.value == 1) 
-            {
-                var combo = $find('<%= rcbUser.ClientID %>');
-                if (combo) {
-                    var items = combo.get_items();
-                    if (items.get_count() > 0) {
-                        var firstItem = items.getItem(0);
-                        firstItem.select();
-                        firstItem.set_checked(true);
-                        
-                    }
-                }
+        if (hf.value == 1) {
+            addEmailFromCombo();
+            hf.value = '';
+            return;
+        }
 
-                if (minLength == 2) {
-                    const userName = emails[0].trim().split('@')[0];
-                    createEmailTag(ids[0].trim(), userName, emails[0].trim());
-                    const userName2 = emails[1].trim().split('@')[1];
-                    createEmailTag(ids[1].trim(), userName2, emails[1].trim());
-                }
-                if (minLength == 1) {
-                    const userName = emails[0].trim().split('@')[0];
-                    createEmailTag(ids[0].trim(), userName, emails[0].trim());
-                }
-
-                hf.value = '';
-                return;
+        if (hf.value == '') {
+            for (var i = 0; i < emails.length - 1; i++) {
+                const userName = emails[i].split('@')[0];
+                const userId = ids[i];
+                createEmailTag(userId, userName, emails[i]);
             }
-
-
-            if (minLength > 0) {
-                for (let i = 0; i < minLength; i++) {
-                    const email = emails[i].trim();
-                    const userId = ids[i].trim();
-                    if (email && userId) {
-                        userName = email.split('@')[0];
-                        selectedUsers.push({
-                            id: userId,
-                            name: userName,
-                            email: email
-                        });
-                    }
-                }
-                
-                if (selectedUsers.length == 2 && minLength == 2) {
-                    createEmailTag(selectedUsers[0].id, selectedUsers[0].name, selectedUsers[0].email);
-                }
-
-                if (selectedUsers.length == 3 && minLength == 3) {
-                    createEmailTag(selectedUsers[0].id, selectedUsers[0].name, selectedUsers[0].email);
-                    createEmailTag(selectedUsers[1].id, selectedUsers[1].name, selectedUsers[1].email);
-                }
-            } 
-
-
-
         }
     }
 
@@ -568,9 +462,12 @@ where A.collegeid=@CollegeId and A.userid!=@UserId and (B.RoleName != 'Faculty' 
         const isChecked = item.get_checked();
         var txtEmails = document.getElementById('<%= txtEmail.ClientID %>');
         var hf = document.getElementById('<%= hfDeselectedUser.ClientID %>');
+        var hfNewUser = document.getElementById('<%= hfNewUser.ClientID %>');
+        const emailsField = document.getElementById('<%= hfSelectedEmails.ClientID %>');
+        const emails = emailsField.value.split(';').filter(e => e.trim() !== '');
 
         if (isChecked) {
-            if (selectedUsers.length >= maxUsers) {
+            if (emails.length >= maxUsers) {
                 console.log('selected');
                 item.set_checked(false);
                 alert('Maximum ' + maxUsers + ' users allowed');
@@ -578,21 +475,11 @@ where A.collegeid=@CollegeId and A.userid!=@UserId and (B.RoleName != 'Faculty' 
             }
         } else {
             const index = selectedUsers.findIndex(user => user.id === item.get_value());
-            console.log('diselected item: ' + item.get_value() + ' selectedUsers: ' + selectedUsers.length + ' index: ' + index);
-            const container = document.getElementById('emailTagsContainer');
             selectedUsers = selectedUsers.filter(user => user.id !== item.get_value());
-            console.log('remove from dropdown: ' + selectedUsers.length);
+            console.log('remove from dropdown  --- index: ' + index);
             updateAllHiddenFields();
-            
+            hfNewUser.value = 0;
             hf.value = hf.value + 1;             
-        }
-
-        var btnAdd = document.getElementById('btnAddEmail');
-
-        if (item && item.get_value() !== '') {
-            //console.log('in the if');
-        } else {
-            //console.log('else');
         }
 
         __doPostBack('<%= rcbUser.UniqueID %>', '');
@@ -620,24 +507,19 @@ where A.collegeid=@CollegeId and A.userid!=@UserId and (B.RoleName != 'Faculty' 
 
         if (emails.length > 0) {
             emails.forEach((email, index) => {
-                console.log('Email ' + index + ': ' + email);
+                //console.log('Email ' + index + ': ' + email);
                 const userName = email.split('@')[0];
                 const userId = ids[index];
                 createEmailTag(userId, userName, email);
             });
         }
 
-<%--        var txtEmails = document.getElementById('<%= txtEmail.ClientID %>');
+        var txtEmails = document.getElementById('<%= txtEmail.ClientID %>');
         if (!txtEmails || !txtEmails.value.trim()) {
-            alert('No email');
+            //alert('No email');
             return;
         }
 
-        if (selectedUsers.length > 0) {
-            selectedUsers.forEach((user, index) => {
-                createEmailTag(user.id, user.name, user.email);
-            });
-        }
              
         const combo = $find('<%= rcbUser.ClientID %>');
         if (combo) {
@@ -648,7 +530,7 @@ where A.collegeid=@CollegeId and A.userid!=@UserId and (B.RoleName != 'Faculty' 
         const currentUserEmail = document.getElementById('<%= hfCurrentUserEmail.ClientID %>');
         if (currentUserEmail) {
             currentUserEmail.value = '';
-        }--%>
+        }
 
     }
 
@@ -685,7 +567,6 @@ where A.collegeid=@CollegeId and A.userid!=@UserId and (B.RoleName != 'Faculty' 
             : '<span class="icon"><i class="fa fa-exclamation-circle"></i></span><span class="label">' + email + '</span><span class="note">Must be .edu email <b>invalid</b></span><span class="remove" onclick="removeTag(this)">&times;</span>';
 
         container.appendChild(tag);
-        //console.log('Created tag with data-user-id:', tag.getAttribute('data-user-id'));
     }
 
 
@@ -699,50 +580,63 @@ where A.collegeid=@CollegeId and A.userid!=@UserId and (B.RoleName != 'Faculty' 
     function removeTag(span) {
         const tag = span.parentNode;
         const userId = tag.getAttribute('data-user-id');
+        //console.log('Removing user with ID:', userId);
+        //console.log('tag: ' + tag);
 
-        console.log('Removing user with ID:', userId);
-        console.log('selectedUsers ANTES:', selectedUsers.map(u => ({ id: u.id, email: u.email })));
-
-        const userToRemove = selectedUsers.find(user => user.id === userId);
-
-        if (userToRemove) {
-            console.log('Found user to remove:', userToRemove);
-
-            selectedUsers = selectedUsers.filter(user => user.id !== userId);
-            updateTextBoxFromSelectedUsers();
-            
-
-/*            removeEmailFromTextBox(userToRemove.email);*/
-            tag.remove();
-            updateHiddenFieldsInOrder();
-
-            uncheckComboItem(userId);
-
-            const currentUserEmail = document.getElementById('<%= hfCurrentUserEmail.ClientID %>');
-            if (currentUserEmail && currentUserEmail.value === userToRemove.email) {
-                currentUserEmail.value = '';
-            }
-
-            if (selectedUsers.length === 0) {
-                clearAllComboSelections();
-            }
-        }
-
-        console.log('selectedUsers remaining:', selectedUsers.length);
-        console.log('Current users:', selectedUsers.map(u => ({ id: u.id, email: u.email })));
-    }
-
-    function updateHiddenFieldsInOrder() {
         const emailsField = document.getElementById('<%= hfSelectedEmails.ClientID %>');
         const idsField = document.getElementById('<%= hfSelectedUserIds.ClientID %>');
+        const emails = emailsField.value.split(';').filter(e => e.trim() !== '');
+        const ids = idsField.value.split(',').filter(id => id.trim() !== ''); 
+        const txtEmails = document.getElementById('<%= txtEmail.ClientID %>');
+        var hfNewUser = document.getElementById('<%= hfNewUser.ClientID %>');
+
+        let ind_order = 0;
+
+
+        if (emails.length > 0) {
+            emails.forEach((email, index) => {
+                if (ids[index] == userId) {
+                    ind_order = index;
+                }
+            });
+        }
+
+        console.log('index: ' + ind_order);
+
+        tag.remove();
+        //console.log('ids[index]: ' + ids[index] + ' emails.length: ' + emails.length);
+        updateHiddenFieldsInOrder(ind_order);
+        uncheckComboItem(userId);
+
+        const emailsField2 = document.getElementById('<%= hfSelectedEmails.ClientID %>');
+        const idsField2 = document.getElementById('<%= hfSelectedUserIds.ClientID %>');
+        const emails2 = emailsField2.value.split(';').filter(e => e.trim() !== '');
+        const ids2 = idsField2.value.split(',').filter(id => id.trim() !== ''); 
+        hfNewUser.value = 0;
+        console.log('Second --> ids.len: ' + ids2.length + ' emails.len: ' + emails2.length);
+    }
+
+    function updateHiddenFieldsInOrder(index) {
+        let emailsField = document.getElementById('<%= hfSelectedEmails.ClientID %>');
+        let idsField = document.getElementById('<%= hfSelectedUserIds.ClientID %>');
+        let emails = emailsField.value.split(';').filter(e => e.trim() !== '');
+        let ids = idsField.value.split(',').filter(id => id.trim() !== ''); 
+        const txtEmails = document.getElementById('<%= txtEmail.ClientID %>');
 
         if (emailsField && idsField) {
-            if (selectedUsers.length > 0) {
-                emailsField.value = selectedUsers.map(u => u.email).join(';');
-                idsField.value = selectedUsers.map(u => u.id).join(',');
+            if (emails.length > 0) {
+                console.log('emails.length: ' + emails.length);
+                ids.splice(index, 1);
+                emails.splice(index, 1);
+
+                emailsField.value = emails.join(';');
+                idsField.value = ids.join(',');
+                txtEmails.value = emailsField.value + '; ';
+
             } else {
                 emailsField.value = '';
                 idsField.value = '';
+                txtEmails.value = ''
             }
         }
     }
@@ -817,41 +711,6 @@ where A.collegeid=@CollegeId and A.userid!=@UserId and (B.RoleName != 'Faculty' 
                 idsField.value = '';
             }
         }
-    }
-
-
-    function removeEmailFromTextBox(emailToRemove) {
-        const txtEmails = document.getElementById('<%= txtEmail.ClientID %>');
-        if (!txtEmails || !txtEmails.value) return;
-
-        let content = txtEmails.value;
-
-        const patterns = [
-            emailToRemove + '; ',     
-            emailToRemove + ';',      
-            '; ' + emailToRemove,     
-            emailToRemove             
-        ];
-
-        let found = false;
-        for (let pattern of patterns) {
-            if (content.includes(pattern)) {
-                content = content.replace(pattern, '');
-                found = true;
-                break;
-            }
-        }
-
-        content = content.trim();
-        content = content.replace(/;\s*;/g, ';');  
-        content = content.replace(/;\s*$/, '');    
-        content = content.replace(/^\s*;/, '');    
-
-        if (content && !content.endsWith('; ')) {
-            content = content + '; ';
-        }
-
-        txtEmails.value = content;
     }
 
     function openAddNewUser() {
