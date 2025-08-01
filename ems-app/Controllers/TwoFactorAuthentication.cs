@@ -3,7 +3,6 @@ using OtpNet;
 using QRCoder;
 using System;
 using System.Configuration;
-using System.Data.Linq;
 using System.Data.SqlClient;
 using System.Drawing;
 using System.IO;
@@ -15,13 +14,6 @@ namespace ems_app.Controllers
     public class TwoFactorAuthentication
     {
         private static string _encryptionKey;
-        
-        public enum TwoFactorTokenPurpose
-        {
-            RememberThisDevice = 1,
-            OneTimePasscode = 2,
-            RecoveryOneTimePasscode = 3
-        }
 
         public enum TwoFactorAuthenticationMethod
         {
@@ -51,13 +43,13 @@ namespace ems_app.Controllers
 
         public static bool VerifyOneTimePasscode(int userID, string passcode)
         {
-            var result = ValidateUserTwoFactorToken(userID, passcode, TwoFactorTokenPurpose.OneTimePasscode);
+            var result = UserToken.ValidateToken(userID, passcode, UserToken.TokenPurpose.OneTimePasscode);
             return result;
         }
 
         public static bool VerifyRecoveryOneTimePasscode(int userID, string passcode)
         {
-            var result = ValidateUserTwoFactorToken(userID, passcode, TwoFactorTokenPurpose.RecoveryOneTimePasscode);
+            var result = UserToken.ValidateToken(userID, passcode, UserToken.TokenPurpose.RecoveryOneTimePasscode);
             return result;
         }
 
@@ -154,7 +146,7 @@ namespace ems_app.Controllers
             }
 
             var passcode = Security.GenerateRandomNumber(6);
-            StoreUserTwoFactorToken(userID, null, 10, TwoFactorTokenPurpose.RecoveryOneTimePasscode, passcode);
+            UserToken.StoreToken(userID, null, 10, UserToken.TokenPurpose.RecoveryOneTimePasscode, passcode);
 
             var sbBody = new StringBuilder();
             sbBody.Append($"Dear {userData.FirstName},<br/><br/>");
@@ -184,18 +176,18 @@ namespace ems_app.Controllers
         public static string CreateRememberThisDeviceToken(int userID)
         {
             var token = Security.GenerateSecureToken();
-            StoreUserTwoFactorToken(userID, 30, null, TwoFactorTokenPurpose.RememberThisDevice, token);
+            UserToken.StoreToken(userID, 30, null, UserToken.TokenPurpose.RememberThisDevice, token);
+            LogActivity(userID, "2FA Token Creation", $"Token created for {UserToken.TokenPurpose.RememberThisDevice}");
             return token;
         }
 
         public static string CreateOneTimePasscode(int userID)
         {
             var passcode = Security.GenerateRandomNumber(6);
-            StoreUserTwoFactorToken(userID, null, 10, TwoFactorTokenPurpose.OneTimePasscode, passcode);
+            UserToken.StoreToken(userID, null, 10, UserToken.TokenPurpose.OneTimePasscode, passcode);
+            LogActivity(userID, "2FA Token Creation", $"Token created for {UserToken.TokenPurpose.OneTimePasscode}");
             return passcode;
         }
-
-        
 
         public static string GetRememberThisDeviceCookieName(int userID)
         {
@@ -209,29 +201,6 @@ namespace ems_app.Controllers
             // url encode the cookie name so it can be stored in the browser
             var cookieName = HttpUtility.UrlEncode(sbCookieName.ToString());
             return cookieName;
-        }
-
-        public static bool ValidateUserTwoFactorToken(int userID, string token, TwoFactorTokenPurpose twoFactorTokenPurpose)
-        {
-            var ipAddress = Security.IPAddressHelper.GetClientIPAddress();
-            var userAgent = Security.UserAgentHelper.GetUserAgent();
-
-            var result = Database.ExecuteStoredProcedure("ValidateUserTwoFactorToken", new SqlParameter[]
-            {
-                new SqlParameter("UserID", userID),
-                new SqlParameter("Token", token),
-                new SqlParameter("TwoFactorTokenPurposeID", (int)twoFactorTokenPurpose),
-                new SqlParameter("IPAddress", ipAddress),
-                new SqlParameter("UserAgent", userAgent.RawValue),
-            });
-
-            bool validated = false;
-            if (result.Rows.Count > 0)
-            {
-                validated = (bool)result.Rows[0]["Validated"];
-            }
-
-            return validated;
         }
 
         public static string GetPartiallyObscuredEmailAddress(string emailAddress)
@@ -265,30 +234,7 @@ namespace ems_app.Controllers
                 new SqlParameter("SecretKey", secretKey)
             });
         }
-
-        private static void StoreUserTwoFactorToken(int userID, int? expirationNumberOfDays, int? expirationNumberOfMinutes, TwoFactorTokenPurpose twoFactorTokenPurpose, string token)
-        {
-            var ipAddress = Security.IPAddressHelper.GetClientIPAddress();
-            var userAgent = Security.UserAgentHelper.GetUserAgent();
-
-            if (expirationNumberOfDays != null || expirationNumberOfMinutes != null)
-            {
-                expirationNumberOfMinutes = (expirationNumberOfMinutes ?? 0) + ((expirationNumberOfDays ?? 0) * 1440);
-            }
-
-            Database.ExecuteStoredProcedure("AddUserTwoFactorToken", new SqlParameter[]
-            {
-                new SqlParameter("UserID", userID),
-                new SqlParameter("Token", token),
-                new SqlParameter("ExpirationNumberOfMinutes", expirationNumberOfMinutes),
-                new SqlParameter("TwoFactorTokenPurposeID", (int)twoFactorTokenPurpose),
-                new SqlParameter("IPAddress", ipAddress),
-                new SqlParameter("UserAgent", userAgent.RawValue)
-            });
-
-            LogActivity(userID, "2FA Token Creation", $"Token created for {twoFactorTokenPurpose}");
-        }
-
+        
         private static void LogActivtyCommon(string userName, int? userID, string activityType, string details)
         {
             if (string.IsNullOrEmpty(userName) && userID != null)

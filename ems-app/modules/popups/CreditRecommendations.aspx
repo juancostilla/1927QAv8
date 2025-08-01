@@ -685,6 +685,12 @@
         }
     }, false);
 
+    // Receive size from home page (if applicable)
+    window.addEventListener("message", function (event) {
+        if (event.data.type === "resizePopup") {
+            adjustPopupSize(event.data.width, event.data.height);
+        }
+    }, false);
 </script>
 
 </body>

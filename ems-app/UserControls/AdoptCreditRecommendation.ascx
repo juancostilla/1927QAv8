@@ -4,6 +4,15 @@
     .height-fit-content {
         height: fit-content !important;
     }
+    .text-muted {
+        color: #6c757d !important;
+        text-decoration: none !important;
+        cursor: default !important;
+    }
+    .text-muted:hover {
+        color: #6c757d !important;
+        text-decoration: none !important;
+    }
 </style>
 <asp:HiddenField ID="hvUserName" runat="server" />
 <asp:HiddenField ID="hvUserID" runat="server" ClientIDMode="Static" />
@@ -22,6 +31,9 @@
 <telerik:RadWindowManager RenderMode="Lightweight" ID="RadWindowManager2" runat="server">
 </telerik:RadWindowManager>
 <uc:DisplayMessages ID="DisplayMessagesControl" runat="server"></uc:DisplayMessages>
+<div id="readOnlyBanner" runat="server" visible="false" class="alert alert-info" style="margin: 10px 0; padding: 10px; background-color: #d1ecf1; border: 1px solid #bee5eb; color: #0c5460; border-radius: 4px;">
+    <i class="fa fa-info-circle"></i> <strong>View Only Mode:</strong> You have read-only access to this module. You can view articulations but cannot adopt or modify them.
+</div>
 <asp:SqlDataSource ID="sqlSubjects" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="select s.subject_id, s.subject from tblSubjects s where s.college_id = @CollegeID order by s.subject">
     <SelectParameters>
         <asp:Parameter Name="CollegeID" Type="Int32" />
@@ -370,16 +382,16 @@
         if (footerRow) {
             const footerCells = footerRow.querySelectorAll("td");
 
-            
+
             if (footerCells.length >= 2) {
-                
+
                 const secondLastCell = footerCells[footerCells.length - 6];
                 const lastCell = footerCells[footerCells.length - 5];
-                
+
                 lastCell.colSpan = 2;
                 lastCell.style.textAlign = "right";
                 lastCell.innerHTML = `${secondLastCell.innerHTML} ${lastCell.innerHTML}`;
-                
+
                 secondLastCell.style.display = "none";
             }
         }

@@ -19,7 +19,6 @@ using System.Diagnostics;
 using DocumentFormat.OpenXml.Math;
 using System.Threading.Tasks;
 using System.Web.Services;
-using DocumentFormat.OpenXml.Drawing.Diagrams;
 
 namespace ems_app.modules.military
 {
@@ -70,6 +69,25 @@ namespace ems_app.modules.military
             Totals
         }
 
+        /// <summary>
+        /// Consolidated method to determine if user has enhanced access (superuser-level features)
+        /// This includes superusers, administrators, and ambassadors
+        /// </summary>
+        /// <returns>True if user should have enhanced access, false otherwise</returns>
+        private bool HasEnhancedAccess()
+        {
+            // Check for explicit superuser/administrator flags
+            bool isSuperUser = (Session["isSuperUser"] != null && Convert.ToBoolean(Session["isSuperUser"])) || 
+                              (Session["isAdministrator"] != null && Convert.ToBoolean(Session["isAdministrator"])) ||
+                              (Session["SuperUser"] != null && Convert.ToBoolean(Session["SuperUser"]));
+            
+            // Check if user is an ambassador - ambassadors should always have enhanced access
+            bool isAmbassador = Session["RoleName"] != null && Session["RoleName"].ToString() == "Ambassador";
+            
+            // Return true if user is either a superuser or ambassador
+            return isSuperUser || isAmbassador;
+        }
+
         protected void Page_Load(object sender, EventArgs e)
         {
             Response.Cache.SetExpires(DateTime.UtcNow.AddMinutes(-1));
@@ -78,6 +96,21 @@ namespace ems_app.modules.military
 
             try
             {
+                // Use consolidated method to check for enhanced access
+                bool hasEnhancedAccess = HasEnhancedAccess();
+                
+                // Check if user should have read-only access to Student Log
+                bool isReadOnly = Session["RoleName"] != null &&
+                                 (Session["RoleName"].ToString() == "Faculty" ||
+                                  Session["RoleName"].ToString() == "Articulation Officer") &&
+                                 !hasEnhancedAccess;
+                
+                if (isReadOnly)
+                {
+                    Response.Redirect("~/AccessDenied.aspx");
+                    return;
+                }
+                
                 if (!IsPostBack)
                 {
                     Session["CPLSearchUpload"] = 0;
@@ -97,7 +130,7 @@ namespace ems_app.modules.military
                     }
                     RadButton1.NavigateUrl = "../military/Student.aspx?VeteranID=" + EncryptVetID_SI("0");
 
-                    var excludedColumns = new string[] { "EligibleCredits", "CreditsInReview", "AppliedCredits", "TranscribedCredits" };
+                    var excludedColumns = new string[] { "EligibleCredits", "CreditsInReview", "AppliedCredits", "TranscribedCredits", "CollegeCount", "HighestPotentialCredits" };
                     ViewState["FilterAndSortBuilder"] = new RadGridFilterAndSortSqlBuilder(excludedColumns);
 
                     Logger.LogException(null,
@@ -182,19 +215,61 @@ namespace ems_app.modules.military
             if (e.CommandName == "UpdateStatus")
             {
                 GridDataItem itemDetail = (GridDataItem)e.Item;
-                if (e.CommandArgument.ToString() == "CPLDoc")
+
+                if (e.CommandArgument.ToString() == "Transcribed")
                 {
-                    if (itemDetail["CPLDoc"].Text == "False")
+                    UpdateStudentStatus(Session["CollegeID"].ToString(), Session["UserID"].ToString(), "8", itemDetail["Transcribed"].Text == "True" ? "0" : "1", itemDetail["id"].Text);
+
+                    string toastStatus = "";
+                    if (itemDetail["Transcribed"].Text == "True")
                     {
-                        if (itemDetail["NeedsFurtherReview"].Text == "True" || itemDetail["IsValidPDFFormat"].Text == "False")
-                        {
-                            hfStudentID.Value = itemDetail["id"].Text;
-                            var script = "function f(){$find(\"" + modalConfirm.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
-                            ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
-                            return;
-                        }
+                        toastStatus = "showCancelToast_Process()";
                     }
+                    else
+                    {
+                        toastStatus = "showSuccessToast_Process()";
+                    }
+                    ScriptManager.RegisterStartupScript(Page, Page.GetType(), "OpenToast", toastStatus, true);
+
+                    rgStudents.Rebind();
+                    return;
                 }
+
+
+                if (itemDetail[e.CommandArgument.ToString()].Text == "True")
+                {
+                    switch (e.CommandArgument)
+                    {
+                        case "CPLDoc":
+                            UpdateStudentStatus(Session["CollegeID"].ToString(), Session["UserID"].ToString(), "1", itemDetail["CPLDoc"].Text == "True" ? "0" : "1", itemDetail["id"].Text);
+                            break;
+                        case "EdPlan":
+                            UpdateStudentStatus(Session["CollegeID"].ToString(), Session["UserID"].ToString(), "2", itemDetail["EdPlan"].Text == "True" ? "0" : "1", itemDetail["id"].Text);
+                            break;
+                        case "Analysis":
+                            UpdateStudentStatus(Session["CollegeID"].ToString(), Session["UserID"].ToString(), "4", itemDetail["Analysis"].Text == "True" ? "0" : "1", itemDetail["id"].Text);
+                            break;
+                        case "Counselor":
+                            UpdateStudentStatus(Session["CollegeID"].ToString(), Session["UserID"].ToString(), "6", itemDetail["Counselor"].Text == "True" ? "0" : "1", itemDetail["id"].Text);
+                            break;
+                        case "Student":
+                            UpdateStudentStatus(Session["CollegeID"].ToString(), Session["UserID"].ToString(), "7", itemDetail["Student"].Text == "True" ? "0" : "1", itemDetail["id"].Text);
+                            break;
+                        case "Transcribed":
+                            UpdateStudentStatus(Session["CollegeID"].ToString(), Session["UserID"].ToString(), "8", itemDetail["Transcribed"].Text == "True" ? "0" : "1", itemDetail["id"].Text);
+                            break;
+                        case "GlobalCR":
+                            UpdateStudentStatus(Session["CollegeID"].ToString(), Session["UserID"].ToString(), "3", itemDetail["GlobalCR"].Text == "True" ? "0" : "1", itemDetail["id"].Text);
+                            break;
+                        case "Applied":
+                            UpdateStudentStatus(Session["CollegeID"].ToString(), Session["UserID"].ToString(), "5", itemDetail["Applied"].Text == "True" ? "0" : "1", itemDetail["id"].Text);
+                            break;
+                        default:
+                            break;
+                    }
+                    rgStudents.Rebind();
+                }
+
             }
 
             if (e.CommandName == "Delete")
@@ -602,7 +677,7 @@ namespace ems_app.modules.military
                                                                     {
                                                                         readablePDF = false;
                                                                     }
-                                                                 }
+                                                                }
 
 
                                                                 outStream.Position = 0;
@@ -721,32 +796,32 @@ namespace ems_app.modules.military
                                                                                 _MenuID,
                                                                                 Int32.Parse(Session["UserID"].ToString()),
                                                                                 "Upload CPL Docs Button", null);
-                                                            }
-                                                            //else
-                                                            //{
-                                                            //    Logger.LogException(null,
-                                                            //                        $"The file {fileUploaded} uploaded is unredactable and not saved. TranscriptCollegeName: {veteran.TranscriptCollegeName}",
-                                                            //                        collegeIDfromJST,
-                                                            //                        3,
-                                                            //                        _MenuID,
-                                                            //                       Int32.Parse(Session["UserID"].ToString()),
-                                                            //                        "Upload CPL Docs Button", null);
-                                                            //}
-                                                            
                                                         }
-                                                        else
-                                                        {
-                                                            JstErrorCount += 1;
-                                                            veteransWithErrors.Add(veteran.LastName + ", " + veteran.FirstName + " (Filename: " + uploadedFile.GetName() + $") - ERROR MESSAGE: " + pdfreader.ErrorMessage[vetIndex]);
+                                                        //else
+                                                        //{
+                                                        //    Logger.LogException(null,
+                                                        //                        $"The file {fileUploaded} uploaded is unredactable and not saved. TranscriptCollegeName: {veteran.TranscriptCollegeName}",
+                                                        //                        collegeIDfromJST,
+                                                        //                        3,
+                                                        //                        _MenuID,
+                                                        //                       Int32.Parse(Session["UserID"].ToString()),
+                                                        //                        "Upload CPL Docs Button", null);
+                                                        //}
 
-                                                                    Logger.LogException(null,
-                                                                                        $"JST uploaded had errors being processed and was not saved.",
-                                                                                        "",
-                                                                                        3,
-                                                                                        _MenuID,
-                                                                                        Int32.Parse(Session["UserID"].ToString()),
-                                                                                        "Upload CPL Docs Button", null);
-                                                        }
+                                                    }
+                                                    else
+                                                    {
+                                                        JstErrorCount += 1;
+                                                        veteransWithErrors.Add(veteran.LastName + ", " + veteran.FirstName + " (Filename: " + uploadedFile.GetName() + $") - ERROR MESSAGE: " + pdfreader.ErrorMessage[vetIndex]);
+
+                                                        Logger.LogException(null,
+                                                                            $"JST uploaded had errors being processed and was not saved.",
+                                                                            "",
+                                                                            3,
+                                                                            _MenuID,
+                                                                            Int32.Parse(Session["UserID"].ToString()),
+                                                                            "Upload CPL Docs Button", null);
+                                                    }
 
                                                     vetIndex++;
                                                 }
@@ -782,7 +857,7 @@ namespace ems_app.modules.military
 
                                     }
                                 }
-                                
+
                             }
                             else
                             {
@@ -1067,7 +1142,7 @@ namespace ems_app.modules.military
                 try
                 {
                     cmd.CommandText = $"SELECT CAST(CASE WHEN EXISTS (SELECT * FROM VeteranCreditRecommendations WHERE Id = @ID AND DNA = 1) THEN 1 ELSE 0 END as bit) AS Result;";
-                    cmd.Parameters.AddWithValue("@ID", ID); 
+                    cmd.Parameters.AddWithValue("@ID", ID);
                     result = (bool)cmd.ExecuteScalar();
                 }
                 finally
@@ -1151,19 +1226,28 @@ namespace ems_app.modules.military
             {
                 int id = 0;
                 DateTime dtBirthDate;
-
-                dtBirthDate = new DateTime(2021, 1, 1);   //DEFAULT DATE! 
-
                 if (veteran.BirthDate != null)
                 {
                     dtBirthDate = (DateTime)veteran.BirthDate;
-                    id = GetVeteranId(veteran.LastName, veteran.FirstName, dtBirthDate, Convert.ToInt32(Session["CollegeID"].ToString()));
-
                 }
                 else
                 {
-                    id = CheckVeteranExists(veteran.FirstName, veteran.LastName, Convert.ToInt32(Session["CollegeID"]));
+                    dtBirthDate = new DateTime(2021, 1, 1);   //DEFAULT DATE! 
                 }
+
+
+
+                // 855 - 6/11/2025 This portion may need to go as uploading JSTs will now always make a new student when on student intake page
+                //if (veteran.BirthDate != null)
+                //{
+                //    dtBirthDate = (DateTime)veteran.BirthDate;
+                //    id = GetVeteranId(veteran.LastName, veteran.FirstName, dtBirthDate, Convert.ToInt32(Session["CollegeID"].ToString()));
+
+                //}
+                //else
+                //{
+                //    id = CheckVeteranExists(veteran.FirstName, veteran.LastName, Convert.ToInt32(Session["CollegeID"]));
+                //}
 
                 var lookup = new Common.models.GenericLookup();
                 var serviceID = lookup.GetServiceID(veteran.Branch);
@@ -1208,10 +1292,7 @@ namespace ems_app.modules.military
                     sqlVeteran.InsertParameters["ServiceID"].DefaultValue = serviceID == null ? "" : serviceID.ToString();
 
                     int result = sqlVeteran.Insert();
-                    _VeteranID = GetVeteranId(veteran.LastName, veteran.FirstName, dtBirthDate, Convert.ToInt32(Session["CollegeID"].ToString()));
-
-                    UpdateVeteranCPLType(_VeteranID, "1");
-                    UpdateVeteranLearningMode(_VeteranID, "1");
+                    //_VeteranID = GetVeteranId(veteran.LastName, veteran.FirstName, dtBirthDate, Convert.ToInt32(Session["CollegeID"].ToString()));
 
                 }
             }
@@ -1220,6 +1301,16 @@ namespace ems_app.modules.military
 
                 Logger.LogException_Page(ex, "Adding Veteran", Logger.GetStandardErrorMessageEnding().ToString(), Response, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
 
+            }
+        }
+
+        protected void sqlVeteran_Inserted(object sender, SqlDataSourceStatusEventArgs e)
+        {
+            if (e.Exception == null && e.AffectedRows > 0)
+            {
+                _VeteranID = Convert.ToInt32(e.Command.Parameters["@veteranID"].Value);
+                UpdateVeteranCPLType(_VeteranID, "1");
+                UpdateVeteranLearningMode(_VeteranID, "1");
             }
         }
 
@@ -1446,37 +1537,31 @@ namespace ems_app.modules.military
 
 
                 HtmlGenericControl linkIconCPLDoc = (HtmlGenericControl)dataItem.FindControl("linkIconCPLDoc");
-                if (((DataRowView)e.Item.DataItem)["CPLDoc"].ToString() == "True")
+
+                if (((DataRowView)e.Item.DataItem)["CPLDocsStatus"].ToString() == "1")  // Verified
                 {
                     linkIconCPLDoc.Style.Add("color", "green");
                     linkIconCPLDoc.Attributes.Add("class", "fa fa-check-circle fa-2xl");
                     linkIconCPLDoc.Attributes.Add("title", "CPL documents successfully verified");
                 }
-                else
+                if (((DataRowView)e.Item.DataItem)["CPLDocsStatus"].ToString() == "2")  // Needs review
                 {
-                    if (((DataRowView)e.Item.DataItem)["NeedsFurtherReview"].ToString() == "True")
-                    {
-                        linkIconCPLDoc.Style.Add("color", "orange");
-                        linkIconCPLDoc.Attributes.Add("class", "fa fa-check-circle fa-2xl");
-                        linkIconCPLDoc.Attributes.Add("title", "This JST from the Marine Corps includes multiple ranks. Please verify your student's rank on their JST and review the credit recommendations in the student profile to ensure CPL is properly awarded based on rank");
-                    }
-                    else
-                    {
-                        if (((DataRowView)e.Item.DataItem)["IsValidPDFFormat"].ToString() == "False")
-                        {
-                            RemoveCssClass(linkIconCPLDoc, "fa-check-circle");
-                            linkIconCPLDoc.Style.Add("color", "orange");
-                            linkIconCPLDoc.Attributes.Add("class", "fa-solid fa-triangle-exclamation fa-2xl");
-                            linkIconCPLDoc.Attributes.Add("title", "This JST is not the original version from jst.doded.mil. Please review the eligible credits and add any missing credit recommendations manually, or upload an original JST");
-                        }
-                        else
-                        {
-                            linkIconCPLDoc.Attributes.Add("class", "fa fa-check-circle fa-2xl");
-                            linkIconCPLDoc.Attributes.Add("title", "CPL documents not verified");
-                        }
-                    }
+                    linkIconCPLDoc.Style.Add("color", "orange");
+                    linkIconCPLDoc.Attributes.Add("class", "fa fa-check-circle fa-2xl");
+                    linkIconCPLDoc.Attributes.Add("title", "This JST from the Marine Corps includes multiple ranks. Please verify your student's rank on their JST and review the credit recommendations in the student profile to ensure CPL is properly awarded based on rank");
                 }
-
+                if (((DataRowView)e.Item.DataItem)["CPLDocsStatus"].ToString() == "3")  // Modified JST
+                {
+                    RemoveCssClass(linkIconCPLDoc, "fa-check-circle");
+                    linkIconCPLDoc.Style.Add("color", "orange");
+                    linkIconCPLDoc.Attributes.Add("class", "fa-solid fa-triangle-exclamation fa-2xl");
+                    linkIconCPLDoc.Attributes.Add("title", "This JST is not the original version from jst.doded.mil. Please review the eligible credits and add any missing credit recommendations manually, or upload an original JST");
+                }
+                if (((DataRowView)e.Item.DataItem)["CPLDocsStatus"].ToString() == "4")  // Incomplete
+                {
+                    linkIconCPLDoc.Attributes.Add("class", "fa fa-check-circle fa-2xl");
+                    linkIconCPLDoc.Attributes.Add("title", "CPL documents not verified");
+                }
 
                 if (((DataRowView)e.Item.DataItem)["EdPlan"].ToString() == "True")
                 {
@@ -1504,6 +1589,16 @@ namespace ems_app.modules.military
                     myITag?.Style.Add("color", "green");
                 }
             }
+
+            if (e.Item is GridFooterItem)
+            {
+                GridFooterItem footerItem = (GridFooterItem)e.Item;
+                Control footerControl = footerItem["AppliedCredits"];
+                if (footerControl != null)
+                {
+                    ((Telerik.Web.UI.GridTableCell)footerControl).ToolTip = "Public uploads without a student ID aren't included in the total.";
+                }
+            }
         }
 
         private void ClearAllFilters()
@@ -1524,6 +1619,7 @@ namespace ems_app.modules.military
             _Counselor.Value = "";
             _Student.Value = "";
             _Transcribed.Value = "";
+            _CPLDocsStatus.Value = String.Empty;
             foreach (GridFilteringItem filterItem in rgStudents.MasterTableView.GetItems(GridItemType.FilteringItem))
             {
                 var publicUploadedToggle = (Telerik.Web.UI.RadSwitch)filterItem.FindControl("rsPublicUpload");
@@ -1532,41 +1628,77 @@ namespace ems_app.modules.military
                     publicUploadedToggle.Checked = false;
                     ViewState["rsPublicUpload"] = publicUploadedToggle.Checked;
                 }
-                var uploadedToggle = (Telerik.Web.UI.RadSwitch)filterItem.FindControl("rsUploaded");
-                if (uploadedToggle != null)
+
+                // LearningMode RadComboBox
+                var learningModeComboBox = (Telerik.Web.UI.RadComboBox)filterItem.FindControl("RadComboBoxLearningMode");
+                if (learningModeComboBox != null)
                 {
-                    uploadedToggle.Checked = false;
-                    ViewState["rsUploaded"] = uploadedToggle.Checked;
+                    learningModeComboBox.SelectedValue = String.Empty;
+                    ViewState["rdLearningMode"] = String.Empty;
                 }
-                var edPlanToggle = (Telerik.Web.UI.RadSwitch)filterItem.FindControl("rsEdPlan");
-                if (edPlanToggle != null)
+
+                // CPLType RadComboBox
+                var cplTypeComboBox = (Telerik.Web.UI.RadComboBox)filterItem.FindControl("RadComboBoxCPLType");
+                if (cplTypeComboBox != null)
                 {
-                    edPlanToggle.Checked = false;
-                    ViewState["rsEdPlan"] = edPlanToggle.Checked;
+                    cplTypeComboBox.SelectedValue = String.Empty;
+                    ViewState["rdCPLType"] = String.Empty;
                 }
-                var analysisToggle = (Telerik.Web.UI.RadSwitch)filterItem.FindControl("rsAnalysis");
-                if (analysisToggle != null)
+
+                // CatalogYear RadComboBox
+                var catalogYearComboBox = (Telerik.Web.UI.RadComboBox)filterItem.FindControl("RadComboBoxCatalogYear");
+                if (catalogYearComboBox != null)
                 {
-                    analysisToggle.Checked = false;
-                    ViewState["rsAnalysis"] = analysisToggle.Checked;
+                    catalogYearComboBox.SelectedValue = String.Empty;
+                    ViewState["rdCatalogYear"] = String.Empty;
                 }
-                var counselorToggle = (Telerik.Web.UI.RadSwitch)filterItem.FindControl("rsCounselor");
-                if (counselorToggle != null)
+
+                // Uploaded RadComboBox
+                var uploadedComboBox = (Telerik.Web.UI.RadComboBox)filterItem.FindControl("rcbUploaded");
+                if (uploadedComboBox != null)
                 {
-                    counselorToggle.Checked = false;
-                    ViewState["rsCounselor"] = counselorToggle.Checked;
+                    uploadedComboBox.SelectedValue = String.Empty;
+                    ViewState["rsUploaded"] = String.Empty;
                 }
-                var studentToggle = (Telerik.Web.UI.RadSwitch)filterItem.FindControl("rsStudent");
-                if (studentToggle != null)
+
+                // Ed Plan RadComboBox
+                var edPlanComboBox = (Telerik.Web.UI.RadComboBox)filterItem.FindControl("rcbEdPlan");
+                if (edPlanComboBox != null)
                 {
-                    studentToggle.Checked = false;
-                    ViewState["rsStudent"] = studentToggle.Checked;
+                    edPlanComboBox.SelectedValue = String.Empty;
+                    ViewState["rsEdPlan"] = String.Empty;
                 }
-                var transcribedToggle = (Telerik.Web.UI.RadSwitch)filterItem.FindControl("rsTranscribed");
-                if (transcribedToggle != null)
+
+                // Analysis RadComboBox
+                var analysisComboBox = (Telerik.Web.UI.RadComboBox)filterItem.FindControl("rcbAnalysis");
+                if (analysisComboBox != null)
                 {
-                    transcribedToggle.Checked = false;
-                    ViewState["rsTranscribed"] = transcribedToggle.Checked;
+                    analysisComboBox.SelectedValue = String.Empty;
+                    ViewState["rsAnalysis"] = String.Empty;
+                }
+
+                // Counselor RadComboBox
+                var counselorComboBox = (Telerik.Web.UI.RadComboBox)filterItem.FindControl("rcbCounselor");
+                if (counselorComboBox != null)
+                {
+                    counselorComboBox.SelectedValue = String.Empty;
+                    ViewState["rsCounselor"] = String.Empty;
+                }
+
+                // Counselor RadComboBox
+                var studentComboBox = (Telerik.Web.UI.RadComboBox)filterItem.FindControl("rcbStudent");
+                if (studentComboBox != null)
+                {
+                    studentComboBox.SelectedValue = String.Empty;
+                    ViewState["rsStudent"] = String.Empty;
+                }
+
+                // Transcribed RadComboBox
+                var transcribedComboBox = (Telerik.Web.UI.RadComboBox)filterItem.FindControl("rcbTranscribed");
+                if (transcribedComboBox != null)
+                {
+                    transcribedComboBox.SelectedValue = String.Empty;
+                    ViewState["rsTranscribed"] = String.Empty;
                 }
             }
             hfCPLType.Value = "";
@@ -1639,7 +1771,7 @@ namespace ems_app.modules.military
                 {
                     cmd.CommandText = $"SELECT CASE WHEN EXISTS (SELECT * FROM VeteranACECourse WHERE VeteranId = @Veteran_id AND ExhibitID = @Exhibit_id) THEN 1 ELSE 0 END AS Result;";
                     cmd.Parameters.AddWithValue("@Veteran_id", veteran_id);
-                    cmd.Parameters.AddWithValue("@Exhibit_id", exhibit_id); 
+                    cmd.Parameters.AddWithValue("@Exhibit_id", exhibit_id);
                     result = (int)cmd.ExecuteScalar();
                 }
                 finally
@@ -1818,6 +1950,7 @@ namespace ems_app.modules.military
             {
                 hfCPLType.Value = selectedValue;
             }
+            ViewState["rdCPLType"] = selectedValue;
             rgStudents.Rebind();
         }
 
@@ -1834,6 +1967,7 @@ namespace ems_app.modules.military
             {
                 hfLearningMode.Value = selectedValue;
             }
+            ViewState["rdLearningMode"] = selectedValue;
             rgStudents.Rebind();
         }
 
@@ -1850,42 +1984,55 @@ namespace ems_app.modules.military
             {
                 hfCatalogYear.Value = selectedValue;
             }
+            ViewState["rdCatalogYear"] = selectedValue;
             rgStudents.Rebind();
         }
         protected void rsChange_CheckedChanged(object sender, EventArgs e)
         {
-            RadSwitch changedSwitch = (RadSwitch)sender;
-            string switchId = changedSwitch.ID;
-            Boolean isChecked = (bool)changedSwitch.Checked;
-            switch (switchId)
+
+            // If the event comes from the RadComboBox
+            RadComboBox combo = sender as RadComboBox;
+            if (combo != null)
             {
-                case "rsUploaded":
-                    _Uploaded.Value = isChecked.ToString();
-                    ViewState["rsUploaded"] = isChecked;
-                    break;
-                case "rsEdPlan":
-                    _EdPlan.Value = isChecked.ToString();
-                    ViewState["rsEdPlan"] = isChecked;
-                    break;
-                case "rsAnalysis":
-                    _Analysis.Value = isChecked.ToString();
-                    ViewState["rsAnalysis"] = isChecked;
-                    break;
-                case "rsCounselor":
-                    _Counselor.Value = isChecked.ToString();
-                    ViewState["rsCounselor"] = isChecked;
-                    break;
-                case "rsStudent":
-                    _Student.Value = isChecked.ToString();
-                    ViewState["rsStudent"] = isChecked;
-                    break;
-                case "rsTranscribed":
-                    _Transcribed.Value = isChecked.ToString();
-                    ViewState["rsTranscribed"] = isChecked;
-                    break;
-                default:
-                    break;
+                string comboId = combo.ID;
+                string selectedValue = combo.SelectedValue;
+                Boolean? isOn = null;
+                if (selectedValue == "true")
+                    isOn = true;
+                else if (selectedValue == "false")
+                    isOn = false;
+
+                switch (comboId)
+                {
+                    case "rcbUploaded":
+                        _CPLDocsStatus.Value = selectedValue;
+                        ViewState["rsUploaded"] = selectedValue;
+                        break;
+                    case "rcbEdPlan":
+                        _EdPlan.Value = selectedValue;
+                        ViewState["rsEdPlan"] = isOn;
+                        break;
+                    case "rcbAnalysis":
+                        _Analysis.Value = selectedValue;
+                        ViewState["rsAnalysis"] = isOn;
+                        break;
+                    case "rcbCounselor":
+                        _Counselor.Value = selectedValue;
+                        ViewState["rsCounselor"] = isOn;
+                        break;
+                    case "rcbStudent":
+                        _Student.Value = selectedValue;
+                        ViewState["rsStudent"] = isOn;
+                        break;
+                    case "rcbTranscribed":
+                        _Transcribed.Value = selectedValue;
+                        ViewState["rsTranscribed"] = isOn;
+                        break;
+                    default:
+                        break;
+                }
             }
+
             rgStudents.Rebind();
         }
 
@@ -1949,7 +2096,12 @@ namespace ems_app.modules.military
                     }
                 }
             }
-            if (Session["RoleName"].ToString() != "Ambassador")
+            
+            // Use the consolidated HasEnhancedAccess method to check for superuser privileges
+            bool hasEnhancedAccess = HasEnhancedAccess();
+            
+            // Show features to users with enhanced access (superusers, administrators, ambassadors)
+            if (!hasEnhancedAccess)
             {
                 GridItem item = rgStudents.MasterTableView.GetItems(GridItemType.CommandItem)[0];
                 RadButton downloadJstButton = item.FindControl("btnDownloadJst") as RadButton;
@@ -1977,64 +2129,103 @@ namespace ems_app.modules.military
                         publicUploadToggle.Checked = (bool)ViewState["rsPublicUpload"];
                     }
                 }
-                // Uploaded CPL Doc Toggle
-                var uploadedCPLDocToggle = (Telerik.Web.UI.RadSwitch)filterItem.FindControl("rsUploaded");
-                if (uploadedCPLDocToggle != null)
+
+                // LearningMode RadComboBox
+                var learningModeComboBox = (Telerik.Web.UI.RadComboBox)filterItem.FindControl("RadComboBoxLearningMode");
+                if (learningModeComboBox != null)
+                {
+                    // Restore the RadSwitch state from ViewState
+                    if (ViewState["rdLearningMode"] != null)
+                    {
+                        learningModeComboBox.SelectedValue = ViewState["rdLearningMode"].ToString();
+                    }
+                }
+
+                // CPLType RadComboBox
+                var cplTypeComboBox = (Telerik.Web.UI.RadComboBox)filterItem.FindControl("RadComboBoxCPLType");
+                if (cplTypeComboBox != null)
+                {
+                    // Restore the RadSwitch state from ViewState
+                    if (ViewState["rdCPLType"] != null)
+                    {
+                        cplTypeComboBox.SelectedValue = ViewState["rdCPLType"].ToString();
+                    }
+                }
+
+                // CatalogYear RadComboBox
+                var catalogYearComboBox = (Telerik.Web.UI.RadComboBox)filterItem.FindControl("RadComboBoxCatalogYear");
+                if (catalogYearComboBox != null)
+                {
+                    // Restore the RadSwitch state from ViewState
+                    if (ViewState["rdCatalogYear"] != null)
+                    {
+                        catalogYearComboBox.SelectedValue = ViewState["rdCatalogYear"].ToString();
+                    }
+                }
+
+                // Uploaded CPL Doc RadComboBox
+                var uploadedCPLDocComboBox = (Telerik.Web.UI.RadComboBox)filterItem.FindControl("rcbUploaded");
+                if (uploadedCPLDocComboBox != null)
                 {
                     // Restore the RadSwitch state from ViewState
                     if (ViewState["rsUploaded"] != null)
                     {
-                        uploadedCPLDocToggle.Checked = (bool)ViewState["rsUploaded"];
+                        uploadedCPLDocComboBox.SelectedValue = ViewState["rsUploaded"].ToString().ToLower();
                     }
                 }
-                // Ed Plan Toggle
-                var edPlanToggle = (Telerik.Web.UI.RadSwitch)filterItem.FindControl("rsEdPlan");
-                if (edPlanToggle != null)
+
+                // Ed Plan RadComboBox
+                var edPlanComboBox = (Telerik.Web.UI.RadComboBox)filterItem.FindControl("rcbEdPlan");
+                if (edPlanComboBox != null)
                 {
                     // Restore the RadSwitch state from ViewState
                     if (ViewState["rsEdPlan"] != null)
                     {
-                        edPlanToggle.Checked = (bool)ViewState["rsEdPlan"];
+                        edPlanComboBox.SelectedValue = ViewState["rsEdPlan"].ToString().ToLower();
                     }
                 }
-                // Analysis Toggle
-                var analysisToggle = (Telerik.Web.UI.RadSwitch)filterItem.FindControl("rsAnalysis");
-                if (analysisToggle != null)
+
+                // Analysis RadComboBox
+                var analysisComboBox = (Telerik.Web.UI.RadComboBox)filterItem.FindControl("rcbAnalysis");
+                if (analysisComboBox != null)
                 {
                     // Restore the RadSwitch state from ViewState
                     if (ViewState["rsAnalysis"] != null)
                     {
-                        analysisToggle.Checked = (bool)ViewState["rsAnalysis"];
+                        analysisComboBox.SelectedValue = ViewState["rsAnalysis"].ToString().ToLower();
                     }
                 }
-                // Counselor Toggle
-                var counselorToggle = (Telerik.Web.UI.RadSwitch)filterItem.FindControl("rsCounselor");
-                if (counselorToggle != null)
+
+                // Counselor RadComboBox
+                var counselorComboBox = (Telerik.Web.UI.RadComboBox)filterItem.FindControl("rcbCounselor");
+                if (counselorComboBox != null)
                 {
                     // Restore the RadSwitch state from ViewState
                     if (ViewState["rsCounselor"] != null)
                     {
-                        counselorToggle.Checked = (bool)ViewState["rsCounselor"];
+                        counselorComboBox.SelectedValue = ViewState["rsCounselor"].ToString().ToLower();
                     }
                 }
-                // Student Toggle
-                var studentToggle = (Telerik.Web.UI.RadSwitch)filterItem.FindControl("rsStudent");
-                if (studentToggle != null)
+
+                // Student RadComboBox
+                var studentComboBox = (Telerik.Web.UI.RadComboBox)filterItem.FindControl("rcbStudent");
+                if (studentComboBox != null)
                 {
                     // Restore the RadSwitch state from ViewState
                     if (ViewState["rsStudent"] != null)
                     {
-                        studentToggle.Checked = (bool)ViewState["rsStudent"];
+                        studentComboBox.SelectedValue = ViewState["rsStudent"].ToString().ToLower();
                     }
                 }
-                // Transcribed Toggle
-                var transcribedToggle = (Telerik.Web.UI.RadSwitch)filterItem.FindControl("rsTranscribed");
-                if (transcribedToggle != null)
+
+                // Transcribed RadComboBox
+                var transcribedComboBox = (Telerik.Web.UI.RadComboBox)filterItem.FindControl("rcbTranscribed");
+                if (transcribedComboBox != null)
                 {
                     // Restore the RadSwitch state from ViewState
                     if (ViewState["rsTranscribed"] != null)
                     {
-                        transcribedToggle.Checked = (bool)ViewState["rsTranscribed"];
+                        transcribedComboBox.SelectedValue = ViewState["rsTranscribed"].ToString().ToLower();
                     }
                 }
             }
@@ -2288,11 +2479,12 @@ namespace ems_app.modules.military
         {
             GetStudentListDetails();
         }
-        
+
         // #1757 - this method is used to get the students displayed in the eligible credits table
         private void GetStudentListDetails()
         {
             var queryInfo = GetStudentListQueryInfo(StudentListResultsetType.Details);
+
             var studentListDetails = Database.ExecuteStoredProcedure("GetStudentList", queryInfo.Parameters);
 
             // retrieve the TotalRowCount parameter from the parameters collection
@@ -2458,6 +2650,7 @@ namespace ems_app.modules.military
                 new SqlParameter("_ProgramGoal", GetVarcharParameterValue(Session["SelectedProgramGoal"]?.ToString())),
                 new SqlParameter("_Exhibit", GetVarcharParameterValue(Session["SelectedExhibit"]?.ToString())),
                 new SqlParameter("GetTotals", resultsetType == StudentListResultsetType.Totals ? true : false),
+                new SqlParameter("_CPLDocsStatus", GetVarcharParameterValue(_CPLDocsStatus.Value)),
             };
 
             queryInfo.Parameters = parameters;
@@ -2498,7 +2691,10 @@ namespace ems_app.modules.military
                 {
                     return true;
                 }
-                return null;
+                else
+                {
+                    return false;
+                }
             }
             else if (value == "1")
             {
@@ -2582,12 +2778,11 @@ namespace ems_app.modules.military
             rgStudents.Rebind();
         }
 
-       
+
         protected void btnHiddenPostback_Click(object sender, EventArgs e)
         {
             RebindStudentList();
         }
-       
 
     }
 }

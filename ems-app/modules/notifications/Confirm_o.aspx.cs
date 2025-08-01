@@ -439,7 +439,7 @@ namespace ems_app.modules.notifications
                         {
                             lblResult.InnerText = "was Denied.";
                         }
-                        RadWindowManager1.Windows.Add(GlobalUtil.CreateRadWindow(url, true, false, false, 500, 600));
+                        RadWindowManager1.Windows.Add(GlobalUtil.CreateRadWindow(url, true, false, false, 500, 350));
                         Session["actionTaken"] = "";
                     }
                 }

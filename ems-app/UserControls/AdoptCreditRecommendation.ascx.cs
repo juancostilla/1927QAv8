@@ -11,6 +11,7 @@ using System.Web.UI;
 using System.Web.UI.WebControls;
 using Telerik.Reporting;
 using Telerik.Web.UI;
+using ems_app.Common.infrastructure;
 
 namespace ems_app.UserControls
 {
@@ -75,6 +76,13 @@ namespace ems_app.UserControls
             get { return ace_id; }
             set { ace_id = value; }
         }
+        
+        private bool read_only = false;
+        public bool ReadOnly
+        {
+            get { return read_only; }
+            set { read_only = value; }
+        }
         public class GridFilters
         {
             public string GridID { get; set; }
@@ -95,6 +103,20 @@ namespace ems_app.UserControls
         {
             if (!IsPostBack)
             {
+                // SuperUser always has full access - no read-only restrictions
+                bool isSuperUser = Session["SuperUser"] != null && Convert.ToBoolean(Session["SuperUser"]);
+                if (isSuperUser)
+                {
+                    ReadOnly = false;
+                }
+                else
+                {
+                    // Only apply read-only for non-SuperUsers with Faculty/AO roles
+                    ReadOnly = Session["RoleName"] != null && 
+                              (Session["RoleName"].ToString() == "Faculty" || 
+                               Session["RoleName"].ToString() == "Articulation Officer");
+                }
+
                 rchkExcludeOverYears.Checked = ExcludeArticulationOverYears;
                 rchkShowAll.Checked = true;
 
@@ -180,6 +202,12 @@ namespace ems_app.UserControls
                 setDataSource();
                 setDataSourceSearch();
                 setDataSourceACEID();
+
+                // Apply read-only settings only for non-SuperUsers
+                if (ReadOnly && !isSuperUser)
+                {
+                    ApplyReadOnlySettings();
+                }
             }
         }
 
@@ -190,10 +218,38 @@ namespace ems_app.UserControls
             rgOtherCollegeArticulations.MasterTableView.Columns.FindByUniqueName("CourseCollege").Display = toggle;
         }
 
+        private void ApplyReadOnlySettings()
+        {
+            // Hide adopt and view buttons in command item template for read-only users
+            rgOtherCollegeArticulations.ItemCreated += (sender, e) =>
+            {
+                if (e.Item is GridCommandItem)
+                {
+                    var btnAdopt = e.Item.FindControl("btnAddOccupation");
+                    if (btnAdopt != null)
+                        btnAdopt.Visible = false;
+                        
+                    var btnView = e.Item.FindControl("btnView");
+                    if (btnView != null)
+                        btnView.Visible = false;
+                }
+            };
+            
+            // Hide checkboxes for read-only users
+            var checkboxColumn = rgOtherCollegeArticulations.MasterTableView.GetColumn("CheckBoxTemplateColumn");
+            if (checkboxColumn != null)
+                checkboxColumn.Visible = false;
+        }
+
         protected void rgOtherCollegeArticulations_ItemCommand(object sender, Telerik.Web.UI.GridCommandEventArgs e)
         {
             try
             {
+                if (ReadOnly)
+                {
+                    DisplayMessagesControl.DisplayMessage(false, "You have view-only access to this module.");
+                    return;
+                }
                 if (e.CommandName == "View" || e.CommandName == "Adopt")
                 {
                     ExecuteCommands(e.CommandName);
@@ -237,13 +293,17 @@ namespace ems_app.UserControls
         {
             try
             {
+                if (ReadOnly)
+                {
+                    DisplayMessagesControl.DisplayMessage(false, "You have view-only access to this module.");
+                    return;
+                }
                 ExecuteCommands(e.Item.Value);
             }
             catch (Exception ex)
             {
                 DisplayMessagesControl.DisplayMessage(true, ex.ToString());
             }
-
         }
 
         public void ExecuteCommands(string command)
@@ -253,6 +313,13 @@ namespace ems_app.UserControls
 
             try
             {
+                // Check for read-only access if attempting to adopt
+                if (ReadOnly && command == "Adopt")
+                {
+                    DisplayMessagesControl.DisplayMessage(false, "You have view-only access to this module.");
+                    return;
+                }
+                
                 // go through each articulation group
                 foreach (GridDataItem articulationGroup in rgOtherCollegeArticulations.Items)
                 {
@@ -515,11 +582,31 @@ namespace ems_app.UserControls
             {
                 GridDataItem item = e.Item as GridDataItem;
                 HyperLink hp = (HyperLink)item.FindControl("hlExhibit");
-                hp.NavigateUrl = $"javascript:showExhibitInfo('{item["ExhibitID"].Text}','{item["SelectedCriteria"].Text}')";
-                hp.Text = item["Title"].Text;
                 HyperLink hpAceID = (HyperLink)item.FindControl("hlAceExhibit");
-                hpAceID.NavigateUrl = $"javascript:showExhibitInfo('{item["ExhibitID"].Text}','{item["SelectedCriteria"].Text}')";
-                hpAceID.Text = item["AceID"].Text;
+                
+                bool isSuperUser = Session["SuperUser"] != null && Convert.ToBoolean(Session["SuperUser"]);
+                
+                if (ReadOnly && !isSuperUser)
+                {
+                    // Make links non-clickable for read-only users (but not SuperUser)
+                    hp.NavigateUrl = "#";
+                    hp.Text = item["Title"].Text + " (View Only)";
+                    hp.CssClass = "text-muted";
+                    hp.ToolTip = "View only access - link disabled";
+                    
+                    hpAceID.NavigateUrl = "#";
+                    hpAceID.Text = item["AceID"].Text + " (View Only)";
+                    hpAceID.CssClass = "text-muted";
+                    hpAceID.ToolTip = "View only access - link disabled";
+                }
+                else
+                {
+                    // SuperUser and non-read-only users get full functionality
+                    hp.NavigateUrl = $"javascript:showExhibitInfo('{item["ExhibitID"].Text}','{item["SelectedCriteria"].Text}')";
+                    hp.Text = item["Title"].Text;
+                    hpAceID.NavigateUrl = $"javascript:showExhibitInfo('{item["ExhibitID"].Text}','{item["SelectedCriteria"].Text}')";
+                    hpAceID.Text = item["AceID"].Text;
+                }
             }
         }
 
@@ -670,6 +757,14 @@ namespace ems_app.UserControls
 
         protected void selectSingleArticulationGroup_OnCheckedChanged(object sender, EventArgs e)
         {
+            // Prevent selection in read-only mode (SuperUser always allowed)
+            bool isSuperUser = Session["SuperUser"] != null && Convert.ToBoolean(Session["SuperUser"]);
+            if (ReadOnly && !isSuperUser)
+            {
+                DisplayMessagesControl.DisplayMessage(false, "You have view-only access to this module.");
+                return;
+            }
+            
             ((sender as System.Web.UI.WebControls.CheckBox).NamingContainer as GridItem).Selected = (sender as System.Web.UI.WebControls.CheckBox).Checked;
             bool checkHeader = true;
             // go through each articulation group
@@ -724,6 +819,14 @@ namespace ems_app.UserControls
 
         protected void selectAllArticulationGroups_OnCheckedChanged(object sender, EventArgs e)
         {
+            // Prevent selection in read-only mode (SuperUser always allowed)
+            bool isSuperUser = Session["SuperUser"] != null && Convert.ToBoolean(Session["SuperUser"]);
+            if (ReadOnly && !isSuperUser)
+            {
+                DisplayMessagesControl.DisplayMessage(false, "You have view-only access to this module.");
+                return;
+            }
+            
             System.Web.UI.WebControls.CheckBox selectAllArticulationGroupsCheckbox = sender as System.Web.UI.WebControls.CheckBox;
             // go through each articulation group
             foreach (GridDataItem articulationGroup in rgOtherCollegeArticulations.MasterTableView.Items)
@@ -753,6 +856,14 @@ namespace ems_app.UserControls
 
         protected void selectSingleArticulation_OnCheckedChanged(object sender, EventArgs e)
         {
+            // Prevent selection in read-only mode (SuperUser always allowed)
+            bool isSuperUser = Session["SuperUser"] != null && Convert.ToBoolean(Session["SuperUser"]);
+            if (ReadOnly && !isSuperUser)
+            {
+                DisplayMessagesControl.DisplayMessage(false, "You have view-only access to this module.");
+                return;
+            }
+            
             System.Web.UI.WebControls.CheckBox singleArticulationCheckbox = sender as System.Web.UI.WebControls.CheckBox;
             // Find the corresponding GridDataItem
             GridDataItem singleArticulation = singleArticulationCheckbox.NamingContainer as GridDataItem;

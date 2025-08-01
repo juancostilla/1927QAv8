@@ -38,6 +38,9 @@ namespace ems_app.modules.popups
 
         protected void Page_Load(object sender, EventArgs e)
         {
+            // SuperUser should always have full access, regardless of base role
+            bool isSuperUser = Session["SuperUser"] != null && Convert.ToBoolean(Session["SuperUser"]);
+            
             if (!IsPostBack)
             {
                 if (Session["Deleted"] != null)
@@ -84,7 +87,27 @@ namespace ems_app.modules.popups
 
                 ArticulationDocumentsViewer.UserID = Convert.ToInt32(Session["UserID"]);
                 ArticulationDocumentsViewer.ArticulationID = Convert.ToInt32(Request.QueryString["articulationId"]);
-                ArticulationDocumentsViewer.ReadOnly = false;
+                bool isReadOnlyUser = false;
+                
+                if (!isSuperUser)
+                {
+                    // Only apply read-only restrictions if not SuperUser
+                    isReadOnlyUser = Session["RoleName"] != null &&
+                                    (Session["RoleName"].ToString() == "Faculty" ||
+                                     Session["RoleName"].ToString() == "Articulation Officer");
+                }
+                
+                ArticulationDocumentsViewer.ReadOnly = isReadOnlyUser;
+                
+                // Show read-only banner only for Faculty and AO users (not SuperUser)
+                if (isReadOnlyUser && !isSuperUser)
+                {
+                    var banner = FindControlRecursive(Page, "readOnlyBanner") as System.Web.UI.HtmlControls.HtmlGenericControl;
+                    if (banner != null)
+                    {
+                        banner.Style["display"] = "block";
+                    }
+                }
 
                 ArticulationAuditLog.Visible = true;
                 ArticulationAuditLog.ArticulationId = Convert.ToInt32(Request["ArticulationID"]);
@@ -164,26 +187,39 @@ namespace ems_app.modules.popups
                     reAssignNotes.Enabled = false;
                     reJustification.Enabled = false;
                     reArticulationOfficer.Enabled = false;
+                    
+                    // Delete button visibility logic - SuperUser has priority over all other roles
                     rbDelete.Visible = false;
-                    if (IsFacultyOrAO(Convert.ToInt32(Session["UserID"])))
-                    {
-                        rbDelete.Visible = false;
-                    }
-                    if ((Convert.ToBoolean(Session["isAdministrator"]) == true || Convert.ToBoolean(Session["SuperUser"]) == true) ||
-                            Session["RoleName"].ToString() == "Initiator" ||
-                            Convert.ToBoolean(Session["SuperUser"]) == true ||
-                            Session["RoleName"].ToString() == "Ambassador")
+                    rbDelete.Enabled = false;
+                    
+                    // SuperUser should always have delete access regardless of base role
+                    if (isSuperUser)
                     {
                         rbDelete.Visible = true;
                         rbDelete.Enabled = true;
                     }
-
-                if (IsFacultyOrAO())
-                    rbDelete.Visible = false;
-                else
-                    rbDelete.Visible = true;
+                    // Administrator always has delete access
+                    else if (Convert.ToBoolean(Session["isAdministrator"]))
+                    {
+                        rbDelete.Visible = true;
+                        rbDelete.Enabled = true;
+                    }
+                    // Ambassador and Initiator have delete access (but not Faculty/AO unless they're SuperUser)
+                    else if (Session["RoleName"].ToString() == "Ambassador" || 
+                             Session["RoleName"].ToString() == "Initiator")
+                    {
+                        rbDelete.Visible = true;
+                        rbDelete.Enabled = true;
+                    }
+                    // Faculty and Articulation Officer do NOT have delete access (unless SuperUser)
+                    else if (IsFacultyOrAO())
+                    {
+                        rbDelete.Visible = false;
+                        rbDelete.Enabled = false;
+                    }
             }
-                if (Session["RoleName"].ToString() == "Ambassador" || Session["RoleName"].ToString() == "Initiator")
+                // SuperUser should have full access regardless of base role
+                if (Session["RoleName"].ToString() == "Ambassador" || Session["RoleName"].ToString() == "Initiator" || isSuperUser)
                 {
                     reAssignNotes.Enabled = true;
                     rbSaveInitiatorNotes.Visible = true;
@@ -419,10 +455,13 @@ namespace ems_app.modules.popups
         {
             try
             {
-                if ((Convert.ToBoolean(Session["isAdministrator"]) == true || Convert.ToBoolean(Session["SuperUser"]) == true) ||
-                        Session["RoleName"].ToString() == "Initiator" ||
-                        Convert.ToBoolean(Session["SuperUser"]) == true ||
-                        Session["RoleName"].ToString() == "Ambassador")
+                // SuperUser should always have delete access, regardless of base role
+                bool isSuperUser = Session["SuperUser"] != null && Convert.ToBoolean(Session["SuperUser"]);
+                
+                if (isSuperUser || 
+                    Convert.ToBoolean(Session["isAdministrator"]) ||
+                    Session["RoleName"].ToString() == "Initiator" ||
+                    Session["RoleName"].ToString() == "Ambassador")
                 {
                     GlobalUtil.DeleteArticulation(Convert.ToInt32(hvId.Value), Convert.ToInt32(Session["UserID"]));
                     DisplayMessage(false, "Articulation successfully deleted");

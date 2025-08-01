@@ -1,4 +1,4 @@
-﻿<%@ Page Title="" Language="C#" MasterPageFile="~/Common/templates/main.Master" AutoEventWireup="true" CodeBehind="ExhibitList.aspx.cs" Inherits="ems_app.modules.cpl.ExhibitList" %>
+<%@ Page Title="" Language="C#" MasterPageFile="~/Common/templates/main.Master" AutoEventWireup="true" CodeBehind="ExhibitList.aspx.cs" Inherits="ems_app.modules.cpl.ExhibitList" %>
 
 <%@ Register Src="~/UserControls/ExhibitArticulations.ascx" TagPrefix="uc1" TagName="ExhibitArticulations" %>
 
@@ -101,11 +101,14 @@
                 </telerik:RadWindow>
             </Windows>
         </telerik:RadWindowManager>
-        <telerik:RadNotification RenderMode="Lightweight" ID="rnMessage" runat="server" Text="" Position="Center" AutoCloseDelay="0" Width="350" Height="210" Title="" EnableRoundedCorners="true" ShowCloseButton="true">
+        <telerik:RadNotification RenderMode="Lightweight" ID="rnMessage" runat="server" Text="" Position="Center" AutoCloseDelay="0" Width="450" Height="350" Title="" EnableRoundedCorners="true" ShowCloseButton="true">
             <ContentTemplate>
                 <asp:Literal ID="rnLiteral" runat="server"></asp:Literal>
             </ContentTemplate>
         </telerik:RadNotification>
+        <div id="readOnlyBanner" runat="server" visible="false" class="alert alert-info" style="margin: 10px 0; padding: 10px; background-color: #d1ecf1; border: 1px solid #bee5eb; color: #0c5460; border-radius: 4px;">
+            <i class="fa fa-info-circle"></i> <strong>View Only Mode:</strong> You have read-only access to this module. You can view exhibits but cannot edit them.
+        </div>
         <div class="row">
             <div class="col-lg-2 col-md-2 col-sm-12" style="display: flex; justify-content: start; align-items: baseline;">
                 <h2 style="padding-top: 10px;">MAP Exhibits</h2>
@@ -114,7 +117,7 @@
                 <telerik:RadTextBox ID="rtbKeyword" runat="server" Width="400px" BackColor="LightYellow" AutoPostBack="true" CssClass="mt-1 mb-1" EmptyMessage="Search by any Keyword..."></telerik:RadTextBox>
                 &nbsp;&nbsp;&nbsp;&nbsp;
                 <asp:SqlDataSource ID="sqlCollaborative" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="SELECT * FROM [CPLCollaborative] ORDER BY SortOrder"></asp:SqlDataSource>
-                <telerik:RadLabel ID="RadLabel1" runat="server" Text="Collaborative : " Font-Size="Small" Font-Bold="false"></telerik:RadLabel>
+                <telerik:RadLabel ID="RadLabel1" runat="server" Text="Collaborative : " Font-Size="Small" Font-Bold="false" Style="white-space: nowrap;"></telerik:RadLabel>
                 <telerik:RadComboBox ID="rcbCollaborative" DataSourceID="sqlCollaborative" DataTextField="Description" DataValueField="ID" runat="server" Width="250px" CheckBoxes="true" OnSelectedIndexChanged="rcbCollaborative_SelectedIndexChanged" EnableCheckAllItemsCheckBox="true" AppendDataBoundItems="true" AutoPostBack="true">
                 </telerik:RadComboBox>
             </div>
@@ -127,7 +130,7 @@
                     </SelectParameters>
                 </asp:SqlDataSource>
                 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-                <telerik:RadLabel ID="RadLabel7" runat="server" Text="Originator College : " Font-Size="Small" Font-Bold="false"></telerik:RadLabel>
+                <telerik:RadLabel ID="RadLabel7" runat="server" Text="Originator College : " Font-Size="Small" Font-Bold="false" Style="white-space: nowrap;"></telerik:RadLabel>
                 <telerik:RadComboBox ID="rcbColleges" DataSourceID="sqlColleges" DataTextField="College" DataValueField="CollegeID" Height="400px" Width="190px" DropDownAutoWidth="Enabled" runat="server" AutoPostBack="true" CssClass="mt-1 mb-1" AppendDataBoundItems="true">
                     <Items>
                         <telerik:RadComboBoxItem Value="" Text="All" />
@@ -137,6 +140,7 @@
                 <telerik:RadButton ID="rbSearch" UseSubmitBehavior="true" runat="server" Text="Search" CssClass="mt-1 mb-1" Width="80px" Primary="true" AutoPostBack="true"></telerik:RadButton>
             </div>
         </div>
+
 
         <%--<p class="alert alert-warning mt-3" style="text-align:center;font-weight:bold">*** Beta Release ***</p>--%>
         <br />
@@ -157,7 +161,6 @@
         <asp:SqlDataSource ID="sqlView" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" runat="server" SelectCommand="SELECT 'Public' as ViewDesc UNION SELECT 'Private' as ViewDesc"></asp:SqlDataSource>
         <asp:SqlDataSource ID="sqlModeLearning" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" runat="server" SelectCommand="SELECT ID, CPLModeofLearningDescription FROM CPLModeofLearning WHERE Active = 1 ORDER BY SortOrder"></asp:SqlDataSource>
         <div class="row" style="width: 100%;">
-    
         <telerik:RadGrid ID="rgCPLExhibits" runat="server" CellSpacing="-1" DataSourceID="sqlExhibits" EnableHeaderContextMenu="true" AllowFilteringByColumn="true" AllowPaging="True" AllowSorting="True" AutoGenerateColumns="False" Width="100%" AllowAutomaticDeletes="true" OnItemCommand="rgCPLExhibits_ItemCommand" OnItemDataBound="rgCPLExhibits_ItemDataBound" ActiveItemStyle-BackColor="#99ccff">
             <ExportSettings ExportOnlyData="true" FileName="CPLExhibits" IgnorePaging="true" Excel-DefaultCellAlignment="Left" Excel-FileExtension="xls" Excel-Format="Biff" OpenInNewWindow="true">
             </ExportSettings>
@@ -172,17 +175,17 @@
                     <div class="commandItems">
                         <telerik:RadButton runat="server" ID="btnMoveForward" ButtonType="StandardButton" NavigateUrl="Exhibits.aspx" Target="_blank" Text="MoveForward" ToolTip="Add new Exhibit">
                             <ContentTemplate>
-                                <i class='fa fa-save'></i><span class="txtMoveForward">Add Exhibit</span>
+                                <i class='fa fa-save'></i><span class="txtMoveForward"> Add Exhibit</span>
                             </ContentTemplate>
                         </telerik:RadButton>
                         <telerik:RadButton ID="btnExcel" runat="server" Text=" Export" ButtonType="StandardButton" CommandName="ExportToExcel" ToolTip="Click here to export Exhibits">
                             <ContentTemplate>
-                                <i class='fa fa-file-excel-o'></i>Export to Excel
+                                <i class='fa fa-file-excel-o'></i> Export to Excel
                             </ContentTemplate>
                         </telerik:RadButton>
                         <telerik:RadButton ID="btnClear" runat="server" Text="Clear Filters" ButtonType="StandardButton" CommandName="Clear">
                             <ContentTemplate>
-                                <i class='fa fa-refresh'></i>CLEAR FILTERS
+                                <i class='fa fa-refresh'></i> CLEAR FILTERS
                             </ContentTemplate>
                         </telerik:RadButton>
                     </div>
@@ -313,7 +316,7 @@
                     </telerik:GridBoundColumn>
                     <telerik:GridTemplateColumn UniqueName="TemplateColumn" HeaderStyle-Width="55px" ItemStyle-HorizontalAlign="Center" ReadOnly="true" AllowFiltering="false" Exportable="false" Groupable="false">
                         <ItemTemplate>
-                            <div style="display: flex; width: 55px;">
+                            <div style="display: flex; width: 75px;">
                                 <asp:LinkButton runat="server" ToolTip="Clone Exhibit" CommandName="Clone" ID="btnClone" Text='<i class="fa fa-clone" aria-hidden="true"></i>' CssClass="m-1 action-button" />
                                 <asp:LinkButton runat="server" ToolTip="View Exhibit" CommandName="View" ID="btnView" Text='<i class="fa fa-eye" aria-hidden="true"></i>' CssClass="m-1 action-button" />
                                 <asp:LinkButton runat="server" ToolTip="Edit Exhibit" CommandName="EditExhibit" ID="btnEdit" Text='<i class="fa fa-pencil-square-o" aria-hidden="true"></i>' CssClass="m-1 action-button" />

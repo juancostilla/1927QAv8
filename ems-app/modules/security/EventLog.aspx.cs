@@ -34,6 +34,9 @@ namespace ems_app.modules.security
                 SqlMetrics.DataBind();
 
                 ConfigureAmbassadorView();
+                PostHogDashboard.Attributes.Add("src", GetCollegePostHogDashboard(Convert.ToInt32(Session["CollegeID"])));
+
+
 
                 // Read tab index from URL if present
                 int selectedIndex = 0;
@@ -178,6 +181,8 @@ namespace ems_app.modules.security
 
         private void ConfigureAmbassadorView()
         {
+            if (HttpContext.Current.Session["SuperUser"].ToString() == "True") return;
+
             // Check if the user is an Ambassador and not a SuperUser
             if (HttpContext.Current.Session["SuperUser"].ToString() == "False" && Session["RoleName"].ToString().Equals("Ambassador"))
             {
@@ -202,6 +207,10 @@ namespace ems_app.modules.security
                     LoadTab3Data();
                 }
             }
+            else
+            {
+                Response.Redirect("~/modules/dashboard/Default.aspx");
+            }
         }
 
         private void LoadTab3Data()
@@ -224,6 +233,28 @@ namespace ems_app.modules.security
             int collegeID = Convert.ToInt32(collegeIdValue);
             LoadMapSummaryMetrics(collegeID);
             LoadMapDetailedMetrics(collegeID);
+        }
+
+        public static string GetCollegePostHogDashboard(int collegeID)
+        {
+            string dashboard = "";
+            string sql = "SELECT ISNULL(PostHogDashboard,'') PostHogDashboard FROM CollegeUIConfig WHERE CollegeID = @CollegeId";
+            using (SqlConnection connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+            {
+                connection.Open();
+                using (SqlCommand command = new SqlCommand(sql, connection))
+                {
+                    command.Parameters.AddWithValue("@CollegeId", collegeID);
+                    using (SqlDataReader reader = command.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            dashboard += reader["PostHogDashboard"].ToString();
+                        }
+                    }
+                }
+            }
+            return dashboard;
         }
 
     }

@@ -1,5 +1,7 @@
-﻿using log4net;
+﻿using ems_app.Controllers;
+using log4net;
 using System;
+using System.Net.PeerToPeer;
 using System.Runtime.CompilerServices;
 using System.Web;
 using Telerik.Web.UI;
@@ -11,6 +13,9 @@ namespace ems_app.Common.infrastructure
     {
         public enum ApplicationLogType
         {
+            // this value does not exist in database, may want to add a new value to the table for miscellaneous and remove this.
+            None = 0,
+            // These values must match the values in the database table MAPApplicationLogType
             Error = 1,
             Login = 2,
             UploadedDocument = 3,
@@ -105,6 +110,10 @@ namespace ems_app.Common.infrastructure
                 }
             }
 
+            string callerUrl = HttpContext.Current.Request.Url.PathAndQuery;
+
+            type = callerUrl.Contains("Page: /modules/Notifications/EmailAccess_o.asp") ? ApplicationLogType.ApproveArticulation : type;
+
             log4net.LogicalThreadContext.Properties["Type"] = (int)type;
             log4net.LogicalThreadContext.Properties["MenuID"] = menuID;
             log4net.LogicalThreadContext.Properties["UserID"] = userId;
@@ -112,7 +121,9 @@ namespace ems_app.Common.infrastructure
             log4net.LogicalThreadContext.Properties["UserEmail"] = userEmail;
             log4net.LogicalThreadContext.Properties["CollegeID"] = collegeID;
             log4net.LogicalThreadContext.Properties["ActionTaken"] = actionTaken is null ? "" : actionTaken;
-            string callerUrl = HttpContext.Current.Request.Url.PathAndQuery;
+      
+
+
             string message = string.Format("Page: {0}; Method: {1}; User Message: {2}; Additional Info: {3}", callerUrl, callerMethod, userMessage, (type == ApplicationLogType.UploadedDocument ? "College loaded in MAP: " + collegeName : additionalInfo));
             _log.Error(message, exception);
         }
@@ -131,16 +142,21 @@ namespace ems_app.Common.infrastructure
 
         public static void LogExceptionManual(Exception exception, string message)
         {
+            SetLogPropertiesToDefaultValues(ApplicationLogType.Error);
             _log.Error(message, exception);
         }
 
         public static void LogInfo(string messsage)
         {
+            // TODO: should we create a new database entry for miscellaneous log types?
+            SetLogPropertiesToDefaultValues(ApplicationLogType.None);
             _log.Info(messsage);
         }
 
         public static void LogDebug(string messsage)
         {
+            // TODO: should we create a new database entry for miscellaneous log types?
+            SetLogPropertiesToDefaultValues(ApplicationLogType.None);
             _log.Debug(messsage);
         }
 
@@ -212,6 +228,17 @@ namespace ems_app.Common.infrastructure
             string callerUrl = HttpContext.Current.Request.Url.PathAndQuery;
             string message = string.Format("Page: {0}; Method: {1}; User Message: {2}; Additional Info: {3}", callerUrl, callerMethod, userMessage, (type == ApplicationLogType.UploadedDocument ? "College loaded in MAP: " + collegeName : additionalInfo));
             _log.Info(message, exception);
+        }
+
+        private static void SetLogPropertiesToDefaultValues(ApplicationLogType type)
+        {
+            log4net.LogicalThreadContext.Properties["Type"] = (int)type;
+            log4net.LogicalThreadContext.Properties["MenuID"] = 0;
+            log4net.LogicalThreadContext.Properties["UserID"] = 0;
+            log4net.LogicalThreadContext.Properties["UserName"] = "";
+            log4net.LogicalThreadContext.Properties["UserEmail"] = "";
+            log4net.LogicalThreadContext.Properties["CollegeID"] = 0;
+            log4net.LogicalThreadContext.Properties["ActionTaken"] = "";
         }
     }
 }

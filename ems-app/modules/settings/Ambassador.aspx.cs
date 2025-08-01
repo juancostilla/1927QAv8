@@ -31,7 +31,11 @@ namespace ems_app.modules.settings
             {
                 if (Session["RoleName"].ToString() != "Ambassador")
                 {
-                    _readOnly = true;
+                    // Check if user is SuperUser to bypass readonly restriction
+                    if (Session["SuperUser"] == null || Session["SuperUser"].ToString() != "True")
+                    {
+                        _readOnly = true;
+                    }
                 }
 
                 if (!IsPostBack)
@@ -83,9 +87,6 @@ namespace ems_app.modules.settings
                     }
                     RadGrid2.Rebind();
                     CollegeCPLSettings.CollegeID = System.Convert.ToInt32(Session["CollegeID"]);
-                PostHogDashboard.Attributes.Add("src", GetCollegePostHogDashboard(Convert.ToInt32(Session["CollegeID"])));
-
-                PostHogDashboard.Attributes.Add("src", GetCollegePostHogDashboard(Convert.ToInt32(Session["CollegeID"])));
 
                     if (Session["SuperUser"] != null && Session["SuperUser"].ToString() == "True")
                     {
@@ -358,6 +359,15 @@ namespace ems_app.modules.settings
         {
             try
             {
+                // Check if user has permission to edit (Ambassador role or SuperUser)
+                bool canEdit = Session["RoleName"].ToString() == "Ambassador" || 
+                              (Session["SuperUser"] != null && Session["SuperUser"].ToString() == "True");
+                
+                if (!canEdit)
+                {
+                    return; // Exit if user doesn't have permission
+                }
+                
                 var bypassCheckbox = (System.Web.UI.WebControls.CheckBox)sender;
                 // Find the parent GridDataItem
                 GridDataItem bypassCheckboxContainer = (GridDataItem)bypassCheckbox.NamingContainer;
@@ -424,6 +434,15 @@ namespace ems_app.modules.settings
         protected void rtChangeManager_Changed(object sender, EventArgs e)
         {
             try { 
+                // Check if user has permission to edit (Ambassador role or SuperUser)
+                bool canEdit = Session["RoleName"].ToString() == "Ambassador" || 
+                              (Session["SuperUser"] != null && Session["SuperUser"].ToString() == "True");
+                
+                if (!canEdit)
+                {
+                    return; // Exit if user doesn't have permission
+                }
+                
                 if (sender is RadTextBox)
                 {
                     RadTextBox tb = (RadTextBox)sender;
@@ -1562,22 +1581,44 @@ namespace ems_app.modules.settings
 
         private void MakeFormReadOnly()
         {
-            pnlAdditionalContacts.Enabled = false;
-            chkAutoApproveByMajority.Enabled = false;
-            chkAutoPublish.Enabled = false;
-            chkSharedCurriculum.Enabled = false;
-            rgWorkflow.MasterTableView.CommandItemSettings.ShowSaveChangesButton = false;
-            rgWorkflow.MasterTableView.CommandItemSettings.ShowCancelChangesButton = false;
-            ucCourseEdit.ReadOnly = true;
-            ducCourses.Visible = false;
-            ducSLOs.Visible = false;
-            ducCrossListed.Visible = false;
-            ducExistingArticulations.Visible = false;
-            rgPrograms.MasterTableView.CommandItemSettings.ShowSaveChangesButton = false;
-            rgPrograms.MasterTableView.CommandItemSettings.ShowCancelChangesButton = false;
-            ducPrograms.Visible = false;
+            // SuperUser should never have read-only restrictions applied
+            bool isSuperUser = GetSessionValueAsBool("SuperUser") || GetSessionValueAsBool("DistrictAdministrator");
+            
+            if (!isSuperUser)
+            {
+                pnlAdditionalContacts.Enabled = false;
+                chkAutoApproveByMajority.Enabled = false;
+                chkAutoPublish.Enabled = false;
+                chkSharedCurriculum.Enabled = false;
+                rgWorkflow.MasterTableView.CommandItemSettings.ShowSaveChangesButton = false;
+                rgWorkflow.MasterTableView.CommandItemSettings.ShowCancelChangesButton = false;
+                ucCourseEdit.ReadOnly = true;
+                ducCourses.Visible = false;
+                ducSLOs.Visible = false;
+                ducCrossListed.Visible = false;
+                ducExistingArticulations.Visible = false;
+                rgPrograms.MasterTableView.CommandItemSettings.ShowSaveChangesButton = false;
+                rgPrograms.MasterTableView.CommandItemSettings.ShowCancelChangesButton = false;
+                ducPrograms.Visible = false;
+            }
+        }
 
-
+        /// <summary>
+        /// Safely gets a session value as boolean with null checking
+        /// </summary>
+        /// <param name="sessionKey">The session key to retrieve</param>
+        /// <param name="defaultValue">Default value if session is null</param>
+        /// <returns>Session value as boolean or default value</returns>
+        private bool GetSessionValueAsBool(string sessionKey, bool defaultValue = false)
+        {
+            var sessionValue = Session[sessionKey]?.ToString();
+            if (string.IsNullOrEmpty(sessionValue))
+                return defaultValue;
+            
+            if (bool.TryParse(sessionValue, out bool result))
+                return result;
+            
+            return defaultValue;
         }
 
         protected void chkAutoAdoptArticulations_CheckedChanged(object sender, EventArgs e)
@@ -1985,7 +2026,7 @@ namespace ems_app.modules.settings
                         if (tookaction)
                         {
                             string style_gray = "#B2B2B2";
-                            CriteriaPackage += $"<tr style='background-color:#F7F7F7;'><td width='20%' style='{style_cell}'><div style='display:flex;'><a style='background-color:{style_gray};{style_button_grey}' href='javascript:;'>Approve</a><a style='background-color:{style_gray};{style_button_grey}' href='javascript:;'>Deny</a></div></td>";
+                            CriteriaPackage += $"<tr style='background-color:#F7F7F7;'><td width='20%' style='{style_cell}'><div style='display:flex;'><a style='background-color:{style_gray};{style_button}' href='javascript:;'>Approve</a><a style='background-color:{style_gray};{style_button}' href='javascript:;'>Deny</a></div></td>";
                         }
                         else
                         {
@@ -2158,17 +2199,8 @@ namespace ems_app.modules.settings
                 RadNumericTextBox rntStudentCount = (RadNumericTextBox)item["StudentHeadCount"].Controls[0];
                 rntStudentCount.Style.Add("text-align", "center");
             }
-            if (e.Item is GridDataItem)
-            {
-                GridDataItem item = (GridDataItem)e.Item;
-                if (item.GetDataKeyValue("CurrentYear").ToString() == "0")
-                {
-                    ElasticButton editButton = (ElasticButton)item["StudentCountGridEdit"].Controls[0];
-                    editButton.Visible = false;
-                }
-            }
+            // Remove the restriction that hides the edit button for previous years
         }
-
         protected void rgStudentCount_UpdateCommand(object sender, GridCommandEventArgs e)
         {
             try
@@ -2216,27 +2248,231 @@ namespace ems_app.modules.settings
             }
         }
 
-        public static string GetCollegePostHogDashboard(int collegeID)
+        protected void rgSubjects_ItemCommand(object sender, GridCommandEventArgs e)
         {
-            string dashboard = "";
-            string sql = "SELECT ISNULL(PostHogDashboard,'') PostHogDashboard FROM CollegeUIConfig WHERE CollegeID = @CollegeId";
-            using (SqlConnection connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+            if (e.CommandName == RadGrid.PerformInsertCommandName || e.CommandName == RadGrid.UpdateCommandName)
             {
-                connection.Open();
-                using (SqlCommand command = new SqlCommand(sql, connection))
+                GridEditableItem item = (GridEditableItem)e.Item;
+
+                string subject = (item["subject"].Controls[0] as TextBox)?.Text.Trim();
+                string subjectName = (item["subjectname"].Controls[0] as TextBox)?.Text.Trim();
+                RadioButtonList rblType = item.FindControl("rblType") as RadioButtonList;
+
+                int isAreaCredit = rblType.SelectedValue == "Area" ? 1 : 0;
+                int isElective = rblType.SelectedValue == "Elective" ? 1 : 0;
+
+                if (rblType != null)
                 {
-                    command.Parameters.AddWithValue("@CollegeId", collegeID);
-                    using (SqlDataReader reader = command.ExecuteReader())
+                    if (rblType.SelectedValue == "Area")
                     {
-                        while (reader.Read())
-                        {
-                            dashboard += reader["PostHogDashboard"].ToString();
-                        }
+                        isAreaCredit = 1;
+                        isElective = 0;
+                    }
+                    else if (rblType.SelectedValue == "Elective")
+                    {
+                        isAreaCredit = 0;
+                        isElective = 1;
+                    }
+                }
+
+
+
+                // Validations
+                if (string.IsNullOrWhiteSpace(subject))
+                {
+                    ShowNotification("Validation Error", "Subject code is required.");
+                    e.Canceled = true;
+                    return;
+                }
+
+                if (subject.Length > 10)
+                {
+                    ShowNotification("Validation Error", "Subject code must be 10 characters or less.");
+                    e.Canceled = true;
+                    return;
+                }
+
+                if (!Regex.IsMatch(subject, @"^[A-Za-z0-9]+$"))
+                {
+                    ShowNotification("Validation Error", "Subject code must be alphanumeric with no spaces.");
+                    e.Canceled = true;
+                    return;
+                }
+
+                if (string.IsNullOrWhiteSpace(subjectName))
+                {
+                    ShowNotification("Validation Error", "Subject name is required.");
+                    e.Canceled = true;
+                    return;
+                }
+
+                if (subjectName.Length > 100)
+                {
+                    ShowNotification("Validation Error", "Subject name must be 100 characters or less.");
+                    e.Canceled = true;
+                    return;
+                }
+
+                // Set insert parameters
+                SqlDataSource sql = (SqlDataSource)Page.FindControl("sqlSubjects");
+                sql.InsertParameters["isareacredit"].DefaultValue = isAreaCredit.ToString();
+                sql.InsertParameters["iselective"].DefaultValue = isElective.ToString();
+
+                sql.UpdateParameters["isareacredit"].DefaultValue = isAreaCredit.ToString();
+                sql.UpdateParameters["iselective"].DefaultValue = isElective.ToString();
+            }
+        }
+
+
+        protected void rgSubjects_InsertCommand(object sender, GridCommandEventArgs e)
+        {
+            GridEditableItem item = (GridEditableItem)e.Item;
+
+            string subject = (item["subject"].Controls[0] as TextBox)?.Text.Trim();
+            string subjectName = (item["subjectname"].Controls[0] as TextBox)?.Text.Trim();
+            RadioButtonList rblType = item.FindControl("rblType") as RadioButtonList;
+
+            int isAreaCredit = rblType?.SelectedValue == "Area" ? 1 : 0;
+            int isElective = rblType?.SelectedValue == "Elective" ? 1 : 0;
+
+            // Validate inputs
+            if (string.IsNullOrWhiteSpace(subject) || subject.Length > 10 || !Regex.IsMatch(subject, @"^[A-Za-z0-9]+$"))
+            {
+                ShowNotification("Validation Error", "Invalid subject code.");
+                e.Canceled = true;
+                return;
+            }
+
+            if (string.IsNullOrWhiteSpace(subjectName) || subjectName.Length > 100)
+            {
+                ShowNotification("Validation Error", "Invalid subject name.");
+                e.Canceled = true;
+                return;
+            }
+
+            SqlDataSource sql = (SqlDataSource)this.FindControlRecursive("sqlSubjects");
+            sql.InsertParameters["subject"].DefaultValue = subject;
+            sql.InsertParameters["subjectname"].DefaultValue = subjectName;
+            sql.InsertParameters["secondary_key"].DefaultValue = subject;
+            sql.InsertParameters["isareacredit"].DefaultValue = isAreaCredit.ToString();
+            sql.InsertParameters["iselective"].DefaultValue = isElective.ToString();
+
+            sql.Insert();
+            e.Canceled = true; // Prevent Telerik from re-processing
+            rgSubjects.Rebind(); // Refresh the grid
+        }
+
+        public static Control FindControlRecursive(Control root, string id)
+        {
+            if (root.ID == id) return root;
+
+            foreach (Control c in root.Controls)
+            {
+                Control t = FindControlRecursive(c, id);
+                if (t != null) return t;
+            }
+            return null;
+        }
+
+        public Control FindControlRecursive(string id)
+        {
+            return FindControlRecursive(this.Page, id);
+        }
+
+
+        protected void rgSubjects_UpdateCommand(object sender, GridCommandEventArgs e)
+        {
+            GridEditableItem item = (GridEditableItem)e.Item;
+
+            int subjectId = Convert.ToInt32(item.GetDataKeyValue("subject_id"));
+            string subject = (item["subject"].Controls[0] as TextBox)?.Text.Trim();
+            string subjectName = (item["subjectname"].Controls[0] as TextBox)?.Text.Trim();
+            RadioButtonList rblType = item.FindControl("rblType") as RadioButtonList;
+
+            int isAreaCredit = rblType?.SelectedValue == "Area" ? 1 : 0;
+            int isElective = rblType?.SelectedValue == "Elective" ? 1 : 0;
+
+            if (string.IsNullOrWhiteSpace(subject) || subject.Length > 10 || !Regex.IsMatch(subject, @"^[A-Za-z0-9]+$"))
+            {
+                ShowNotification("Validation Error", "Invalid subject code.");
+                e.Canceled = true;
+                return;
+            }
+
+            if (string.IsNullOrWhiteSpace(subjectName) || subjectName.Length > 100)
+            {
+                ShowNotification("Validation Error", "Invalid subject name.");
+                e.Canceled = true;
+                return;
+            }
+
+            SqlDataSource sql = (SqlDataSource)this.FindControlRecursive("sqlSubjects");
+            sql.UpdateParameters["subject"].DefaultValue = subject;
+            sql.UpdateParameters["subjectname"].DefaultValue = subjectName;
+            sql.UpdateParameters["isareacredit"].DefaultValue = isAreaCredit.ToString();
+            sql.UpdateParameters["iselective"].DefaultValue = isElective.ToString();
+            sql.UpdateParameters["subject_id"].DefaultValue = subjectId.ToString();
+
+            sql.Update();
+            e.Canceled = true;
+            rgSubjects.Rebind();
+        }
+
+        protected void rgSubjects_DeleteCommand(object sender, GridCommandEventArgs e)
+        {
+            GridDataItem item = (GridDataItem)e.Item;
+            int subjectId = Convert.ToInt32(item.GetDataKeyValue("subject_id"));
+            int collegeId = Convert.ToInt32(Session["CollegeID"]);
+
+            using (SqlConnection conn = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ToString()))
+            {
+                conn.Open();
+                using (SqlCommand cmd = new SqlCommand("SELECT dbo.fn_IsSubjectInUse(@subject_id, @college_id)", conn))
+                {
+                    cmd.Parameters.AddWithValue("@subject_id", subjectId);
+                    cmd.Parameters.AddWithValue("@college_id", collegeId);
+
+                    bool isInUse = Convert.ToBoolean(cmd.ExecuteScalar());
+
+                    if (isInUse)
+                    {
+                        ShowNotification("Manage Subjects", "This subject is currently in use in an Area or Elective Course and cannot be deleted.");
+                        e.Canceled = true;
+                        return;
                     }
                 }
             }
-            return dashboard;
+
+            // If it's safe to delete, execute the delete manually (since AutoDeletes is false)
+            SqlDataSource sql = (SqlDataSource)this.FindControlRecursive("sqlSubjects");
+            sql.DeleteParameters["subject_id"].DefaultValue = subjectId.ToString();
+            sql.Delete();
+            e.Canceled = true;
+            rgSubjects.Rebind();
         }
 
+        protected void rgElectiveSubjects_InsertCommand(object sender, GridCommandEventArgs e)
+        {
+            var item = (GridEditableItem)e.Item;
+            var ddl = item.FindControl("ddlSubject") as DropDownList;
+            if (ddl != null && int.TryParse(ddl.SelectedValue, out int subjectId))
+            {
+                SqlDataSource sql = (SqlDataSource)this.FindControlRecursive("sqlElectiveSubjects");
+                sql.InsertParameters["subject_id"].DefaultValue = subjectId.ToString();
+                sql.Insert();
+            }
+            e.Canceled = true;
+            rgElectiveSubjects.Rebind();
+        }
+
+        protected void rgElectiveSubjects_DeleteCommand(object sender, GridCommandEventArgs e)
+        {
+            var subjectId = Convert.ToInt32((e.Item as GridDataItem).GetDataKeyValue("subject_id"));
+            SqlDataSource sql = (SqlDataSource)this.FindControlRecursive("sqlElectiveSubjects");
+            sql.DeleteParameters["subject_id"].DefaultValue = subjectId.ToString();
+            sql.Delete();
+            e.Canceled = true;
+            rgElectiveSubjects.Rebind();
+        }
     }
 }

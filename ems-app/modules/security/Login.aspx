@@ -49,15 +49,41 @@
 
 <body class="login d-flex justify-content-center align-items-start">
     <form id="form1" runat="server">
+      <telerik:RadWindowManager ID="RadWindowManager2" runat="server">
+            <Windows>
+              <telerik:RadWindow RenderMode="Lightweight" ID="modalMultipleAccount" runat="server" Title="Notice" Width="550px" Height="230px" Behaviors="Close" Modal="true" VisibleStatusbar="false">
+                  <ContentTemplate>
+                      <div class="row">
+                          <div class="col" style="text-align: center">
+                              <p>
+                                  <h5>There are multiple accounts linked to this email address.</h5>
+                                  <br />
+                                   <h5>Please provide your username or click <strong>"Forgot username or password?"</strong> to recover it.</h5>
+                              </p>
+                          </div>
+                      </div>
+                  </ContentTemplate>
+              </telerik:RadWindow>
+             </Windows>
+        </telerik:RadWindowManager>
+
+        <div id="contenedorBackup" style="display:none;">
+            <div style="text-align:center; padding: 20px; color: black;">
+                <h5>There are multiple accounts linked to this email address.</h5>
+                <p>Please provide your username or click "Forgot username or password?" to recover it.</p>
+            </div>
+        </div>
+
         <asp:HiddenField ID="swShowDialog" runat="server" ClientIDMode="Static" />
         <telerik:RadScriptManager ID="RadScriptManager1" runat="server"></telerik:RadScriptManager>
         <telerik:RadAjaxLoadingPanel ID="RadAjaxLoadingPanel1" runat="server"></telerik:RadAjaxLoadingPanel>
         <telerik:RadAjaxPanel ID="RadAjaxPanel1" runat="server" Width="100%" LoadingPanelID="RadAjaxLoadingPanel1" CssClass="fitContent">
-          <telerik:RadWindowManager ID="RadWindowManager1" runat="server" EnableViewState="false" Modal="false" Left="500px" Top="50px"> </telerik:RadWindowManager>
+        <telerik:RadWindowManager ID="RadWindowManager1" runat="server" EnableViewState="false" Modal="false" Left="500px" Top="50px"> </telerik:RadWindowManager>
+        <telerik:RadWindowManager ID="RadWindowManager11" runat="server" EnableViewState="false"></telerik:RadWindowManager>
             <div class="d-flex flex-column">
                 <div class="logo d-flex justify-content-center">
                     <a href="https://map.rccd.edu/">
-                       <img src="../../Common/images/MAP-Logo-White-Transparent.png" title="MAP articulates college courses with ACE military credit recommendations and allows colleges to reach out to regional veterans, offering up to one year of credit in programs leading to high wage jobs and transfer." width="250" style="padding-top: 80px;" />
+                       <img src="../../Common/images/MAP-Logo-White-Transparent.png" title="MAP articulates college courses with ACE military credit recommendations and allows colleges to reach out to regional veterans, offering up to one year of credit in programs leading to high wage jobs and transfer." alt="MAP articulates college courses with ACE military credit recommendations" width="250" style="padding-top: 80px;" />
                     </a>
                 </div>
                 <div class="map">
@@ -67,9 +93,6 @@
 
                 </div>
                 <div class="login_wrapper text-center">
-                    <h3 class="d-flex justify-content-start mt-3">
-                        <!--<asp:Label ID="lblAppName" runat="server" Text=""></asp:Label>-->
-                    </h3>
                     <!--<div class="separator"></div>-->
                     <br />
                     <telerik:RadNotification RenderMode="Lightweight" ID="rnSystemNotification" ClientIDMode="Static" runat="server" Text="System Maintenance is scheduled for Sunday January 7, 2024 04:00PM PST" Position="Center" AutoCloseDelay="0" Width="450" Height="220" Title="System Maintenance Notice" EnableRoundedCorners="true" Visible="false">
@@ -111,15 +134,15 @@
                             <asp:Login ID="Login1" runat="server" OnAuthenticate="Login1_Authenticate" TitleText="" DisplayRememberMe="false" LoginButtonType="Button" UserNameLabelText="User : " LoginButtonStyle-Width="100%" FailureTextStyle-CssClass="alert alert-warning" Width="250px" LabelStyle-Width="70px">
                                 <LayoutTemplate>
                                     <div>
-                                        <h3 class=" d-flex justify-content-start">Login</h3>
+                                        <h1 class=" d-flex justify-content-start" style="color: #FFFFFF; background-color: #31597D; font-size: 14px;">Login</h1>
                                         <br />
                                         <div class="mb-3">
-                                            <label for="UserName" class="form-label d-flex justify-content-start">Username:</label>
-                                            <asp:TextBox ID="UserName" CssClass="form-control" runat="server" placeholder="Username" BackColor="LightYellow"></asp:TextBox>
+                                            <label for="Login1_UserName" class="form-label d-flex justify-content-start" style="color: #FFFFFF; background-color: #31597D;">Email or username:</label>
+                                            <asp:TextBox ID="UserName" CssClass="form-control" runat="server" placeholder="Email or username" BackColor="LightYellow"></asp:TextBox>
                                             <asp:RequiredFieldValidator ID="UserNameRequired" runat="server" CssClass="validators" ControlToValidate="UserName" Text="*"></asp:RequiredFieldValidator>
                                         </div>
                                         <div class="mb-3">
-                                            <label for="exampleInputPassword1" class="form-label d-flex justify-content-start">Password:</label>
+                                            <label for="Login1_Password" class="form-label d-flex justify-content-start" style="color: #FFFFFF; background-color: #31597D;">Password:</label>
                                             <asp:TextBox ID="Password" CssClass="form-control" runat="server" TextMode="Password" placeholder="Password" BackColor="LightYellow"></asp:TextBox>
                                             <asp:RequiredFieldValidator ID="PasswordRequired" runat="server" CssClass="validators" ControlToValidate="Password" Text="*"></asp:RequiredFieldValidator>
                                         </div>
@@ -132,29 +155,30 @@
                                     </div>
                                 </LayoutTemplate>
                             </asp:Login>
-                        </asp:Panel>
+                          </asp:Panel>
                     </div>
                     <div class="clearfix"></div>
                     <div class="row">
-                        <div class="col-md-6">
+                        <div class="col-md-6" style="color: #FFFFFF; background-color: #31597D;">
                             <br />
                             <asp:LinkButton runat="server" ID="btnForgotPassword" CausesValidation="false" Text="Forgot username or password?" OnClick="btnForgotPassword_Click" />
                         </div>
-                        <div class="col-md-6">
+                        <div class="col-md-6" style="color: #FFFFFF; background-color: #31597D;">
                             <br />
                             <asp:LinkButton runat="server" ID="btnNewUser" CausesValidation="false" Text="Request an Account" OnClick="btnNewUser_Click" />
                         </div>
                     </div>
                     <br />
                     <div class="new-user" id="divForgotPassword" runat="server">
-                        <div class="col-md-12">
+                        <div class="col-md-12" style="color: #FFFFFF; background-color: #31597D;">
                             <h2>Recover your password</h2>
                         </div>
-                        <div class="col-md-12">
+                        <div class="col-md-12" style="color: #FFFFFF; background-color: #31597D;">
                             We can help you recover your username or password. Enter your email and you will receive instructions.
                         </div>
                         <asp:Panel ID="pnlLogin" runat="server" DefaultButton="btnSend">
                             <div class="col-md-12">
+                                <label for="rtbUsername" class="form-label d-flex justify-content-start" style="color: #FFFFFF; background-color: #31597D;">Email:</label>
                                 <asp:TextBox runat="server" ID="rtbUsername" CssClass="form-control" Width="100%"></asp:TextBox>
                                 <asp:RequiredFieldValidator ID="RequiredFieldValidator2" runat="server" ControlToValidate="rtbUsername" ErrorMessage="* Required" ValidationGroup="ValidateForgotPassword" CssClass="validators" />
                                 <asp:RegularExpressionValidator ID="RegularExpressionValidator1" runat="server" ControlToValidate="rtbUsername" ErrorMessage="* Please enter a valid email." ValidationExpression="\w+([-+.']\w+)*@\w+([-.]\w+)*\.\w+([-.]\w+)*" ValidationGroup="ValidateForgotPassword" CssClass="validators" />
@@ -172,16 +196,16 @@
 
                     <div class="row login-footer">
                         <div class="col-12 text-center">
-                            <img src="../../Common/images/Firefox-logo.png" alt="Firefox" style="width: 32px; height: 30px; display: none;" />
-                            <p>Mozilla Firefox recommended browser.</p>
+                            <img src="../../Common/images/Firefox-logo.png" alt="representing the Firefox Logo web browser" style="width: 32px; height: 30px; display: none;" />
+                            <p style="color: #FFFFFF; background-color: #31597D; font-size: 14px;">Mozilla Firefox recommended browser.</p>
                         </div>
                         <div class="col-12 text-center">
                             <h3 style="display: none;">
                                 <asp:Label ID="lblBussinesName" runat="server" Text=""></asp:Label></h3>
-                            <p>© 2017-2024 California MAP Initiative. All Rights Reserved.</p>
+                            <p>© 2017-2025 California MAP Initiative. All Rights Reserved.</p>
                             <div style="width: 590px; margin: 0 auto;">    
                                 <div class="d-flex flex-column">
-                                    <p>MAP Initiative technology, training, and support services are provided at no cost to colleges and are made possible by the:<br />
+                                    <p style="color: #FFFFFF; background-color: #31597D; font-size: 14px;">MAP Initiative technology, training, and support services are provided at no cost to colleges and are made possible by the:<br />
                                         California Community College <a href="https://www.cccco.edu/About-Us/Vision-2030/vision-2030-demonstration-projects/common-cloud-data-platform" target="_blank">Chancellor’s Office</a><br />
                                         <a href="https://sd31.senate.ca.gov/" target="_blank">and funding sponsored by Senator Sabrina Cervantes</a>, District 31, and The <a href="https://latinocaucus.legislature.ca.gov/" target="_blank">California Latino Legislative Caucus</a> (Prop 98 Appropriations)<br />
                                         U.S. Representative <a href="https://calvert.house.gov/" target="_blank">Ken Calvert</a>, 41st District (2023 FIPSE grant)<br />
@@ -193,7 +217,7 @@
                                         <telerik:RadPanelItem Text="Security Statement" Expanded="false" EnableTheming="false" ToolTip="Click here to collapse/expand this area">
                                             <HeaderTemplate>
                                                 <div class="d-flex justify-content-between align-items-center">
-                                                    <div class="col-11 text-center" style="font-weight: bold;">
+                                                    <div class="col-11 text-center" style="font-weight: bold; color: #FFFFFF; background-color: #31597D;">
                                                         Security Statement
                                                     </div>
                                                     <div class="col-1">
@@ -205,7 +229,7 @@
                                             </HeaderTemplate>
                                             <ContentTemplate>
                                                 <div style="padding: 10px;">
-                                                    <p style="text-align: left;">We are dedicated to safeguarding the information within our systems by adhering to industry best practices and guidelines, including those set by the National Institute of Standards and Technology (NIST) and the Center for Internet Security. Our security measures encompass robust encryption protocols, continuous monitoring, and regular assessments (the latest of which was conducted by an independent agency in 2024) to ensure the integrity, confidentiality, and availability of our data. We are committed to maintaining the highest level of security to protect against emerging threats and ensure the safety of  the institutions' and their students' information.</p>
+                                                    <p style="text-align: left; font-size: 14px;">We are dedicated to safeguarding the information within our systems by adhering to industry best practices and guidelines, including those set by the National Institute of Standards and Technology (NIST) and the Center for Internet Security. Our security measures encompass robust encryption protocols, continuous monitoring, and regular assessments (the latest of which was conducted by an independent agency in 2024) to ensure the integrity, confidentiality, and availability of our data. We are committed to maintaining the highest level of security to protect against emerging threats and ensure the safety of  the institutions' and their students' information.</p>
                                                 </div>
                                             </ContentTemplate>
                                         </telerik:RadPanelItem>
@@ -216,7 +240,7 @@
                                         <telerik:RadPanelItem Text="My Notifications" Expanded="false" EnableTheming="false" ToolTip="Click here to collapse/expand this area">
                                             <HeaderTemplate>
                                                 <div class="d-flex justify-content-between align-items-center">
-                                                    <div class="col-11 text-center" style="font-weight: bold;">
+                                                    <div class="col-11 text-center" style="font-weight: bold; color: #FFFFFF; background-color: #31597D;">
                                                         FERPA Compliance
                                                     </div>
                                                     <div class="col-1">
@@ -228,7 +252,7 @@
                                             </HeaderTemplate>
                                             <ContentTemplate>
                                                 <div style="padding: 10px;">
-                                                    <p style="text-align: left;">The MAP platform is hosted in a secure FERPA-compliant, Microsoft Azure cloud environment, and the following best practices for data governance are in place:</p>
+                                                    <p style="text-align: left; font-size: 14px;">The MAP platform is hosted in a secure FERPA-compliant, Microsoft Azure cloud environment, and the following best practices for data governance are in place:</p>
                                                     <ul style="text-align: left;">
                                                         <li>Security protocols are utilized, and MAP SSL certificate and data encryption routines protect all student personal identifiable information (PII).</li>
                                                         <li>The Server Firewall has been configured to secure both the QA Training and Production platforms; database and network security access have been configured.</li>
@@ -242,12 +266,12 @@
                                         </telerik:RadPanelItem>
                                     </Items>
                                 </telerik:RadPanelBar>
-                                                                <telerik:RadPanelBar RenderMode="Lightweight" runat="server" ID="rpbPrivacyNotice" Width="100%" CssClass="mb-2">
+                                <telerik:RadPanelBar RenderMode="Lightweight" runat="server" ID="rpbPrivacyNotice" Width="100%" CssClass="mb-2">
                                     <Items>
                                         <telerik:RadPanelItem Text="MAP Privacy Notice" Expanded="false" EnableTheming="false" ToolTip="Click here to collapse/expand this area">
                                             <HeaderTemplate>
                                                 <div class="d-flex justify-content-between align-items-center">
-                                                    <div class="col-11 text-center" style="font-weight: bold;">
+                                                    <div class="col-11 text-center" style="font-weight: bold; color: #FFFFFF; background-color: #31597D;">
                                                         Privacy Notice
                                                     </div>
                                                     <div class="col-1">
@@ -258,7 +282,7 @@
                                                 </div>
                                             </HeaderTemplate>
                                             <ContentTemplate>
-                                                <div style="padding: 10px;overflow-y:auto;height:300px;">
+                                                <div style="padding: 10px;overflow-y:auto;height:300px; font-size: 14px;">
 													<p style="text-align: left;">Mapping Articulated Pathways (MAP)</p>
 													<p style="text-align: left;"></p>
 													<p style="text-align: left;">Last Updated: 02/28/2025</p>
@@ -382,12 +406,200 @@
                                         </telerik:RadPanelItem>
                                     </Items>
                                 </telerik:RadPanelBar>
+                                <telerik:RadPanelBar RenderMode="Lightweight" runat="server" ID="rpbTOS" Width="100%" CssClass="mb-2">
+                                    <Items>
+                                        <telerik:RadPanelItem Text="MAP Terms of Service" Expanded="false" EnableTheming="false" ToolTip="Click here to collapse/expand this area">
+                                            <HeaderTemplate>
+                                                <div class="d-flex justify-content-between align-items-center">
+                                                    <div class="col-11 text-center" style="font-weight: bold;">
+                                                        Terms of Service
+                                                    </div>
+                                                    <div class="col-1">
+                                                        <a class="rpExpandable">
+                                                            <span class="rpExpandHandle"><i class="fa fa-angle-down" aria-hidden="true"></i></span>
+                                                        </a>
+                                                    </div>
+                                                </div>
+                                            </HeaderTemplate>
+                                            <ContentTemplate>
+                                                <div>
+            <p>
+              Welcome to the Mapping Articulated Pathways (MAP) Platform, a system developed and administered to support Credit for Prior Learning (CPL) across the California Community Colleges. By accessing or using the MAP Platform, you agree to be bound by the following Terms of Service. If you do not agree with any part of these terms, you may not access or use the platform.
+            </p>
+
+            <section>
+              <h3>1. Purpose</h3>
+              <p>
+                The MAP Platform facilitates the evaluation and documentation of prior learning for the purpose of awarding college credit. It enables faculty, staff, and authorized administrators to manage CPL articulations, student submissions, and approval workflows in a secure, compliant environment.
+              </p>
+            </section>
+
+            <section>
+              <h3>2. Authorized Use</h3>
+              <p>Use of the MAP Platform is restricted to:</p>
+              <ul class="list-disc pl-6">
+                <li>Authorized personnel from participating California Community Colleges</li>
+                <li>Individuals with legitimate educational interests as defined by FERPA</li>
+                <li>Platform administrators and contracted service providers supporting MAP operations</li>
+              </ul>
+              <p>Users agree to access only data and features relevant to their institutional roles and responsibilities.</p>
+            </section>
+
+            <section>
+              <h3>3. Data Collection and Use</h3>
+              <p>MAP collects or receives from users the following categories of information, including but not limited to:</p>
+              <ul class="list-disc pl-6">
+                <li>Student Data: Name, date of birth, email, phone number, student ID, academic history, CPL requests, Credit by Exam/Portfolio Review scores, supporting documentation (e.g., military transcripts, certificates), etc.</li>
+                <li>System Data: Log activity, approval records, audit trails</li>
+              </ul>
+              <p>All data is used solely for CPL-related purposes by you and your institution&apos;s authorized users. In the case of Student Data, it is provided either by you, your institutional users, or by the students themselves. Data may not be used for any commercial, unrelated academic, or non-authorized research activities. Data will never be shared or changed by the MAP team or contracted service providers supporting MAP operations without express consent from your institution&apos;s authorized user(s).</p>
+              <p>MAP document parsing routines make every effort to redact personally identifiable information (PII) from uploaded documents but cannot guarantee complete redaction. Institutions and their users are solely responsible for managing user access and ensuring appropriate handling of PII in accordance with FERPA and applicable privacy regulations. By uploading documents to MAP, institutions acknowledge their responsibility for securing and managing any sensitive information contained within those documents.</p>
+              <p>MAP implements administrative, technical, and physical safeguards designed to protect data from unauthorized access, disclosure, or misuse. Data retention and deletion policies are governed by institutional agreements and applicable law.</p>
+            </section>
+
+            <section>
+              <h3>4. Privacy and FERPA Compliance</h3>
+              <p>The MAP Platform complies with the Family Educational Rights and Privacy Act (FERPA) and applicable California law. Key privacy provisions include:</p>
+              <ul class="list-disc pl-6">
+                <li>Role-based access limited to authorized users</li>
+                <li>Encryption of all personally identifiable information (PII) in transit and at rest</li>
+                <li>Student rights to review, correct, or withdraw their data via their home institution</li>
+                <li>Consent verification for student-submitted materials</li>
+                <li>No redisclosure of student data without explicit authorization</li>
+              </ul>
+            </section>
+
+            <section>
+              <h3>5. Access Controls and Confidentiality</h3>
+              <p>Data access is restricted to:</p>
+              <ul class="list-disc pl-6">
+                <li>Authorized MAP team members and designated service providers</li>
+                <li>Authorized personnel at participating colleges, with access limited to their own students&apos; data</li>
+              </ul>
+              <p>All users agree to maintain strict confidentiality and follow institutional and system-level policies for safeguarding student records. Accessing or disclosing any data without proper authorization is strictly prohibited.</p>
+            </section>
+
+            <section>
+              <h3>6. Security Practices</h3>
+              <p>MAP&apos;s technical infrastructure and policies align with leading industry frameworks, including the Center for Internet Security (CIS) Controls v8.1 and Microsoft Azure Cloud Security Framework.</p>
+              <p>Security features include:</p>
+              <ul class="list-disc pl-6">
+                <li>Real-time threat monitoring</li>
+                <li>Secure coding practices</li>
+                <li>Regular vulnerability scans and penetration testing</li>
+                <li>Multi-factor authentication (2FA)</li>
+                <li>Enforced separation between MAP data and unrelated systems</li>
+              </ul>
+            </section>
+
+            <section>
+              <h3>7. Data Retention and Disposal</h3>
+              <p>Student data is retained only for as long as necessary to support CPL processing, compliance, and reporting. Secure data disposal practices are followed when data is no longer needed, in accordance with regulatory and institutional retention schedules. Your institution&apos;s data is solely yours and can be updated or removed by you and your institution&apos;s authorized users at any time.</p>
+            </section>
+
+            <section>
+              <h3>8. Incident Response and Breach Notification</h3>
+              <p>In the event of a suspected data breach, MAP administrators will:</p>
+              <ul class="list-disc pl-6">
+                <li>Notify affected parties within 24 hours</li>
+                <li>Cooperate fully with institutional and system-level incident response teams</li>
+                <li>Take immediate action to mitigate risk and prevent recurrence</li>
+              </ul>
+            </section>
+
+            <section>
+              <h3>9. Audit and Oversight</h3>
+              <p>The MAP Platform maintains detailed audit logs of access and activity to ensure accountability. Participating institutions and system administrators may review these logs for compliance purposes. Platform usage is subject to periodic reviews and quality assurance evaluations.</p>
+            </section>
+
+            <section>
+              <h3>10. Termination of Use</h3>
+              <p>Accounts may be suspended or terminated if a user is found in violation of these Terms, misuses student data, or attempts unauthorized access.</p>
+            </section>
+
+            <section>
+              <h3>11. Limitation of Liability</h3>
+              <p>The MAP Platform is provided &quot;as is.&quot; Neither the platform administrators nor affiliated service providers will be held liable for indirect, incidental, or consequential damages arising from use or inability to use the platform, except where required by law.</p>
+            </section>
+
+            <section>
+              <h3>12. Modifications</h3>
+              <p>These Terms may be updated periodically to reflect changes in law, policy, or platform capabilities. Continued use of the platform after an update constitutes acceptance of the revised terms.</p>
+            </section>
+
+            <section>
+              <h3>13. Contact</h3>
+              <p>For questions or concerns about these Terms or your access to the MAP Platform, contact: map@rccd.edu, www.map.rccd.edu</p>
+            </section>
+          </div>
+                                            </ContentTemplate>
+                                        </telerik:RadPanelItem>
+                                    </Items>
+                                </telerik:RadPanelBar>
                             </div>
                         </div>
                     </div>
                 </div>
 
             </div>
+
+
+            <script>
+
+                function openModalMultipleAccount() {
+                    var win = $find("modalMultipleAccount");
+                    if (win) {
+                        console.log("RadWindow encontrado");
+                        win.show();
+
+                        var content = win.get_contentElement();
+                        console.log("Contenido:", content.innerHTML);
+                    } else {
+                        console.error("RadWindow NO encontrado");
+                    }
+                }
+
+                function cleanPage() {
+                    document.addEventListener("DOMContentLoaded", function () {
+                        const headings = document.querySelectorAll("h1");
+                        const labels = document.querySelectorAll("label[for='Login1_UserName']");
+                        const label = document.querySelector("label[for='Login1_Password']");
+                        const link = document.getElementById("btnForgotPassword");
+                        const btnNewUser = document.getElementById("btnNewUser");
+                        const input = document.querySelector('.rwStatusBar input[type="text"], .rwStatusBar input');
+
+                        if (btnNewUser) {
+                            btnNewUser.style.color = "#FFFFFF";
+                            btnNewUser.style.backgroundColor = "#31597D";
+                        }
+
+                        if (link) {
+                            link.style.color = "#FFFFFF";
+                            link.style.backgroundColor = "#31597D";
+                        }
+
+                        if (label) {
+                            label.style.color = "#FFFFFF";
+                            label.style.backgroundColor = "#31597D";
+                        }
+
+                        headings.forEach(h3 => {
+                            const text = h3.textContent.trim().toLowerCase();
+                            if (text === "login") {
+                                h3.style.color = "#FFFFFF";
+                                h3.style.backgroundColor = "#31597D";
+                            }
+                        });
+                        labels.forEach(label => {
+                            label.style.color = "#FFFFFF";
+                            label.style.backgroundColor = "#31597D";
+                        });
+
+                    });
+                }
+            </script>
+
+
         </telerik:RadAjaxPanel>
     </form>
     <!-- jQuery -->
@@ -397,7 +609,6 @@
 
 
     <script type="text/javascript">
-
         //$(function () {
         //    let dsh = getCookie("dialogShown");
         //    alert(dsh);
@@ -440,7 +651,7 @@
             return "";
         }
 
-    </script>
+     </script>
      <!-- Loading handler -->
 <script>
     document.onreadystatechange = function () {

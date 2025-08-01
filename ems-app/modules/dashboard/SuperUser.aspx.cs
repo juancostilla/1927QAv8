@@ -17,12 +17,23 @@ namespace ems_app.modules.dashboard
             if (Request.Cookies["VeteranID"] != null)
             {
                 string vetId = Request.Cookies["VeteranID"].Value;
+                string ActionTaken = Request.Cookies["ActionTaken"].Value;
+
                 Session["VeteranID"] = DecryptDB(vetId);
+                Session["ActionTakenCplProcess"] = ActionTaken;
                 string url = "";
                 string href = "";
                 string host = GlobalUtil.GetDatabaseSetting("SiteName");
-               // string host = "http://localhost:49573";
-                url = $"{host}/modules/military/CPLSummaryReport.aspx";
+                //string host = "http://localhost:49573";
+                if (ActionTaken.Trim() == "StudentProfile")
+                {
+                    url = $"{host}/modules/military/Student.aspx";
+                }
+                else
+                {
+                    url = $"{host}/modules/military/CPLSummaryReport.aspx";
+                }
+               
                 href = $"{url}";
                 Response.Redirect(href);
             
@@ -31,6 +42,13 @@ namespace ems_app.modules.dashboard
             if (!Page.IsPostBack)
             {
                 lblUserName.Text = Session["FirstName"] + " " + Session["LastName"];
+
+                if (Session["UserName"] == null)
+                {
+                    // Handle null UserName session, redirect to login or show error
+                    Response.Redirect("~/Login.aspx");
+                    return;
+                }
                 
                 // reset user session variables back to configured college - we use LastOrDefault because on the login screen it loops through all users with the same username so it would always be set to the last record returned.
                 UserData userData = Controllers.User.GetUserDataByUserName(Session["UserName"].ToString(), Convert.ToInt32(GlobalUtil.ReadSetting("AppID")));
@@ -149,6 +167,17 @@ namespace ems_app.modules.dashboard
                 conn.Close();
             }
             return retRoleID;
+        }
+
+        protected void rgCollegeList_ItemCommand(object sender, GridCommandEventArgs e)
+        {
+            if (e.CommandName == Telerik.Web.UI.RadGrid.ExportToExcelCommandName)
+            {
+                rgCollegeList.ExportSettings.Excel.Format = Telerik.Web.UI.GridExcelExportFormat.Xlsx;
+                rgCollegeList.ExportSettings.FileName = "CollegeDistrictContacts";
+                rgCollegeList.ExportSettings.IgnorePaging = true;
+                rgCollegeList.ExportSettings.ExportOnlyData = true;
+            }
         }
 
     }
