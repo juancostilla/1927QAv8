@@ -156,7 +156,14 @@ namespace ems_app.modules.cpl
                     var url = $"Exhibits.aspx?ID={itemDetail["ID"].Text}";
                     hfSelectedExhibitID.Value = itemDetail["ID"].Text;
                     hfSelectedAceID.Value = itemDetail["AceID"].Text;
-                    rbViewExhibit.NavigateUrl = TamperProofUrl.CreateTamperProofUrl(TamperProofUrl.GetBaseUrl() + $"{url}&ReadOnly=True");
+                    if (Convert.ToBoolean(Session["SuperUser"]))
+                    {
+                        rbViewExhibit.NavigateUrl = TamperProofUrl.CreateTamperProofUrl(TamperProofUrl.GetBaseUrl() + $"{url}&ReadOnly=False");
+                    }
+                    else
+                    {
+                        rbViewExhibit.NavigateUrl = TamperProofUrl.CreateTamperProofUrl(TamperProofUrl.GetBaseUrl() + $"{url}&ReadOnly=True");
+                    }
 
                     if (CheckExhibitHaveArticulations(itemDetail["ID"].Text, Session["CollegeID"].ToString()) == 0)
                     {
