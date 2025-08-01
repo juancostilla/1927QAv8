@@ -841,6 +841,8 @@ namespace ems_app.modules.popups
         private int GetUnitID(string unit)
         {
             string connectionString = ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString;
+
+            // Get selected unit ID based on the provided unit string
             string query = "SELECT TOP 1 unit_id FROM tblLookupUnits WHERE CASE WHEN RIGHT(@unit, 2) = '00' THEN REPLACE(@unit, '00', '0') WHEN RIGHT(@unit, 1) = '0' THEN REPLACE(@unit, '0', '') WHEN @unit NOT LIKE '%.%' THEN CONCAT(@unit, '.0') ELSE @unit END = unit";
 
             using (SqlConnection connection = new SqlConnection(connectionString))
