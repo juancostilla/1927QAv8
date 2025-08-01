@@ -136,7 +136,7 @@
         </SelectParameters>
     </asp:SqlDataSource>
 
-    <telerik:RadAjaxPanel ID="RadAjaxPanel1" runat="server" Width="100%" LoadingPanelID="RadAjaxLoadingPanel1" ClientEvents-OnRequestStart="onRequestStart" OnAjaxRequest="RadAjaxPanel1_AjaxRequest">
+    <telerik:RadAjaxPanel ID="RadAjaxPanel1" runat="server" Width="100%" ClientEvents-OnRequestStart="onRequestStart" ClientEvents-OnResponseEnd="onResponseEnd" OnAjaxRequest="RadAjaxPanel1_AjaxRequest">
         <telerik:RadWindowManager ID="RadWindowManager1" runat="server" EnableViewState="false" Modal="false"></telerik:RadWindowManager>
         <telerik:RadWindowManager RenderMode="Lightweight" ID="rwmTESReport" runat="server" EnableShadow="true">
             <Windows>
@@ -689,7 +689,17 @@
                 args.set_enableAjax(false);
                 document.forms[0].target = "_blank";
             }
+
+            window._ajaxStartTime = new Date();
         }
+        function onResponseEnd(sender, args) {
+            // Hide the loading panel explicitly if it's still 
+            var loadingPanel = $find("<%= RadAjaxLoadingPanel1.ClientID %>");
+            if (loadingPanel) {
+                loadingPanel.hide("<%= RadAjaxPanel1.ClientID %>");
+                }
+            }
+
         function refreshInProcess() {
             location.reload(true);
         }
