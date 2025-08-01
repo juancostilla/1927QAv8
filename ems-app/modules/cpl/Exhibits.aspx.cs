@@ -6,6 +6,7 @@ using System.Collections.Generic;
 using System.Configuration;
 using System.Data;
 using System.Data.SqlClient;
+using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Web.UI;
@@ -34,15 +35,17 @@ namespace ems_app.modules.cpl
                     {
                         throw new UriFormatException("URL has been tampered with");
                     }
-                    
+
+
+
                     // SuperUser always has full access - check first
                     bool isSuperUser = Session["SuperUser"] != null && Convert.ToBoolean(Session["SuperUser"]);
-                    
+
                     // Only apply read-only restrictions to non-SuperUsers with Faculty/AO roles
-                    _readOnly = !isSuperUser && Session["RoleName"] != null && 
-                               (Session["RoleName"].ToString() == "Faculty" || 
+                    _readOnly = !isSuperUser && Session["RoleName"] != null &&
+                               (Session["RoleName"].ToString() == "Faculty" ||
                                 Session["RoleName"].ToString() == "Articulation Officer");
-                    
+
                     ViewState["NewAceID"] = "";
                     hfCollegeID.Value = Session["CollegeID"].ToString();
                     hfUserID.Value = Session["UserID"].ToString();
@@ -65,36 +68,42 @@ namespace ems_app.modules.cpl
                                 _readOnly = true;
                             }
                         }
-                        
-                        // Apply read-only settings only for non-SuperUsers
-                        if (_readOnly && !isSuperUser)
-                        {
-                            ApplyReadOnlySettings();
-                        }
+
+                        System.Diagnostics.Debug.WriteLine("Read only: " + _readOnly);
+
                         //if (Session["RoleName"].ToString() == "Ambassador" && hfCollegeID.Value == hfExhibitCollegeID.Value)
                         //{
                         //    divCPLStatus.Style["display"] = "block";
                         //}
                         rcbStatus.DataBind();
-                        if ((Session["RoleName"].ToString() == "Ambassador" || Session["RoleName"].ToString() == "Initiator" || Convert.ToBoolean(Session["SuperUser"]) == true) && rcbStatus.SelectedItem.Text == "Draft")
+
+                        // Apply read-only settings 
+                        if (_readOnly)
                         {
-                            rcbSourceCode.Enabled = true;
-                            rtUniformTitle.Enabled = true;
-                            rcbModelLearning.Enabled = true;
-                            rcbCPLType.Enabled = true;
-                            rcbSourceCode.BackColor = System.Drawing.Color.LightYellow;
-                            rtUniformTitle.BackColor = System.Drawing.Color.LightYellow;
-                            rcbModelLearning.BackColor = System.Drawing.Color.LightYellow;
-                            rcbCPLType.BackColor = System.Drawing.Color.LightYellow;
-                            rcbStatus.BackColor = System.Drawing.Color.LightYellow;
+                            ApplyReadOnlySettings();
                         }
-                        // SuperUser always overrides read-only restrictions
-                        if (Convert.ToBoolean(Session["SuperUser"]) == true)
+                        else
                         {
-                            _readOnly = false;
-                            _readOnlyOverride = true;
-                            ShowSuperUser();
+                            if ((Session["RoleName"].ToString() == "Ambassador" || Session["RoleName"].ToString() == "Initiator" || Convert.ToBoolean(Session["SuperUser"]) == true) && rcbStatus.SelectedItem.Text == "Draft")
+                            {
+                                rcbSourceCode.Enabled = true;
+                                rtUniformTitle.Enabled = true;
+                                rcbModelLearning.Enabled = true;
+                                rcbCPLType.Enabled = true;
+                                rcbSourceCode.BackColor = System.Drawing.Color.LightYellow;
+                                rtUniformTitle.BackColor = System.Drawing.Color.LightYellow;
+                                rcbModelLearning.BackColor = System.Drawing.Color.LightYellow;
+                                rcbCPLType.BackColor = System.Drawing.Color.LightYellow;
+                                rcbStatus.BackColor = System.Drawing.Color.LightYellow;
+                            }
+                            if (Convert.ToBoolean(Session["SuperUser"]) == true)
+                            {
+                                //_readOnly = false;
+                                //_readOnlyOverride = true;
+                                ShowSuperUser();
+                            }
                         }
+
                         // handle CR add workflow (to "disable" Confirm Form Resubmission)
                         if (Session["ArticulationWorkflowContent"] != null && !string.IsNullOrEmpty(Session["ArticulationWorkflowContent"].ToString()))
                         {
@@ -126,7 +135,7 @@ namespace ems_app.modules.cpl
         {
             // Hide save button
             rbUpdate.Visible = false;
-            
+
             // Disable all input controls
             rcbSourceCode.Enabled = false;
             rcbCPLType.Enabled = false;
@@ -142,28 +151,46 @@ namespace ems_app.modules.cpl
             rcbCollaborative.Enabled = false;
             rtCollaborativeNotes.Enabled = false;
             rsIsPrivate.Enabled = false;
-            
+
             // Disable course selection
             rcbCourses.Enabled = false;
             rbAddCourses.Visible = false;
             rbClear.Visible = false;
-            
+
             // Hide upload functionality
             divUpload.Visible = false;
-            
+
+            // Applies color to show it's marked as disabled
+            rcbSourceCode.BackColor = System.Drawing.Color.White;
+            rcbCPLType.BackColor = System.Drawing.Color.White;
+            rcbModelLearning.BackColor = System.Drawing.Color.White;
+            rcbStatus.BackColor = System.Drawing.Color.White;
+            rtUniformTitle.BackColor = System.Drawing.Color.White;
+            rtbTeamRevd.BackColor = System.Drawing.Color.White;
+            rtStartDate.BackColor = System.Drawing.Color.White;
+            rtEndDate.BackColor = System.Drawing.Color.White;
+            rtEstimatedHours.BackColor = System.Drawing.Color.White;
+            rtbNotes.BackColor = System.Drawing.Color.White;
+            rtbRevisedBy.BackColor = System.Drawing.Color.White;
+            rcbCollaborative.BackColor = System.Drawing.Color.White;
+            rtCollaborativeNotes.BackColor = System.Drawing.Color.White;
+            rsIsPrivate.BackColor = System.Drawing.Color.White;
+            rcbCourses.BackColor = System.Drawing.Color.White;
+
+
             // Apply read-only to all grids
             ApplyGridReadOnlySettings();
         }
-        
+
         private void ApplyGridReadOnlySettings()
         {
             // Hide command items and delete columns for all grids
             var grids = new[] { rgCreditRecommendations, rgEvidenceCompetency, rgRubricItems, rgCPLExhibitDocs };
-            
+
             foreach (var grid in grids)
             {
                 grid.MasterTableView.CommandItemDisplay = GridCommandItemDisplay.None;
-                
+
                 var deleteColumn = grid.MasterTableView.Columns.Cast<GridColumn>()
                     .FirstOrDefault(c => c.UniqueName == "DeleteColumn");
                 if (deleteColumn != null)
@@ -887,13 +914,13 @@ namespace ems_app.modules.cpl
         }
 
 
-     
+
         protected void rgCreditRecommendations_UpdateCommand(object sender, SqlDataSourceCommandEventArgs e)
         {
             var criteria = e.Command.Parameters[0].Value;
             var id = e.Command.Parameters[2].Value;
-       
-            if (criteria != null && id !=null)
+
+            if (criteria != null && id != null)
             {
                 UpdateCreditRecommendationNotAceExhibits(id.ToString(), criteria.ToString());
             }
@@ -1229,6 +1256,7 @@ namespace ems_app.modules.cpl
                 // #1372 - if the page is read-only, users should not be allowed to create articulations. They should also not be able to view articulation details if the articulation is from another college.
                 bool readOnlyRow = false;
                 int.TryParse(dataBoundItem.GetDataKeyValue("CollegeID").ToString(), out int rowCollegeID);
+
                 if (rowCollegeID != int.Parse(hfCollegeID.Value) && !_readOnlyOverride)
                 {
                     readOnlyRow = true;
@@ -1613,5 +1641,7 @@ namespace ems_app.modules.cpl
             }
             return documentTypeId;
         }
+
+
     }
 }
