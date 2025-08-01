@@ -358,13 +358,6 @@ namespace ems_app.modules.cpl
             Session["CheckedOutlineIDs"] = checkedOutlineIds;
         }
 
-            checkedOutlineIds = result.Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries)
-                         .Select(s => s.Trim())
-                         .ToList();
-
-            Session["CheckedOutlineIDs"] = checkedOutlineIds;
-        }
-
         public static int AddCreditRecommendation(string exhibit_id, string outline_id, string criteria, string notes, string created_by)
         {
             int id = 0;
