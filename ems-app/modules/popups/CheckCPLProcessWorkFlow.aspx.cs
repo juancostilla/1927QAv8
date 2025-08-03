@@ -467,7 +467,7 @@ public partial class CheckCPLProcessWorkFlow : System.Web.UI.Page
 
             txtEmail.Text = string.Join("; ", currentEmails) + "; ";
 
-            btnAddEmail.Disabled = false;
+            //btnAddEmail.Disabled = false;
             btnAddEmail.Attributes["class"] = "btn btn-primary btn-rounded";
         }
     }
