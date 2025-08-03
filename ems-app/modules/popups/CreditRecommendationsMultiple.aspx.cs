@@ -253,6 +253,7 @@ namespace ems_app.modules.popups
             try
             {
                 Dictionary<int, int> articulations = new Dictionary<int, int>();
+                var outline_id = string.Empty;
                 var articulation_id = 0;
                 var subject = "";
                 var units = 0.0;
@@ -279,14 +280,43 @@ namespace ems_app.modules.popups
                 if (db.CheckIsDisabledForArticulate(Convert.ToInt32(hfSelectedCourse.Value)) == false)
                 {
                     //Get additional course information
-                    var course = db.GetCourseInformation(Convert.ToInt32(hfSelectedCourse.Value));
-                    foreach (GetCourseInformationResult item in course)
+                    //var course = db.GetCourseInformation(Convert.ToInt32(hfSelectedCourse.Value));
+                    //foreach (GetCourseInformationResult item in course)
+                    //{
+                    //    subject = item.subject;
+                    //    course_number = item.course_number;
+                    //    units = Convert.ToDouble(item._Units);
+                    //    course_title = item.course_title;
+                    //}
+                    if (!string.IsNullOrEmpty(hfUnitsMax.Value))
                     {
-                        subject = item.subject;
-                        course_number = item.course_number;
-                        units = Convert.ToDouble(item._Units);
-                        course_title = item.course_title;
+                        var course = db.GetCourseInformationVariableUnit(Convert.ToInt32(hfSelectedCourse.Value), GetUnitID(hfUnits.Value), GetUnitID(hfUnitsMax.Value));
+
+                        foreach (GetCourseInformationVariableUnitResult item in course)
+                        {
+                            outline_id = item.outline_id.ToString();
+                            subject = item.subject;
+                            course_number = item.course_number;
+                            units = Convert.ToDouble(item._Units);
+                            course_title = item.course_title;
+                        }
+
+                        // update hidden field
+                        hfSelectedCourse.Value = outline_id;
                     }
+                    else
+                    {
+                        var course = db.GetCourseInformation(Convert.ToInt32(hfSelectedCourse.Value));
+
+                        foreach (GetCourseInformationResult item in course)
+                        {
+                            subject = item.subject;
+                            course_number = item.course_number;
+                            units = Convert.ToDouble(item._Units);
+                            course_title = item.course_title;
+                        }
+                    }
+
                     total_courses = GetTotalCoursesInDistrict(Convert.ToInt32(Session["CollegeID"]), subject, course_number);
                     if (rgCreditRecommendations.SelectedItems.Count > 0)
                     {
@@ -311,10 +341,8 @@ namespace ems_app.modules.popups
                                             if (articulationExists == 0)
                                             {
                                                 int? unit_id_selected = null;
-                                                if (int.TryParse(hfUnitsID.Value, out int unit_id))
-                                                {
-                                                    unit_id_selected = unit_id;
-                                                }
+                                                unit_id_selected = GetUnitID(hfUnits.Value);
+
                                                 articulation_id = Controllers.Articulation.AddNewArticulation(package_id, Convert.ToInt32(hfSelectedCourse.Value), exhibitItem["AceID"].Text, Convert.ToDateTime(exhibitItem["TeamRevd"].Text), exhibitItem["Title"].Text, rtbNotes.Text, "", "", "", Convert.ToInt32(exhibitItem["AceType"].Text), Convert.ToInt32(Session["UserID"]), Convert.ToInt32(Session["CollegeID"]), false, Convert.ToInt32(Request["SourceID"].ToString()), false, Convert.ToInt32(exhibitItem["ExhibitID"].Text), Convert.ToInt32(exhibitItem["CriteriaID"].Text), exhibitItem["Criteria"].Text, file_name, file_description, bytes, Convert.ToInt32(Session["RoleID"]), signature, 1, unit_id_selected);
                                                 articulations.Add(articulation_id, 0);
 
@@ -703,15 +731,24 @@ namespace ems_app.modules.popups
             if ((e.Item.ItemType == ListItemType.Item) || (e.Item.ItemType == ListItemType.AlternatingItem))
             {
                 DataRowView drv = e.Item.DataItem as DataRowView;
-                hfUnits.Value = drv.Row["_Units"].ToString();
-                RadComboBox cbox = (RadComboBox)e.Item.FindControl("rbcUnits");
-                cbox.DataBind();
-                if (Session["outline_id"] == null)
-                {
-                    cbox.Enabled = false;
-                }
+                var btnMinus = (System.Web.UI.HtmlControls.HtmlButton)e.Item.FindControl("btnMinus");
+                var btnAdd = (System.Web.UI.HtmlControls.HtmlButton)e.Item.FindControl("btnAdd");
+                string units = drv.Row["_Units"].ToString();
 
-                hfUnitsID.Value = cbox.SelectedValue;
+                if (units.Contains("-"))
+                {
+                    hfUnits.Value = units.Split(new[] { " - " }, StringSplitOptions.None)[0].ToString();
+                    hfUnitsMin.Value = units.Split(new[] { " - " }, StringSplitOptions.None)[0].ToString();
+                    hfUnitsMax.Value = units.Split(new[] { " - " }, StringSplitOptions.None)[1].ToString();
+                    if (btnMinus != null) btnMinus.Visible = true;
+                    if (btnAdd != null) btnAdd.Visible = true;
+                }
+                else
+                {
+                    hfUnits.Value = units;
+                    if (btnMinus != null) btnMinus.Visible = false;
+                    if (btnAdd != null) btnAdd.Visible = false;
+                }
             }
         }
 
@@ -770,6 +807,26 @@ namespace ems_app.modules.popups
                 rgCreditRecommendations.DataBind();
             }
             
+        }
+
+        private int GetUnitID(string unit)
+        {
+            string connectionString = ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString;
+
+            // Get selected unit ID based on the provided unit string
+            string query = "SELECT TOP 1 unit_id FROM tblLookupUnits WHERE CASE WHEN RIGHT(@unit, 2) = '00' THEN REPLACE(@unit, '00', '0') WHEN LEFT(@unit, 1) = '0' THEN LEFT(@unit, LEN(@unit) - 1) WHEN RIGHT(@unit, 1) = '0' THEN LEFT(@unit, LEN(@unit) - 1) WHEN @unit NOT LIKE '%.%' THEN CONCAT(@unit, '.0') ELSE @unit END = unit";
+
+            using (SqlConnection connection = new SqlConnection(connectionString))
+            {
+                using (SqlCommand command = new SqlCommand(query, connection))
+                {
+                    command.Parameters.AddWithValue("@unit", unit);
+                    connection.Open();
+                    object result = command.ExecuteScalar();
+
+                    return result != null ? Int32.Parse(result.ToString()) : 0;
+                }
+            }
         }
     }
 }

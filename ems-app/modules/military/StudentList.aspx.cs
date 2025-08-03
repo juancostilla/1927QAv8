@@ -2556,10 +2556,10 @@ namespace ems_app.modules.military
 
                 var studentListTotals = new StudentListTotals
                 {
-                    EligibleCredits = totalEligibleCredits.ToString("N1"),
-                    CreditsInReview = totalCreditsInReview.ToString("N1"),
-                    AppliedCredits = TotalAppliedCredits.ToString("N1"),
-                    TranscribedCredits = totalTranscribedCredits.ToString("N1")
+                    EligibleCredits = totalEligibleCredits.ToString("N2"),
+                    CreditsInReview = totalCreditsInReview.ToString("N2"),
+                    AppliedCredits = TotalAppliedCredits.ToString("N2"),
+                    TranscribedCredits = totalTranscribedCredits.ToString("N2")
                 };
 
                 return studentListTotals;
