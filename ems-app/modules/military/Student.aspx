@@ -81,12 +81,13 @@
         .custom-tooltip {
             width:500px;
             position: absolute;
-            background-color: black;
-            color: white;
+            background-color: white;
+            color: black;
             padding: 10px;
             border-radius: 5px;
+            border: 1px solid black;
             display: none;
-             z-index: 1000;      
+            z-index: 1000;      
         }
         .flex-container {
             display: flex;
@@ -152,6 +153,13 @@
         
         .custom-success-notification .rnTitleBar {
             display: none !important;
+        }
+
+        .tooltip-element {
+            display: flex;               /* use flexbox */
+            justify-content: center;     /* center horizontally */
+            align-items: center;         /* center vertically */
+            height: 100%;                /* ensure it uses full cell height */
         }
     </style>
 </asp:Content>
@@ -1469,7 +1477,7 @@
                     
                    
 
-                   <telerik:GridBoundColumn UniqueName="Source" DataField="Source" SortExpression="Source" HeaderText="SOURCE" AllowFiltering="False" HeaderStyle-Font-Bold="true" HeaderStyle-Width="150px" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains" FilterControlWidth="150px">
+                   <telerik:GridBoundColumn UniqueName="Source" DataField="Source" SortExpression="Source" HeaderText="SOURCE" AllowFiltering="False" HeaderStyle-Font-Bold="true" HeaderStyle-Width="120px" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains" FilterControlWidth="150px">
                     </telerik:GridBoundColumn>
                     <telerik:GridBoundColumn UniqueName="Level" DataField="Level" HeaderText="LEVEL" AllowFiltering="false" HeaderStyle-Width="70px" EnableHeaderContextMenu="false" HeaderStyle-Font-Bold="true" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" Display="false">
                     </telerik:GridBoundColumn>
@@ -1484,9 +1492,9 @@
                     </telerik:GridNumericColumn>
                     <telerik:GridNumericColumn UniqueName="Transcribed" DataField="Transcribed" SortExpression="Transcribed" HeaderText="TRANSCRIBED CREDITS" AllowFiltering="False" HeaderStyle-Width="100px" HeaderStyle-Font-Bold="true" FilterControlWidth="40px" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" Aggregate="Sum" DecimalDigits="1" FooterAggregateFormatString="TRANSCRIBED CREDITS {0:###,##0.0}" FooterStyle-HorizontalAlign="Center" DataType="System.Double" DataFormatString="{0:###,##0.00}" EmptyDataText="" ReadOnly="true" HeaderTooltip="Unit Value will be shown once either the Articulation or Elective has been created">
                     </telerik:GridNumericColumn>
-                    <telerik:GridTemplateColumn UniqueName="Notes" DataField="Notes" SortExpression="Notes" HeaderText="NOTES" AllowFiltering="False" HeaderStyle-Width="80px" HeaderStyle-Font-Bold="true" HeaderStyle-HorizontalAlign="Center" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains" FilterControlWidth="150px">
+                    <telerik:GridTemplateColumn UniqueName="Notes" DataField="Notes" SortExpression="Notes" HeaderText="NOTES" AllowFiltering="False" HeaderStyle-Width="70px" HeaderStyle-Font-Bold="true" HeaderStyle-HorizontalAlign="Center" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains" FilterControlWidth="150px">
                         <ItemTemplate>																					  				 
-                            <div id="divNotes" runat="server" class="tooltip-element" title='<%# DataBinder.Eval(Container, "DataItem.Notes")%>' >
+                            <div id="divNotes" class="tooltip-element" title='<%# DataBinder.Eval(Container, "DataItem.Notes")%>' >
                                 <i class='fa fa-commenting fa-lg'></i>
                             </div>
                         </ItemTemplate>
@@ -2012,8 +2020,20 @@
             radGrid.get_masterTableView().rebind();
         }
         $(document).ready(function () {
+            // hides icon if note is empty
+            $('.tooltip-element').each(function () {
+                var title = $(this).attr('title');
+
+                if (!title) {
+                    $(this).find('i').hide();
+                }
+            });
+
             $('.tooltip-element').hover(function () {
                 var title = $(this).attr('title');
+
+                if (!title) return;
+
                 $(this).data('tooltipText', title).removeAttr('title');
                 $('<div class="custom-tooltip"></div>')
                     .text(title)
