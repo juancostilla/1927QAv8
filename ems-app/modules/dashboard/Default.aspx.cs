@@ -146,10 +146,10 @@ namespace ems_app
                         //rgArticulationCourses.Rebind();
                     }
 
-                        RadComboBoxStageFilter.DataBind();
+                    RadComboBoxStageFilter.DataBind();
                     sqlArticulationCourses.SelectParameters["ShowDenied"].DefaultValue = hfShowDenied.Value;
                     //if ( Convert.ToBoolean(Session["isAdministrator"]) == true || Convert.ToBoolean(Session["SuperUser"]) == true)
-                    // NEW: Set default stage filter based on user roles
+                    // 1799 - Set default stage filter based on user roles
                     var currentSessionUserRoles = (List<string>)Session["UserRoles"];
                     var defaultStageFilter = ems_app.Controllers.RolePermissions.GetDefaultStageFilter(currentSessionUserRoles);
                     if (defaultStageFilter == "All")
@@ -174,7 +174,7 @@ namespace ems_app
                     //rlbAdopt.Enabled = false;
                     //rlbAdopt.Primary = false;
 
-                    // NEW: Show panels based on user roles
+                    // 1799 - Set default stage filter based on user roles
                     rpbMyArticulations.Visible = ems_app.Controllers.RolePermissions.HasRole(currentSessionUserRoles, "Initiator") || 
                                                 ems_app.Controllers.RolePermissions.HasRole(currentSessionUserRoles, "Ambassador") || 
                                                 ems_app.Controllers.RolePermissions.HasRole(currentSessionUserRoles, "Superuser");
@@ -819,7 +819,7 @@ ConfirmDeny(string.Join(", ", articulations.Select(art => art.Key)), 1000, 700);
             //    }
             //}
 
-            // NEW: Use role-based permissions for delete button
+            // 1799 - Set default stage filter based on user roles
             var userRoles = (List<string>)Session["UserRoles"];
             btnDelete.Enabled = ems_app.Controllers.RolePermissions.CanDelete(userRoles);
             btnDelete.Visible = ems_app.Controllers.RolePermissions.CanDelete(userRoles);
@@ -840,7 +840,7 @@ ConfirmDeny(string.Join(", ", articulations.Select(art => art.Key)), 1000, 700);
             {
                 btnDelete.Visible = false;
             }
-            // NEW: Ambassador-only users cannot approve/deny
+            // 1799 - Set default stage filter based on user roles
             if (ems_app.Controllers.RolePermissions.HasRole(userRoles, "Ambassador") && !ems_app.Controllers.RolePermissions.HasRole(userRoles, "Initiator"))
             {
                 btnMoveForward.Visible = false;

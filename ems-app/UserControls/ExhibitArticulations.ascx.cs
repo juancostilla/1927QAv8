@@ -86,14 +86,23 @@ namespace ems_app.UserControls
         }
 
         /// <summary>
-        /// Placeholder method to determine if the page is read-only.
-        /// Replace this with the actual implementation.
+        /// Determines if the page should be read-only based on user role.
+        /// Faculty and Articulation Officer roles have read-only access.
+        /// SuperUser and other roles (Ambassador/Initiator) have full access.
         /// </summary>
         private bool DeterminePageReadOnlyStatus()
         {
-            // Implement the logic to determine if the page is read-only
-            // For now, return false as a default
-            return false;
+            // SuperUser always has full access - check first
+            bool isSuperUser = GetSessionValueAsBool("SuperUser");
+            if (isSuperUser)
+            {
+                return false; // SuperUser is never read-only
+            }
+            
+            // Only apply read-only restrictions to Faculty and Articulation Officer roles
+            string roleName = GetSessionValue("RoleName");
+            return !string.IsNullOrEmpty(roleName) && 
+                   (roleName == "Faculty" || roleName == "Articulation Officer");
         }
 
         protected void rgCoursesArticulated_ItemCommand(object sender, GridCommandEventArgs e)

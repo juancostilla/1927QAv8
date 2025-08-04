@@ -1,4 +1,3 @@
-<%@ Control Language="C#" AutoEventWireup="true" CodeBehind="ArticulationPermissions.ascx.cs" Inherits="ems_app.UserControls.ArticulationPermissions" %>
 <!-- Union-of-Roles Articulation Permissions Control -->
 <!-- Users automatically receive combined permissions from all assigned roles -->
 <!-- Manual role switching deprecated in favor of dynamic permission aggregation -->
