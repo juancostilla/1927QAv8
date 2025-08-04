@@ -3876,6 +3876,12 @@ namespace ems_app.modules.military
             // Extract the numeric part at the beginning of the string for units
             var unitsPart = new String(creditRecommendation.TakeWhile(Char.IsDigit).ToArray());
 
+            int subject_id = 0;
+            if (!string.IsNullOrEmpty(ddlElectiveSubject.SelectedValue))
+            {
+                int.TryParse(ddlElectiveSubject.SelectedValue, out subject_id);
+            }
+
             if (GlobalUtil.IsNumeric(unitsPart) && int.TryParse(unitsPart, out int units))
             {
                 var outline_id = Controllers.Course.GetCourseIDByUnits(unitsPart, Convert.ToInt32(Session["CollegeID"]));
@@ -3955,7 +3961,8 @@ namespace ems_app.modules.military
                         Convert.ToInt32(unit_id),
                         8,
                         note,
-                        criteriaId
+                        criteriaId,
+                        subject_id
                     );
 
                     if (result == -1)
