@@ -18,17 +18,42 @@ namespace ems_app.modules.popups
     {
 
         NORCODataContext norco_db = new NORCODataContext();
+        private bool isSuperUserOverride = false;
 
         Dictionary<int, int> articulations = new Dictionary<int, int>();
 
         private void disableButtons()
         {
+            // Skip disabling buttons for superusers
+            if (isSuperUserOverride)
+            {
+                // Always enable delete button for superusers
+                rbDelete.Enabled = true;
+                rbDelete.Visible = true;
+                
+                // Enable key functionality for superusers
+                rbAssign.Enabled = true;
+                rbSaveFacultyNotes.Enabled = true;
+                rbSaveInitiatorNotes.Enabled = true;
+                rbSaveARticulationNotes.Enabled = true;
+                rbDontArticulate.Enabled = true;
+                rbArchive.Enabled = true;
+                reArticulationOfficer.Enabled = true;
+                reAssignNotes.Enabled = true;
+                reJustification.Enabled = true;
+                return;
+            }
+            
+            // Regular disable logic for non-superusers
             rbAssign.Enabled = false;
-            rbDelete.Enabled = false;
+            // Only disable delete button if not a superuser override role
+            if (!isSuperUserOverride)
+            {
+                rbDelete.Enabled = false;
+            }
             rbSaveFacultyNotes.Enabled = false;
             rbSaveInitiatorNotes.Enabled = false;
             rbSaveARticulationNotes.Enabled = false;
-            //rbDontArticulate.Enabled = false;
             rbArchive.Enabled = false;
             btnSubmit.Enabled = false;
             rgOtherRecommendations.Enabled = false;
@@ -43,11 +68,20 @@ namespace ems_app.modules.popups
             reArticulationOfficer.Enabled = false;
             reAssignNotes.Enabled = false;
             reJustification.Enabled = false;
-
         }
 
         protected void Page_Load(object sender, EventArgs e)
         {
+            // Initialize the superuser override flag
+            // This will enable delete functionality for all roles (including Faculty and AO) when in superuser mode
+            isSuperUserOverride = Convert.ToBoolean(Session["isSuperUser"]) || Convert.ToBoolean(Session["isAdministrator"]);
+            
+            // Also check if superuser parameter was passed from the calling page
+            if (Request.QueryString["isSuperUser"] != null)
+            {
+                isSuperUserOverride = isSuperUserOverride || Convert.ToBoolean(Request.QueryString["isSuperUser"]);
+            }
+            
             if (!IsPostBack)
             {
                 if (Session["Deleted"] != null)
@@ -125,6 +159,20 @@ namespace ems_app.modules.popups
                     {
                         ArticulationDocumentsViewer.ReadOnly = true;
                     }
+                    
+                    // Always enable delete for superuser override roles
+                    if (isSuperUserOverride)
+                    {
+                        rbDelete.Enabled = true;
+                        rbDelete.Visible = true;
+                    }
+                }
+                
+                // Always make delete button visible and enabled for superusers
+                if (isSuperUserOverride)
+                {
+                    rbDelete.Visible = true;
+                    rbDelete.Enabled = true;
                 }
 
                 bool existNotes = (bool)norco_db.CheckArticulationExistOtherColleges(Convert.ToInt32(Session["CollegeID"]), hvSubject.Value, hvCourseNumber.Value, hvAceID.Value, Convert.ToDateTime(hvTeamRevd.Value));
@@ -228,6 +276,10 @@ namespace ems_app.modules.popups
 
         public void DisableCriteria()
         {
+            // Skip disabling criteria for superusers
+            if (isSuperUserOverride)
+                return;
+                
             pnlCriteria.Enabled = false;
             rgCriteria.Enabled = false;
             rbClearCriteria.Enabled = false;
@@ -243,6 +295,12 @@ namespace ems_app.modules.popups
             btnSubmit.Enabled = true;
             rblRecommendations.Enabled = false;
             pnlOtherRecommedations.Enabled = false;
+            
+            // Always enable delete for superuser override roles
+            if (isSuperUserOverride)
+            {
+                rbDelete.Enabled = true;
+            }
 
             var articulation = norco_db.GetArticulationByID(Convert.ToInt32(tbID.Text));
 
@@ -278,11 +336,17 @@ namespace ems_app.modules.popups
             {
 
                 // 9Jan2019 - Alberto Gandarillas : Disable buttons where current user stage is not equal the stage of articulation reviewed.
-                if (hvUserStageID.Value != hvArticulationStage.Value)
+                if (hvUserStageID.Value != hvArticulationStage.Value && !isSuperUserOverride)
                 {
                     disableButtons();
                     rbDontArticulate.Enabled = false;
                     rbArchive.Enabled = false;
+                    
+                    // Always enable delete for superuser override roles
+                    if (isSuperUserOverride)
+                    {
+                        rbDelete.Enabled = true;
+                    }
                 }
                 else
                 {
@@ -377,11 +441,14 @@ namespace ems_app.modules.popups
                         btnPublish.Enabled = true;
                     }
                 }
-                if (Convert.ToBoolean(Session["isAdministrator"]))
+                // Ensure consistent display for all superuser override roles
+                if (isSuperUserOverride)
                 {
+                    // Disable workflow buttons but keep delete functionality
                     btnReturn.Enabled = false;
                     btnSubmit.Enabled = false;
                     btnPublish.Enabled = false;
+                    rbDelete.Enabled = true;
                 }
 
                 rgEligibility.Enabled = false;
@@ -448,19 +515,20 @@ namespace ems_app.modules.popups
                 {
                     int isPublished = norco_db.CheckCourseIsPublished(Convert.ToInt32(Request.QueryString["outline_id"]));
                     var userStageID = norco_db.GetStageIDByRoleId(Convert.ToInt32(Session["CollegeID"]), Convert.ToInt32(Session["RoleID"]));
+                    
                     if (isPublished == 1)
                     {
                         DisplayMessagesControl.DisplayMessage(false, Resources.Messages.DeleteNoArticulate);
                     }
                     else
                     {
-                        if (userStageID == Convert.ToInt32(hvArticulationStage.Value))
+                        // Allow delete if user is at the same stage OR is a superuser/admin with override privileges
+                        if (userStageID == Convert.ToInt32(hvArticulationStage.Value) || isSuperUserOverride)
                         {
                             GlobalUtil.DeleteArticulation(Convert.ToInt32(hvId.Value), Convert.ToInt32(Session["UserID"]));
                             Session["Deleted"] = "true";
                             disableButtons();
                             DisplayMessagesControl.DisplayMessage(false, Resources.Messages.ArticulationSuccessfullyDeleted);
-                            
                         }
                     }
                 }

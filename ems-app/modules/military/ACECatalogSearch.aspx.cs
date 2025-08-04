@@ -16,45 +16,113 @@ namespace ems_app.modules.military
     public partial class ACECatalogSearch : System.Web.UI.Page
     {
         static int _MenuID = 60;
+
+        /// <summary>
+        /// Safely gets a session value with null checking
+        /// </summary>
+        /// <param name="sessionKey">The session key to retrieve</param>
+        /// <param name="defaultValue">Default value if session is null</param>
+        /// <returns>Session value or default value</returns>
+        private string GetSessionValue(string sessionKey, string defaultValue = "")
+        {
+            return Session[sessionKey]?.ToString() ?? defaultValue;
+        }
+
+        /// <summary>
+        /// Safely gets a session value as integer with null checking
+        /// </summary>
+        /// <param name="sessionKey">The session key to retrieve</param>
+        /// <param name="defaultValue">Default value if session is null</param>
+        /// <returns>Session value as integer or default value</returns>
+        private int GetSessionValueAsInt(string sessionKey, int defaultValue = 0)
+        {
+            var sessionValue = Session[sessionKey]?.ToString();
+            if (string.IsNullOrEmpty(sessionValue))
+                return defaultValue;
+            
+            if (int.TryParse(sessionValue, out int result))
+                return result;
+            
+            return defaultValue;
+        }
+
         protected void Page_Load(object sender, EventArgs e)
         {
-            if (!IsPostBack)
-            {
-                rcbColleges.DataBind();
-                hfCollegeID.Value = Session["CollegeID"].ToString();
-                rcbColleges.SelectedValue = Session["CollegeID"].ToString();
-                var collegeId = Session["CollegeID"].ToString();
-                var districtId = GetCollegeDistrictID(collegeId);
-                hfDistrictID.Value = districtId.ToString();
+            try { 
+                if (!IsPostBack)
+                {
+                    rcbColleges.DataBind();
+                    
+                    // Safely get CollegeID from session
+                    var collegeId = GetSessionValue("CollegeID");
+                    if (!string.IsNullOrEmpty(collegeId))
+                    {
+                        hfCollegeID.Value = collegeId;
+                        rcbColleges.SelectedValue = collegeId;
+                        var districtId = GetCollegeDistrictID(collegeId);
+                        hfDistrictID.Value = districtId.ToString();
+                    }
+                    else
+                    {
+                        // Handle case when CollegeID is not in session
+                        hfCollegeID.Value = "";
+                        hfDistrictID.Value = "0";
+                    }
                
-                Logger.LogException(null,
-                                    "Access detected",
-                                    "",
-                                    4,
-                                    _MenuID,
-                                    Int32.Parse(Session["UserID"].ToString()),
-                                    null);
+                    // Safely get UserID for logging
+                    var userId = GetSessionValueAsInt("UserID");
+                    if (userId > 0)
+                    {
+                        Logger.LogException(null,
+                                            "Access detected",
+                                            "",
+                                            4,
+                                            _MenuID,
+                                            userId,
+                                            null);
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                var userId = GetSessionValueAsInt("UserID");
+                Logger.LogException_Page(ex, "loading Articulation Search Page", Logger.GetStandardErrorMessageEnding().ToString(), Response, 1, _MenuID, userId, null);
             }
         }
 
         protected void rgArticulationCourses_FilterCheckListItemsRequested(object sender, GridFilterCheckListItemsRequestedEventArgs e)
         {
-            string DataField = (e.Column as IGridDataColumn).GetActiveDataField();
-            string query = "";
-            if (DataField == "subject")
-            {
-                query = string.Format("select s.subject from tblSubjects s where s.college_id = {0} order by s.subject", Session["CollegeID"].ToString());
-            }
-            if (DataField == "ArtRole")
-            {
-                query = string.Format("select r.RoleName as 'ArtRole' from Stages s join ROLES r on s.RoleId = r.RoleID where s.CollegeId = {0}", Session["CollegeID"].ToString());
-            }
+            try { 
+                string DataField = (e.Column as IGridDataColumn).GetActiveDataField();
+                string query = "";
+                var collegeId = GetSessionValue("CollegeID");
+                
+                if (!string.IsNullOrEmpty(collegeId))
+                {
+                    if (DataField == "subject")
+                    {
+                        query = string.Format("select s.subject from tblSubjects s where s.college_id = {0} order by s.subject", collegeId);
+                    }
+                    if (DataField == "ArtRole")
+                    {
+                        query = string.Format("select r.RoleName as 'ArtRole' from Stages s join ROLES r on s.RoleId = r.RoleID where s.CollegeId = {0}", collegeId);
+                    }
 
-            e.ListBox.DataSource = GetDataTable(query);
-            e.ListBox.DataKeyField = DataField;
-            e.ListBox.DataTextField = DataField;
-            e.ListBox.DataValueField = DataField;
-            e.ListBox.DataBind();
+                    if (!string.IsNullOrEmpty(query))
+                    {
+                        e.ListBox.DataSource = GetDataTable(query);
+                        e.ListBox.DataKeyField = DataField;
+                        e.ListBox.DataTextField = DataField;
+                        e.ListBox.DataValueField = DataField;
+                        e.ListBox.DataBind();
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                var userId = GetSessionValueAsInt("UserID");
+                Logger.LogException_Page(ex, "Articulation Check List Requested Filtering", Logger.GetStandardErrorMessageEnding().ToString(), Response, 1, _MenuID, userId, null);
+            }
         }
 
         public DataTable GetDataTable(string query)
@@ -81,53 +149,61 @@ namespace ems_app.modules.military
 
         protected void rgArticulationCourses_ItemCommand(object sender, GridCommandEventArgs e)
         {
-            RadGrid grid = (RadGrid)sender;
-            GridDataItem itemDetail = e.Item as GridDataItem;
-
-            if (e.CommandName == RadGrid.FilterCommandName)
+            try
             {
-                Pair filterPair = (Pair)e.CommandArgument;
-                string columnUniqueName = filterPair.Second.ToString();
+                RadGrid grid = (RadGrid)sender;
+                GridDataItem itemDetail = e.Item as GridDataItem;
 
-                if (columnUniqueName == "subject")
+                if (e.CommandName == RadGrid.FilterCommandName)
                 {
-                    hfSubjectFilter.Value = rgArticulationCourses.MasterTableView.Columns.FindByUniqueName("subject").CurrentFilterValue;
-                }
-                if (columnUniqueName == "course_number")
-                {
-                    hfCourseFilter.Value = rgArticulationCourses.MasterTableView.Columns.FindByUniqueName("course_number").CurrentFilterValue;
-                }
-                if (columnUniqueName == "course_title")
-                {
-                    hfTitleFilter.Value = rgArticulationCourses.MasterTableView.Columns.FindByUniqueName("course_title").CurrentFilterValue;
-                }
+                    Pair filterPair = (Pair)e.CommandArgument;
+                    string columnUniqueName = filterPair.Second.ToString();
 
-
-
-            }
-
-
-
-            if (e.CommandName == "HeaderContextMenuFilter")
-            {
-                List<string> subjectList = new List<string>();
-                foreach (GridColumn column in grid.MasterTableView.RenderColumns.Where(x => x.SupportsFiltering()))
-                {
-                    if (column.UniqueName == "subject")
+                    if (columnUniqueName == "subject")
                     {
-                        string[] subjectItems = column.ListOfFilterValues;
-                        if (subjectItems != null)
+                        hfSubjectFilter.Value = rgArticulationCourses.MasterTableView.Columns.FindByUniqueName("subject").CurrentFilterValue;
+                    }
+                    if (columnUniqueName == "course_number")
+                    {
+                        hfCourseFilter.Value = rgArticulationCourses.MasterTableView.Columns.FindByUniqueName("course_number").CurrentFilterValue;
+                    }
+                    if (columnUniqueName == "course_title")
+                    {
+                        hfTitleFilter.Value = rgArticulationCourses.MasterTableView.Columns.FindByUniqueName("course_title").CurrentFilterValue;
+                    }
+
+
+
+                }
+
+
+
+                if (e.CommandName == "HeaderContextMenuFilter")
+                {
+                    List<string> subjectList = new List<string>();
+                    foreach (GridColumn column in grid.MasterTableView.RenderColumns.Where(x => x.SupportsFiltering()))
+                    {
+                        if (column.UniqueName == "subject")
                         {
-                            foreach (string Str in subjectItems)
+                            string[] subjectItems = column.ListOfFilterValues;
+                            if (subjectItems != null)
                             {
-                                subjectList.Add(Str);
+                                foreach (string Str in subjectItems)
+                                {
+                                    subjectList.Add(Str);
+                                }
+                                hfSubjectFilter.Value = string.Join(",", subjectList);
                             }
-                            hfSubjectFilter.Value = string.Join(",", subjectList);
                         }
                     }
+
+
                 }
-
-
+            }
+            catch (Exception ex)
+            {
+                var userId = GetSessionValueAsInt("UserID");
+                Logger.LogException_Page(ex, "Articulation Grid Filtering", Logger.GetStandardErrorMessageEnding().ToString(), Response, 1, _MenuID, userId, null);
             }
         }
 
@@ -179,15 +255,22 @@ namespace ems_app.modules.military
 
         protected void btnEditNotes_Click(object sender, EventArgs e)
         {
-            var lbtn = sender as LinkButton;
-            var item = lbtn.NamingContainer as GridDataItem;
-            if (item["articulation_type"].Text == "1")
-            {
-                showAssignOccupationArticulation(Convert.ToInt32(item["id"].Text), Convert.ToInt32(item["outline_id"].Text), item["AceID"].Text, item["Title"].Text, Convert.ToDateTime(item["TeamRevd"].Text), false, Convert.ToInt32(item["ExhibitID"].Text));
+            try { 
+                var lbtn = sender as LinkButton;
+                var item = lbtn.NamingContainer as GridDataItem;
+                if (item["articulation_type"].Text == "1")
+                {
+                    showAssignOccupationArticulation(Convert.ToInt32(item["id"].Text), Convert.ToInt32(item["outline_id"].Text), item["AceID"].Text, item["Title"].Text, Convert.ToDateTime(item["TeamRevd"].Text), false, Convert.ToInt32(item["ExhibitID"].Text));
+                }
+                else
+                {
+                    showAssignOccupationArticulation(Convert.ToInt32(item["id"].Text), Convert.ToInt32(item["outline_id"].Text), item["AceID"].Text, item["Title"].Text, Convert.ToDateTime(item["TeamRevd"].Text), false, Convert.ToInt32(item["ExhibitID"].Text));
+                }
             }
-            else
+            catch (Exception ex)
             {
-                showAssignOccupationArticulation(Convert.ToInt32(item["id"].Text), Convert.ToInt32(item["outline_id"].Text), item["AceID"].Text, item["Title"].Text, Convert.ToDateTime(item["TeamRevd"].Text), false, Convert.ToInt32(item["ExhibitID"].Text));
+                var userId = GetSessionValueAsInt("UserID");
+                Logger.LogException_Page(ex, "Edit Notes Button", Logger.GetStandardErrorMessageEnding().ToString(), Response, 1, _MenuID, userId, null);
             }
         }
 

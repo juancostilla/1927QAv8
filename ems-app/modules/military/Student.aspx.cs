@@ -3008,18 +3008,14 @@ namespace ems_app.modules.military
                             ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
                             break;
                         case "14":
-                            //User Story 831: When the option "Default Credit Not Applicable" in the action dropdown menu is selected, the DNA value in the ElegibleCredits table
-                            //is set to ZERO/FALSE.
+                            // Directly set Default Credit Not Applicable (NA) without showing popup
                             hfveteranEligibleID.Value = item["veteranEligibleID"].Text;
-                            script = "function f(){$find(\"" + modalDefaultAreaCreditNotApplicable.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
-                            ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
+                            btnDefaultAreaCreditNotApplicable(sender, e);
                             break;
                         case "15":
-                            //Reverse case 14; when the option "Undo NA - Default Credit" in the Action dropdown menue is selected, the DNA value in ElegibleCredits table
-                            //is set to ONE/TRUE.
+                            // Directly undo NA without showing popup
                             hfveteranEligibleID.Value = item["veteranEligibleID"].Text;
-                            script = "function f(){$find(\"" + modalReverseDefaultAreaCreditNotApplicable.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
-                            ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
+                            btnReverseDefaultAreaCreditNotApplicable(sender, e);
                             break;
                         default:
                             break;
