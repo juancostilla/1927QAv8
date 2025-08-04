@@ -101,6 +101,20 @@
         <telerik:RadAjaxLoadingPanel ID="RadAjaxLoadingPanel1" runat="server"></telerik:RadAjaxLoadingPanel>
 
         <telerik:RadWindow ID="rwDuplicateStudentPresubmission" runat="server" Width="600px" Height="500px" Behaviors="Move, Resize" Modal="true" VisibleStatusbar="false" CenterIfModal="true" KeepInScreenBounds="true" VisibleOnPageLoad="False" NavigateUrl="~/modules/popups/DuplicateStudentsPresubmission.aspx"/>
+
+        <telerik:RadWindowManager RenderMode="Lightweight" ID="RadWindowManager1" runat="server">
+            <Windows>
+                <telerik:RadWindow ID="rwNotificationPopup" runat="server" Width="370px" Height="100px" Modal="true" VisibleOnPageLoad="False" Behaviors="None" VisibleStatusbar="false" VisibleTitlebar="false">
+                    <ContentTemplate>
+                        <div style="text-align: center; padding: 20px;">
+                            <asp:Label ID="lblDeleted" runat="server" Text="Student deleted."></asp:Label><br />
+                            <asp:Label ID="lblCountdown" runat="server" Text=""></asp:Label>
+                        </div>
+                    </ContentTemplate>
+                </telerik:RadWindow>
+            </Windows>
+        </telerik:RadWindowManager>
+        
     </form>
     
     <script type="text/javascript">
@@ -111,9 +125,22 @@
             }, 0);
         }
 
+        // Automatically closes window after 'seconds'
         function CloseParentWindow() {
             window.parent.onbeforeunload = null;
-            window.parent.close();
+
+            var seconds = 5;
+            document.getElementById("<%= lblCountdown.ClientID %>").innerHTML = "This page will automatically close in " + seconds + " seconds.";
+            $find("<%= rwNotificationPopup.ClientID %>").show()
+            var interval = setInterval(function () {
+                seconds--;
+                document.getElementById("<%= lblCountdown.ClientID %>").innerHTML = "This page will automatically close in " + seconds + " seconds.";
+
+                if (seconds <= 0) {
+                    clearInterval(interval);
+                    window.parent.close();
+                }
+            }, 1000);
         }
 
         function onRowSelected(sender, eventArgs) {
