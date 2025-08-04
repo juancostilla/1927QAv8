@@ -1720,6 +1720,33 @@ namespace ems_app.modules.settings
                         coursesCombo.DataSource = LoadCourses(Session["CollegeID"].ToString(), areaCombo.SelectedValue);
                         coursesCombo.DataBind();
                         coursesCombo.SelectedValue = dataSourceRow["Outline_id"].ToString();
+
+                        //EDITING CATALOGYEAR
+                        int ID = Convert.ToInt32(editedItem.GetDataKeyValue("ID"));
+                        using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+                        {
+                            connection.Open();
+                            using (SqlCommand command = new SqlCommand("SELECT CatalogYearID FROM DefaultAreaEGCreditCatalogYear WHERE DefaultAreaCreditID = @DefaultAreaCreditID", connection))
+                            {
+                                command.Parameters.AddWithValue("@DefaultAreaCreditID", ID);
+                                using (SqlDataAdapter adapter = new SqlDataAdapter(command))
+                                {
+                                    DataTable dt = new DataTable();
+                                    adapter.Fill(dt);
+                                    RadComboBox ddCPLPlanYear = editedItem.FindControl("rcbCPLPlanYear") as RadComboBox;
+                                    if (ddCPLPlanYear != null)
+                                    {
+                                        foreach (RadComboBoxItem item in ddCPLPlanYear.Items)
+                                        {
+                                            if (dt.AsEnumerable().Any(x => x.Field<Int32>("CatalogYearID").ToString() == item.Value))
+                                            {
+                                                item.Checked = true;
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
                     }
                 }
             }
@@ -1764,6 +1791,14 @@ namespace ems_app.modules.settings
 
                 sqlDefaultAreaEGlobalCredit.UpdateCommand = query;
                 sqlDefaultAreaEGlobalCredit.Update();
+
+                //updating catalog year list
+                deleteDefaultAreaCreditCatalogYear(Int32.Parse(ID));
+                //Adding CatalogYears
+                foreach (RadComboBoxItem item in ((RadComboBox)(editedItem["CPLPlanYear"].FindControl("rcbCPLPlanYear"))).CheckedItems)
+                {
+                    addCatalogYearListToDefaultAreaCredit(Int32.Parse(ID), Int32.Parse(item.Value));
+                }
             }
             catch (Exception ex)
             {
@@ -1802,6 +1837,7 @@ namespace ems_app.modules.settings
                 bool waive_area = (bool)(editedItem["WaiveAreaERequirement"].Controls[0] as System.Web.UI.WebControls.CheckBox).Checked;
                 string query = $"INSERT INTO DefaultAreaEGlobalCredit (Area, Title, AreaCreditTypeID, Outline_id, Min_Unit_id, Max_Unit_id, TranscriptCode, Link, Notes, CPLUnitLimit, WaiveAreaERequirement, CollegeID) VALUES ('{area}', '{title}', {area_credit}, {outline_id}, {min_unit},{max_unit}, '{transcript_code}', '{link}', '{notes}', {cpl_units}, '{waive_area}',{System.Convert.ToInt32(Session["CollegeID"])})";
 
+                int DefaultAreaEGlobalCreditID = 0;
 
                 using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
                 {
@@ -1831,6 +1867,33 @@ namespace ems_app.modules.settings
                             throw;
                         }
                     }
+
+                    //Getting DefaultAreaEGlobalCreditID created
+                    using (SqlCommand command = new SqlCommand("select max(id) from DefaultAreaEGlobalCredit where CollegeID=@CollegeID", connection))
+                    {
+                        SqlDataAdapter adapter = new SqlDataAdapter();
+                        adapter.SelectCommand = command;
+                        command.Parameters.AddWithValue("@CollegeID", System.Convert.ToInt32(Session["CollegeID"].ToString()));
+                        try
+                        {
+                            System.Data.DataTable dt = new System.Data.DataTable();
+                            adapter.Fill(dt);
+                            if (dt.Rows.Count > 0)
+                            {
+                                DefaultAreaEGlobalCreditID = Int32.Parse(dt.Rows[0].ItemArray[0].ToString());
+                            }
+                        }
+                        catch (Exception ex)
+                        {
+                            throw;
+                        }
+                    }
+                }
+
+                //Adding CatalogYears
+                foreach (RadComboBoxItem item in ((RadComboBox)(editedItem["CPLPlanYear"].FindControl("rcbCPLPlanYear"))).CheckedItems)
+                {
+                    addCatalogYearListToDefaultAreaCredit(DefaultAreaEGlobalCreditID, Int32.Parse(item.Value));
                 }
 
                 using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
@@ -1861,6 +1924,30 @@ namespace ems_app.modules.settings
                 Logger.LogException_Page(ex, "Inserting Default Arrea EG Global Credits in College Data Grids", Logger.GetStandardErrorMessageEnding().ToString(), Response, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
             }
         }
+
+        private void addCatalogYearListToDefaultAreaCredit(int DefaultAreaEGlobalCreditID, int CatalogyearID)
+        {
+
+            using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+            {
+                using (var cmd = new SqlCommand() { Connection = connection, CommandText = "insert into DefaultAreaEGCreditCatalogYear (DefaultAreaCreditID,CatalogyearID) values (@DefaultAreaCreditID,@CatalogyearID)" })
+                {
+                    cmd.Parameters.AddWithValue("@DefaultAreaCreditID", DefaultAreaEGlobalCreditID);
+                    cmd.Parameters.AddWithValue("@CatalogyearID", CatalogyearID);
+                    try
+                    {
+                        connection.Open();
+                        cmd.ExecuteScalar();
+                    }
+                    catch (Exception ex)
+                    {
+                        throw;
+                    }
+                }
+            }
+        }
+
+
         protected void rgWorkflow_ItemCommand(object sender, Telerik.Web.UI.GridCommandEventArgs e)
         {
             if (e.CommandName == "Clear")
@@ -2473,6 +2560,75 @@ namespace ems_app.modules.settings
             sql.Delete();
             e.Canceled = true;
             rgElectiveSubjects.Rebind();
+        }
+
+        protected void RadGrid1_DeleteCommand(object sender, GridCommandEventArgs e)
+        {
+            try
+            {
+                GridEditableItem editedItem = e.Item as GridEditableItem;
+
+                int ID = Int32.Parse(editedItem.OwnerTableView.DataKeyValues[editedItem.ItemIndex]["ID"].ToString());
+                deleteDefaultAreaCreditCatalogYear(ID);
+
+
+            }
+            catch (Exception ex)
+            {
+                Logger.LogException_Page(ex, "Deleting Default Arrea EG Global Credits in College Data Grids", Logger.GetStandardErrorMessageEnding().ToString(), Response, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
+            }
+
+        }
+
+        protected void RadGrid1_EditCommand(object sender, GridCommandEventArgs e)
+        {
+            GridEditableItem editedItem = e.Item as GridEditableItem;
+            int ID = Int32.Parse(editedItem.OwnerTableView.DataKeyValues[editedItem.ItemIndex]["ID"].ToString());
+            using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+            {
+                connection.Open();
+                using (SqlCommand command = new SqlCommand("select  CatalogYearID from DefaultAreaEGCreditCatalogYear where DefaultAreaCreditID=@DefaultAreaCreditID", connection))
+                {
+                    SqlDataAdapter adapter = new SqlDataAdapter();
+                    command.Parameters.AddWithValue("@DefaultAreaCreditID", ID);
+                    adapter.SelectCommand = command;
+                    DataTable dt = new DataTable();
+                    adapter.Fill(dt);
+                    if (dt.Rows.Count > 0)
+                    {
+                        foreach (RadComboBoxItem item in ((RadComboBox)editedItem["CPLPlanYear"].FindControl("rcbCPLPlanYear")).Items)
+                        {
+                            if (dt.AsEnumerable().Any(x => x.Field<Int32>("CatalogYearID").ToString() == item.Value))
+                            {
+                                item.Checked = true;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        private bool deleteDefaultAreaCreditCatalogYear(int ID)
+        {
+            using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+            {
+                const string statement = "delete from DefaultAreaEGCreditCatalogYear where DefaultAreaCreditID=@DefaultAreaCreditID";
+
+                using (var cmd = new SqlCommand() { Connection = connection, CommandText = statement })
+                {
+                    cmd.Parameters.AddWithValue("@DefaultAreaCreditID", ID);
+                    try
+                    {
+                        connection.Open();
+                        cmd.ExecuteScalar();
+                        return true;
+                    }
+                    catch (Exception ex)
+                    {
+                        throw;
+                    }
+                }
+            }
         }
     }
 }
