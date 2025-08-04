@@ -106,7 +106,17 @@ namespace ems_app.Common.templates
                     //}
                     //Set Treeview parameters
                     MAPTreeviewMenu.CollegeID = Convert.ToInt32(Session["CollegeID"]);
-                    MAPTreeviewMenu.RoleID = Convert.ToInt32(Session["RoleID"]);
+                    // For super users, use a special role that shows all menu options
+                    if ((bool)Session["SuperUser"] || (bool)Session["DistrictAdministrator"])
+                    {
+                        // Use a super user role ID that has access to all menu options
+                        // This should be the highest privilege role ID in the system
+                        MAPTreeviewMenu.RoleID = GetSuperUserRoleID(Convert.ToInt32(Session["CollegeID"]));
+                    }
+                    else
+                    {
+                        MAPTreeviewMenu.RoleID = Convert.ToInt32(Session["RoleID"]);
+                    }
                     MAPTreeviewMenu.ApplicationID = Convert.ToInt32(GlobalUtil.ReadSetting("AppID"));
                     MAPTreeviewMenu.UserID = Convert.ToInt32(Session["UserID"]);
 
@@ -185,9 +195,28 @@ namespace ems_app.Common.templates
             Database.ExecuteStoredProcedure("spSystemMaintenance_InsertUserDismiss", parameters);
         }
 
+        /// <summary>
+        /// Safely gets a session value as boolean with null checking
+        /// </summary>
+        /// <param name="sessionKey">The session key to retrieve</param>
+        /// <param name="defaultValue">Default value if session is null</param>
+        /// <returns>Session value as boolean or default value</returns>
+        private bool GetSessionValueAsBool(string sessionKey, bool defaultValue = false)
+        {
+            var sessionValue = Session[sessionKey]?.ToString();
+            if (string.IsNullOrEmpty(sessionValue))
+                return defaultValue;
+            
+            if (bool.TryParse(sessionValue, out bool result))
+                return result;
+            
+            return defaultValue;
+        }
+
         private void ShowNotifications(int userID)
         {
-            if ((bool)Session["SystemNotificationUpdate"])
+            // Safely check SystemNotificationUpdate session variable
+            if (GetSessionValueAsBool("SystemNotificationUpdate"))
             {
                 var sysMaintenancePrior = GetNotificationsPast(userID);
                 DisplayUpdates(sysMaintenancePrior);
@@ -245,7 +274,8 @@ namespace ems_app.Common.templates
 
         protected void rgSystemAlerts_PreRender(object sender, EventArgs e)
         {
-            if (rgSystemAlerts.Items.Count > 0 && Session["SystemNotificationAlert"] != null && (bool)Session["SystemNotificationAlert"])
+            // Safely check SystemNotificationAlert session variable
+            if (rgSystemAlerts.Items.Count > 0 && GetSessionValueAsBool("SystemNotificationAlert"))
             {
                 pnlRgAlerts.Visible = true;
             }
@@ -255,7 +285,44 @@ namespace ems_app.Common.templates
             }
         }
 
-
+        /// <summary>
+        /// Gets the super user role ID that has access to all menu options
+        /// For super users, we want to use the Ambassador role which typically has the highest privileges
+        /// </summary>
+        /// <param name="collegeID">The college ID</param>
+        /// <returns>Role ID for super user access</returns>
+        private int GetSuperUserRoleID(int collegeID)
+        {
+            int retRoleID = 0;
+            DataTable myDataTable = new DataTable();
+            SqlConnection conn = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString);
+            conn.Open();
+            try
+            {
+                // Try to get Ambassador role first as it typically has the most privileges
+                SqlCommand cmd = new SqlCommand("GetRoleByCollege", conn);
+                cmd.Parameters.Add("@CollegeID", SqlDbType.Int).Value = collegeID;
+                cmd.Parameters.Add("@RoleName", SqlDbType.VarChar).Value = "Ambassador";
+                cmd.CommandType = CommandType.StoredProcedure;
+                SqlDataAdapter adp = new SqlDataAdapter(cmd);
+                adp.Fill(myDataTable);
+                if (myDataTable.Rows.Count > 0)
+                {
+                    DataRow row = myDataTable.Rows[0];
+                    retRoleID = (int)row["RoleID"];
+                }
+                else
+                {
+                    // If Ambassador role doesn't exist, fall back to the user's current role
+                    retRoleID = Convert.ToInt32(Session["RoleID"]);
+                }
+            }
+            finally
+            {
+                conn.Close();
+            }
+            return retRoleID;
+        }
 
     }
 }

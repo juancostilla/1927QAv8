@@ -99,6 +99,11 @@
                 <i class="fa fa-check-circle-o fa-5x" aria-hidden="true"></i>Articulation successfully created!!!
             </p>
         </div>
+        <!-- Read-only banner -->
+        <div id="readOnlyBanner" runat="server" class="alert alert-info" style="display: none; margin: 15px;">
+            <i class="fa fa-info-circle"></i> <strong>View Only:</strong> You have read-only access to this articulation. You can view details but cannot make changes or upload documents.
+        </div>
+        
         <div style="padding: 15px !important;">
             <div class="row">
                 <div id="articulation-info" class="col-md-4">

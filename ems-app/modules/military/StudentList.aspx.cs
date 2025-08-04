@@ -69,6 +69,25 @@ namespace ems_app.modules.military
             Totals
         }
 
+        /// <summary>
+        /// Consolidated method to determine if user has enhanced access (superuser-level features)
+        /// This includes superusers, administrators, and ambassadors
+        /// </summary>
+        /// <returns>True if user should have enhanced access, false otherwise</returns>
+        private bool HasEnhancedAccess()
+        {
+            // Check for explicit superuser/administrator flags
+            bool isSuperUser = (Session["isSuperUser"] != null && Convert.ToBoolean(Session["isSuperUser"])) || 
+                              (Session["isAdministrator"] != null && Convert.ToBoolean(Session["isAdministrator"])) ||
+                              (Session["SuperUser"] != null && Convert.ToBoolean(Session["SuperUser"]));
+            
+            // Check if user is an ambassador - ambassadors should always have enhanced access
+            bool isAmbassador = Session["RoleName"] != null && Session["RoleName"].ToString() == "Ambassador";
+            
+            // Return true if user is either a superuser or ambassador
+            return isSuperUser || isAmbassador;
+        }
+
         protected void Page_Load(object sender, EventArgs e)
         {
             Response.Cache.SetExpires(DateTime.UtcNow.AddMinutes(-1));
@@ -77,6 +96,21 @@ namespace ems_app.modules.military
 
             try
             {
+                // Use consolidated method to check for enhanced access
+                bool hasEnhancedAccess = HasEnhancedAccess();
+                
+                // Check if user should have read-only access to Student Log
+                bool isReadOnly = Session["RoleName"] != null &&
+                                 (Session["RoleName"].ToString() == "Faculty" ||
+                                  Session["RoleName"].ToString() == "Articulation Officer") &&
+                                 !hasEnhancedAccess;
+                
+                if (isReadOnly)
+                {
+                    Response.Redirect("~/AccessDenied.aspx");
+                    return;
+                }
+                
                 if (!IsPostBack)
                 {
                     Session["CPLSearchUpload"] = 0;
@@ -2062,7 +2096,12 @@ namespace ems_app.modules.military
                     }
                 }
             }
-            if (Session["RoleName"].ToString() != "Ambassador")
+            
+            // Use the consolidated HasEnhancedAccess method to check for superuser privileges
+            bool hasEnhancedAccess = HasEnhancedAccess();
+            
+            // Show features to users with enhanced access (superusers, administrators, ambassadors)
+            if (!hasEnhancedAccess)
             {
                 GridItem item = rgStudents.MasterTableView.GetItems(GridItemType.CommandItem)[0];
                 RadButton downloadJstButton = item.FindControl("btnDownloadJst") as RadButton;
