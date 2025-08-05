@@ -275,7 +275,7 @@
                                     <div class="col-3"><b>Title :</b></div>
                                     <div class="col-9"><%# Eval("_CourseTitle") %></div>
                                     <div class="col-3"><b>Units :</b></div>
-                                    <div class="col-9"><%# Eval("_Units") %></div>
+                                    <div class="col-9"><%# FormatUnits(Eval("_Units")) %></div>
                                     <%--                                <div class="col-3"><b>Division :</b></div>
                                 <div class="col-9"><%# Eval("_Division") %></div>--%>
                                     <div class="col-12"><b>Catalog Description :</b></div>
