@@ -692,6 +692,20 @@ namespace ems_app.modules.notifications
             }
             return result;
         }
-        
+
+        public string FormatUnits(object units)
+        {
+            if (units == null || string.IsNullOrWhiteSpace(units.ToString()))
+                return "<span style='color:red;'>Error</span>";
+
+            if (units.ToString().Contains('-'))
+            {
+                string unitsParsed = units.ToString().Split(' ')[0].ToString();
+                return unitsParsed;
+            }
+
+            return units.ToString();
+        }
+
     }
 }
