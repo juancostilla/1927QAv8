@@ -1034,7 +1034,7 @@
                                     </asp:SqlDataSource>
                                     <asp:SqlDataSource ID="sqlUnits" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="SELECT unit_id, TRY_CONVERT(DECIMAL(10,1), unit) unit, default_value, college_id, secondary_key FROM tblLookupUnits WHERE college_id = 1 AND TRY_CONVERT(DECIMAL(10,2), unit) > 0 AND TRY_CONVERT(DECIMAL(10,2), unit) * 2 = FLOOR(TRY_CONVERT(DECIMAL(10,2), unit) * 2) AND CHARINDEX('.', unit) > 0 AND unit_id <> 6 ORDER BY TRY_CONVERT(FLOAT, unit)"></asp:SqlDataSource>
                                     <asp:SqlDataSource ID="sqlAreaCreditType" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="select * from AreaCreditType"></asp:SqlDataSource>
-                                    <asp:SqlDataSource ID="sqlDefaultAreaEGlobalCredit" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="select ac.ID, ac.CollegeID, ac.Area, ac.Min_Unit_id, ac.Max_Unit_id, ac.WaiveAreaERequirement, ac.AreaCreditTypeID, ac.Title, ac.TranscriptCode, ac.Link, ac.Notes, ac.CPLUnitLimit, ac.Outline_id, act.AreaCreditType, concat(s.subject,'-',c.course_number,' ',c.course_title) 'CourseName' from DefaultAreaEGlobalCredit ac left outer join AreaCreditType act on ac.AreaCreditTypeID = act.AreaCreditTypeID left outer join Course_IssuedForm c on ac.Outline_id = c.outline_id left outer join tblSubjects s on c.subject_id = s.subject_id where CollegeID = @CollegeID" DeleteCommand="DELETE FROM DefaultAreaEGlobalCredit WHERE ID = @ID" UpdateCommand="UPDATE [dbo].[DefaultAreaEGlobalCredit] SET [Area] = @Area ,[Min_Unit_id] = @Min_Unit_id ,[Max_Unit_id] = @Max_Unit_id ,[WaiveAreaERequirement] = @WaiveAreaERequirement ,[AreaCreditTypeID] = @AreaCreditTypeID ,[Title] = @Title ,[TranscriptCode] = @TranscriptCode ,[Link] = @Link ,[Notes] = @Notes ,[CPLUnitLimit] = @CPLUnitLimit ,[Outline_id] = @Outline_id WHERE ID = @ID" InsertCommand="INSERT INTO [dbo].[DefaultAreaEGlobalCredit] ([CollegeID] ,[Area] ,[Min_Unit_id] ,[Max_Unit_id] ,[WaiveAreaERequirement] ,[AreaCreditTypeID] ,[Title] ,[TranscriptCode] ,[Link] ,[Notes] ,[CPLUnitLimit] ,[Outline_id]) VALUES (@CollegeID ,@Area ,@Min_Unit_id ,@Max_Unit_id ,@WaiveAreaERequirement ,@AreaCreditTypeID ,@Title ,@TranscriptCode ,@Link ,@Notes ,@CPLUnitLimit ,@Outline_id)">
+                                    <asp:SqlDataSource ID="sqlDefaultAreaEGlobalCredit" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="select ac.ID, ac.CollegeID, ac.Area, ac.Min_Unit_id, ac.Max_Unit_id, ac.WaiveAreaERequirement, ac.AreaCreditTypeID, ac.Title, ac.TranscriptCode, ac.Link, ac.Notes, ac.CPLUnitLimit, ac.Outline_id, act.AreaCreditType, concat(s.subject,'-',c.course_number,' ',c.course_title) 'CourseName',dbo.fn_GetCatalogYearDescription(ac.ID) as CatalogYear,dbo.fn_GetCatalogYearDescriptionToolTip(ac.ID) as CatalogYearToolTip from DefaultAreaEGlobalCredit ac left outer join AreaCreditType act on ac.AreaCreditTypeID = act.AreaCreditTypeID left outer join Course_IssuedForm c on ac.Outline_id = c.outline_id left outer join tblSubjects s on c.subject_id = s.subject_id where CollegeID = @CollegeID" DeleteCommand="DELETE FROM DefaultAreaEGlobalCredit WHERE ID = @ID" UpdateCommand="UPDATE [dbo].[DefaultAreaEGlobalCredit] SET [Area] = @Area ,[Min_Unit_id] = @Min_Unit_id ,[Max_Unit_id] = @Max_Unit_id ,[WaiveAreaERequirement] = @WaiveAreaERequirement ,[AreaCreditTypeID] = @AreaCreditTypeID ,[Title] = @Title ,[TranscriptCode] = @TranscriptCode ,[Link] = @Link ,[Notes] = @Notes ,[CPLUnitLimit] = @CPLUnitLimit ,[Outline_id] = @Outline_id WHERE ID = @ID" InsertCommand="INSERT INTO [dbo].[DefaultAreaEGlobalCredit] ([CollegeID] ,[Area] ,[Min_Unit_id] ,[Max_Unit_id] ,[WaiveAreaERequirement] ,[AreaCreditTypeID] ,[Title] ,[TranscriptCode] ,[Link] ,[Notes] ,[CPLUnitLimit] ,[Outline_id]) VALUES (@CollegeID ,@Area ,@Min_Unit_id ,@Max_Unit_id ,@WaiveAreaERequirement ,@AreaCreditTypeID ,@Title ,@TranscriptCode ,@Link ,@Notes ,@CPLUnitLimit ,@Outline_id)">
                                         <SelectParameters>
                                             <asp:SessionParameter Name="CollegeID" SessionField="CollegeID" Type="Int32" />
                                         </SelectParameters>
@@ -1113,7 +1113,10 @@
                                             AllowAutomaticDeletes="true"
                                             OnUpdateCommand="RadGrid1_UpdateCommand"
                                             OnItemDataBound="RadGrid1_ItemDataBound"
-                                            OnInsertCommand="RadGrid1_InsertCommand">
+                                            OnInsertCommand="RadGrid1_InsertCommand"
+                                            OnDeleteCommand="RadGrid1_DeleteCommand"
+                                          
+                                            >
                                             <MasterTableView AutoGenerateColumns="False" DataSourceID="sqlDefaultAreaEGlobalCredit"
                                                 DataKeyNames="ID" CommandItemDisplay="Top" CommandItemSettings-ShowRefreshButton="false">
                                                 <Columns>
@@ -1144,6 +1147,27 @@
                                                             ErrorMessage="Title is required" Display="Dynamic" ForeColor="Red" EnableClientScript ="false" Enabled="false"></asp:RequiredFieldValidator>
                                                         </EditItemTemplate>
                                                     </telerik:GridTemplateColumn>
+                                                     <telerik:GridTemplateColumn DataField="CPLPlanYear" HeaderText="Eligible CPL Plan Year(s)*:" UniqueName="CPLPlanYear">
+                                                         <ItemTemplate>
+                                                            <asp:Label ID="lblCatalogyear" runat="server" Text='<%# Eval("CatalogYear") %>' ToolTip='<%# Eval("CatalogYearToolTip") %>'></asp:Label>
+                                                        </ItemTemplate>
+                                                         <EditItemTemplate>
+                                                              <asp:SqlDataSource ID="sqlCPLPlanYear" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="select ID, CatalogYear from LookupCatalogYear order by ID" >
+                                                              </asp:SqlDataSource>
+     
+                                                              <telerik:RadComboBox ID="rcbCPLPlanYear"  Width="200px" EmptyMessage="Select CPL Plan Year(s)" 
+                                                                  DataSourceID="sqlCPLPlanYear" 
+                                                                  DataTextField="CatalogYear" 
+                                                                  DataValueField="ID" 
+                                                                  runat="server" 
+                                                                  CheckBoxes="true"
+                                                                  AutoClose="false" 
+                                                                  OnClientItemChecked="onClientItemChecked"
+                                                                  AutoPostBack="false"
+                                                                  >
+                                                               </telerik:RadComboBox> 
+                                                         </EditItemTemplate>
+                                                     </telerik:GridTemplateColumn>
                                                     <telerik:GridTemplateColumn DataField="AreaCreditType" HeaderText="Area Credit Type*" UniqueName="AreaCreditType">
                                                         <ItemTemplate>
                                                             <asp:Label ID="Label3" runat="server" Text='<%# Eval("AreaCreditType") %>'></asp:Label>
@@ -1439,11 +1463,47 @@
             </asp:Panel>
         </div>
     </div>
+
+    <telerik:RadWindowManager ID="RadWindowManager2" runat="server">
+        <Windows>
+          <telerik:RadWindow RenderMode="Lightweight" ID="modalVeteranExists" runat="server" Title="Notice" Width="550px" Height="230px" Behaviors="Close" Modal="true" VisibleStatusbar="false">
+              <ContentTemplate>
+                  <div class="row">
+                      <div class="col" style="text-align: center">
+                          <p>
+                              <h5>It is not possible to uncheck this catalog year due to </h5>
+                              <h5>there are veterans with this default area credits in the same range of years.</h5>
+                          </p>
+                      </div>
+                  </div>
+              </ContentTemplate>
+          </telerik:RadWindow>
+         </Windows>
+    </telerik:RadWindowManager>
+
 </asp:Content>
 <asp:Content ID="Content4" ContentPlaceHolderID="cphScripts" runat="server">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/intro.js/4.3.0/intro.min.js" type="text/javascript"></script>
     <script src="../../Common/js/onboarding/Ambassador.js?v=16" type="text/javascript"></script>
     <script>
+
+        function onClientItemChecked(sender, eventArgs) {
+            var item = eventArgs.get_item();
+            var checked = item.get_checked();
+
+            if (!checked) {
+                __doPostBack(sender.get_id(), 'OnItemChecked');
+            }
+        }
+
+
+        function openModalVeteransExists() {
+            var win = $find("modalVeteranExists");
+            if (win) {
+                win.show();
+            }
+        }
+
         function checkBoxClick(sender, args) {
 
             var initialValue = sender.checked;

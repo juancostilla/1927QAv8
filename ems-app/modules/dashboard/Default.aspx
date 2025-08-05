@@ -32,6 +32,39 @@
         .exhibit-id-container label {
             margin-right: 4px;
         }
+        .simple-loading {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.7);
+            z-index: 99999;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            visibility: hidden;
+        }
+
+        .simple_spinner {
+            border: 4px solid #f3f3f3;
+            border-radius: 50%;
+            border-top: 4px solid #203864;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
     </style>
 </asp:Content>
 <asp:Content ID="Content2" ContentPlaceHolderID="ContentPlaceHolder2" runat="server">
@@ -136,7 +169,7 @@
         </SelectParameters>
     </asp:SqlDataSource>
 
-    <telerik:RadAjaxPanel ID="RadAjaxPanel1" runat="server" Width="100%" LoadingPanelID="RadAjaxLoadingPanel1" ClientEvents-OnRequestStart="onRequestStart" OnAjaxRequest="RadAjaxPanel1_AjaxRequest">
+    <telerik:RadAjaxPanel ID="RadAjaxPanel1" runat="server" Width="100%" ClientEvents-OnRequestStart="onRequestStart" ClientEvents-OnResponseEnd="onResponseEnd" OnAjaxRequest="RadAjaxPanel1_AjaxRequest">
         <telerik:RadWindowManager ID="RadWindowManager1" runat="server" EnableViewState="false" Modal="false"></telerik:RadWindowManager>
         <telerik:RadWindowManager RenderMode="Lightweight" ID="rwmTESReport" runat="server" EnableShadow="true">
             <Windows>
@@ -566,6 +599,9 @@
                 </telerik:RadNotification>
             </div> 
         </div>
+        <div id="simpleLoading" class="simple-loading">
+            <div class="simple_spinner"></div>
+        </div>
     </telerik:RadAjaxPanel>
     <telerik:RadAjaxLoadingPanel ID="RadAjaxLoadingPanel1" runat="server"></telerik:RadAjaxLoadingPanel>
 </asp:Content>
@@ -690,7 +726,18 @@
                 args.set_enableAjax(false);
                 document.forms[0].target = "_blank";
             }
+            document.getElementById('simpleLoading').style.visibility = 'visible';
+            window._ajaxStartTime = new Date();
         }
+        function onResponseEnd(sender, args) {
+            document.getElementById('simpleLoading').style.visibility = 'hidden';
+
+            var loadingPanel = $find("<%= RadAjaxLoadingPanel1.ClientID %>");
+            if (loadingPanel) {
+                loadingPanel.hide("<%= RadAjaxPanel1.ClientID %>");
+                }
+            }
+
         function refreshInProcess() {
             location.reload(true);
         }

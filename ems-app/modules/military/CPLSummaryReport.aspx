@@ -274,7 +274,7 @@
             </telerik:RadWindow>
         </Windows>
     </telerik:RadWindowManager>
-    <telerik:RadNotification ID="rnMessages" runat="server" Position="Center" Width="300px" Height="150px"></telerik:RadNotification>
+    <telerik:RadNotification ID="rnMessages" runat="server" Position="Center" Width="350px" Height="150px"></telerik:RadNotification>
     <div class="container text-center" style="margin-bottom: 40px;">
         <h1 style="padding-bottom: 10px;">CPL Summary</h1>
 
