@@ -112,9 +112,15 @@ namespace ems_app.modules.popups
         private string GetStudent(int veteranID)
         {
             StringBuilder html = new StringBuilder();
+            string topAceIDs = "";
+            string cpltypes = "";
+            string learningModes = "";
+            string documents = "";
+            string programOfStudy = "";
+            string programGoals = "";
+
 
             #region Top 3 AceIDs
-            string topAceIDs = "";
             try
             {
                 string sql = "IF EXISTS(SELECT * FROM VETERAN WHERE ID = @id AND CPLDoc = 1) BEGIN SELECT TOP 3 AceID FROM VeteranACECourse WHERE VeteranId = @id END";
@@ -150,10 +156,7 @@ namespace ems_app.modules.popups
                                 DataTable dt = new DataTable();
                                 adapter.Fill(dt);
 
-                                if (dt.Rows.Count > 0)
-                                {
-                                    topAceIDs = MultipleFieldStringBuilder("MAP Exhibit ID(s) listed in profile", dt, "ace");
-                                }
+                                topAceIDs = MultipleFieldStringBuilder("MAP Exhibit ID(s) listed in profile", dt, "ace");
                             }
                         }
                     }
@@ -166,7 +169,6 @@ namespace ems_app.modules.popups
             #endregion
 
             #region CPL type
-            string cpltypes = "";
             try
             {
                 string sql = "SELECT CPLTypeCode FROM CPLType cpl FULL JOIN VeteranCPLType vcpl on vcpl.CPLType = cpl.ID WHERE vcpl.VeteranID = @id";
@@ -182,10 +184,8 @@ namespace ems_app.modules.popups
                             connection.Open();
                             DataTable dt = new DataTable();
                             adapter.Fill(dt);
-                            if (dt.Rows.Count > 0)
-                            {
-                                cpltypes = MultipleFieldStringBuilder("CPL type(s)", dt, "cpl");
-                            }
+
+                            cpltypes = MultipleFieldStringBuilder("CPL type(s)", dt, "cpl");
 
                         }
                     }
@@ -198,7 +198,6 @@ namespace ems_app.modules.popups
             #endregion
 
             #region Learning Modes
-            string learningModes = "";
             try
             {
                 string sql = "SELECT ModeofLearningCode FROM CPLModeofLearning cplmol FULL JOIN VeteranLearningMode vlm on vlm.LearningMode = cplmol.ID WHERE vlm.VeteranID = @id";
@@ -215,10 +214,7 @@ namespace ems_app.modules.popups
                             DataTable dt = new DataTable();
                             adapter.Fill(dt);
 
-                            if (dt.Rows.Count > 0)
-                            {
-                                learningModes = MultipleFieldStringBuilder("Learning Mode(s)", dt, "learning");
-                            }
+                            learningModes = MultipleFieldStringBuilder("Learning Mode(s)", dt, "learning");
                         }
                     }
                 }
@@ -230,7 +226,6 @@ namespace ems_app.modules.popups
             #endregion
 
             #region Documents Attached
-            string documents = "";
             try
             {
                 string sql = "SELECT documenttypeDescription, Filename FROM VeteranDocuments vd JOIN DocumentTypes dt on dt.documenttypeid = vd.DocumentTypeID WHERE VeteranID = @id";
@@ -247,10 +242,64 @@ namespace ems_app.modules.popups
                             DataTable dt = new DataTable();
                             adapter.Fill(dt);
 
-                            if (dt.Rows.Count > 0)
-                            {
-                                documents = MultipleFieldStringBuilder("Documents attached", dt, "documents");
-                            }
+                            documents = MultipleFieldStringBuilder("Documents attached", dt, "documents");
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+
+            }
+            #endregion
+
+            #region Program of Study
+            try
+            {
+                string sql = "select ProgramStudy, program + ' - ' + cast(coalesce(ldt.short_degree,'') as varchar(50))  + ' - ' + cast(coalesce(description,'') as varchar(50)) as program from VeteranProgramStudy vps left join Program_IssuedForm pif on pif.program_id = vps.ProgramStudy LEFT join tblLookupDegreeType ldt ON pif.degree_id = ldt.degree_id where VeteranID = @id AND Value = 1";
+                using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+                {
+                    using (var cmd = new SqlCommand(sql, connection))
+                    {
+                        cmd.CommandType = CommandType.Text;
+                        cmd.Parameters.Add(new SqlParameter("@id", veteranID));
+                        using (SqlDataAdapter adapter = new SqlDataAdapter())
+                        {
+                            adapter.SelectCommand = cmd;
+                            connection.Open();
+                            DataTable dt = new DataTable();
+                            adapter.Fill(dt);
+
+                            cpltypes = MultipleFieldStringBuilder("Program of Study", dt, "programOfStudy");
+
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+
+            }
+            #endregion
+
+            #region Program Goals
+            try
+            {
+                string sql = "SELECT LocalAAAS as 'LocalAA/AS', ADT, CSU, UC, Certificate, Private, CareerAdvancement as 'Career Advancement', Other FROM VeteranProgramGoals WHERE VeteranID = @id";
+                using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+                {
+                    using (var cmd = new SqlCommand(sql, connection))
+                    {
+                        cmd.CommandType = CommandType.Text;
+                        cmd.Parameters.Add(new SqlParameter("@id", veteranID));
+                        using (SqlDataAdapter adapter = new SqlDataAdapter())
+                        {
+                            adapter.SelectCommand = cmd;
+                            connection.Open();
+                            DataTable dt = new DataTable();
+                            adapter.Fill(dt);
+
+                            programGoals = MultipleFieldStringBuilder("Program goals", dt, "programGoals");
                         }
                     }
                 }
@@ -264,7 +313,7 @@ namespace ems_app.modules.popups
             #region Main Html
             try
             {
-                string sql = "select FirstName, LastName, CONVERT(DATE, v.CreatedOn) as CreatedOn, Email, StudentID, lcy.CatalogYear, ls.Description, StudentPlanNotes from veteran v full join LookupCatalogYear lcy on lcy.ID = v.CatalogYear full join LookupService ls on ls.id = ServiceID where v.id = @id";
+                string sql = "select FirstName, LastName, CONVERT(DATE, v.CreatedOn) as CreatedOn, Email, MobilePhone, StudentID, TransferDestination, lcy.CatalogYear, ls.Description, StudentPlanNotes from veteran v full join LookupCatalogYear lcy on lcy.ID = v.CatalogYear full join LookupService ls on ls.id = ServiceID where v.id = @id";
                 using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
                 {
                     using (var cmd = new SqlCommand(sql, connection))
@@ -284,11 +333,15 @@ namespace ems_app.modules.popups
                                 html.Append(GenericFieldStringBuilder("Last Name", row["LastName"].ToString()));
                                 html.Append(GenericFieldStringBuilder("Date Created", ((DateTime)row["CreatedOn"]).ToString("M/d/yyyy")));
                                 html.Append(GenericFieldStringBuilder("Email", row["Email"].ToString()));
+                                html.Append(GenericFieldStringBuilder("Student ID", row["StudentID"].ToString()));
+                                html.Append(GenericFieldStringBuilder("Phone Number", row["MobilePhone"].ToString()));
+                                html.Append(GenericFieldStringBuilder("CPL Plan Year", row["CatalogYear"].ToString()));
                                 html.Append(cpltypes);
                                 html.Append(learningModes);
-                                html.Append(GenericFieldStringBuilder("Student ID", row["StudentID"].ToString()));
-                                html.Append(GenericFieldStringBuilder("CPL Plan Year", row["CatalogYear"].ToString()));
                                 html.Append(GenericFieldStringBuilder("Branch", row["Description"].ToString()));
+                                html.Append(programOfStudy);
+                                html.Append(programGoals);
+                                html.Append(GenericFieldStringBuilder("Transfer Destination", row["TransferDestination"].ToString()));
                                 html.Append(topAceIDs);
                                 html.Append(documents);
                                 html.Append(GenericFieldStringBuilder("Notes", row["StudentPlanNotes"].ToString()));
@@ -311,22 +364,19 @@ namespace ems_app.modules.popups
         {
             StringBuilder html = new StringBuilder();
 
-            if (!string.IsNullOrWhiteSpace(value))
+            if (label == "Notes")
             {
-                if (label == "Notes")
-                {
-                    html.Append($"<div class=\"notes-section\">");
-                    html.Append($"<div class=\"notes-label\">{label}:</div>");
-                    html.Append($"<div class=\"notes-content\">{value}</div>");
-                    html.Append($"</div>");
-                }
-                else
-                {
-                    html.Append($"<div class=\"field-row\">");
-                    html.Append($"<div class=\"field-label\">{label}:</div>");
-                    html.Append($"<div class=\"field-value\">{value}</div>");
-                    html.Append($"</div>");
-                }
+                html.Append($"<div class=\"notes-section\">");
+                html.Append($"<div class=\"notes-label\">{label}:</div>");
+                html.Append($"<div class=\"notes-content\">{value}</div>");
+                html.Append($"</div>");
+            }
+            else
+            {
+                html.Append($"<div class=\"field-row\">");
+                html.Append($"<div class=\"field-label\">{label}:</div>");
+                html.Append($"<div class=\"field-value\">{value}</div>");
+                html.Append($"</div>");
             }
 
             return html.ToString();
@@ -397,6 +447,45 @@ namespace ems_app.modules.popups
                         html.Append($"<div class=\"document-item\"><strong>Type:</strong> {row["documenttypeDescription"]}</div>");
                         html.Append($"<div class=\"document-item\"><strong>Name:</strong> {row["Filename"]}</div>");
                     }
+                    html.Append($"</div>");
+                    break;
+                case ("programOfStudy"):
+                    html.Append($"<div class=\"field-row\">");
+                    html.Append($"<div class=\"field-label\">{label}:</div>");
+                    html.Append($"<div class=\"field-value\">");
+                    foreach (DataRow row in dt.Rows)
+                    {
+                        html.Append(row["program"] + "<br/>");
+                    }
+                    html.Append($"</div>");
+                    html.Append($"</div>");
+                    break;
+                case ("programGoals"):
+                    html.Append($"<div class=\"field-row\">");
+                    html.Append($"<div class=\"field-label\">{label}:</div>");
+                    html.Append($"<div class=\"field-value\">");
+                    var counter = 0;
+                    foreach (DataRow row in dt.Rows)
+                    {
+                        foreach (DataColumn column in dt.Columns)
+                        {
+                            if (row[column] is bool)
+                            {
+                                if (Convert.ToBoolean(row[column]))
+                                {
+                                    html.Append(column + ", ");
+                                    counter++;
+                                }
+                            }
+                        }
+                    }
+
+                    if (counter > 1)
+                    {
+                        html.Remove(html.Length - 2, 2);
+                        html.Append($" <span class=\"mode-indicator\">(Multiple)</span>");
+                    }
+                    html.Append($"</div>");
                     html.Append($"</div>");
                     break;
                 default:
