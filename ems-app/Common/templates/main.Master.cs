@@ -17,12 +17,14 @@ using System.Data;
 using System.Text.RegularExpressions;
 using ems_app.Common.infrastructure;
 using DocumentFormat.OpenXml.Spreadsheet;
+using System.Collections.Generic;
 
 namespace ems_app.Common.templates
 {
     public partial class main : System.Web.UI.MasterPage
     {
         NORCODataContext norco_db = new NORCODataContext();
+
 
         public static bool CheckPasswordChanged(int user_id)
         {
@@ -93,6 +95,7 @@ namespace ems_app.Common.templates
                     TopNavBarMenu.RoleName = Session["RoleName"].ToString();
                     TopNavBarMenu.College = Session["College"].ToString();
                     TopNavBarMenu.UserID = Convert.ToInt32(Session["UserID"].ToString());
+                    
 
                     //Check if user have acces to resource
                     //var haveAcess = GlobalUtil.HaveAccessUrl(Session["ResourcePage"].ToString(), Convert.ToInt32(Session["RoleID"]));
@@ -310,10 +313,41 @@ namespace ems_app.Common.templates
                 {
                     DataRow row = myDataTable.Rows[0];
                     retRoleID = (int)row["RoleID"];
+                    System.Diagnostics.Debug.WriteLine($"SuperUser menu: Using Ambassador role ID {retRoleID} for college {collegeID}");
                 }
                 else
                 {
-                    // If Ambassador role doesn't exist, fall back to the user's current role
+                    // If Ambassador role doesn't exist, try other high-privilege roles in order
+                    string[] fallbackRoles = { "Initiator", "Articulation Officer", "Faculty" };
+                    
+                    foreach (string roleName in fallbackRoles)
+                    {
+                        myDataTable.Clear();
+                        cmd.Parameters["@RoleName"].Value = roleName;
+                        adp.Fill(myDataTable);
+                        if (myDataTable.Rows.Count > 0)
+                        {
+                            DataRow row = myDataTable.Rows[0];
+                            retRoleID = (int)row["RoleID"];
+                            System.Diagnostics.Debug.WriteLine($"SuperUser menu: Using fallback role {roleName} (ID {retRoleID}) for college {collegeID}");
+                            break;
+                        }
+                    }
+                    
+                    // Final fallback to user's current role if no standard roles exist
+                    if (retRoleID == 0 && Session["RoleID"] != null)
+                    {
+                        retRoleID = Convert.ToInt32(Session["RoleID"]);
+                        System.Diagnostics.Debug.WriteLine($"SuperUser menu: Using user's current role ID {retRoleID} as final fallback for college {collegeID}");
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"ERROR getting SuperUser role ID for college {collegeID}: {ex.Message}");
+                // Final fallback to user's current role
+                if (Session["RoleID"] != null)
+                {
                     retRoleID = Convert.ToInt32(Session["RoleID"]);
                 }
             }
@@ -323,6 +357,5 @@ namespace ems_app.Common.templates
             }
             return retRoleID;
         }
-
     }
 }

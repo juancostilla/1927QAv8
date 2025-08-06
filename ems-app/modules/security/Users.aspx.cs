@@ -681,6 +681,9 @@ namespace ems_app.modules.security
             try { 
                 if (e.Exception == null)
                 {
+                    // Validate role assignment for conflicts
+                    ValidateUserRoleAssignments(Convert.ToInt32(hfUserID.Value));
+                    
                     rgUserSubjects.Rebind();
                     bool isFaculty = rcbRoles.Text.Trim() == "Faculty" ? true : false;
                     toggleUserRoles(Convert.ToInt32(hfUserID.Value), isFaculty);
@@ -754,6 +757,42 @@ namespace ems_app.modules.security
                 Controllers.User.DeleteFacultySubjects(userID);
             }
           
+        }
+        
+        /// <summary>
+        /// Validates user role assignments and displays warnings for conflicts
+        /// </summary>
+        private void ValidateUserRoleAssignments(int userId)
+        {
+            try
+            {
+                var userRoles = Controllers.RolePermissions.GetUserRoles(userId);
+                var conflicts = new List<string>();
+                
+                // Check each role against others for conflicts
+                foreach (var role in userRoles)
+                {
+                    var otherRoles = userRoles.Where(r => r != role).ToList();
+                    var validation = Controllers.RolePermissions.ValidateRoleAssignment(otherRoles, role);
+                    
+                    if (!validation.IsValid)
+                    {
+                        conflicts.Add(validation.Message);
+                    }
+                }
+                
+                // Display warnings if conflicts found
+                if (conflicts.Any())
+                {
+                    lblUserMessage.CssClass = "alert alert-warning";
+                    lblUserMessage.Text = $"Role Assignment Warning: {string.Join(" ", conflicts)} Consider removing redundant roles for optimal performance.";
+                }
+            }
+            catch (Exception ex)
+            {
+                // Log but don't fail - this is just validation
+                System.Diagnostics.Debug.WriteLine($"Role validation error: {ex.Message}");
+            }
         }
     }
 }

@@ -61,6 +61,9 @@ protected void Page_Load(object sender, EventArgs e)
             
             // Keep role label hidden - using new contextual role display
             lblRoleName.Visible = false;
+            
+            // Display contextual role in user name
+            DisplayContextualRole();
 
             // Future-proof: Keep role switching infrastructure for superuser needs
             SetupRoleSwitchingForSuperUser();
@@ -91,12 +94,27 @@ private void SetUserDisplayName()
         var firstName = Session["FirstName"]?.ToString() ?? "";
         var lastName = Session["LastName"]?.ToString() ?? "";
         
+        // Union-of-Roles: Get contextual role instead of static role
+        var userRoles = Session["UserRoles"] as List<string>;
+        var contextualRole = userRoles != null ? 
+            Controllers.RolePermissions.GetContextualActiveRole(userRoles) : 
+            Session["RoleName"]?.ToString() ?? "";
+        
+        string displayName = "";
+        
+        // Build the base name
         if (!string.IsNullOrEmpty(firstName) && !string.IsNullOrEmpty(lastName))
-            lblUserName.Text = $"{firstName} {lastName}";
+            displayName = $"{firstName} {lastName}";
         else if (!string.IsNullOrEmpty(userName))
-            lblUserName.Text = userName;
+            displayName = userName;
         else
-            lblUserName.Text = "User";
+            displayName = "User";
+        
+        // Add contextual role if available
+        if (!string.IsNullOrEmpty(contextualRole))
+            displayName += $" - {contextualRole}";
+        
+        lblUserName.Text = displayName;
     }
     catch (Exception ex)
     {
@@ -133,8 +151,18 @@ private void SetupRoleSwitchingForSuperUser()
             Convert.ToBoolean(superUser) && 
             GlobalUtil.CheckMultipleRoles(Convert.ToInt32(userId)) == 1)
         {
-            // Reserved for future superuser explicit role switching if needed
-            // pnlAvailableRoles.Visible = true;
+            // FUTURE-READY: Infrastructure preserved for special role switching scenarios
+            // - Impersonation features
+            // - High-security approvals requiring explicit role context
+            // - Audit trail requirements for specific role actions
+            // To enable: pnlAvailableRoles.Visible = true;
+            
+            // Check if special role switching is enabled for this user
+            var userRoles = Session["UserRoles"] as List<string>;
+            if (userRoles != null && Controllers.RolePermissions.IsSpecialRoleSwitchingEnabled(userRoles))
+            {
+                // pnlAvailableRoles.Visible = true; // Uncomment when special features are implemented
+            }
         }
     }
     catch (Exception ex)
@@ -185,6 +213,23 @@ private void SetupTestEnvironmentDisplay()
     catch (Exception ex)
     {
         System.Diagnostics.Debug.WriteLine($"ERROR setting up test environment display: {ex.Message}");
+    }
+}
+
+private void DisplayContextualRole()
+{
+    try
+    {
+        var userRoles = Session["UserRoles"] as List<string>;
+        if (userRoles != null && userRoles.Count > 0)
+        {
+            var allRoles = string.Join(", ", userRoles);
+            lblUserName.ToolTip = $"All roles: {allRoles}";
+        }
+    }
+    catch (Exception ex)
+    {
+        System.Diagnostics.Debug.WriteLine($"ERROR displaying contextual role: {ex.Message}");
     }
 }
 
@@ -305,6 +350,10 @@ private void SetDefaultValues()
             
             // Refresh union-of-roles session data
             Common.RoleAccessControl.UpdateSessionRoles();
+            
+            // Update contextual role display
+            SetUserDisplayName();
+            DisplayContextualRole();
             
             Response.Redirect(Request.RawUrl);
         }

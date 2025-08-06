@@ -77,7 +77,7 @@
                 <span class="visually-hidden">unread messages</span>
             </span>
         </div>
-        <asp:Label ID="lblUserName" runat="server" CssClass="roleName ms-3 mb-0" Text="" ClientIDMode="Static" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 150px;"></asp:Label>
+        <asp:Label ID="lblUserName" runat="server" CssClass="roleName ms-3 mb-0" Text="" ClientIDMode="Static" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 200px;"></asp:Label>
         <ul class="dropdown-menu text-small" aria-labelledby="dropdownUser1">
             <li><a class="dropdown-item" href="../../modules/security/Profile.aspx">Profile</a></li>
             <asp:Literal ID="litSuperUserMenuItem" runat="server" Visible="false"></asp:Literal>

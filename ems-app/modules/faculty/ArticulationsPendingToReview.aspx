@@ -50,6 +50,10 @@
                             <asp:ControlParameter Name="Years" ControlID="hvExcludeArticulationOverYears" PropertyName="Value" Type="Int32" />
                             <asp:Parameter Name="ShowDenied" Type="Byte" DefaultValue="1" />
                             <asp:SessionParameter Name="RoleID" SessionField="RoleID" Type="Int32" />
+                            <asp:Parameter Name="ShowMyQueue" Type="Bit" DefaultValue="0" />
+                            <asp:Parameter Name="SelectedStage" Type="String" DefaultValue="All" />
+                            <asp:SessionParameter Name="CollegeID" SessionField="CollegeID" Type="Int32" />
+                            <asp:SessionParameter Name="UserID" SessionField="UserID" Type="Int32" />
                         </SelectParameters>
                     </asp:SqlDataSource>
                     <asp:SqlDataSource ID="sqlDeniedArticulations" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="GetFacultyReviewArticulations" SelectCommandType="StoredProcedure">

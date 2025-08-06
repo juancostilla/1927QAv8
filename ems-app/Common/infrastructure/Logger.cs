@@ -121,6 +121,7 @@ namespace ems_app.Common.infrastructure
             log4net.LogicalThreadContext.Properties["UserEmail"] = userEmail;
             log4net.LogicalThreadContext.Properties["CollegeID"] = collegeID;
             log4net.LogicalThreadContext.Properties["ActionTaken"] = actionTaken is null ? "" : actionTaken;
+            log4net.LogicalThreadContext.Properties["RoleID"] = GetActiveRoleIdForLogging();
       
 
 
@@ -225,6 +226,7 @@ namespace ems_app.Common.infrastructure
             log4net.LogicalThreadContext.Properties["UserEmail"] = userEmail;
             log4net.LogicalThreadContext.Properties["CollegeID"] = collegeID;
             log4net.LogicalThreadContext.Properties["ActionTaken"] = actionTaken;
+            log4net.LogicalThreadContext.Properties["RoleID"] = GetActiveRoleIdForLogging();
             string callerUrl = HttpContext.Current.Request.Url.PathAndQuery;
             string message = string.Format("Page: {0}; Method: {1}; User Message: {2}; Additional Info: {3}", callerUrl, callerMethod, userMessage, (type == ApplicationLogType.UploadedDocument ? "College loaded in MAP: " + collegeName : additionalInfo));
             _log.Info(message, exception);
@@ -239,6 +241,39 @@ namespace ems_app.Common.infrastructure
             log4net.LogicalThreadContext.Properties["UserEmail"] = "";
             log4net.LogicalThreadContext.Properties["CollegeID"] = 0;
             log4net.LogicalThreadContext.Properties["ActionTaken"] = "";
+            log4net.LogicalThreadContext.Properties["RoleID"] = 0;
+        }
+        
+        /// <summary>
+        /// Gets the active role ID for logging purposes based on current context
+        /// </summary>
+        private static int GetActiveRoleIdForLogging()
+        {
+            try
+            {
+                var session = HttpContext.Current?.Session;
+                if (session == null) return 0;
+                
+                // Get the contextual active role ID from session
+                var activeRoleId = session["ActiveRoleID"];
+                if (activeRoleId != null && int.TryParse(activeRoleId.ToString(), out int roleId))
+                {
+                    return roleId;
+                }
+                
+                // Fallback to RoleID if ActiveRoleID not set
+                var fallbackRoleId = session["RoleID"];
+                if (fallbackRoleId != null && int.TryParse(fallbackRoleId.ToString(), out int fallbackId))
+                {
+                    return fallbackId;
+                }
+                
+                return 0;
+            }
+            catch
+            {
+                return 0;
+            }
         }
     }
 }

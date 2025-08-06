@@ -59,6 +59,19 @@ namespace ems_app.modules.dashboard
                 Session["CollegeID"] = userData.CollegeID;
                 Session["College"] = userData.College;
                 Session["CollegeLogo"] = userData.CollegeLogo;
+                
+                // Fix for missing menu: Initialize role permissions for the new college context
+                // This ensures UserRoles session variable and related permissions are properly set
+                try
+                {
+                    ems_app.Common.RoleAccessControl.UpdateSessionRoles();
+                    System.Diagnostics.Debug.WriteLine($"SuperUser college switch: Updated session roles for user {userData.UserID} in college {userData.CollegeID}");
+                }
+                catch (Exception ex)
+                {
+                    System.Diagnostics.Debug.WriteLine($"ERROR updating session roles during college switch: {ex.Message}");
+                    // Continue execution - the menu might still work with fallback logic
+                }
             }
         }
 
@@ -127,6 +140,20 @@ namespace ems_app.modules.dashboard
                 Session["College"] = item.GetDataKeyValue("College").ToString();
                 Session["CollegeLogo"] = item.GetDataKeyValue("CollegeLogo").ToString();
                 Session["isTestCollege"] = item.GetDataKeyValue("isTestCollege").ToString();
+                
+                // Fix for missing menu: Initialize role permissions for the new college context
+                // This ensures UserRoles session variable and related permissions are properly set
+                try
+                {
+                    ems_app.Common.RoleAccessControl.UpdateSessionRoles();
+                    System.Diagnostics.Debug.WriteLine($"SuperUser college switch via button: Updated session roles for user {Session["UserID"]} in college {Session["CollegeID"]}");
+                }
+                catch (Exception ex)
+                {
+                    System.Diagnostics.Debug.WriteLine($"ERROR updating session roles during college switch via button: {ex.Message}");
+                    // Continue execution - the menu might still work with fallback logic
+                }
+                
                 Response.Redirect("~/modules/dashboard/Default.aspx", false);
             }
             else

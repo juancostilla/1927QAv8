@@ -21,6 +21,22 @@ namespace ems_app.Controllers
             {"Faculty", 2},
             {"Student Intake Aide", 1}
         };
+        
+        // Role conflict rules - roles that should not be assigned together
+        private static readonly Dictionary<string, string[]> RoleConflicts = new Dictionary<string, string[]>
+        {
+            {"Initiator", new[] {"Student Intake Aide"}}, // Initiator includes Student Intake permissions
+            {"Ambassador", new[] {"Initiator", "Faculty", "Articulation Officer", "Student Intake Aide"}}, // Ambassador includes all permissions
+            {"Superuser", new[] {"Ambassador", "Initiator", "Faculty", "Articulation Officer", "Student Intake Aide"}} // Superuser includes all permissions
+        };
+        
+        // Future-ready: Infrastructure for special role switching scenarios
+        public static bool IsSpecialRoleSwitchingEnabled(List<string> userRoles)
+        {
+            // Reserved for future impersonation or high-security approval features
+            // Currently returns false as no explicit switching is needed
+            return false;
+        }
 
         public static List<string> GetUserRoles(int userId)
         {
@@ -59,32 +75,43 @@ namespace ems_app.Controllers
                 .FirstOrDefault() ?? "Faculty";
         }
 
+        // Page-specific role priorities (most permissive first)
+        private static readonly Dictionary<string, string[]> PageRolePriorities = new Dictionary<string, string[]>
+        {
+            {"articulation", new[] {"Initiator", "Ambassador", "Articulation Officer", "Faculty"}},
+            {"ambassador", new[] {"Ambassador", "Initiator"}},
+            {"student", new[] {"Ambassador", "Initiator", "Student Intake Aide"}},
+            {"exhibit", new[] {"Initiator", "Ambassador", "Faculty", "Articulation Officer"}},
+            {"error", new[] {"Ambassador", "Superuser"}},
+            {"default", new[] {"Ambassador", "Initiator", "Articulation Officer", "Faculty", "Student Intake Aide"}}
+        };
+
         public static string GetContextualActiveRole(List<string> userRoles, string currentPage = null)
         {
             if (currentPage == null)
                 currentPage = HttpContext.Current?.Request.Url.AbsolutePath ?? "";
 
-            // Context-specific role determination
-            if (currentPage.Contains("Articulation") || currentPage.Contains("articulation"))
+            var pageType = GetPageType(currentPage);
+            var priorities = PageRolePriorities.ContainsKey(pageType) ? PageRolePriorities[pageType] : PageRolePriorities["default"];
+            
+            // Return first role from priority list that user has
+            foreach (var role in priorities)
             {
-                if (HasRole(userRoles, "Initiator")) return "Initiator";
-                if (HasRole(userRoles, "Faculty")) return "Faculty";
-                if (HasRole(userRoles, "Articulation Officer")) return "Articulation Officer";
-                if (HasRole(userRoles, "Ambassador")) return "Ambassador";
-            }
-            else if (currentPage.Contains("Ambassador") || currentPage.Contains("ambassador"))
-            {
-                if (HasRole(userRoles, "Ambassador")) return "Ambassador";
-            }
-            else if (currentPage.Contains("Student") || currentPage.Contains("student"))
-            {
-                if (HasRole(userRoles, "Student Intake Aide")) return "Student Intake Aide";
-                if (HasRole(userRoles, "Ambassador")) return "Ambassador";
-                if (HasRole(userRoles, "Initiator")) return "Initiator";
+                if (HasRole(userRoles, role))
+                    return role;
             }
 
-            // Default to highest role
             return GetHighestRole(userRoles);
+        }
+
+        private static string GetPageType(string currentPage)
+        {
+            var page = currentPage.ToLower();
+            if (page.Contains("articulation") || page.Contains("exhibit")) return "articulation";
+            if (page.Contains("ambassador")) return "ambassador";
+            if (page.Contains("student") || page.Contains("military")) return "student";
+            if (page.Contains("error")) return "error";
+            return "default";
         }
 
         public static int GetActiveRoleId(List<string> userRoles, int userId, int collegeId)
@@ -237,14 +264,16 @@ namespace ems_app.Controllers
             return menuItems;
         }
 
-        public static string GetRoleGrantingPermission(List<string> userRoles, string action)
+        public static string GetRoleGrantingPermission(List<string> userRoles, string action, string currentPage = null)
         {
-            // Determine which role granted a specific permission for logging
+            // Get contextual active role for current page
+            var contextualRole = GetContextualActiveRole(userRoles, currentPage);
+            
+            // Action-specific role determination with context awareness
             switch (action.ToLower())
             {
                 case "create":
                 case "submit":
-                    // For articulation creation, always log as Initiator if user has that role
                     if (HasRole(userRoles, "Initiator")) return "Initiator";
                     if (HasRole(userRoles, "Superuser")) return "Superuser";
                     if (HasRole(userRoles, "Ambassador")) return "Ambassador";
@@ -263,7 +292,7 @@ namespace ems_app.Controllers
                     break;
                 case "edit":
                 case "view":
-                    return GetHighestRole(userRoles);
+                    return contextualRole; // Use contextual role for view/edit actions
                 case "access_ambassador":
                     if (HasRole(userRoles, "Superuser")) return "Superuser";
                     if (HasRole(userRoles, "Ambassador")) return "Ambassador";
@@ -276,16 +305,17 @@ namespace ems_app.Controllers
                     break;
             }
             
-            return GetHighestRole(userRoles);
+            return contextualRole;
         }
 
         public static void LogActionWithRole(int userId, string action, string details = "")
         {
             var userRoles = GetUserRoles(userId);
-            var grantingRole = GetRoleGrantingPermission(userRoles, action);
+            var currentPage = HttpContext.Current?.Request.Url.AbsolutePath;
+            var grantingRole = GetRoleGrantingPermission(userRoles, action, currentPage);
             
             // Log to audit trail with role attribution
-            var logMessage = $"{action} action taken by user {userId} via {grantingRole} role";
+            var logMessage = $"{action} action taken by user {userId} via {grantingRole} role on page {currentPage}";
             if (!string.IsNullOrEmpty(details))
                 logMessage += $": {details}";
                 
@@ -309,6 +339,9 @@ namespace ems_app.Controllers
             HttpContext.Current.Session["rcRoleID"] = activeRoleId;
             HttpContext.Current.Session["HighestRole"] = GetHighestRole(userRoles);
             HttpContext.Current.Session["VisibleMenuItems"] = GetVisibleMenuItems(userRoles);
+            
+            // Set active role ID for audit logging
+            HttpContext.Current.Session["ActiveRoleID"] = activeRoleId;
         }
 
         public static bool HasAnyRole(List<string> userRoles, params string[] requiredRoles)
@@ -320,5 +353,73 @@ namespace ems_app.Controllers
         {
             return requiredRoles.All(role => HasRole(userRoles, role));
         }
+        
+        /// <summary>
+        /// Validates if a role can be assigned to a user without conflicts
+        /// </summary>
+        public static RoleValidationResult ValidateRoleAssignment(List<string> existingRoles, string newRole)
+        {
+            var result = new RoleValidationResult { IsValid = true };
+            
+            // Check if new role conflicts with existing roles
+            if (RoleConflicts.ContainsKey(newRole))
+            {
+                var conflictingRoles = RoleConflicts[newRole].Where(role => existingRoles.Contains(role)).ToList();
+                if (conflictingRoles.Any())
+                {
+                    result.IsValid = false;
+                    result.ConflictingRoles = conflictingRoles;
+                    result.Message = $"{newRole} role conflicts with existing roles: {string.Join(", ", conflictingRoles)}. {newRole} already includes these permissions.";
+                }
+            }
+            
+            // Check if existing roles conflict with new role
+            foreach (var existingRole in existingRoles)
+            {
+                if (RoleConflicts.ContainsKey(existingRole) && RoleConflicts[existingRole].Contains(newRole))
+                {
+                    result.IsValid = false;
+                    result.ConflictingRoles = new List<string> { existingRole };
+                    result.Message = $"{newRole} role is redundant. {existingRole} already includes {newRole} permissions.";
+                    break;
+                }
+            }
+            
+            return result;
+        }
+        
+        /// <summary>
+        /// Gets recommended role assignments based on user's needs
+        /// </summary>
+        public static List<string> GetRecommendedRoles(string primaryRole)
+        {
+            var recommendations = new List<string> { primaryRole };
+            
+            // Add complementary roles that don't conflict
+            switch (primaryRole)
+            {
+                case "Faculty":
+                    // Faculty can also be Articulation Officer without conflict
+                    break;
+                case "Articulation Officer":
+                    // AO can also be Faculty without conflict
+                    break;
+                case "Student Intake Aide":
+                    // Student Intake Aide is standalone
+                    break;
+                default:
+                    // Higher roles (Initiator, Ambassador, Superuser) don't need additional roles
+                    break;
+            }
+            
+            return recommendations;
+        }
+    }
+    
+    public class RoleValidationResult
+    {
+        public bool IsValid { get; set; }
+        public string Message { get; set; }
+        public List<string> ConflictingRoles { get; set; } = new List<string>();
     }
 }

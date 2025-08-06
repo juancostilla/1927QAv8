@@ -141,12 +141,42 @@ namespace ems_app.Common
                     Convert.ToInt32(collegeId)
                 );
                 
+                // Update active role ID for current page context
+                UpdateActiveRoleForCurrentPage();
+                
                 // Log the session update for audit purposes
                 var userRoles = GetUserRolesFromSession();
                 if (userRoles != null)
                 {
-                    System.Diagnostics.Debug.WriteLine($"AUDIT: Session updated for user {userId} with roles: {string.Join(", ", userRoles)}");
+                    var activeRoleId = HttpContext.Current.Session["ActiveRoleID"];
+                    System.Diagnostics.Debug.WriteLine($"AUDIT: Session updated for user {userId} with roles: {string.Join(", ", userRoles)}, Active Role ID: {activeRoleId}");
                 }
+            }
+        }
+        
+        /// <summary>
+        /// Updates the active role ID based on current page context for accurate audit logging
+        /// </summary>
+        public static void UpdateActiveRoleForCurrentPage()
+        {
+            try
+            {
+                var userRoles = GetUserRolesFromSession();
+                var userId = HttpContext.Current.Session["UserID"];
+                var collegeId = HttpContext.Current.Session["CollegeID"];
+                
+                if (userRoles != null && userId != null && collegeId != null)
+                {
+                    var contextualRole = RolePermissions.GetContextualActiveRole(userRoles);
+                    var contextualRoleId = RolePermissions.GetRoleIdByName(contextualRole, Convert.ToInt32(userId), Convert.ToInt32(collegeId));
+                    
+                    HttpContext.Current.Session["ActiveRoleID"] = contextualRoleId;
+                    HttpContext.Current.Session["RoleName"] = contextualRole;
+                }
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"ERROR updating active role for current page: {ex.Message}");
             }
         }
 

@@ -5,6 +5,8 @@ using System.Configuration;
 using System.Web.Security;
 using System.Web.UI.WebControls;
 using static ems_app.Controllers.User;
+using System.Collections.Generic;
+using System.Linq;
 
 namespace ems_app.modules.security
 {
@@ -60,6 +62,9 @@ namespace ems_app.modules.security
                     }
 
                     hfOnBoarding.Value = Session["OnBoarding"].ToString();
+                    
+                    // Display all assigned roles
+                    DisplayUserRoles(p.UserID);
                 }
             }
             catch (Exception ex)
@@ -140,5 +145,27 @@ namespace ems_app.modules.security
             Response.Redirect("~/modules/security/TwoFactorVerify.aspx?profilerecovery=1", false);
         }
 
+        private void DisplayUserRoles(int userId)
+        {
+            try
+            {
+                var userRoles = RolePermissions.GetUserRoles(userId);
+                if (userRoles != null && userRoles.Count > 0)
+                {
+                    lblAssignedRoles.Text = $"You are assigned: {string.Join(", ", userRoles)}";
+                }
+                else
+                {
+                    lblAssignedRoles.Text = "No roles assigned";
+                }
+            }
+            catch (Exception ex)
+            {
+                lblAssignedRoles.Text = "Unable to load role information";
+                Logger.LogException_Page(ex, "DisplayUserRoles", "Error loading user roles", Response, 1, _MenuID, userId, null);
+            }
+        }
+
+        protected global::System.Web.UI.WebControls.Label lblAssignedRoles;
     }
 }

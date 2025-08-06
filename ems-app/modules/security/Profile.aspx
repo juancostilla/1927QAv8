@@ -31,8 +31,14 @@
                         <asp:HiddenField ID="hfCryptPwd" runat="server" />
                         <asp:HiddenField ID="hfOnBoarding" runat="server" />
                         <div class="form-group">
-                            <label style="font-weight: bold;">Role </label>
+                            <label style="font-weight: bold;">Primary Role </label>
                             <telerik:RadComboBox ID="rcbRoles" runat="server" Width="100%" Culture="es-ES" DataSourceID="sqlRoles" DataTextField="RoleName" DataValueField="RoleID" Enabled="false"></telerik:RadComboBox>
+                        </div>
+                        <div class="form-group">
+                            <label style="font-weight: bold;">All Assigned Roles </label>
+                            <div class="alert alert-info" style="margin-bottom: 10px; padding: 8px;">
+                                <asp:Label ID="lblAssignedRoles" runat="server" Text="Loading roles..." />
+                            </div>
                         </div>
                         <div id="firstname_anchor" class="form-group">
                             <label style="font-weight: bold">First Name </label>

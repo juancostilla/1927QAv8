@@ -47,6 +47,7 @@ namespace ems_app.Controllers
             // Union-of-Roles: Set active role ID based on contextual role
             var activeRoleId = RolePermissions.GetActiveRoleId(userRoles, userData.UserID, userData.CollegeID ?? 0);
             HttpContext.Current.Session["rcRoleID"] = activeRoleId;
+            HttpContext.Current.Session["ActiveRoleID"] = activeRoleId;
             HttpContext.Current.Session["rcCollegeID"] = "";
             HttpContext.Current.Session["isTestCollege"] = userData.IsTestCollege;
             HttpContext.Current.Session["TwoFactorAuthentication"] = userData.TwoFactorAuthentication;
