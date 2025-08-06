@@ -7,10 +7,7 @@ namespace ems_app.Common.infrastructure
 {
     public class BackgroundEmailProcessor
     {
-        /// <summary>
-        /// *** MÉTODO SINCRÓNICO PARA HANGFIRE ***
-        /// Hangfire requiere métodos síncronos, no async void
-        /// </summary>
+
         public static void ProcessPendingEmailsSync()
         {
             try
@@ -37,10 +34,6 @@ namespace ems_app.Common.infrastructure
             }
         }
 
-        /// <summary>
-        /// *** MÉTODO ASYNC INTERNO ***
-        /// La lógica real se mantiene async
-        /// </summary>
         public static async Task ProcessPendingEmailsAsync()
         {
             try
@@ -71,22 +64,16 @@ namespace ems_app.Common.infrastructure
             }
             finally
             {
-                // *** NO PROGRAMAR EL SIGUIENTE AQUÍ ***
-                // El trabajo recurrente ya está configurado
+
             }
         }
 
-        /// <summary>
-        /// *** MÉTODO LEGACY MANTENIDO PARA COMPATIBILIDAD ***
-        /// </summary>
         public static async Task ProcessPendingEmails()
         {
             await ProcessPendingEmailsAsync();
         }
 
-        /// <summary>
-        /// *** CONFIGURAR TRABAJO RECURRENTE - CORREGIDO ***
-        /// </summary>
+
         public static void SetupRecurringEmailProcessing()
         {
             try
@@ -115,9 +102,6 @@ namespace ems_app.Common.infrastructure
             }
         }
 
-        /// <summary>
-        /// Procesa emails para un college específico (para Hangfire)
-        /// </summary>
         [Queue("emails")]
         public static void ProcessEmailsForCollegeSync(int collegeId)
         {
@@ -143,16 +127,13 @@ namespace ems_app.Common.infrastructure
             }
         }
 
-        /// <summary>
-        /// Fuerza el procesamiento inmediato de emails pendientes
-        /// </summary>
+
         public static string ForceEmailProcessing()
         {
             try
             {
                 Logger.LogDebug("BackgroundEmailProcessor: Forcing immediate email processing");
 
-                // *** USAR MÉTODO SINCRÓNICO ***
                 var jobId = BackgroundJob.Enqueue(() => ProcessPendingEmailsSync());
 
                 Logger.LogDebug($"BackgroundEmailProcessor: Forced processing job queued with ID: {jobId}");
@@ -166,10 +147,7 @@ namespace ems_app.Common.infrastructure
             }
         }
 
-        /// <summary>
-        /// Configurar trabajo recurrente para el procesamiento de emails
-        /// *** VERSIÓN ALTERNATIVA CON DIFERENTES INTERVALOS ***
-        /// </summary>
+
         public static void SetupRecurringEmailProcessingAlternative()
         {
             try
@@ -180,42 +158,39 @@ namespace ems_app.Common.infrastructure
                 {
                     string cronExpression;
 
-                    // *** CREAR EXPRESIÓN CRON BASADA EN EL INTERVALO ***
                     switch (intervalMinutes)
                     {
                         case 1:
-                            cronExpression = "* * * * *"; // Cada minuto
+                            cronExpression = "* * * * *"; 
                             break;
                         case 2:
-                            cronExpression = "*/2 * * * *"; // Cada 2 minutos
+                            cronExpression = "*/2 * * * *"; 
                             break;
                         case 3:
-                            cronExpression = "*/3 * * * *"; // Cada 3 minutos
+                            cronExpression = "*/3 * * * *"; 
                             break;
                         case 5:
-                            cronExpression = "*/5 * * * *"; // Cada 5 minutos
+                            cronExpression = "*/5 * * * *"; 
                             break;
                         case 10:
-                            cronExpression = "*/10 * * * *"; // Cada 10 minutos
+                            cronExpression = "*/10 * * * *"; 
                             break;
                         case 15:
-                            cronExpression = "*/15 * * * *"; // Cada 15 minutos
+                            cronExpression = "*/15 * * * *"; 
                             break;
                         case 30:
-                            cronExpression = "*/30 * * * *"; // Cada 30 minutos
+                            cronExpression = "*/30 * * * *"; 
                             break;
                         case 60:
-                            cronExpression = "0 * * * *"; // Cada hora en punto
+                            cronExpression = "0 * * * *"; 
                             break;
                         default:
-                            // Para intervalos no estándar, usar la fórmula general
                             if (intervalMinutes < 60)
                             {
                                 cronExpression = $"*/{intervalMinutes} * * * *";
                             }
                             else
                             {
-                                // Para intervalos mayores a 60 minutos, convertir a horas
                                 int hours = intervalMinutes / 60;
                                 cronExpression = $"0 */{hours} * * *";
                             }
@@ -240,9 +215,6 @@ namespace ems_app.Common.infrastructure
             }
         }
 
-        /// <summary>
-        /// Detiene el trabajo recurrente de procesamiento de emails
-        /// </summary>
         public static void StopRecurringEmailProcessing()
         {
             try
@@ -256,15 +228,12 @@ namespace ems_app.Common.infrastructure
             }
         }
 
-        /// <summary>
-        /// Verifica el estado del trabajo recurrente
-        /// </summary>
+
         public static string GetRecurringJobStatus()
         {
             try
             {
-                // Esta funcionalidad requiere acceso a Hangfire storage
-                // Por simplicidad, retornamos estado básico
+
                 int intervalMinutes = 0;
                 int.TryParse(GlobalUtil.ReadSetting("BackgroundEmailProcessorIntervalMinutes"), out intervalMinutes);
 
