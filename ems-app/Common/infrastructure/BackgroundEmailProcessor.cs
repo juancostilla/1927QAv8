@@ -25,7 +25,6 @@ namespace ems_app.Common.infrastructure
                 {
                     Logger.LogExceptionManual(innerEx, "Error in synchronous email processing (aggregate)");
                 }
-                throw;
             }
             catch (Exception ex)
             {
