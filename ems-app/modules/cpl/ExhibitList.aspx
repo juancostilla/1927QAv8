@@ -317,7 +317,6 @@
                     <telerik:GridTemplateColumn UniqueName="TemplateColumn" HeaderStyle-Width="55px" ItemStyle-HorizontalAlign="Center" ReadOnly="true" AllowFiltering="false" Exportable="false" Groupable="false">
                         <ItemTemplate>
                             <div style="display: flex; width: 75px;">
-                                <asp:LinkButton runat="server" ToolTip="Clone Exhibit" CommandName="Clone" ID="btnClone" Text='<i class="fa fa-clone" aria-hidden="true"></i>' CssClass="m-1 action-button" />
                                 <asp:LinkButton runat="server" ToolTip="View Exhibit" CommandName="View" ID="btnView" Text='<i class="fa fa-eye" aria-hidden="true"></i>' CssClass="m-1 action-button" />
                                 <asp:LinkButton runat="server" ToolTip="Edit Exhibit" CommandName="EditExhibit" ID="btnEdit" Text='<i class="fa fa-pencil-square-o" aria-hidden="true"></i>' CssClass="m-1 action-button" />
                                 <asp:LinkButton runat="server" ToolTip="Print Exhibit" CommandName="PrintExhibit" ID="btnPrint" Text='<i class="fa fa-print" aria-hidden="true"></i>' CssClass="m-1 action-button" />
