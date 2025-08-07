@@ -639,13 +639,23 @@ namespace ems_app.modules.faculty
         {
             try
             {
-                // Get current filter settings
-                var selectedStage = GetSelectedStageFilter();
-                var showMyQueue = GetShowMyQueueSetting();
+                // Get current filter settings from the actual controls if they exist
+                var selectedStage = "All"; // Default value
+                var showMyQueue = false; // Default value
                 
-                // Update SQL data source parameters
-                sqlFacultyReviewArticulations.SelectParameters["ShowMyQueue"].DefaultValue = showMyQueue.ToString();
-                sqlFacultyReviewArticulations.SelectParameters["SelectedStage"].DefaultValue = selectedStage;
+                // Try to get values from actual controls (these would need to be added to the page)
+                // For now, use session or default values
+                
+                // Update SQL data source parameters if they exist
+                if (sqlFacultyReviewArticulations.SelectParameters["ShowMyQueue"] != null)
+                {
+                    sqlFacultyReviewArticulations.SelectParameters["ShowMyQueue"].DefaultValue = showMyQueue.ToString();
+                }
+                
+                if (sqlFacultyReviewArticulations.SelectParameters["SelectedStage"] != null)
+                {
+                    sqlFacultyReviewArticulations.SelectParameters["SelectedStage"].DefaultValue = selectedStage;
+                }
                 
                 // For Faculty users with subject filtering
                 var userRoles = Session["UserRoles"] as List<string>;

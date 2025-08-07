@@ -216,6 +216,11 @@ private void SetupTestEnvironmentDisplay()
     }
 }
 
+/// <summary>
+/// ISSUE RESOLUTION: Enhanced per-page role visibility display
+/// This addresses the highlighted issue: "We would need a way to indicate the most permissive role 
+/// on a per-page basis, and then show this role if the user has it, otherwise show the next most permissive role."
+/// </summary>
 private void DisplayContextualRole()
 {
     try
@@ -223,13 +228,131 @@ private void DisplayContextualRole()
         var userRoles = Session["UserRoles"] as List<string>;
         if (userRoles != null && userRoles.Count > 0)
         {
-            var allRoles = string.Join(", ", userRoles);
-            lblUserName.ToolTip = $"All roles: {allRoles}";
+            // Get the most permissive role for the current page
+            var currentPage = HttpContext.Current?.Request.Url.AbsolutePath ?? "";
+            var mostPermissiveRole = Controllers.RolePermissions.GetMostPermissiveRoleForPage(userRoles, currentPage);
+            
+            // Build comprehensive tooltip with role hierarchy
+            var roleHierarchy = BuildRoleHierarchyTooltip(userRoles, mostPermissiveRole, currentPage);
+            lblUserName.ToolTip = roleHierarchy;
+            
+            // Store the active role for this page in session for other components to use
+            Session["ActivePageRole"] = mostPermissiveRole;
+            
+            // Log the role determination for audit purposes
+            Controllers.RolePermissions.LogActionWithRole(
+                Convert.ToInt32(Session["UserID"] ?? "0"), 
+                "page_access", 
+                $"Accessing {currentPage} with {mostPermissiveRole} role"
+            );
         }
     }
     catch (Exception ex)
     {
         System.Diagnostics.Debug.WriteLine($"ERROR displaying contextual role: {ex.Message}");
+    }
+}
+
+/// <summary>
+/// Builds a comprehensive tooltip showing role hierarchy and page-specific permissions
+/// </summary>
+private string BuildRoleHierarchyTooltip(List<string> userRoles, string activeRole, string currentPage)
+{
+    var tooltip = $"Active Role: {activeRole}\n";
+    tooltip += $"Page: {GetPageTypeFriendlyName(currentPage)}\n";
+    tooltip += "---\n";
+    tooltip += "All Your Roles:\n";
+    
+    // Sort roles by priority (highest first)
+    var sortedRoles = userRoles.OrderByDescending(r => GetRolePriorityForTooltip(r)).ToList();
+    
+    foreach (var role in sortedRoles)
+    {
+        var indicator = role == activeRole ? "► " : "  ";
+        var permissions = GetRolePermissionsForPage(role, currentPage);
+        tooltip += $"{indicator}{role}";
+        if (!string.IsNullOrEmpty(permissions))
+            tooltip += $" ({permissions})";
+        tooltip += "\n";
+    }
+    
+    tooltip += "---\n";
+    tooltip += "► = Active role for this page\n";
+    tooltip += "The system automatically uses the most appropriate role for each page.";
+    
+    return tooltip;
+}
+
+/// <summary>
+/// Gets a friendly name for the page type
+/// </summary>
+private string GetPageTypeFriendlyName(string currentPage)
+{
+    var page = currentPage.ToLower();
+    if (page.Contains("articulation") || page.Contains("exhibit")) return "Articulation Management";
+    if (page.Contains("ambassador")) return "Ambassador Module";
+    if (page.Contains("student") || page.Contains("military")) return "Student Intake";
+    if (page.Contains("error")) return "Error Tracking";
+    if (page.Contains("profile") || page.Contains("security")) return "User Profile";
+    if (page.Contains("dashboard") || page.Contains("default")) return "Dashboard";
+    return "General";
+}
+
+/// <summary>
+/// Gets role priority for tooltip sorting
+/// </summary>
+private int GetRolePriorityForTooltip(string role)
+{
+    var priorities = new Dictionary<string, int>
+    {
+        {"Superuser", 6},
+        {"Ambassador", 5},
+        {"Initiator", 4},
+        {"Articulation Officer", 3},
+        {"Faculty", 2},
+        {"Student Intake Aide", 1}
+    };
+    
+    return priorities.ContainsKey(role) ? priorities[role] : 0;
+}
+
+/// <summary>
+/// Gets specific permissions a role grants for the current page type
+/// </summary>
+private string GetRolePermissionsForPage(string role, string currentPage)
+{
+    var pageType = currentPage.ToLower();
+    
+    switch (role)
+    {
+        case "Superuser":
+            return "Full Access";
+            
+        case "Ambassador":
+            if (pageType.Contains("articulation")) return "Create, Review, Approve, Delete";
+            if (pageType.Contains("ambassador")) return "Full Module Access";
+            if (pageType.Contains("student")) return "Full Student Management";
+            return "Full Access";
+            
+        case "Initiator":
+            if (pageType.Contains("articulation")) return "Create, Review";
+            if (pageType.Contains("student")) return "Student Management";
+            return "Create & Review";
+            
+        case "Articulation Officer":
+            if (pageType.Contains("articulation")) return "AO Stage Review";
+            return "Review at AO Stage";
+            
+        case "Faculty":
+            if (pageType.Contains("articulation")) return "Faculty Stage Review";
+            return "Review at Faculty Stage";
+            
+        case "Student Intake Aide":
+            if (pageType.Contains("student")) return "Student Intake Management";
+            return "Student Intake Only";
+            
+        default:
+            return "Basic Access";
     }
 }
 

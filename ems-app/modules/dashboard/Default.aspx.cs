@@ -149,7 +149,7 @@ namespace ems_app
                     RadComboBoxStageFilter.DataBind();
                     sqlArticulationCourses.SelectParameters["ShowDenied"].DefaultValue = hfShowDenied.Value;
                     //if ( Convert.ToBoolean(Session["isAdministrator"]) == true || Convert.ToBoolean(Session["SuperUser"]) == true)
-                    // 1799 - Set default stage filter based on user roles
+                    // Set default stage filter based on user's highest permission role
                     var currentSessionUserRoles = (List<string>)Session["UserRoles"];
                     var defaultStageFilter = ems_app.Controllers.RolePermissions.GetDefaultStageFilter(currentSessionUserRoles);
                     if (defaultStageFilter == "All")
@@ -168,6 +168,10 @@ namespace ems_app
                             sqlCourseMatches.SelectParameters["StageFilter"].DefaultValue = stageItem.Value;
                         }
                     }
+                    
+                    // Initialize "Show items in my queue" checkbox state
+                    chkShowMyQueue.Checked = false;
+                    sqlArticulationCourses.SelectParameters["ShowMyQueue"].DefaultValue = "False";
                     sqlArticulationCourses.SelectParameters["StageFilter"].DefaultValue = RadComboBoxStageFilter.SelectedValue;
                     sqlCourseMatches.SelectParameters["StageFilter"].DefaultValue = RadComboBoxStageFilter.SelectedValue;
 
@@ -308,6 +312,8 @@ namespace ems_app
                         switch (e.CommandName)
                         {
                             case "MoveForward":
+                                // Log approval action with proper role
+                                LogArticulationAction(user_id, "approve", $"Approving {articulations.Count} articulation(s)");
                                 NotifyPopup("MoveForward", user_stage_id, user_name, user_id, college_id, 1000, 700);
                                 Logger.LogTrackingEvent(null,
                                      "Approve Articulations",
@@ -318,9 +324,13 @@ namespace ems_app
                                      "Approve Articulations");
                                 break;
                             case "Return":
+                                // Log return action with proper role
+                                LogArticulationAction(user_id, "return", $"Returning {articulations.Count} articulation(s)");
                                 NotifyPopup("Return", user_stage_id, user_name, user_id, college_id, 1000, 700);
                                 break;
                             case "Denied":
+                                // Log deny action with proper role
+                                LogArticulationAction(user_id, "deny", $"Denying {articulations.Count} articulation(s)");
                                 NotifyPopup("Denied", user_stage_id, user_name, user_id, college_id, 1000, 700);
                                 Logger.LogTrackingEvent(null,
                                      "Denied Articulations",
@@ -331,6 +341,8 @@ namespace ems_app
                                      "Deny Articulations");
                                 break;
                             case "Archive":
+                                // Log archive action with proper role
+                                LogArticulationAction(user_id, "archive", $"Archiving {articulations.Count} articulation(s)");
                                 NotifyPopup("Archive", user_stage_id, user_name, user_id, college_id, 1000, 700);
                                 break;
                             default:
@@ -668,6 +680,9 @@ ConfirmDeny(string.Join(", ", articulations.Select(art => art.Key)), 1000, 700);
                 
                 var selectedStage = RadComboBoxStageFilter.SelectedItem?.Text ?? "All";
                 var showQueue = chkShowMyQueue.Checked;
+                var userId = Convert.ToInt32(Session["UserID"]);
+                var collegeId = Convert.ToInt32(Session["CollegeID"]);
+                var isSuperUser = Convert.ToBoolean(Session["SuperUser"] ?? false);
                 
                 var commandItems = rgArticulationCourses.MasterTableView.GetItems(GridItemType.CommandItem);
                 if (commandItems.Length == 0) return;
@@ -678,11 +693,18 @@ ConfirmDeny(string.Join(", ", articulations.Select(art => art.Key)), 1000, 700);
                 
                 if (btnMoveForward != null && btnDenied != null)
                 {
-                    // Use new role-based approval button logic
-                    bool showButtons = ems_app.Controllers.RolePermissions.ShowApprovalButtons(userRoles, selectedStage, showQueue);
+                    // Buttons should only be enabled if:
+                    // 1. Filter by Stage is set to a specific stage (not "All")
+                    // 2. Show items in my queue is checked
+                    // 3. User has permission for the selected stage
+                    // 4. For superusers in other colleges, disable all buttons
                     
-                    btnMoveForward.Visible = showButtons;
-                    btnDenied.Visible = showButtons;
+                    bool shouldEnableButtons = ShouldEnableApprovalButtons(userRoles, userId, collegeId, isSuperUser, selectedStage, showQueue);
+                    
+                    btnMoveForward.Enabled = shouldEnableButtons;
+                    btnDenied.Enabled = shouldEnableButtons;
+                    btnMoveForward.Visible = true;
+                    btnDenied.Visible = true;
                 }
             }
             catch
@@ -690,14 +712,44 @@ ConfirmDeny(string.Join(", ", articulations.Select(art => art.Key)), 1000, 700);
                 // Ignore errors during grid initialization
             }
         }
+        
+        private bool ShouldEnableApprovalButtons(List<string> userRoles, int userId, int collegeId, bool isSuperUser, string selectedStage, bool showQueue)
+        {
+            // For superusers accessing other colleges, disable all approval buttons
+            if (isSuperUser && collegeId != GetUserHomeCollegeId(userId))
+            {
+                return false;
+            }
+            
+            // Check if Filter by Stage is set to "All" - if so, disable buttons
+            if (selectedStage == "All" || string.IsNullOrEmpty(selectedStage))
+            {
+                return false;
+            }
+            
+            // Check if "Show items in my queue" is checked
+            if (!showQueue)
+            {
+                return false;
+            }
+            
+            // Check if user has permission for the selected stage
+            return userRoles != null && Controllers.RolePermissions.CanApproveInStage(userRoles, selectedStage);
+        }
+        
+        private int GetUserHomeCollegeId(int userId)
+        {
+            // Get user's home college - placeholder implementation
+            return Convert.ToInt32(Session["OriginalCollegeID"] ?? Session["CollegeID"]);
+        }
 
         protected void RadComboBoxStageFilter_SelectedIndexChanged(object sender, RadComboBoxSelectedIndexChangedEventArgs e)
         {
             sqlArticulationCourses.SelectParameters["StageFilter"].DefaultValue = RadComboBoxStageFilter.SelectedValue;
             sqlCourseMatches.SelectParameters["StageFilter"].DefaultValue = RadComboBoxStageFilter.SelectedValue;
-            UpdateApprovalButtons();
             sqlArticulationCourses.DataBind();
             rgArticulationCourses.DataBind();
+            UpdateApprovalButtons();
             if (hfStageID.Value != hfLastStageID.Value)
             {
                 if (RadComboBoxStageFilter.SelectedValue == "4")
@@ -1062,6 +1114,23 @@ ConfirmDeny(string.Join(", ", articulations.Select(art => art.Key)), 1000, 700);
             return Session["RoleName"].ToString() == "Faculty" || Session["RoleName"].ToString() == "Articulation Officer";
         }
 
+        /// <summary>
+        /// Logs articulation actions with the proper role that granted permission
+        /// </summary>
+        private void LogArticulationAction(int userId, string action, string details)
+        {
+            try
+            {
+                // Use RolePermissions to log with the contextual active role
+                Controllers.RolePermissions.LogActionWithRole(userId, action, details);
+            }
+            catch (Exception ex)
+            {
+                // Log error but don't fail the operation
+                System.Diagnostics.Debug.WriteLine($"Error logging articulation action: {ex.Message}");
+            }
+        }
+        
         private static string DecryptDB(string encText)
         {
             string cipherText = "";

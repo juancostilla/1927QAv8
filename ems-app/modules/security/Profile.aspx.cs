@@ -2,6 +2,7 @@
 using ems_app.Controllers;
 using System;
 using System.Configuration;
+using System.Web;
 using System.Web.Security;
 using System.Web.UI.WebControls;
 using static ems_app.Controllers.User;
@@ -145,6 +146,11 @@ namespace ems_app.modules.security
             Response.Redirect("~/modules/security/TwoFactorVerify.aspx?profilerecovery=1", false);
         }
 
+        /// <summary>
+        /// ISSUE RESOLUTION: Enhanced role display for normal users
+        /// This addresses the highlighted issue: "Normal users don't have access to user settings, 
+        /// so this would need to be added to their profile."
+        /// </summary>
         private void DisplayUserRoles(int userId)
         {
             try
@@ -152,7 +158,12 @@ namespace ems_app.modules.security
                 var userRoles = RolePermissions.GetUserRoles(userId);
                 if (userRoles != null && userRoles.Count > 0)
                 {
-                    lblAssignedRoles.Text = $"You are assigned: {string.Join(", ", userRoles)}";
+                    // Enhanced role display with explanations
+                    var roleDisplay = BuildRoleDisplayText(userRoles);
+                    lblAssignedRoles.Text = roleDisplay;
+                    
+                    // Show role management section for normal users
+                    DisplayRoleManagementInfo(userRoles);
                 }
                 else
                 {
@@ -164,6 +175,134 @@ namespace ems_app.modules.security
                 lblAssignedRoles.Text = "Unable to load role information";
                 Logger.LogException_Page(ex, "DisplayUserRoles", "Error loading user roles", Response, 1, _MenuID, userId, null);
             }
+        }
+
+        /// <summary>
+        /// Builds comprehensive role display text with permissions explanation
+        /// </summary>
+        private string BuildRoleDisplayText(List<string> userRoles)
+        {
+            var roleDescriptions = new Dictionary<string, string>
+            {
+                {"Superuser", "Full system access with all permissions"},
+                {"Ambassador", "Implementation stage access, user management, and all lower-level permissions"},
+                {"Initiator", "Can create and initiate articulations, includes student intake permissions"},
+                {"Articulation Officer", "Can review and approve articulations at AO stage"},
+                {"Faculty", "Can review articulations at faculty stage"},
+                {"Student Intake Aide", "Can manage student intake processes"}
+            };
+
+            var displayText = "<div class='role-info'>";
+            displayText += "<h5>Your Assigned Roles:</h5>";
+            displayText += "<ul class='list-unstyled'>";
+            
+            foreach (var role in userRoles.OrderByDescending(r => GetRolePriority(r)))
+            {
+                var description = roleDescriptions.ContainsKey(role) ? roleDescriptions[role] : "Standard role permissions";
+                displayText += $"<li><strong>{role}</strong>: {description}</li>";
+            }
+            
+            displayText += "</ul>";
+            
+            // Show active role for current context
+            var currentPage = HttpContext.Current?.Request.Url.AbsolutePath ?? "";
+            var activeRole = RolePermissions.GetMostPermissiveRoleForPage(userRoles, currentPage);
+            displayText += $"<div class='alert alert-info mt-2'>";
+            displayText += $"<strong>Active Role for Current Page:</strong> {activeRole}";
+            displayText += "</div>";
+            
+            displayText += "</div>";
+            return displayText;
+        }
+
+        /// <summary>
+        /// Displays role management information for normal users
+        /// </summary>
+        private void DisplayRoleManagementInfo(List<string> userRoles)
+        {
+            // This method provides role management information that normal users can access
+            var managementInfo = "<div class='role-management-info mt-3'>";
+            managementInfo += "<h6>Role Management Information:</h6>";
+            
+            // Show permissions summary
+            var permissions = GetUserPermissionsSummary(userRoles);
+            managementInfo += "<div class='permissions-summary'>";
+            managementInfo += "<strong>Your Current Permissions:</strong>";
+            managementInfo += "<ul>";
+            foreach (var permission in permissions)
+            {
+                managementInfo += $"<li>{permission}</li>";
+            }
+            managementInfo += "</ul>";
+            managementInfo += "</div>";
+            
+            // Show contextual role information
+            managementInfo += "<div class='contextual-info mt-2'>";
+            managementInfo += "<small class='text-muted'>";
+            managementInfo += "Note: The system automatically uses the most appropriate role for each page you visit. ";
+            managementInfo += "You don't need to manually switch roles - all your permissions are always available.";
+            managementInfo += "</small>";
+            managementInfo += "</div>";
+            
+            managementInfo += "</div>";
+            
+            // Add this to a literal control or label (you may need to add this control to the ASPX page)
+            if (Page.FindControl("litRoleManagement") is System.Web.UI.WebControls.Literal litControl)
+            {
+                litControl.Text = managementInfo;
+            }
+        }
+
+        /// <summary>
+        /// Gets a summary of user permissions based on their roles
+        /// </summary>
+        private List<string> GetUserPermissionsSummary(List<string> userRoles)
+        {
+            var permissions = new List<string>();
+            
+            if (RolePermissions.CanCreateArticulation(Convert.ToInt32(Session["UserID"])))
+                permissions.Add("Create and initiate articulations");
+                
+            if (RolePermissions.HasRole(userRoles, "Faculty"))
+                permissions.Add("Review articulations at Faculty stage");
+                
+            if (RolePermissions.HasRole(userRoles, "Articulation Officer"))
+                permissions.Add("Review articulations at Articulation Officer stage");
+                
+            if (RolePermissions.CanAccessAmbassadorModule(userRoles))
+                permissions.Add("Access Ambassador module and Implementation stage");
+                
+            if (RolePermissions.CanAccessStudentIntake(userRoles))
+                permissions.Add("Manage student intake processes");
+                
+            if (RolePermissions.CanDelete(userRoles))
+                permissions.Add("Delete articulations");
+                
+            if (RolePermissions.CanSeeErrorTracking(userRoles))
+                permissions.Add("View error tracking and system logs");
+                
+            if (permissions.Count == 0)
+                permissions.Add("Basic system access");
+                
+            return permissions;
+        }
+
+        /// <summary>
+        /// Gets role priority for sorting (higher number = higher priority)
+        /// </summary>
+        private int GetRolePriority(string role)
+        {
+            var priorities = new Dictionary<string, int>
+            {
+                {"Superuser", 6},
+                {"Ambassador", 5},
+                {"Initiator", 4},
+                {"Articulation Officer", 3},
+                {"Faculty", 2},
+                {"Student Intake Aide", 1}
+            };
+            
+            return priorities.ContainsKey(role) ? priorities[role] : 0;
         }
 
         protected global::System.Web.UI.WebControls.Label lblAssignedRoles;

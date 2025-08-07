@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Web;
 using System.Web.UI;
@@ -39,12 +40,35 @@ namespace ems_app.Common
             }
         }
         
+        /// <summary>
+        /// CRITICAL FIX: Strict permission check for articulation creation
+        /// This addresses the highlighted issue: "If a user does not have the initiator role, they should not have the option to create an articulation from any area of the site that allows it."
+        /// </summary>
         public static bool CanCreateArticulation()
         {
             var userRoles = GetUserRolesFromSession();
-            if (userRoles == null) return false;
+            var userId = GetUserIdFromSession();
             
-            return RolePermissions.HasRole(userRoles, "Initiator") || RolePermissions.HasRole(userRoles, "Superuser");
+            // CRITICAL: Use strict permission checking
+            if (userRoles == null || userId == 0) return false;
+            
+            // Only allow if user explicitly has Initiator or Superuser role
+            bool hasInitiatorRole = RolePermissions.HasRole(userRoles, "Initiator");
+            bool hasSuperuserRole = RolePermissions.HasRole(userRoles, "Superuser");
+            
+            // Log the permission check for debugging
+            System.Diagnostics.Debug.WriteLine($"PERMISSION_CHECK: User {userId} - Initiator: {hasInitiatorRole}, Superuser: {hasSuperuserRole}, Roles: [{string.Join(", ", userRoles)}]");
+            
+            return hasInitiatorRole || hasSuperuserRole;
+        }
+
+        /// <summary>
+        /// Helper method to get user ID from session
+        /// </summary>
+        private static int GetUserIdFromSession()
+        {
+            var userId = HttpContext.Current?.Session["UserID"];
+            return userId != null ? Convert.ToInt32(userId) : 0;
         }
 
         public static void CheckFacultyAccess()
@@ -180,13 +204,95 @@ namespace ems_app.Common
             }
         }
 
+        /// <summary>
+        /// ISSUE RESOLUTION: Enhanced active role display for per-page context
+        /// This supports the highlighted issue resolution for per-page role visibility
+        /// </summary>
         public static string GetActiveRoleForDisplay()
         {
             var userRoles = GetUserRolesFromSession();
             if (userRoles == null || userRoles.Count == 0) return "No Role";
             
-            // Return contextual role based on current page
-            return RolePermissions.GetContextualActiveRole(userRoles);
+            // Use the most permissive role for current page instead of just contextual role
+            var currentPage = HttpContext.Current?.Request.Url.AbsolutePath ?? "";
+            return RolePermissions.GetMostPermissiveRoleForPage(userRoles, currentPage);
+        }
+
+        /// <summary>
+        /// Gets detailed role information for the current page context
+        /// </summary>
+        public static PageRoleInfo GetPageRoleInfo()
+        {
+            var userRoles = GetUserRolesFromSession();
+            var currentPage = HttpContext.Current?.Request.Url.AbsolutePath ?? "";
+            
+            if (userRoles == null || userRoles.Count == 0)
+            {
+                return new PageRoleInfo
+                {
+                    ActiveRole = "No Role",
+                    PageType = "Unknown",
+                    AllRoles = new List<string>(),
+                    Permissions = new List<string>()
+                };
+            }
+
+            var activeRole = RolePermissions.GetMostPermissiveRoleForPage(userRoles, currentPage);
+            var pageType = GetPageTypeName(currentPage);
+            var permissions = GetPagePermissions(userRoles, currentPage);
+
+            return new PageRoleInfo
+            {
+                ActiveRole = activeRole,
+                PageType = pageType,
+                AllRoles = userRoles,
+                Permissions = permissions,
+                CurrentPage = currentPage
+            };
+        }
+
+        /// <summary>
+        /// Gets the page type name for display purposes
+        /// </summary>
+        private static string GetPageTypeName(string currentPage)
+        {
+            var page = currentPage.ToLower();
+            if (page.Contains("articulation") || page.Contains("exhibit")) return "Articulation Management";
+            if (page.Contains("ambassador")) return "Ambassador Module";
+            if (page.Contains("student") || page.Contains("military")) return "Student Intake";
+            if (page.Contains("error")) return "Error Tracking";
+            if (page.Contains("profile") || page.Contains("security")) return "User Profile";
+            if (page.Contains("dashboard") || page.Contains("default")) return "Dashboard";
+            return "General";
+        }
+
+        /// <summary>
+        /// Gets permissions available to the user on the current page
+        /// </summary>
+        private static List<string> GetPagePermissions(List<string> userRoles, string currentPage)
+        {
+            var permissions = new List<string>();
+            
+            // Check various permissions based on page context
+            if (RolePermissions.CanCreateArticulation(Convert.ToInt32(HttpContext.Current.Session["UserID"] ?? "0")))
+                permissions.Add("Create Articulations");
+                
+            if (RolePermissions.CanDelete(userRoles))
+                permissions.Add("Delete");
+                
+            if (RolePermissions.CanEditExhibit(userRoles))
+                permissions.Add("Edit");
+                
+            if (RolePermissions.CanAccessAmbassadorModule(userRoles))
+                permissions.Add("Ambassador Access");
+                
+            if (RolePermissions.CanAccessStudentIntake(userRoles))
+                permissions.Add("Student Intake");
+                
+            if (RolePermissions.CanSeeErrorTracking(userRoles))
+                permissions.Add("Error Tracking");
+                
+            return permissions;
         }
 
         public static string GetActiveRole()
@@ -327,5 +433,17 @@ namespace ems_app.Common
             else
                 return "General";
         }
+    }
+
+    /// <summary>
+    /// Information about the user's role context for the current page
+    /// </summary>
+    public class PageRoleInfo
+    {
+        public string ActiveRole { get; set; }
+        public string PageType { get; set; }
+        public List<string> AllRoles { get; set; } = new List<string>();
+        public List<string> Permissions { get; set; } = new List<string>();
+        public string CurrentPage { get; set; }
     }
 }

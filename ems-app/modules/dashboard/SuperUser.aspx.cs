@@ -129,24 +129,50 @@ namespace ems_app.modules.dashboard
             var lbtn = sender as LinkButton;
             var item = lbtn.NamingContainer as GridDataItem;
             int tmpRoleID = 0;
+            int newCollegeID = (int)item.GetDataKeyValue("CollegeID");
 
-            tmpRoleID = GetRoleByCollege((int)item.GetDataKeyValue("CollegeID"), (string)Session["RoleName"]);
+            // CRITICAL FIX: For superusers, we need to find the best available role in the new college
+            // instead of just looking for their current role name
+            if (Convert.ToBoolean(Session["SuperUser"]) || Convert.ToBoolean(Session["DistrictAdministrator"]))
+            {
+                tmpRoleID = GetBestSuperUserRoleForCollege(newCollegeID);
+                System.Diagnostics.Debug.WriteLine($"SuperUser college switch: Found role ID {tmpRoleID} for college {newCollegeID}");
+            }
+            else
+            {
+                // For regular users, use the existing logic
+                tmpRoleID = GetRoleByCollege(newCollegeID, (string)Session["RoleName"]);
+            }
+
             if(tmpRoleID > 0)
             {
+                // Update all session variables for the new college
                 Session["RoleID"] = tmpRoleID;
                 Session["rcRoleID"] = tmpRoleID;
-                Session["CollegeID"] = (int)item.GetDataKeyValue("CollegeID");
-                Session["rcCollegeID"] = (int)item.GetDataKeyValue("CollegeID");
+                Session["CollegeID"] = newCollegeID;
+                Session["rcCollegeID"] = newCollegeID;
                 Session["College"] = item.GetDataKeyValue("College").ToString();
                 Session["CollegeLogo"] = item.GetDataKeyValue("CollegeLogo").ToString();
                 Session["isTestCollege"] = item.GetDataKeyValue("isTestCollege").ToString();
                 
-                // Fix for missing menu: Initialize role permissions for the new college context
-                // This ensures UserRoles session variable and related permissions are properly set
+                // CRITICAL FIX: Clear and reinitialize user session for the new college
+                // This ensures all role-related session data is properly updated
                 try
                 {
+                    // Get the role name for the new role ID
+                    string newRoleName = GetRoleNameById(tmpRoleID);
+                    Session["RoleName"] = newRoleName;
+                    
+                    // Update union-of-roles session data for the new college context
                     ems_app.Common.RoleAccessControl.UpdateSessionRoles();
-                    System.Diagnostics.Debug.WriteLine($"SuperUser college switch via button: Updated session roles for user {Session["UserID"]} in college {Session["CollegeID"]}");
+                    
+                    // Force update of role permissions for the new college
+                    Controllers.RolePermissions.UpdateSessionWithUnionRoles(
+                        Convert.ToInt32(Session["UserID"]), 
+                        newCollegeID
+                    );
+                    
+                    System.Diagnostics.Debug.WriteLine($"SuperUser college switch via button: Successfully updated all session data for user {Session["UserID"]} in college {newCollegeID} with role {newRoleName} (ID: {tmpRoleID})");
                 }
                 catch (Exception ex)
                 {
@@ -158,10 +184,105 @@ namespace ems_app.modules.dashboard
             }
             else
             {
-                lblError.Text = "Your role does not exist in selected college. Unable to go to college.";
+                lblError.Text = "No suitable role found for your access level in the selected college. Unable to switch to college.";
                 lblError.Visible = true;
+                System.Diagnostics.Debug.WriteLine($"SuperUser college switch FAILED: No role found for college {newCollegeID}");
             }
-            
+        }
+
+        /// <summary>
+        /// CRITICAL FIX: Gets the best available role for a superuser in the specified college
+        /// This addresses the highlighted issue: "If I choose another college as a superuser, the menu is missing"
+        /// </summary>
+        private int GetBestSuperUserRoleForCollege(int collegeID)
+        {
+            int retRoleID = 0;
+            DataTable myDataTable = new DataTable();
+            SqlConnection conn = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString);
+            conn.Open();
+            try
+            {
+                // Priority order for superuser roles (highest privilege first)
+                string[] preferredRoles = { "Ambassador", "Initiator", "Articulation Officer", "Faculty", "Student Intake Aide" };
+                
+                foreach (string roleName in preferredRoles)
+                {
+                    myDataTable.Clear();
+                    SqlCommand cmd = new SqlCommand("GetRoleByCollege", conn);
+                    cmd.Parameters.Clear();
+                    cmd.Parameters.Add("@CollegeID", SqlDbType.Int).Value = collegeID;
+                    cmd.Parameters.Add("@RoleName", SqlDbType.VarChar).Value = roleName;
+                    cmd.CommandType = CommandType.StoredProcedure;
+                    SqlDataAdapter adp = new SqlDataAdapter(cmd);
+                    adp.Fill(myDataTable);
+                    
+                    if (myDataTable.Rows.Count > 0)
+                    {
+                        DataRow row = myDataTable.Rows[0];
+                        retRoleID = (int)row["RoleID"];
+                        System.Diagnostics.Debug.WriteLine($"SuperUser college switch: Using {roleName} role (ID {retRoleID}) for college {collegeID}");
+                        break;
+                    }
+                }
+                
+                // If no standard roles found, try to find any role for this college
+                if (retRoleID == 0)
+                {
+                    myDataTable.Clear();
+                    SqlCommand cmd = new SqlCommand(@"
+                        SELECT TOP 1 RoleID, RoleName 
+                        FROM ROLES 
+                        WHERE CollegeID = @CollegeID 
+                        ORDER BY RoleID", conn);
+                    cmd.Parameters.Add("@CollegeID", SqlDbType.Int).Value = collegeID;
+                    SqlDataAdapter adp = new SqlDataAdapter(cmd);
+                    adp.Fill(myDataTable);
+                    
+                    if (myDataTable.Rows.Count > 0)
+                    {
+                        DataRow row = myDataTable.Rows[0];
+                        retRoleID = (int)row["RoleID"];
+                        string roleName = row["RoleName"].ToString();
+                        System.Diagnostics.Debug.WriteLine($"SuperUser college switch: Using fallback role {roleName} (ID {retRoleID}) for college {collegeID}");
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"ERROR getting best SuperUser role for college {collegeID}: {ex.Message}");
+            }
+            finally
+            {
+                conn.Close();
+            }
+            return retRoleID;
+        }
+
+        /// <summary>
+        /// Gets the role name by role ID
+        /// </summary>
+        private string GetRoleNameById(int roleID)
+        {
+            string roleName = "Unknown";
+            using (SqlConnection conn = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+            {
+                conn.Open();
+                try
+                {
+                    SqlCommand cmd = new SqlCommand("SELECT RoleName FROM ROLES WHERE RoleID = @RoleID", conn);
+                    cmd.Parameters.Add("@RoleID", SqlDbType.Int).Value = roleID;
+                    var result = cmd.ExecuteScalar();
+                    if (result != null)
+                    {
+                        roleName = result.ToString();
+                    }
+                }
+                catch (Exception ex)
+                {
+                    System.Diagnostics.Debug.WriteLine($"ERROR getting role name for ID {roleID}: {ex.Message}");
+                }
+            }
+            return roleName;
         }
 
         protected void rgCollegeList_PreRender(object sender, EventArgs e)
