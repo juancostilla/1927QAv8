@@ -2436,7 +2436,7 @@ namespace ems_app.modules.settings
 
                     if (isInUse)
                     {
-                        ShowNotification("Manage Subjects", "This subject is currently in use in an Area or Elective Course and cannot be deleted.");
+                        ShowNotification("Area and Elective Subjects", "This subject is currently in use in an Area or Elective Course and cannot be deleted.");
                         e.Canceled = true;
                         return;
                     }
@@ -2451,28 +2451,8 @@ namespace ems_app.modules.settings
             rgSubjects.Rebind();
         }
 
-        protected void rgElectiveSubjects_InsertCommand(object sender, GridCommandEventArgs e)
-        {
-            var item = (GridEditableItem)e.Item;
-            var ddl = item.FindControl("ddlSubject") as DropDownList;
-            if (ddl != null && int.TryParse(ddl.SelectedValue, out int subjectId))
-            {
-                SqlDataSource sql = (SqlDataSource)this.FindControlRecursive("sqlElectiveSubjects");
-                sql.InsertParameters["subject_id"].DefaultValue = subjectId.ToString();
-                sql.Insert();
-            }
-            e.Canceled = true;
-            rgElectiveSubjects.Rebind();
-        }
 
-        protected void rgElectiveSubjects_DeleteCommand(object sender, GridCommandEventArgs e)
-        {
-            var subjectId = Convert.ToInt32((e.Item as GridDataItem).GetDataKeyValue("subject_id"));
-            SqlDataSource sql = (SqlDataSource)this.FindControlRecursive("sqlElectiveSubjects");
-            sql.DeleteParameters["subject_id"].DefaultValue = subjectId.ToString();
-            sql.Delete();
-            e.Canceled = true;
-            rgElectiveSubjects.Rebind();
-        }
+
+
     }
 }
