@@ -33,7 +33,6 @@ using DocumentFormat.OpenXml.Drawing;
 using DocumentFormat.OpenXml.ExtendedProperties;
 using DocumentFormat.OpenXml.Math;
 using DocumentFormat.OpenXml.Spreadsheet;
-using System.Diagnostics.Metrics;
 using Telerik.Windows.Documents.Spreadsheet.Expressions.Functions;
 
 
