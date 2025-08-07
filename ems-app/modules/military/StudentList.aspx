@@ -189,6 +189,28 @@
             transform: rotate(360deg);
           }
         }
+        .banner {
+          background-color: gray;
+          color: white;
+          font-weight: bold;
+          text-align: center;
+          width: 100%;
+          display: flex;
+          justify-content: center;
+          align-items: center;
+          position: relative;
+          padding: 10px 0;
+          font-size: 1rem;
+        }
+
+        [role="main"]{
+            padding: 0px;
+        }
+        .main-padding{
+            padding: 10px;
+        }
+
+
     </style>
 </asp:Content>
 <asp:Content ID="Content2" ContentPlaceHolderID="ContentPlaceHolder2" runat="server">
@@ -259,7 +281,12 @@
             </telerik:RadWindow>
         </Windows>
     </telerik:RadWindowManager>
-    <telerik:RadAjaxPanel ID="RadAjaxPanel1" runat="server" Width="100%" LoadingPanelID="RadAjaxLoadingPanel1" ClientEvents-OnRequestStart="onRequestStart">
+
+    <asp:Label ID="lblPotentialDuplicates" runat="server" CssClass="banner" Visible="false">
+    <button type="button" class="close-btn" onclick="this.parentElement.style.display='none'">×</button>
+    </asp:Label>
+
+    <telerik:RadAjaxPanel ID="RadAjaxPanel1" runat="server" Width="100%" LoadingPanelID="RadAjaxLoadingPanel1" ClientEvents-OnRequestStart="onRequestStart" CssClass="main-padding">
         <telerik:RadNotification ID="rnStudentIntake" runat="server" Position="Center" Width="650px" Height="450px" ShowCloseButton="true" ContentScrolling="Y" Pinned="false" AutoCloseDelay="0"></telerik:RadNotification>
         <asp:HiddenField ID="hfVeteranID" runat="server" />
         <asp:HiddenField ID="hfCPLType" runat="server" Value="" />
@@ -268,6 +295,7 @@
         <asp:HiddenField ID="hfCampaignID" runat="server" Value="30" />
         <asp:HiddenField ID="hfStudentID" runat="server" />
         <asp:HiddenField ID="hfStudentListTotalsQueryInfo" runat="server" />
+
         <div class="row text-center">
             <h2 class="d-block w-100 m-4"><strong>Credit For Prior Learning Student Log</strong></h2>
         </div>
