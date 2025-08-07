@@ -358,6 +358,7 @@ namespace ems_app
 
 
 
+
         public static async Task<int> ProcessPendingEmailsBackground()
         {
             int totalEmailsProcessed = 0;
@@ -431,8 +432,7 @@ namespace ems_app
                                 if (!reader.IsDBNull(ordinal) && reader.GetInt32(ordinal) == 1)
                                 {
                                     string body = reader["txtHtml_bodyTable"].ToString();
-                                    //string userEmail = reader["useremail"].ToString();
-                                    string userEmail = "pedro.bernal@theinfotechpartners.com";
+                                    string userEmail = reader["useremail"].ToString();
                                     int messageId = reader.GetInt32(reader.GetOrdinal("messageID"));
 
                                     string subject = GetOrderStageByEmail(userEmail) == 1
