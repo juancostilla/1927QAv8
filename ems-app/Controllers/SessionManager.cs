@@ -1,9 +1,10 @@
-﻿using SendGrid;
+﻿using ems_app.Common.infrastructure;
 using System;
 using System.Web;
 using System.Web.Configuration;
 using System.Web.Security;
 using System.Web.SessionState;
+using static ems_app.Common.infrastructure.Security;
 using static ems_app.Controllers.User;
 
 namespace ems_app.Controllers
@@ -40,11 +41,19 @@ namespace ems_app.Controllers
             HttpContext.Current.Session["rcRoleID"] = "";
             HttpContext.Current.Session["rcCollegeID"] = "";
             HttpContext.Current.Session["isTestCollege"] = userData.IsTestCollege;
-            // New 2FA-related session variables.k
             HttpContext.Current.Session["TwoFactorAuthentication"] = userData.TwoFactorAuthentication;
             HttpContext.Current.Session["TwoFactorActivationDate"] = userData.TwoFactorActivationDate;
             HttpContext.Current.Session["Enable2FAForTesting"] = userData.Enable2FAForTesting;
             HttpContext.Current.Session["AcceptedTOS"] = userData.AcceptedTOS;
+            
+            // store the user's encrypted session cookie in the database for use by the next.js application
+            var cookie = Security.CookieHelper.GetCookie("ASP.NET_SessionId");
+            if (cookie != null)
+            {
+                var encryptedSessionId = Encrypt(cookie.Value, Setting.GetSessionIdEncryptionKey());
+                HttpContext.Current.Session["EncryptedSessionID"] = encryptedSessionId;
+                UserToken.StoreToken(userData.UserID, 1, 0, UserToken.TokenPurpose.SessionId, encryptedSessionId);
+            }
         }
 
         public static void ClearUserSession()
@@ -54,6 +63,8 @@ namespace ems_app.Controllers
 
         public static void LogOut()
         {
+            UserToken.DisableTokens((int)HttpContext.Current.Session["UserID"], UserToken.TokenPurpose.SessionId);
+
             FormsAuthentication.SignOut();
             HttpContext.Current.Session.Abandon();
 
@@ -67,29 +78,18 @@ namespace ems_app.Controllers
             HttpContext.Current.Response.Cookies.Add(cookie2);
         }
 
-        public static void SignOutAndGoToLoginPage(bool goToHomePageOnLogin, HttpSessionState session,HttpResponse httpResponse )
+        public static void SignOutAndGoToLoginPage()
         {
-            FormsAuthentication.SignOut();
-            session.Abandon();
+            LogOut();
 
-            HttpCookie cookie1 = new HttpCookie(FormsAuthentication.FormsCookieName, "");
-            cookie1.Expires = DateTime.Now.AddYears(-1);
-            httpResponse.Cookies.Add(cookie1);
+            FormsAuthentication.RedirectToLoginPage();
+            HttpContext.Current.Response.End();
+        }
 
-            SessionStateSection sessionStateSection = (SessionStateSection)WebConfigurationManager.GetSection("system.web/sessionState");
-            HttpCookie cookie2 = new HttpCookie(sessionStateSection.CookieName, "");
-            cookie2.Expires = DateTime.Now.AddYears(-1);
-            httpResponse.Cookies.Add(cookie2);
-
-            if (goToHomePageOnLogin)
-            {
-                httpResponse.Redirect("/modules/security/Login.aspx", true);
-            }
-            else
-            {
-                FormsAuthentication.RedirectToLoginPage();
-                httpResponse.End();
-            }
+        // deprecated - use the method with no parameters. There are no calls where goToHomePageOnLogin is true and the other parameters are not necessary.
+        public static void SignOutAndGoToLoginPage(bool goToHomePageOnLogin, HttpSessionState session, HttpResponse httpResponse)
+        {
+            SignOutAndGoToLoginPage();
         }
     }
 }

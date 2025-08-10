@@ -3,6 +3,9 @@
 <%@ Register Src="~/UserControls/UploadStudents.ascx" TagPrefix="uc1" TagName="UploadStudents" %>
 <asp:Content ID="Content1" ContentPlaceHolderID="cphStyles" runat="server">
     <style type="text/css">
+        .RadGrid_Material .rgHeader {
+            text-decoration: none !important;
+        }
         div.RadGrid .rgCommandCell a {
             float: right; /* Position the buttons on the right side */
         }
@@ -189,6 +192,28 @@
             transform: rotate(360deg);
           }
         }
+        .banner {
+          background-color: gray;
+          color: white;
+          font-weight: bold;
+          text-align: center;
+          width: 100%;
+          display: flex;
+          justify-content: center;
+          align-items: center;
+          position: relative;
+          padding: 10px 0;
+          font-size: 1rem;
+        }
+
+        [role="main"]{
+            padding: 0px;
+        }
+        .main-padding{
+            padding: 10px;
+        }
+
+
     </style>
 </asp:Content>
 <asp:Content ID="Content2" ContentPlaceHolderID="ContentPlaceHolder2" runat="server">
@@ -259,7 +284,12 @@
             </telerik:RadWindow>
         </Windows>
     </telerik:RadWindowManager>
-    <telerik:RadAjaxPanel ID="RadAjaxPanel1" runat="server" Width="100%" LoadingPanelID="RadAjaxLoadingPanel1" ClientEvents-OnRequestStart="onRequestStart">
+
+    <asp:Label ID="lblPotentialDuplicates" runat="server" CssClass="banner" Visible="false">
+    <button type="button" class="close-btn" onclick="this.parentElement.style.display='none'">×</button>
+    </asp:Label>
+
+    <telerik:RadAjaxPanel ID="RadAjaxPanel1" runat="server" Width="100%" LoadingPanelID="RadAjaxLoadingPanel1" ClientEvents-OnRequestStart="onRequestStart" CssClass="main-padding">
         <telerik:RadNotification ID="rnStudentIntake" runat="server" Position="Center" Width="650px" Height="450px" ShowCloseButton="true" ContentScrolling="Y" Pinned="false" AutoCloseDelay="0"></telerik:RadNotification>
         <asp:HiddenField ID="hfVeteranID" runat="server" />
         <asp:HiddenField ID="hfCPLType" runat="server" Value="" />
@@ -268,6 +298,7 @@
         <asp:HiddenField ID="hfCampaignID" runat="server" Value="30" />
         <asp:HiddenField ID="hfStudentID" runat="server" />
         <asp:HiddenField ID="hfStudentListTotalsQueryInfo" runat="server" />
+
         <div class="row text-center">
             <h2 class="d-block w-100 m-4"><strong>Credit For Prior Learning Student Log</strong></h2>
         </div>
@@ -503,7 +534,7 @@ SELECT 0, 'All', '',0 ) A order by SortOrder"></asp:SqlDataSource>
                             <asp:LinkButton runat="server" CommandName="ViewMilitarCredits" ID="btnViewMilitarCredits" ToolTip="View CPL Summary Report" Text='<i class="fa fa-file-text-o" style="font-size: 1.5em;"></i>' />
                         </ItemTemplate>
                     </telerik:GridTemplateColumn>
-                    <telerik:GridTemplateColumn HeaderText="Edit" AllowFiltering="false" HeaderStyle-HorizontalAlign="Center" HeaderStyle-Width="40px" ItemStyle-Width="10px" ReadOnly="true" HeaderStyle-Font-Bold="true" HeaderTooltip="Edit student." Exportable="false">
+                    <telerik:GridTemplateColumn HeaderText="Edit" AllowFiltering="false" HeaderStyle-HorizontalAlign="Center" HeaderStyle-Width="40px" ItemStyle-Width="10px" ReadOnly="true" HeaderStyle-Font-Bold="true" Exportable="false">
                         <ItemTemplate>
                             <asp:LinkButton runat="server" CommandName="btnEditStudent" ID="btnEditStudent" ToolTip="Edit CPL Student" Text='<i class="fa-regular fa-pen-to-square" style="font-size: 1.5em;"></i>' />
                         </ItemTemplate>
@@ -586,13 +617,13 @@ SA:  Standarized Assessment	">
                         </ItemTemplate>
                     </telerik:GridTemplateColumn>
 
-                    <telerik:GridNumericColumn ReadOnly="true" DataField="EligibleCredits" UniqueName="EligibleCredits" HeaderText="Potential Credits" HeaderStyle-Font-Bold="true" AutoPostBackOnFilter="true" CurrentFilterFunction="EqualTo" HeaderStyle-HorizontalAlign="Center" DataFormatString="{0:###,##0.0}" Aggregate="Sum" DecimalDigits="1" FooterAggregateFormatString="{0:###,##0.0}" HeaderStyle-Width="80px" FilterControlWidth="40px" FooterStyle-HorizontalAlign="Center" ItemStyle-Width="40px" ItemStyle-HorizontalAlign="Center" HeaderTooltip="Projected Credits Attainable Based on Current Approvals." EnableHeaderContextMenu="true" HeaderStyle-Font-Underline="true" SortExpression="EligibleCredits">
+                    <telerik:GridNumericColumn ReadOnly="true" DataField="EligibleCredits" UniqueName="EligibleCredits" HeaderText="Potential Credits" HeaderStyle-Font-Bold="true" AutoPostBackOnFilter="true" CurrentFilterFunction="EqualTo" HeaderStyle-HorizontalAlign="Center" DataFormatString="{0:###,##0.00}" Aggregate="Sum" DecimalDigits="2" FooterAggregateFormatString="{0:###,##0.00}" HeaderStyle-Width="80px" FilterControlWidth="40px" FooterStyle-HorizontalAlign="Center" ItemStyle-Width="40px" ItemStyle-HorizontalAlign="Center" HeaderTooltip="Estimated credits based on credit recommendations documented on a student's JST or CPL exhibit" EnableHeaderContextMenu="true" HeaderStyle-Font-Underline="true" SortExpression="EligibleCredits">
                     </telerik:GridNumericColumn>
-                    <telerik:GridNumericColumn ReadOnly="true" DataField="CreditsInReview" UniqueName="CreditsInReview" HeaderText="Credits in Review" HeaderStyle-Font-Bold="true"  AutoPostBackOnFilter="true" CurrentFilterFunction="EqualTo" Aggregate="Sum" DataFormatString="{0:###,##0.0}" DecimalDigits="1" FooterAggregateFormatString="{0:###,##0.0}" HeaderStyle-HorizontalAlign="Center" HeaderStyle-Width="80px" FilterControlWidth="40px" FooterStyle-HorizontalAlign="Center" ItemStyle-Width="40px" ItemStyle-HorizontalAlign="Center" HeaderTooltip="Credits that have associated active or implemented articulations." EnableHeaderContextMenu="true" HeaderStyle-Font-Underline="true" SortExpression="CreditsInReview">
+                    <telerik:GridNumericColumn ReadOnly="true" DataField="CreditsInReview" UniqueName="CreditsInReview" HeaderText="Credits in Review" HeaderStyle-Font-Bold="true"  AutoPostBackOnFilter="true" CurrentFilterFunction="EqualTo" Aggregate="Sum" DataFormatString="{0:###,##0.00}" DecimalDigits="1" FooterAggregateFormatString="{0:###,##0.00}" HeaderStyle-HorizontalAlign="Center" HeaderStyle-Width="80px" FilterControlWidth="40px" FooterStyle-HorizontalAlign="Center" ItemStyle-Width="40px" ItemStyle-HorizontalAlign="Center" HeaderTooltip="Credits currently under CPL review at your institution. Excludes recommendations marked as not applicable (NA)" EnableHeaderContextMenu="true" HeaderStyle-Font-Underline="true" SortExpression="CreditsInReview">
                     </telerik:GridNumericColumn>
-                    <telerik:GridNumericColumn ReadOnly="true" DataField="AppliedCredits" UniqueName="AppliedCredits" HeaderText="Applied Credits" HeaderStyle-Font-Bold="true" AutoPostBackOnFilter="true" CurrentFilterFunction="EqualTo" HeaderStyle-HorizontalAlign="Center" Aggregate="Sum" DataFormatString="{0:###,##0.0}" DecimalDigits="1" FooterAggregateFormatString="{0:###,##0.0}" HeaderStyle-Width="80px" FooterStyle-HorizontalAlign="Center" FilterControlWidth="40px" ItemStyle-Width="40px" ItemStyle-HorizontalAlign="Center" HeaderTooltip="Credits that have been identified as ready for transcription." EnableHeaderContextMenu="true" HeaderStyle-Font-Underline="true" SortExpression="AppliedCredits">
+                    <telerik:GridNumericColumn ReadOnly="true" DataField="AppliedCredits" UniqueName="AppliedCredits" HeaderText="Applied Credits" HeaderStyle-Font-Bold="true" AutoPostBackOnFilter="true" CurrentFilterFunction="EqualTo" HeaderStyle-HorizontalAlign="Center" Aggregate="Sum" DataFormatString="{0:###,##0.00}" DecimalDigits="1" FooterAggregateFormatString="{0:###,##0.00}" HeaderStyle-Width="80px" FooterStyle-HorizontalAlign="Center" FilterControlWidth="40px" ItemStyle-Width="40px" ItemStyle-HorizontalAlign="Center" HeaderTooltip="Credits that are implemented and approved for CPL at your institution. Excludes recommendations marked as not applicable (NA)" EnableHeaderContextMenu="true" HeaderStyle-Font-Underline="true" SortExpression="AppliedCredits">
                     </telerik:GridNumericColumn>
-                    <telerik:GridNumericColumn ReadOnly="true" DataField="TranscribedCredits" UniqueName="TranscribedCredits" HeaderText="Transcribed Credits" HeaderStyle-Font-Bold="true" AutoPostBackOnFilter="true" CurrentFilterFunction="EqualTo" HeaderStyle-HorizontalAlign="Center" Aggregate="Sum" DataFormatString="{0:###,##0.0}" DecimalDigits="1" FooterAggregateFormatString="{0:###,##0.0}" HeaderStyle-Width="80px" FooterStyle-HorizontalAlign="Center" FilterControlWidth="40px" ItemStyle-Width="40px" ItemStyle-HorizontalAlign="Center" HeaderTooltip="Credits that have been identified as ready for transcription." EnableHeaderContextMenu="true" HeaderStyle-Font-Underline="true" SortExpression="TranscribedCredits">
+                    <telerik:GridNumericColumn ReadOnly="true" DataField="TranscribedCredits" UniqueName="TranscribedCredits" HeaderText="Transcribed Credits" HeaderStyle-Font-Bold="true" AutoPostBackOnFilter="true" CurrentFilterFunction="EqualTo" HeaderStyle-HorizontalAlign="Center" Aggregate="Sum" DataFormatString="{0:###,##0.00}" DecimalDigits="1" FooterAggregateFormatString="{0:###,##0.00}" HeaderStyle-Width="80px" FooterStyle-HorizontalAlign="Center" FilterControlWidth="40px" ItemStyle-Width="40px" ItemStyle-HorizontalAlign="Center" HeaderTooltip="Credits that are implemented and approved for CPL at your institution and are transcribed on the student's institutional record" EnableHeaderContextMenu="true" HeaderStyle-Font-Underline="true" SortExpression="TranscribedCredits">
                     </telerik:GridNumericColumn>
                     <%--<telerik:GridBoundColumn DataField="AppliedCreditsColor" UniqueName="AppliedCreditsColor" HeaderText="Applied Credits Color" HeaderStyle-Font-Bold="true" Display="false">
                     </telerik:GridBoundColumn>--%>
