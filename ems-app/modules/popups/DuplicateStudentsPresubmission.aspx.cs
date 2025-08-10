@@ -17,11 +17,12 @@ namespace ems_app.modules.popups
 {
     public partial class DuplicateStudentsPresubmission : System.Web.UI.Page
     {
-
+        string _encryptedID;
         protected void Page_Load(object sender, EventArgs e)
         {
             hfVeteranID.Value = Session["VeteranID"].ToString();
             hfDuplicateVeteranID.Value = Session["PotentialDuplicateID"].ToString();
+            _encryptedID = EncryptVetID_SI(hfDuplicateVeteranID.Value);
         }
 
         protected void rgConflicts_NeedDataSource(object sender, EventArgs e)
@@ -196,7 +197,32 @@ namespace ems_app.modules.popups
             {
 
             }
-            ScriptManager.RegisterStartupScript(this, GetType(), "close", "window.parent.parent.close()", true);
+            Session["Saved"] = true;
+            ScriptManager.RegisterStartupScript(this, GetType(), "redirect", $"top.location.href = '../military/Student.aspx?VeteranID={_encryptedID}'", true);
+
+        }
+        private static string EncryptVetID_SI(string veteranID)
+        {
+            string cipherVetID = "";
+            using (SqlConnection connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+            {
+                SqlCommand cmd = connection.CreateCommand();
+                connection.Open();
+                try
+                {
+                    SqlCommand command = new SqlCommand("Encrypt_VeteranID_Student_Intake", connection);
+                    command.CommandType = CommandType.StoredProcedure;
+                    command.Parameters.AddWithValue("inputText", veteranID);
+                    SqlDataReader reader = command.ExecuteReader();
+                    reader.Read();
+                    cipherVetID = (string)reader["Encrypted"];
+                }
+                finally
+                {
+                    connection.Close();
+                }
+            }
+            return cipherVetID;
         }
     }
 }

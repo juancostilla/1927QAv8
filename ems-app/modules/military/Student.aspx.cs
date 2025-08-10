@@ -2041,6 +2041,7 @@ namespace ems_app.modules.military
                 if (e.Item is GridDataItem)
                 {
                     GridDataItem dataBoundItem = e.Item as GridDataItem;
+                    bool isCombinedProfile = dataBoundItem["VeteranCreditRecommendationIDList"].Text.Contains(",");
                     RadTextBox rtbCreditRec = (RadTextBox)dataBoundItem.FindControl("rtbCreditRecommendation") as RadTextBox;
                     rtbCreditRec.Visible = false;
                     RadLabel rlCreditRec = (RadLabel)dataBoundItem.FindControl("rlCreditRecommendations") as RadLabel;
@@ -2346,7 +2347,7 @@ namespace ems_app.modules.military
                     }
 
                     // #1562 - remove articulation-related actions if invalid criteria id (missing, no updated criteria id, or combined cr)
-                    if (dataBoundItem["InvalidCriteriaID"].Text == "1")
+                    if (dataBoundItem["InvalidCriteriaID"].Text == "1" && !isCombinedProfile)
                     {
                         List<string> itemsToRemove = new List<string> {
                             "Articulate as Course",
@@ -2355,6 +2356,28 @@ namespace ems_app.modules.military
                             "Combine CRs"
                         };
                         RemoveDropDownListItems(ddlAction, itemsToRemove);
+                    }
+                    if (isCombinedProfile)
+                    {
+                        // Ensure articulation options are available for combined profiles
+                        List<string> itemsToShow = new List<string> {
+                            "ACTION",
+                            "View Details",
+                            "Articulate as Course",
+                            "Articulate as Area",
+                            "Articulate as Elective",
+                            "Not Applicable (NA)",
+                            "Add/Edit Notes"
+                        };
+
+                        if (dataBoundItem["DNA"].Text == "True")
+                        {
+                            // Replace "Not Applicable (NA)" with "Undo NA" for items already marked NA
+                            itemsToShow.Remove("Not Applicable (NA)");
+                            itemsToShow.Add("Make Applicable");
+                        }
+
+                        FilterDropDownListItems(ddlAction, itemsToShow);
                     }
 
 
@@ -2468,6 +2491,11 @@ namespace ems_app.modules.military
             List<int> studentCplTypes = ViewState["VeteranCplTypes"] != null && !ViewState["VeteranCplTypes"].Equals("-1") ? new List<int>(ViewState["VeteranCplTypes"] as List<int>) : new List<int>();
             List<int> studentLearningModes = ViewState["VeteranLearningMode"] != null && !ViewState["VeteranLearningMode"].Equals("-1") ? new List<int>(ViewState["VeteranLearningMode"] as List<int>) : new List<int>();
             RadGrid rgMilitaryCredits = sender as RadGrid;
+            if (Request.QueryString["Combined"] == "true" || Session["CombinedProfile"] != null)
+            {
+                DeduplicateEligibleCredits();
+            }
+
             if (rgMilitaryCredits != null && rgMilitaryCredits.Items.Count > 0)
             {
                 foreach (GridDataItem item in rgMilitaryCredits.Items)
@@ -2535,6 +2563,34 @@ namespace ems_app.modules.military
 
         }
 
+        private void DeduplicateEligibleCredits()
+        {
+            Dictionary<string, GridDataItem> uniqueItems = new Dictionary<string, GridDataItem>();
+            List<GridDataItem> duplicatesToHide = new List<GridDataItem>();
+
+            foreach (GridDataItem item in rgMilitaryCredits.Items)
+            {
+                string criteria = item["Criteria"].Text;
+                string creditRecommendation = item["CreditRecommendationNormalized"].Text;
+                string key = criteria + "|" + creditRecommendation;
+
+                if (uniqueItems.ContainsKey(key))
+                {
+                    duplicatesToHide.Add(item);
+                }
+                else
+                {
+                    uniqueItems.Add(key, item);
+                }
+            }
+
+            foreach (GridDataItem duplicateItem in duplicatesToHide)
+            {
+                duplicateItem.Visible = false;
+            }
+
+            Session["CombinedProfile"] = true;
+        }
         protected void rgMilitaryCredits_ItemCommand(object sender, Telerik.Web.UI.GridCommandEventArgs e)
         {
             RadGrid grid = (RadGrid)sender;
