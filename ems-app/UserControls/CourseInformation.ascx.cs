@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Data;
 using System.Linq;
 using System.Web;
 using System.Web.UI;
@@ -33,6 +34,19 @@ namespace ems_app.UserControls
                 sqlPrograms.SelectParameters["outline_id"].DefaultValue = OutlineID.ToString();
                 sqlPrograms.SelectParameters["CollegeID"].DefaultValue = CollegeID.ToString();
                 sqlCrossListingCourses.SelectParameters["outline_id"].DefaultValue = OutlineID.ToString();
+            }
+        }
+
+        protected void rptCourseDetails_ItemDataBound(object sender, RepeaterItemEventArgs e)
+        {
+            if (e.Item.ItemType == ListItemType.Item || e.Item.ItemType == ListItemType.AlternatingItem)
+            {
+                var drv = (DataRowView)e.Item.DataItem;
+                var label16 = (Label)e.Item.FindControl("Label16");
+                if (label16 != null)
+                {
+                    label16.Text = drv["_Units"].ToString().Split('-')[0].Trim();
+                }
             }
         }
     }

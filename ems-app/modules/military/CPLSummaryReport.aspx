@@ -1,6 +1,7 @@
 ﻿<%@ Page Language="C#" MasterPageFile="~/Common/templates/main.Master" AutoEventWireup="true" CodeBehind="CPLSummaryReport.aspx.cs" Inherits="ems_app.modules.military.CPLSummaryReport" %>
 
 <asp:Content ID="Content1" ContentPlaceHolderID="cphStyles" runat="server">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/toastify-js/src/toastify.min.css" />
     <style>
         h2 {
             background-color: #203864 !important;
@@ -37,6 +38,139 @@
             width: 16.6% !important;
         }
 
+        .btn-white-text .rbText {
+            color: white !important;
+            background-color: #203864 !important;
+        }
+
+.send-email-custom .btn-icon,
+.send-email-custom .btn-text {
+    color: white !important;
+}
+
+.send-email-custom .btn-icon {
+    margin-right: 4px;
+}
+
+.btn.btn-primary.send-email-custom .btn-icon,
+.btn.btn-primary.send-email-custom .btn-text {
+    color: white !important;
+}
+
+.email-tag {
+    display: inline-flex;
+    align-items: center;
+    border-radius: 20px;
+    padding: 4px 10px;
+    margin: 4px;
+    font-size: 14px;
+    font-family: Arial, sans-serif;
+    max-width: 100%;
+}
+
+.email-tag .icon {
+    margin-right: 6px;
+    font-size: 16px;
+}
+
+.email-tag .label {
+    margin-right: 6px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.email-tag .note {
+    font-size: 11px;
+    margin-right: 6px;
+    font-weight: bold;
+}
+
+.email-tag .remove {
+    font-size: 16px;
+    cursor: pointer;
+    margin-left: auto;
+}
+
+
+.email-tag.valid {
+    background-color: #e6fff0;
+    border: 1px solid #a7f3d0;
+    color: #047857;
+}
+
+.email-tag.valid .note {
+    background-color: #d1fae5;
+    color: #047857;
+    border-radius: 5px;
+    padding: 0px 6px;
+}
+
+.email-tag.valid .remove {
+    color: #047857;
+}
+
+.email-tag.invalid {
+    background-color: #ffe6e6;
+    border: 1px solid #f5c2c7;
+    color: #b00020;
+}
+
+.email-tag.invalid .note {
+    color: #b00020;
+}
+
+.email-tag.invalid .remove {
+    color: #b00020;
+}
+
+.btn-rounded {
+    border-radius: 4px !important; 
+}
+
+    .toast-top-cancel {
+        background: #f8d7da;           
+        color: #721c24;                 
+        padding: 18px 24px !important;
+        font-size: 16px;
+        font-weight: 500;
+        border-radius: 8px;  
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        border-left: 5px solid #dc3545;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-family: sans-serif;
+
+        max-width: 300px;
+        width: fit-content;
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        z-index: 9999;
+    }
+    .toast-top-success {
+       background: #d4edda;         
+       color: #155724;                
+       padding: 18px 24px !important;
+       font-size: 16px;
+       font-weight: 500;
+       border-radius: 0px !important;   
+       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+       border-left: 5px solid #28a745;   
+       display: flex;
+       align-items: center;
+       gap: 10px;
+       font-family: sans-serif;
+
+       max-width: 300px;
+       width: fit-content;
+       position: fixed;
+       top: 20px;
+       right: 20px;
+       z-index: 9999;
+    }
+
         @media print {
             body * {
                 visibility: hidden;
@@ -68,6 +202,7 @@
 </asp:Content>
 
 <asp:Content ID="Content3" ContentPlaceHolderID="ContentPlaceHolder1" runat="server">
+    <telerik:RadStyleSheetManager ID="RadStyleSheetManager1" runat="server" />
     <asp:HiddenField ID="hfCollege" runat="server" ClientIDMode="Static" />
     <asp:HiddenField ID="hfVeteranID" runat="server" ClientIDMode="Static" />
     <asp:HiddenField ID="hfCourse" runat="server" ClientIDMode="Static" />
@@ -76,17 +211,70 @@
     <asp:HiddenField ID="hfTotal" runat="server" ClientIDMode="Static" />
     <telerik:RadWindowManager RenderMode="Lightweight" ID="RadWindowManager1" runat="server" DestroyOnClose="true" EnableViewState="false" EnableShadow="true" InitialBehaviors="Close">
         <Windows>
-            <telerik:RadWindow RenderMode="Lightweight" ID="modalEmail" runat="server" Title="Send Email" Width="550px" Height="300px" Behaviors="Close" Modal="true" VisibleStatusbar="false">
+            <telerik:RadWindow RenderMode="Lightweight" ID="modalEmail" runat="server" Title="CPL Plan Email Notification" Width="650px" Height="690px" Behaviors="Close" Modal="true" VisibleStatusbar="false">
                 <ContentTemplate>
-                    <telerik:RadTextBox RenderMode="Lightweight" runat="server" ID="txtSendEmail" Width="515px" Height="180px" TextMode="MultiLine" Resize="None" EmptyMessage="Email addresses must be a valid .edu account. Multiple emails must be separated by semicolons(;)" BackColor="#ffffe0" EmptyMessageStyle-Font-Italic="true"></telerik:RadTextBox>
-                    <div style="float: right; padding-top: 15px">
-                        <telerik:RadButton ID="btnSendMail" runat="server" OnClick="btnSendMail_Click" Text="Send email"></telerik:RadButton>
-                    </div>
+                    <div style="padding: 0px 10px;">
+                        <div class="form-group mt-3">
+                            <label for="txtRecipients" style="font-weight: bold; font-size: 14px; color: #607d8b !important;"><i class="fa fa-user-o" aria-hidden="true"></i>  Recipient(s)</label>
+                           <div class="input-group">
+                                <input type="text" id="txtRecipients" class="form-control" style="margin-right: 10px;" placeholder="Enter email address(es): four entries max" onkeyup="handleEmailInput(this, event)" />
+                                <button id="btnAddEmail" class="btn btn-primary btn-rounded" type="button" onclick="addEmailFromInput()" disabled>Add</button>
+                            </div>
+                            <div id="emailTagsContainer" class="mt-2 d-flex flex-wrap gap-1"></div>
+                        </div>
+
+                        <div class="form-group mt-3">
+                            <label for="txtMessage2" style="font-weight: bold; font-size: 14px; color: #607d8b !important;"><i class="fa fa-envelope-o" aria-hidden="true"></i>  Message</label>
+                        </div>
+
+                        <div class="form-group d-flex align-items-center mb-3 mt-3">
+                            <label for="txtSubject" class="fw-bold me-2 mb-0" style="text-align:right; font-weight: bold; font-size: 14px; color: #607d8b !important;">Subject:</label>
+                            <input type="text" id="txtSubject" class="form-control" value="Credit for Prior Learning Student Report" />
+                        </div>
+
+                         
+                        <div class="form-group mt-3">
+                            <label for="txtMessage" style="font-weight: bold; font-size: 14px; color: #607d8b !important;"><i class="fa-regular fa-file-lines"></i> Message text</label>
+                            <telerik:RadTextBox ID="txtMessage" runat="server" TextMode="MultiLine" Rows="9" Width="100%" Style="border: 1px solid #ccc; border-radius: 4px;" />                           
+                        </div>
+
+                        <div class="form-group mt-3">
+                            <label for="txtMessage2" style="font-weight: bold; font-size: 14px; color: #607d8b !important;"><i class="fa-regular fa-lock"></i> <span style="text-decoration: underline; text-decoration-thickness: 2px;">Footer of email:</span> </label>
+                            <small class="text-muted mt-2 d-block" style="font-size: 12px;">
+                                <span style="font-weight: bolder;">Disclaimer:</span> This email contains Personally Identifiable Information (PII) and educational records. Recipients are responsible for ensuring compliance with the Family Educational Rights and Privacy Act (FERPA).
+                            </small>
+                        </div>
+
+                        <div class="form-group mt-3">
+                            <div class="form-check d-flex align-items-start">
+                                <input type="checkbox" class="form-check-input me-2" style="width: 30px; height: 18px;" id="chkConfirm" />
+                                <label class="form-check-label" for="chkConfirm" style="font-size: 13px; line-height: 1.4; text-align: center; color: #FF0000;">
+                                    By clicking 'Send Email', you acknowledge that you are authorized to share this personally identifiable information (PII) and educational record and that your actions comply with FERPA and all applicable institutional policies.
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="form-group text-end mt-3 mb-4">
+                            <button type="button" class="btn btn-secondary" onclick="closeCancelModal()">Cancel</button>
+                            <telerik:RadButton ID="btnSendMail" runat="server" 
+                                OnClick="btnSendMail_Click" 
+                                OnClientClicking="collectEmailsBeforeSubmit" 
+                                CssClass="btn btn-primary btn-white-text send-email-custom">
+                                <ContentTemplate>
+                                    <i class="fa-regular fa-paper-plane btn-icon"></i>
+                                    <span class="btn-text">Send Email</span>
+                                </ContentTemplate>
+                            </telerik:RadButton>
+                        </div>
+                    <telerik:RadTextBox RenderMode="Lightweight" runat="server" ID="txtSendEmail" Width="515px" Height="10px" TextMode="MultiLine" Resize="None" EmptyMessage="Email addresses must be a valid .edu account. Multiple emails must be separated by semicolons(;)" BackColor="#ffffe0" EmptyMessageStyle-Font-Italic="true" Style="display: none;"></telerik:RadTextBox>
+                  </div>
+
+
                 </ContentTemplate>
             </telerik:RadWindow>
         </Windows>
     </telerik:RadWindowManager>
-    <telerik:RadNotification ID="rnMessages" runat="server" Position="Center" Width="300px" Height="150px"></telerik:RadNotification>
+    <telerik:RadNotification ID="rnMessages" runat="server" Position="Center" Width="350px" Height="150px"></telerik:RadNotification>
     <div class="container text-center" style="margin-bottom: 40px;">
         <h1 style="padding-bottom: 10px;">CPL Summary</h1>
 
@@ -370,14 +558,160 @@
     </div>
 </asp:Content>
 <asp:Content ID="Content4" ContentPlaceHolderID="cphScripts" runat="server">
+    <script type="text/jscript" src="https://cdn.jsdelivr.net/npm/toastify-js"></script>
     <script type="text/javascript">
+
+        function closeModal() {
+            var modalWindow = $find('<%= modalEmail.ClientID %>');
+            if (modalWindow) {
+                modalWindow.close();
+                setTimeout(() => {
+                    showSuccessToast();
+                }, 2000);
+            }
+        }
+
+        function closeCancelModal() {
+            var modalWindow = $find('<%= modalEmail.ClientID %>');
+            if (modalWindow) {
+                modalWindow.close();
+                setTimeout(() => {
+                    showCancelToast();
+                }, 2000);
+            }
+        }
+
+        function showSuccessToast() {
+            const duration = 5000;
+            Toastify({
+                node: createToast("✅", "Sent successfully"),
+                duration: duration,
+                gravity: "top",
+                position: "right",
+                className: "toast-top-success"
+
+            }).showToast();
+        }
+
+        function showCancelToast() {
+            const duration = 3000;
+            Toastify({
+                node: createToast("❌", "Canceled confirmation."),
+                duration: duration,
+                gravity: "top",
+                position: "right",
+                className: "toast-top-cancel"
+
+            }).showToast();
+        }
+
+        function createToast(icon, message) {
+            const container = document.createElement("div");
+
+            const iconEl = document.createElement("span");
+            iconEl.textContent = icon;
+            iconEl.style.fontSize = "20px";
+
+            const textEl = document.createElement("span");
+            textEl.textContent = message;
+
+            container.appendChild(iconEl);
+            container.appendChild(textEl);
+            return container;
+        }
+
+        function GetRadWindow() {
+            var oWindow = null;
+            if (window.radWindow) oWindow = window.radWindow;
+            else if (window.frameElement && window.frameElement.radWindow) oWindow = window.frameElement.radWindow;
+            return oWindow;
+        }
+
+
+
         function ShowModalEmail() {
+            sessionStorage.setItem('CPLPlanProcessAction', 'False');
             var wnd = $find("<%= modalEmail.ClientID %>");
             wnd.show();
         }
         function closeCurrentTab() {
             const currentWindow = window.open('', '_self');
             currentWindow.close();
+        }
+
+
+        const emails = [];
+        const maxEmails = 4;
+
+        function handleEmailInput(input, event) {
+            const addBtn = document.getElementById('btnAddEmail');
+            const value = input.value.trim();
+            addBtn.disabled = value === '';
+            if ((event.key === 'Enter' || event.key === ';') && value !== '') {
+                addEmailFromInput();
+            }
+        }
+
+        function addEmailFromInput() {
+            const input = document.getElementById('txtRecipients');
+            const email = input.value.trim().replace(';', '');
+            if (email && emails.length < maxEmails) {
+                addEmailTag(email);
+                input.value = '';
+                document.getElementById('btnAddEmail').disabled = true;
+            }
+        }
+
+        function addEmailTag(email) {
+            const container = document.getElementById('emailTagsContainer');
+
+            
+            if (emails.includes(email)) return;
+
+            const tag = document.createElement('div');
+            tag.classList.add('email-tag');
+
+            const isValid = validateEduEmail(email);
+            tag.classList.add(isValid ? 'valid' : 'invalid');
+
+            tag.innerHTML = isValid
+                ? '<span class="icon"><i class="fa fa-check-circle"></i></span><span class="label"> ' + email + '</span><span class="note">valid</span><span class="remove" onclick="removeTag(this)">&times;</span>'
+                : '<span class="icon"><i class="fa fa-exclamation-circle"></i></span><span class="label">' + email + '</span><span class="note">Must be .edu email <b>invalid</b></span><span class="remove" onclick="removeTag(this)">&times;</span>';
+
+            container.appendChild(tag);
+            emails.push(email);
+        }
+
+        function removeTag(span) {
+            const tag = span.parentNode;
+            const email = tag.querySelector('.label').textContent;
+            emails.splice(emails.indexOf(email), 1);
+            tag.remove();
+        }
+
+        function validateEduEmail(email) {
+            const pattern = /^[^@\s]+@[^@\s]*\.edu(\.[^@\s]*)?$/i;
+            return pattern.test(email);
+        }
+
+        function collectEmailsBeforeSubmit(sender, args) {
+            var checkbox = document.getElementById('chkConfirm');
+            if (!checkbox || !checkbox.checked) {
+                alert('Please check the authorization checkbox before sending the email.');
+
+                if (args) {
+                    args.set_cancel(true);
+                }
+                return false;
+            }
+
+            const tags = document.querySelectorAll('#emailTagsContainer .label');
+            const emails = Array.from(tags).map(tag => tag.textContent.trim());
+            const txtSendEmail = $find("<%= txtSendEmail.ClientID %>");
+            if (txtSendEmail) {
+                txtSendEmail.set_value(emails.join(';'));
+            }
+            return true;
         }
     </script>
 </asp:Content>

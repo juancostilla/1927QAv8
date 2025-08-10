@@ -1202,6 +1202,13 @@ namespace ems_app
 			IExecuteResult result = this.ExecuteMethodCall(this, ((MethodInfo)(MethodInfo.GetCurrentMethod())), articulations, college_id, selectedStages, district_initiators, iedrc_initiators, district_faculty, iedrc_faculty, district_articulation, iedrc_articulation, isDenial, action);
 			return ((ISingleResult<FacultyReviewGetEmailsResult>)(result.ReturnValue));
 		}
+		
+		[global::System.Data.Linq.Mapping.FunctionAttribute(Name="dbo.GetCourseInformationVariableUnit")]
+		public ISingleResult<GetCourseInformationVariableUnitResult> GetCourseInformationVariableUnit([global::System.Data.Linq.Mapping.ParameterAttribute(DbType="Int")] System.Nullable<int> outline_id, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="SelectedUnitID", DbType="Int")] System.Nullable<int> selectedUnitID, [global::System.Data.Linq.Mapping.ParameterAttribute(Name="Vunit_id", DbType="Int")] System.Nullable<int> vunit_id)
+		{
+			IExecuteResult result = this.ExecuteMethodCall(this, ((MethodInfo)(MethodInfo.GetCurrentMethod())), outline_id, selectedUnitID, vunit_id);
+			return ((ISingleResult<GetCourseInformationVariableUnitResult>)(result.ReturnValue));
+		}
 	}
 	
 	[global::System.Data.Linq.Mapping.TableAttribute(Name="dbo.AceCourseCatalog")]
@@ -11763,6 +11770,950 @@ namespace ems_app
 				if ((this._articulation_list != value))
 				{
 					this._articulation_list = value;
+				}
+			}
+		}
+	}
+	
+	public partial class GetCourseInformationVariableUnitResult
+	{
+		
+		private int _outline_id;
+		
+		private byte _status;
+		
+		private string _archive_info;
+		
+		private System.Nullable<System.DateTime> _approv_date;
+		
+		private System.Nullable<int> _subject_id;
+		
+		private System.Nullable<int> _division_id;
+		
+		private System.Nullable<int> _department_id;
+		
+		private string _course_number;
+		
+		private string _course_title;
+		
+		private System.Nullable<int> _unit_id;
+		
+		private System.Nullable<int> _applicability_id;
+		
+		private System.Nullable<int> _repeatability_id;
+		
+		private System.Nullable<int> _grading_id;
+		
+		private System.Nullable<int> _Vunit_id;
+		
+		private int _IssuedFormID;
+		
+		private string _semester;
+		
+		private string _comments;
+		
+		private System.Nullable<System.DateTime> _implementation_date;
+		
+		private int _college_id;
+		
+		private string _CatID;
+		
+		private string _CrsPrefix;
+		
+		private string _CrsSuffix;
+		
+		private System.Nullable<int> _taxon_program_id;
+		
+		private System.Nullable<System.DateTime> _effective_start_date;
+		
+		private System.Nullable<System.DateTime> _effective_end_date;
+		
+		private System.Nullable<int> _author_user_id;
+		
+		private System.Nullable<int> _division_user_id;
+		
+		private System.Nullable<int> _department_user_id;
+		
+		private System.Nullable<bool> _Deactivate;
+		
+		private System.Nullable<System.DateTime> _RevisionDueDate;
+		
+		private System.Nullable<bool> _Articulate;
+		
+		private System.Nullable<int> _ArticulationStatus;
+		
+		private System.Nullable<int> _PublishedBy;
+		
+		private System.Nullable<System.DateTime> _PublishedOn;
+		
+		private System.Nullable<int> _StageId;
+		
+		private string _Rejection;
+		
+		private string _PublishedCode;
+		
+		private System.Nullable<bool> _isBasicMilitaryTraining;
+		
+		private System.Nullable<int> _UpdatedBy;
+		
+		private System.Nullable<bool> _DisableArticulate;
+		
+		private string _DisableArticulateRationale;
+		
+		private System.Nullable<bool> _ExistInOtherColleges;
+		
+		private System.Nullable<bool> _HasArticulations;
+		
+		private System.Nullable<bool> _HasPublishedArticulations;
+		
+		private System.Nullable<bool> _HasImplementedArticulations;
+		
+		private string _CatalogDescription;
+		
+		private string _CIDNumber;
+		
+		private System.Nullable<int> _TopCode;
+		
+		private System.Nullable<int> _CourseType;
+		
+		private System.Nullable<System.DateTime> _LastUpdatedOn;
+		
+		private string @__Units;
+		
+		private string _subject;
+		
+		public GetCourseInformationVariableUnitResult()
+		{
+		}
+		
+		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_outline_id", DbType="Int NOT NULL")]
+		public int outline_id
+		{
+			get
+			{
+				return this._outline_id;
+			}
+			set
+			{
+				if ((this._outline_id != value))
+				{
+					this._outline_id = value;
+				}
+			}
+		}
+		
+		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_status", DbType="TinyInt NOT NULL")]
+		public byte status
+		{
+			get
+			{
+				return this._status;
+			}
+			set
+			{
+				if ((this._status != value))
+				{
+					this._status = value;
+				}
+			}
+		}
+		
+		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_archive_info", DbType="VarChar(150)")]
+		public string archive_info
+		{
+			get
+			{
+				return this._archive_info;
+			}
+			set
+			{
+				if ((this._archive_info != value))
+				{
+					this._archive_info = value;
+				}
+			}
+		}
+		
+		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_approv_date", DbType="SmallDateTime")]
+		public System.Nullable<System.DateTime> approv_date
+		{
+			get
+			{
+				return this._approv_date;
+			}
+			set
+			{
+				if ((this._approv_date != value))
+				{
+					this._approv_date = value;
+				}
+			}
+		}
+		
+		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_subject_id", DbType="Int")]
+		public System.Nullable<int> subject_id
+		{
+			get
+			{
+				return this._subject_id;
+			}
+			set
+			{
+				if ((this._subject_id != value))
+				{
+					this._subject_id = value;
+				}
+			}
+		}
+		
+		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_division_id", DbType="Int")]
+		public System.Nullable<int> division_id
+		{
+			get
+			{
+				return this._division_id;
+			}
+			set
+			{
+				if ((this._division_id != value))
+				{
+					this._division_id = value;
+				}
+			}
+		}
+		
+		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_department_id", DbType="Int")]
+		public System.Nullable<int> department_id
+		{
+			get
+			{
+				return this._department_id;
+			}
+			set
+			{
+				if ((this._department_id != value))
+				{
+					this._department_id = value;
+				}
+			}
+		}
+		
+		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_course_number", DbType="VarChar(15)")]
+		public string course_number
+		{
+			get
+			{
+				return this._course_number;
+			}
+			set
+			{
+				if ((this._course_number != value))
+				{
+					this._course_number = value;
+				}
+			}
+		}
+		
+		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_course_title", DbType="VarChar(170)")]
+		public string course_title
+		{
+			get
+			{
+				return this._course_title;
+			}
+			set
+			{
+				if ((this._course_title != value))
+				{
+					this._course_title = value;
+				}
+			}
+		}
+		
+		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_unit_id", DbType="Int")]
+		public System.Nullable<int> unit_id
+		{
+			get
+			{
+				return this._unit_id;
+			}
+			set
+			{
+				if ((this._unit_id != value))
+				{
+					this._unit_id = value;
+				}
+			}
+		}
+		
+		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_applicability_id", DbType="Int")]
+		public System.Nullable<int> applicability_id
+		{
+			get
+			{
+				return this._applicability_id;
+			}
+			set
+			{
+				if ((this._applicability_id != value))
+				{
+					this._applicability_id = value;
+				}
+			}
+		}
+		
+		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_repeatability_id", DbType="Int")]
+		public System.Nullable<int> repeatability_id
+		{
+			get
+			{
+				return this._repeatability_id;
+			}
+			set
+			{
+				if ((this._repeatability_id != value))
+				{
+					this._repeatability_id = value;
+				}
+			}
+		}
+		
+		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_grading_id", DbType="Int")]
+		public System.Nullable<int> grading_id
+		{
+			get
+			{
+				return this._grading_id;
+			}
+			set
+			{
+				if ((this._grading_id != value))
+				{
+					this._grading_id = value;
+				}
+			}
+		}
+		
+		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_Vunit_id", DbType="Int")]
+		public System.Nullable<int> Vunit_id
+		{
+			get
+			{
+				return this._Vunit_id;
+			}
+			set
+			{
+				if ((this._Vunit_id != value))
+				{
+					this._Vunit_id = value;
+				}
+			}
+		}
+		
+		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_IssuedFormID", DbType="Int NOT NULL")]
+		public int IssuedFormID
+		{
+			get
+			{
+				return this._IssuedFormID;
+			}
+			set
+			{
+				if ((this._IssuedFormID != value))
+				{
+					this._IssuedFormID = value;
+				}
+			}
+		}
+		
+		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_semester", DbType="VarChar(20)")]
+		public string semester
+		{
+			get
+			{
+				return this._semester;
+			}
+			set
+			{
+				if ((this._semester != value))
+				{
+					this._semester = value;
+				}
+			}
+		}
+		
+		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_comments", DbType="VarChar(4000)")]
+		public string comments
+		{
+			get
+			{
+				return this._comments;
+			}
+			set
+			{
+				if ((this._comments != value))
+				{
+					this._comments = value;
+				}
+			}
+		}
+		
+		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_implementation_date", DbType="SmallDateTime")]
+		public System.Nullable<System.DateTime> implementation_date
+		{
+			get
+			{
+				return this._implementation_date;
+			}
+			set
+			{
+				if ((this._implementation_date != value))
+				{
+					this._implementation_date = value;
+				}
+			}
+		}
+		
+		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_college_id", DbType="Int NOT NULL")]
+		public int college_id
+		{
+			get
+			{
+				return this._college_id;
+			}
+			set
+			{
+				if ((this._college_id != value))
+				{
+					this._college_id = value;
+				}
+			}
+		}
+		
+		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_CatID", DbType="VarChar(9)")]
+		public string CatID
+		{
+			get
+			{
+				return this._CatID;
+			}
+			set
+			{
+				if ((this._CatID != value))
+				{
+					this._CatID = value;
+				}
+			}
+		}
+		
+		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_CrsPrefix", DbType="VarChar(4)")]
+		public string CrsPrefix
+		{
+			get
+			{
+				return this._CrsPrefix;
+			}
+			set
+			{
+				if ((this._CrsPrefix != value))
+				{
+					this._CrsPrefix = value;
+				}
+			}
+		}
+		
+		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_CrsSuffix", DbType="VarChar(7)")]
+		public string CrsSuffix
+		{
+			get
+			{
+				return this._CrsSuffix;
+			}
+			set
+			{
+				if ((this._CrsSuffix != value))
+				{
+					this._CrsSuffix = value;
+				}
+			}
+		}
+		
+		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_taxon_program_id", DbType="Int")]
+		public System.Nullable<int> taxon_program_id
+		{
+			get
+			{
+				return this._taxon_program_id;
+			}
+			set
+			{
+				if ((this._taxon_program_id != value))
+				{
+					this._taxon_program_id = value;
+				}
+			}
+		}
+		
+		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_effective_start_date", DbType="SmallDateTime")]
+		public System.Nullable<System.DateTime> effective_start_date
+		{
+			get
+			{
+				return this._effective_start_date;
+			}
+			set
+			{
+				if ((this._effective_start_date != value))
+				{
+					this._effective_start_date = value;
+				}
+			}
+		}
+		
+		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_effective_end_date", DbType="SmallDateTime")]
+		public System.Nullable<System.DateTime> effective_end_date
+		{
+			get
+			{
+				return this._effective_end_date;
+			}
+			set
+			{
+				if ((this._effective_end_date != value))
+				{
+					this._effective_end_date = value;
+				}
+			}
+		}
+		
+		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_author_user_id", DbType="Int")]
+		public System.Nullable<int> author_user_id
+		{
+			get
+			{
+				return this._author_user_id;
+			}
+			set
+			{
+				if ((this._author_user_id != value))
+				{
+					this._author_user_id = value;
+				}
+			}
+		}
+		
+		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_division_user_id", DbType="Int")]
+		public System.Nullable<int> division_user_id
+		{
+			get
+			{
+				return this._division_user_id;
+			}
+			set
+			{
+				if ((this._division_user_id != value))
+				{
+					this._division_user_id = value;
+				}
+			}
+		}
+		
+		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_department_user_id", DbType="Int")]
+		public System.Nullable<int> department_user_id
+		{
+			get
+			{
+				return this._department_user_id;
+			}
+			set
+			{
+				if ((this._department_user_id != value))
+				{
+					this._department_user_id = value;
+				}
+			}
+		}
+		
+		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_Deactivate", DbType="Bit")]
+		public System.Nullable<bool> Deactivate
+		{
+			get
+			{
+				return this._Deactivate;
+			}
+			set
+			{
+				if ((this._Deactivate != value))
+				{
+					this._Deactivate = value;
+				}
+			}
+		}
+		
+		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_RevisionDueDate", DbType="SmallDateTime")]
+		public System.Nullable<System.DateTime> RevisionDueDate
+		{
+			get
+			{
+				return this._RevisionDueDate;
+			}
+			set
+			{
+				if ((this._RevisionDueDate != value))
+				{
+					this._RevisionDueDate = value;
+				}
+			}
+		}
+		
+		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_Articulate", DbType="Bit")]
+		public System.Nullable<bool> Articulate
+		{
+			get
+			{
+				return this._Articulate;
+			}
+			set
+			{
+				if ((this._Articulate != value))
+				{
+					this._Articulate = value;
+				}
+			}
+		}
+		
+		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_ArticulationStatus", DbType="Int")]
+		public System.Nullable<int> ArticulationStatus
+		{
+			get
+			{
+				return this._ArticulationStatus;
+			}
+			set
+			{
+				if ((this._ArticulationStatus != value))
+				{
+					this._ArticulationStatus = value;
+				}
+			}
+		}
+		
+		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_PublishedBy", DbType="Int")]
+		public System.Nullable<int> PublishedBy
+		{
+			get
+			{
+				return this._PublishedBy;
+			}
+			set
+			{
+				if ((this._PublishedBy != value))
+				{
+					this._PublishedBy = value;
+				}
+			}
+		}
+		
+		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_PublishedOn", DbType="DateTime")]
+		public System.Nullable<System.DateTime> PublishedOn
+		{
+			get
+			{
+				return this._PublishedOn;
+			}
+			set
+			{
+				if ((this._PublishedOn != value))
+				{
+					this._PublishedOn = value;
+				}
+			}
+		}
+		
+		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_StageId", DbType="Int")]
+		public System.Nullable<int> StageId
+		{
+			get
+			{
+				return this._StageId;
+			}
+			set
+			{
+				if ((this._StageId != value))
+				{
+					this._StageId = value;
+				}
+			}
+		}
+		
+		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_Rejection", DbType="VarChar(2000)")]
+		public string Rejection
+		{
+			get
+			{
+				return this._Rejection;
+			}
+			set
+			{
+				if ((this._Rejection != value))
+				{
+					this._Rejection = value;
+				}
+			}
+		}
+		
+		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_PublishedCode", DbType="VarChar(100)")]
+		public string PublishedCode
+		{
+			get
+			{
+				return this._PublishedCode;
+			}
+			set
+			{
+				if ((this._PublishedCode != value))
+				{
+					this._PublishedCode = value;
+				}
+			}
+		}
+		
+		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_isBasicMilitaryTraining", DbType="Bit")]
+		public System.Nullable<bool> isBasicMilitaryTraining
+		{
+			get
+			{
+				return this._isBasicMilitaryTraining;
+			}
+			set
+			{
+				if ((this._isBasicMilitaryTraining != value))
+				{
+					this._isBasicMilitaryTraining = value;
+				}
+			}
+		}
+		
+		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_UpdatedBy", DbType="Int")]
+		public System.Nullable<int> UpdatedBy
+		{
+			get
+			{
+				return this._UpdatedBy;
+			}
+			set
+			{
+				if ((this._UpdatedBy != value))
+				{
+					this._UpdatedBy = value;
+				}
+			}
+		}
+		
+		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_DisableArticulate", DbType="Bit")]
+		public System.Nullable<bool> DisableArticulate
+		{
+			get
+			{
+				return this._DisableArticulate;
+			}
+			set
+			{
+				if ((this._DisableArticulate != value))
+				{
+					this._DisableArticulate = value;
+				}
+			}
+		}
+		
+		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_DisableArticulateRationale", DbType="VarChar(MAX)")]
+		public string DisableArticulateRationale
+		{
+			get
+			{
+				return this._DisableArticulateRationale;
+			}
+			set
+			{
+				if ((this._DisableArticulateRationale != value))
+				{
+					this._DisableArticulateRationale = value;
+				}
+			}
+		}
+		
+		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_ExistInOtherColleges", DbType="Bit")]
+		public System.Nullable<bool> ExistInOtherColleges
+		{
+			get
+			{
+				return this._ExistInOtherColleges;
+			}
+			set
+			{
+				if ((this._ExistInOtherColleges != value))
+				{
+					this._ExistInOtherColleges = value;
+				}
+			}
+		}
+		
+		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_HasArticulations", DbType="Bit")]
+		public System.Nullable<bool> HasArticulations
+		{
+			get
+			{
+				return this._HasArticulations;
+			}
+			set
+			{
+				if ((this._HasArticulations != value))
+				{
+					this._HasArticulations = value;
+				}
+			}
+		}
+		
+		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_HasPublishedArticulations", DbType="Bit")]
+		public System.Nullable<bool> HasPublishedArticulations
+		{
+			get
+			{
+				return this._HasPublishedArticulations;
+			}
+			set
+			{
+				if ((this._HasPublishedArticulations != value))
+				{
+					this._HasPublishedArticulations = value;
+				}
+			}
+		}
+		
+		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_HasImplementedArticulations", DbType="Bit")]
+		public System.Nullable<bool> HasImplementedArticulations
+		{
+			get
+			{
+				return this._HasImplementedArticulations;
+			}
+			set
+			{
+				if ((this._HasImplementedArticulations != value))
+				{
+					this._HasImplementedArticulations = value;
+				}
+			}
+		}
+		
+		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_CatalogDescription", DbType="VarChar(MAX)")]
+		public string CatalogDescription
+		{
+			get
+			{
+				return this._CatalogDescription;
+			}
+			set
+			{
+				if ((this._CatalogDescription != value))
+				{
+					this._CatalogDescription = value;
+				}
+			}
+		}
+		
+		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_CIDNumber", DbType="VarChar(20)")]
+		public string CIDNumber
+		{
+			get
+			{
+				return this._CIDNumber;
+			}
+			set
+			{
+				if ((this._CIDNumber != value))
+				{
+					this._CIDNumber = value;
+				}
+			}
+		}
+		
+		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_TopCode", DbType="Int")]
+		public System.Nullable<int> TopCode
+		{
+			get
+			{
+				return this._TopCode;
+			}
+			set
+			{
+				if ((this._TopCode != value))
+				{
+					this._TopCode = value;
+				}
+			}
+		}
+		
+		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_CourseType", DbType="Int")]
+		public System.Nullable<int> CourseType
+		{
+			get
+			{
+				return this._CourseType;
+			}
+			set
+			{
+				if ((this._CourseType != value))
+				{
+					this._CourseType = value;
+				}
+			}
+		}
+		
+		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_LastUpdatedOn", DbType="DateTime")]
+		public System.Nullable<System.DateTime> LastUpdatedOn
+		{
+			get
+			{
+				return this._LastUpdatedOn;
+			}
+			set
+			{
+				if ((this._LastUpdatedOn != value))
+				{
+					this._LastUpdatedOn = value;
+				}
+			}
+		}
+		
+		[global::System.Data.Linq.Mapping.ColumnAttribute(Name="[_Units]", Storage="__Units", DbType="VarChar(8)")]
+		public string _Units
+		{
+			get
+			{
+				return this.@__Units;
+			}
+			set
+			{
+				if ((this.@__Units != value))
+				{
+					this.@__Units = value;
+				}
+			}
+		}
+		
+		[global::System.Data.Linq.Mapping.ColumnAttribute(Storage="_subject", DbType="VarChar(50)")]
+		public string subject
+		{
+			get
+			{
+				return this._subject;
+			}
+			set
+			{
+				if ((this._subject != value))
+				{
+					this._subject = value;
 				}
 			}
 		}
