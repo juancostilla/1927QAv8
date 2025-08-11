@@ -1,28 +1,34 @@
-﻿using Hangfire;
+﻿
+using Hangfire;
 using System;
+using System.Threading.Tasks;
 
 namespace ems_app.Common.infrastructure
 {
     public class BackgroundEmailProcessor
     {
-        public static void ProcessPendingEmails()
+
+        public static void ProcessPendingEmailsSync()
         {
             try
             {
-                // TODO:
-                // get messages to process
-                // loop through each message and send the email
+                Logger.LogDebug("BackgroundEmailProcessor: Starting synchronous email processing...");
 
-                // TEST - remove once implementation is complete
-                Logger.LogDebug("BackgroundEmailProcessor: Processing pending emails...");
+                var task = ProcessPendingEmailsAsync();
+                task.Wait();
 
-                // TODO: determine the interval that this needs to run and change in web.config.  It can probably be set to run once an hour or so.
+                Logger.LogDebug("BackgroundEmailProcessor: Synchronous email processing completed");
+            }
+            catch (AggregateException aggEx)
+            {
+                foreach (var innerEx in aggEx.InnerExceptions)
+                {
+                    Logger.LogExceptionManual(innerEx, "Error in synchronous email processing (aggregate)");
+                }
             }
             catch (Exception ex)
             {
-                // must use this method to log exception since session context is not available for background processes
-                Logger.LogExceptionManual(ex, "An exception occurred while processing pending emails (background process)");
-                throw;
+                Logger.LogExceptionManual(ex, "Error in synchronous email processing");
             }
             finally
             {
@@ -30,9 +36,48 @@ namespace ems_app.Common.infrastructure
                 int.TryParse(GlobalUtil.ReadSetting("BackgroundEmailProcessorIntervalMinutes"), out int intervalMinutes);
                 if (intervalMinutes > 0)
                 {
-                    BackgroundJob.Schedule(() => ProcessPendingEmails(), TimeSpan.FromMinutes(intervalMinutes));
+                    BackgroundJob.Schedule(() => ProcessPendingEmailsSync(), TimeSpan.FromHours(intervalMinutes));
                 }
             }
+        }
+
+        public static async Task ProcessPendingEmailsAsync()
+        {
+            try
+            {
+                Logger.LogDebug("BackgroundEmailProcessor: Starting async email processing...");
+
+
+                int emailsProcessed = await EmailProgram.ProcessPendingEmailsBackground();
+                //int emailsProcessed = 0;
+
+                if (emailsProcessed > 0)
+                {
+                    Logger.LogDebug($"BackgroundEmailProcessor: Successfully processed {emailsProcessed} emails");
+                }
+                else if (emailsProcessed == 0)
+                {
+                    Logger.LogDebug("BackgroundEmailProcessor: No pending emails found to process");
+                }
+                else
+                {
+                    Logger.LogDebug("BackgroundEmailProcessor: Error occurred during email processing");
+                }
+            }
+            catch (Exception ex)
+            {
+                Logger.LogExceptionManual(ex, "An exception occurred while processing pending emails (async)");
+                throw;
+            }
+            finally
+            {
+
+            }
+        }
+
+        public static async Task ProcessPendingEmails()
+        {
+            await ProcessPendingEmailsAsync();
         }
     }
 }

@@ -149,7 +149,8 @@ namespace ems_app.modules.military
 
         protected void rgArticulationCourses_ItemCommand(object sender, GridCommandEventArgs e)
         {
-            try { 
+            try
+            {
                 RadGrid grid = (RadGrid)sender;
                 GridDataItem itemDetail = e.Item as GridDataItem;
 

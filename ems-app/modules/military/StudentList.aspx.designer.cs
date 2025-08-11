@@ -150,6 +150,15 @@ namespace ems_app.modules.military
         protected global::System.Web.UI.WebControls.Label selectedNoJstLbl;
 
         /// <summary>
+        /// lblPotentialDuplicates control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Label lblPotentialDuplicates;
+
+        /// <summary>
         /// RadAjaxPanel1 control.
         /// </summary>
         /// <remarks>
