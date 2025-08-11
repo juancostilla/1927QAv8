@@ -24,7 +24,6 @@ using System.Xml.Linq;
 using System.Collections.Generic;
 using DocumentFormat.OpenXml.Drawing.Diagrams;
 
-
 namespace ems_app.modules.popups
 {
     public partial class DuplicateStudents : System.Web.UI.Page
@@ -42,7 +41,13 @@ namespace ems_app.modules.popups
             }
             catch (Exception ex)
             {
-                //Logger.LogException_Page(ex, "Loading Duplicate Students Popup", Logger.GetStandardErrorMessageEnding().ToString(), Response, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
+                Logger.LogException(ex,
+                    $"Loading Duplicate Students Popup",
+                    "Could not decrypt veteran ID" + Logger.GetStandardErrorMessageEnding().ToString(),
+                    2,
+                    0,
+                    Convert.ToInt32(Session["UserID"]),
+                    null);
             }
             
         }
@@ -104,7 +109,13 @@ namespace ems_app.modules.popups
             }
             catch (Exception ex)
             {
-
+                Logger.LogException(ex,
+                    $"Retrieving veteranIDs for potential duplicates",
+                    "Could not retrieve IDs for potential duplicates" + Logger.GetStandardErrorMessageEnding().ToString(),
+                    2,
+                    0,
+                    Convert.ToInt32(Session["UserID"]),
+                    null);
             }
             return ids;
         }
@@ -164,7 +175,13 @@ namespace ems_app.modules.popups
             }
             catch (Exception ex)
             {
-
+                Logger.LogException(ex,
+                    $"Building HTML for veteran profile information",
+                    "Could not retrieve Credit Recommendations" + Logger.GetStandardErrorMessageEnding().ToString(),
+                    2,
+                    0,
+                    Convert.ToInt32(Session["UserID"]),
+                    null);
             }
             #endregion
 
@@ -193,7 +210,13 @@ namespace ems_app.modules.popups
             }
             catch (Exception ex)
             {
-
+                Logger.LogException(ex,
+                    $"Building HTML for veteran profile information",
+                    "Could not retrieve CPL Types" + Logger.GetStandardErrorMessageEnding().ToString(),
+                    2,
+                    0,
+                    Convert.ToInt32(Session["UserID"]),
+                    null);
             }
             #endregion
 
@@ -221,7 +244,13 @@ namespace ems_app.modules.popups
             }
             catch (Exception ex)
             {
-
+                Logger.LogException(ex,
+                    $"Building HTML for veteran profile information",
+                    "Could not retrieve Learning Modes" + Logger.GetStandardErrorMessageEnding().ToString(),
+                    2,
+                    0,
+                    Convert.ToInt32(Session["UserID"]),
+                    null);
             }
             #endregion
 
@@ -249,7 +278,13 @@ namespace ems_app.modules.popups
             }
             catch (Exception ex)
             {
-
+                Logger.LogException(ex,
+                    $"Building HTML for veteran profile information",
+                    "Could not retrieve Documents" + Logger.GetStandardErrorMessageEnding().ToString(),
+                    2,
+                    0,
+                    Convert.ToInt32(Session["UserID"]),
+                    null);
             }
             #endregion
 
@@ -278,7 +313,13 @@ namespace ems_app.modules.popups
             }
             catch (Exception ex)
             {
-
+                Logger.LogException(ex,
+                    $"Building HTML for veteran profile information",
+                    "Could not retrieve Programs of Study" + Logger.GetStandardErrorMessageEnding().ToString(),
+                    2,
+                    0,
+                    Convert.ToInt32(Session["UserID"]),
+                    null);
             }
             #endregion
 
@@ -306,7 +347,13 @@ namespace ems_app.modules.popups
             }
             catch (Exception ex)
             {
-
+                Logger.LogException(ex,
+                    $"Building HTML for veteran profile information",
+                    "Could not retrieve Program Goals" + Logger.GetStandardErrorMessageEnding().ToString(),
+                    2,
+                    0,
+                    Convert.ToInt32(Session["UserID"]),
+                    null);
             }
             #endregion
 
@@ -353,7 +400,13 @@ namespace ems_app.modules.popups
             }
             catch (Exception ex)
             {
-
+                Logger.LogException(ex,
+                    $"Building HTML for veteran profile information",
+                    "Could not retrieve basic veteran profile information" + Logger.GetStandardErrorMessageEnding().ToString(),
+                    2,
+                    0,
+                    Convert.ToInt32(Session["UserID"]),
+                    null);
             }
             #endregion
 
@@ -607,7 +660,13 @@ namespace ems_app.modules.popups
             }
             catch (Exception ex)
             {
-
+                Logger.LogException(ex,
+                    $"Setting isPotentialDuplicate flag to {flag}",
+                    $"Could not set flag to {flag} for user: {hfVeteranID.Value}" + Logger.GetStandardErrorMessageEnding().ToString(),
+                    2,
+                    0,
+                    Convert.ToInt32(Session["UserID"]),
+                    null);
             }
         }
 
@@ -630,7 +689,13 @@ namespace ems_app.modules.popups
             }
             catch (Exception ex)
             {
-
+                Logger.LogException(ex,
+                    $"Deleting User",
+                    $"Could not delete user with id: {id}" + Logger.GetStandardErrorMessageEnding().ToString(),
+                    2,
+                    0,
+                    Convert.ToInt32(Session["UserID"]),
+                    null);
             }
         }
 

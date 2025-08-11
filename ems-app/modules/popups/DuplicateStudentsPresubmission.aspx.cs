@@ -12,6 +12,7 @@ using System.Web.UI.HtmlControls;
 using System.Web.UI.WebControls;
 using System.Web.UI.WebControls.WebParts;
 using Telerik.Web.UI;
+using ems_app.Common.infrastructure;
 
 namespace ems_app.modules.popups
 {
@@ -194,7 +195,13 @@ namespace ems_app.modules.popups
             }
             catch (Exception ex)
             {
-
+                Logger.LogException(ex,
+                    $"Merging student profiles together",
+                    $"Could not merge student profiles together. IDs of profiles are: {hfVeteranID.Value} and {hfDuplicateVeteranID.Value}" + Logger.GetStandardErrorMessageEnding().ToString(),
+                    2,
+                    0,
+                    Convert.ToInt32(Session["UserID"]),
+                    null);
             }
             Session["Saved"] = true;
             ScriptManager.RegisterStartupScript(this, GetType(), "redirect", $"top.location.href = '../military/Student.aspx?VeteranID={_encryptedID}'", true);
