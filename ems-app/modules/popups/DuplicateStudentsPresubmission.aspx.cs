@@ -72,12 +72,12 @@ namespace ems_app.modules.popups
         }
         private DataTable GetConflictingInformation()
         {
-            // Student ID, Email Address, Phone Number, Transfer Destination, CPL Plan Year, and Branch
+            // Student ID, Email Address, Phone Number, CPL Plan Year, and Branch
             var dttemp = new DataTable();
             var dt = new DataTable();
 
             // Get Temporary Data Table
-            var sql = "SELECT StudentID as 'Student ID', Email, MobilePhone as 'Mobile Phone', TransferDestination as 'Transfer Destination', lcy.CatalogYear aS 'Catalog Year', ls.Description as 'Branch' FROM Veteran v FULL JOIN LookupCatalogYear lcy ON lcy.ID = v.CatalogYear FULL JOIN LookupService ls ON ls.id = ServiceID WHERE v.id = @id1 OR v.id = @id2";
+            var sql = "SELECT StudentID as 'Student ID', Email, MobilePhone as 'Mobile Phone', lcy.CatalogYear as 'Catalog Year', ls.Description as 'Branch' FROM Veteran v FULL JOIN LookupCatalogYear lcy ON lcy.ID = v.CatalogYear FULL JOIN LookupService ls ON ls.id = ServiceID WHERE v.id = @id1 OR v.id = @id2";
             using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
             {
                 using (var cmd = new SqlCommand(sql, connection))
@@ -185,7 +185,6 @@ namespace ems_app.modules.popups
                         cmd.Parameters.Add(new SqlParameter("@StudentIDBit", updateParams["Student ID"] == 1 ? true : false));
                         cmd.Parameters.Add(new SqlParameter("@EmailBit", updateParams["Email"] == 1 ? true : false));
                         cmd.Parameters.Add(new SqlParameter("@MobilePhoneBit", updateParams["Mobile Phone"] == 1 ? true : false));
-                        cmd.Parameters.Add(new SqlParameter("@TransferDestinationBit", updateParams["Transfer Destination"] == 1 ? true : false));
                         cmd.Parameters.Add(new SqlParameter("@CatalogYearBit", updateParams["Catalog Year"] == 1 ? true : false));
                         cmd.Parameters.Add(new SqlParameter("@BranchBit", updateParams["Branch"] == 1 ? true : false));
 
