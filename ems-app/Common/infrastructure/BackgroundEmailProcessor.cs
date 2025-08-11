@@ -36,7 +36,7 @@ namespace ems_app.Common.infrastructure
                 int.TryParse(GlobalUtil.ReadSetting("BackgroundEmailProcessorIntervalMinutes"), out int intervalMinutes);
                 if (intervalMinutes > 0)
                 {
-                    BackgroundJob.Schedule(() => ProcessPendingEmailsSync(), TimeSpan.FromHours(intervalMinutes));
+                    BackgroundJob.Schedule(() => ProcessPendingEmailsSync(), TimeSpan.FromMinutes(intervalMinutes));
                 }
             }
         }
