@@ -500,7 +500,16 @@ namespace ems_app.modules.popups
             {
                 string unitsValue = hfUnits.Value;
                 string[] courseText = criteriaPackageCourses.Split('-');
-                courseText[courseText.Length - 2] = " Units : " + unitsValue;
+
+                // If articulating as Area or elective
+                if (courseText.Length == 1)
+                {
+                    courseText[0] = courseText[0] + " - Units : " + unitsValue;
+                }
+                else
+                {
+                    courseText[courseText.Length - 2] = " Units : " + unitsValue;
+                } 
 
                 criteriaPackageCourses = string.Join("-", courseText);
             }
