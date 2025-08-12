@@ -51,6 +51,7 @@ namespace ems_app.modules.popups
                     null);
                 lblError.Text = userMessage;
                 lblError.Visible = true;
+                rbApply.Visible = false;
             }
             
         }
@@ -112,9 +113,9 @@ namespace ems_app.modules.popups
             }
             catch (Exception ex)
             {
-                var userMessage = "Could not retrieve potential duplicates";
+                var userMessage = "Could not retrieve potential duplicates. " + Logger.GetStandardErrorMessageEnding().ToString();
                 Logger.LogException(ex,
-                    userMessage + Logger.GetStandardErrorMessageEnding().ToString(),
+                    userMessage,
                     null,
                     1,
                     0,
@@ -122,6 +123,7 @@ namespace ems_app.modules.popups
                     null);
                 lblError.Text = userMessage;
                 lblError.Visible = true;
+                rbApply.Visible = false;
             }
             return ids;
         }
@@ -181,13 +183,16 @@ namespace ems_app.modules.popups
             }
             catch (Exception ex)
             {
+                var userMessage = $"Could not retrieve Credit Recommendations for veteran" + Logger.GetStandardErrorMessageEnding().ToString();
                 Logger.LogException(ex,
-                    $"Could not retrieve Credit Recommendations for veteran: {veteranID}" + Logger.GetStandardErrorMessageEnding().ToString(),
+                    userMessage,
                     null,
                     1,
                     0,
                     Convert.ToInt32(Session["UserID"]),
                     null);
+                lblError.Text = userMessage;
+                lblError.Visible = true;
             }
             #endregion
 
@@ -216,13 +221,17 @@ namespace ems_app.modules.popups
             }
             catch (Exception ex)
             {
+                var userMessage = $"Could not retrieve CPL Types for veteran. " + Logger.GetStandardErrorMessageEnding().ToString();
                 Logger.LogException(ex,
-                    $"Could not retrieve CPL Types for veteran: {veteranID}" + Logger.GetStandardErrorMessageEnding().ToString(),
+                    userMessage,
                     null,
                     1,
                     0,
                     Convert.ToInt32(Session["UserID"]),
                     null);
+                lblError.Text = userMessage;
+                lblError.Visible = true;
+                rbApply.Visible = false;
             }
             #endregion
 
@@ -250,13 +259,17 @@ namespace ems_app.modules.popups
             }
             catch (Exception ex)
             {
+                var userMessage = $"Could not retrieve Learning Modes for veteran. " + Logger.GetStandardErrorMessageEnding().ToString();
                 Logger.LogException(ex,
-                    $"Could not retrieve Learning Mode for veteran: {veteranID}" + Logger.GetStandardErrorMessageEnding().ToString(),
+                    userMessage,
                     null,
                     1,
                     0,
                     Convert.ToInt32(Session["UserID"]),
                     null);
+                lblError.Text = userMessage;
+                lblError.Visible = true;
+                rbApply.Visible = false;
             }
             #endregion
 
@@ -284,13 +297,17 @@ namespace ems_app.modules.popups
             }
             catch (Exception ex)
             {
+                var userMessage = $"Could not retrieve Documents for veteran. " + Logger.GetStandardErrorMessageEnding().ToString();
                 Logger.LogException(ex,
-                    $"Could not retrieve Documents for veteran: {veteranID}" + Logger.GetStandardErrorMessageEnding().ToString(),
+                    userMessage,
                     null,
                     1,
                     0,
                     Convert.ToInt32(Session["UserID"]),
                     null);
+                lblError.Text = userMessage;
+                lblError.Visible = true;
+                rbApply.Visible = false;
             }
             #endregion
 
@@ -319,13 +336,17 @@ namespace ems_app.modules.popups
             }
             catch (Exception ex)
             {
+                var userMessage = $"Could not retrieve Program of Study for veteran. " + Logger.GetStandardErrorMessageEnding().ToString();
                 Logger.LogException(ex,
-                    $"Could not retrieve Program of Study for veteran: {veteranID}" + Logger.GetStandardErrorMessageEnding().ToString(),
+                    userMessage,
                     null,
                     1,
                     0,
                     Convert.ToInt32(Session["UserID"]),
                     null);
+                lblError.Text = userMessage;
+                lblError.Visible = true;
+                rbApply.Visible = false;
             }
             #endregion
 
@@ -353,13 +374,17 @@ namespace ems_app.modules.popups
             }
             catch (Exception ex)
             {
+                var userMessage = $"Could not retrieve Program Goals for veteran. " + Logger.GetStandardErrorMessageEnding().ToString();
                 Logger.LogException(ex,
-                    $"Could not retrieve Program Goals for veteran: {veteranID}" + Logger.GetStandardErrorMessageEnding().ToString(),
+                    userMessage,
                     null,
                     1,
                     0,
                     Convert.ToInt32(Session["UserID"]),
                     null);
+                lblError.Text = userMessage;
+                lblError.Visible = true;
+                rbApply.Visible = false;
             }
             #endregion
 
@@ -416,6 +441,7 @@ namespace ems_app.modules.popups
                     null);
                 lblError.Text = userMessage;
                 lblError.Visible = true;
+                rbApply.Visible = false;
             }
             #endregion
 
@@ -634,6 +660,7 @@ namespace ems_app.modules.popups
                             null);
                         lblError.Text = userMessage;
                         lblError.Visible = true;
+                        rbApply.Visible = false;
                     }
                     break;
                 case "rbtnCombine":
@@ -666,6 +693,7 @@ namespace ems_app.modules.popups
                             null);
                         lblError.Text = userMessage;
                         lblError.Visible = true;
+                        rbApply.Visible = false;
                     }
                     
                     break;
@@ -688,6 +716,7 @@ namespace ems_app.modules.popups
                             null);
                         lblError.Text = userMessage;
                         lblError.Visible = true;
+                        rbApply.Visible = false;
                     }
                     break;
                 default:

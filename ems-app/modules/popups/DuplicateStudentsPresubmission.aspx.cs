@@ -126,6 +126,7 @@ namespace ems_app.modules.popups
                     null);
                 lblError.Text = userMessage;
                 lblError.Visible = true;
+                rbApply.Visible = false;
             }
 
             return dt;
@@ -169,6 +170,7 @@ namespace ems_app.modules.popups
                     null);
                 lblError.Text = userMessage;
                 lblError.Visible = true;
+                rbApply.Visible = false;
             }
             return name;
         }
@@ -237,6 +239,7 @@ namespace ems_app.modules.popups
                     null);
                 lblError.Text = userMessage;
                 lblError.Visible = true;
+                rbApply.Visible = false;
             }
 
         }

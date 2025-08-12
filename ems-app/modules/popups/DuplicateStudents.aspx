@@ -94,7 +94,7 @@
                 </telerik:RadGrid>
             </div>
 
-            <div class="action-buttons">
+            <div class="action-buttons" runat="server" id="divActionButtons">
                 <telerik:RadButton ID="rbCancel" runat="server" Text="Cancel" ButtonType="StandardButton" onClick="rbCancel_Click" CausesValidation="false" AutoPostBack="true"/>
                 <telerik:RadButton ID="rbApply" runat="server" Text="Apply" ButtonType="StandardButton" Primary="true" onClick="rbApply_Click" CausesValidation="false" AutoPostBack="true"/>
             </div>
