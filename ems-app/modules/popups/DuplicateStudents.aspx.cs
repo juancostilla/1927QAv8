@@ -41,13 +41,16 @@ namespace ems_app.modules.popups
             }
             catch (Exception ex)
             {
+                var userMessage = "An error occurred retrieving Duplicate Veteran Page. " + Logger.GetStandardErrorMessageEnding();
                 Logger.LogException(ex,
-                    $"Loading Duplicate Students Popup",
-                    "Could not decrypt veteran ID" + Logger.GetStandardErrorMessageEnding().ToString(),
-                    2,
+                    userMessage + Logger.GetStandardErrorMessageEnding().ToString(),
+                    null,
+                    1,
                     0,
                     Convert.ToInt32(Session["UserID"]),
                     null);
+                lblError.Text = userMessage;
+                lblError.Visible = true;
             }
             
         }
@@ -109,13 +112,16 @@ namespace ems_app.modules.popups
             }
             catch (Exception ex)
             {
+                var userMessage = "Could not retrieve potential duplicates";
                 Logger.LogException(ex,
-                    $"Retrieving veteranIDs for potential duplicates",
-                    "Could not retrieve IDs for potential duplicates" + Logger.GetStandardErrorMessageEnding().ToString(),
-                    2,
+                    userMessage + Logger.GetStandardErrorMessageEnding().ToString(),
+                    null,
+                    1,
                     0,
                     Convert.ToInt32(Session["UserID"]),
                     null);
+                lblError.Text = userMessage;
+                lblError.Visible = true;
             }
             return ids;
         }
@@ -176,9 +182,9 @@ namespace ems_app.modules.popups
             catch (Exception ex)
             {
                 Logger.LogException(ex,
-                    $"Building HTML for veteran profile information",
-                    "Could not retrieve Credit Recommendations" + Logger.GetStandardErrorMessageEnding().ToString(),
-                    2,
+                    $"Could not retrieve Credit Recommendations for veteran: {veteranID}" + Logger.GetStandardErrorMessageEnding().ToString(),
+                    null,
+                    1,
                     0,
                     Convert.ToInt32(Session["UserID"]),
                     null);
@@ -211,9 +217,9 @@ namespace ems_app.modules.popups
             catch (Exception ex)
             {
                 Logger.LogException(ex,
-                    $"Building HTML for veteran profile information",
-                    "Could not retrieve CPL Types" + Logger.GetStandardErrorMessageEnding().ToString(),
-                    2,
+                    $"Could not retrieve CPL Types for veteran: {veteranID}" + Logger.GetStandardErrorMessageEnding().ToString(),
+                    null,
+                    1,
                     0,
                     Convert.ToInt32(Session["UserID"]),
                     null);
@@ -245,9 +251,9 @@ namespace ems_app.modules.popups
             catch (Exception ex)
             {
                 Logger.LogException(ex,
-                    $"Building HTML for veteran profile information",
-                    "Could not retrieve Learning Modes" + Logger.GetStandardErrorMessageEnding().ToString(),
-                    2,
+                    $"Could not retrieve Learning Mode for veteran: {veteranID}" + Logger.GetStandardErrorMessageEnding().ToString(),
+                    null,
+                    1,
                     0,
                     Convert.ToInt32(Session["UserID"]),
                     null);
@@ -279,9 +285,9 @@ namespace ems_app.modules.popups
             catch (Exception ex)
             {
                 Logger.LogException(ex,
-                    $"Building HTML for veteran profile information",
-                    "Could not retrieve Documents" + Logger.GetStandardErrorMessageEnding().ToString(),
-                    2,
+                    $"Could not retrieve Documents for veteran: {veteranID}" + Logger.GetStandardErrorMessageEnding().ToString(),
+                    null,
+                    1,
                     0,
                     Convert.ToInt32(Session["UserID"]),
                     null);
@@ -314,9 +320,9 @@ namespace ems_app.modules.popups
             catch (Exception ex)
             {
                 Logger.LogException(ex,
-                    $"Building HTML for veteran profile information",
-                    "Could not retrieve Programs of Study" + Logger.GetStandardErrorMessageEnding().ToString(),
-                    2,
+                    $"Could not retrieve Program of Study for veteran: {veteranID}" + Logger.GetStandardErrorMessageEnding().ToString(),
+                    null,
+                    1,
                     0,
                     Convert.ToInt32(Session["UserID"]),
                     null);
@@ -348,9 +354,9 @@ namespace ems_app.modules.popups
             catch (Exception ex)
             {
                 Logger.LogException(ex,
-                    $"Building HTML for veteran profile information",
-                    "Could not retrieve Program Goals" + Logger.GetStandardErrorMessageEnding().ToString(),
-                    2,
+                    $"Could not retrieve Program Goals for veteran: {veteranID}" + Logger.GetStandardErrorMessageEnding().ToString(),
+                    null,
+                    1,
                     0,
                     Convert.ToInt32(Session["UserID"]),
                     null);
@@ -400,13 +406,16 @@ namespace ems_app.modules.popups
             }
             catch (Exception ex)
             {
+                var userMessage = "An error occurred retrieving veteran information. " + Logger.GetStandardErrorMessageEnding();
                 Logger.LogException(ex,
-                    $"Building HTML for veteran profile information",
-                    "Could not retrieve basic veteran profile information" + Logger.GetStandardErrorMessageEnding().ToString(),
-                    2,
+                    userMessage,
+                    null,
+                    1,
                     0,
                     Convert.ToInt32(Session["UserID"]),
                     null);
+                lblError.Text = userMessage;
+                lblError.Visible = true;
             }
             #endregion
 
@@ -660,13 +669,16 @@ namespace ems_app.modules.popups
             }
             catch (Exception ex)
             {
+                var userMessage = "An error occurred setting veteran as unique. " + Logger.GetStandardErrorMessageEnding();
                 Logger.LogException(ex,
-                    $"Setting isPotentialDuplicate flag to {flag}",
-                    $"Could not set flag to {flag} for user: {hfVeteranID.Value}" + Logger.GetStandardErrorMessageEnding().ToString(),
-                    2,
+                    userMessage,
+                    null,
+                    1,
                     0,
                     Convert.ToInt32(Session["UserID"]),
                     null);
+                lblError.Text = userMessage;
+                lblError.Visible = true;
             }
         }
 
@@ -689,13 +701,16 @@ namespace ems_app.modules.popups
             }
             catch (Exception ex)
             {
+                var userMessage = "An error occurred deleting veteran. " + Logger.GetStandardErrorMessageEnding();
                 Logger.LogException(ex,
-                    $"Deleting User",
-                    $"Could not delete user with id: {id}" + Logger.GetStandardErrorMessageEnding().ToString(),
-                    2,
+                    userMessage,
+                    null,
+                    1,
                     0,
                     Convert.ToInt32(Session["UserID"]),
                     null);
+                lblError.Text = userMessage;
+                lblError.Visible = true;
             }
         }
 
