@@ -24,7 +24,6 @@ using System.Xml.Linq;
 using System.Collections.Generic;
 using DocumentFormat.OpenXml.Drawing.Diagrams;
 
-
 namespace ems_app.modules.popups
 {
     public partial class DuplicateStudents : System.Web.UI.Page
@@ -42,7 +41,17 @@ namespace ems_app.modules.popups
             }
             catch (Exception ex)
             {
-                //Logger.LogException_Page(ex, "Loading Duplicate Students Popup", Logger.GetStandardErrorMessageEnding().ToString(), Response, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
+                var userMessage = "An error occurred retrieving Duplicate Veteran Page. " + Logger.GetStandardErrorMessageEnding();
+                Logger.LogException(ex,
+                    userMessage + Logger.GetStandardErrorMessageEnding().ToString(),
+                    null,
+                    1,
+                    0,
+                    Convert.ToInt32(Session["UserID"]),
+                    null);
+                lblError.Text = userMessage;
+                lblError.Visible = true;
+                rbApply.Visible = false;
             }
             
         }
@@ -104,7 +113,17 @@ namespace ems_app.modules.popups
             }
             catch (Exception ex)
             {
-
+                var userMessage = "Could not retrieve potential duplicates. " + Logger.GetStandardErrorMessageEnding().ToString();
+                Logger.LogException(ex,
+                    userMessage,
+                    null,
+                    1,
+                    0,
+                    Convert.ToInt32(Session["UserID"]),
+                    null);
+                lblError.Text = userMessage;
+                lblError.Visible = true;
+                rbApply.Visible = false;
             }
             return ids;
         }
@@ -112,9 +131,15 @@ namespace ems_app.modules.popups
         private string GetStudent(int veteranID)
         {
             StringBuilder html = new StringBuilder();
+            string topAceIDs = "";
+            string cpltypes = "";
+            string learningModes = "";
+            string documents = "";
+            string programOfStudy = "";
+            string programGoals = "";
+
 
             #region Top 3 AceIDs
-            string topAceIDs = "";
             try
             {
                 string sql = "IF EXISTS(SELECT * FROM VETERAN WHERE ID = @id AND CPLDoc = 1) BEGIN SELECT TOP 3 AceID FROM VeteranACECourse WHERE VeteranId = @id END";
@@ -150,10 +175,7 @@ namespace ems_app.modules.popups
                                 DataTable dt = new DataTable();
                                 adapter.Fill(dt);
 
-                                if (dt.Rows.Count > 0)
-                                {
-                                    topAceIDs = MultipleFieldStringBuilder("MAP Exhibit ID(s) listed in profile", dt, "ace");
-                                }
+                                topAceIDs = MultipleFieldStringBuilder("MAP Exhibit ID(s) listed in profile", dt, "ace");
                             }
                         }
                     }
@@ -161,12 +183,21 @@ namespace ems_app.modules.popups
             }
             catch (Exception ex)
             {
-
+                var userMessage = $"Could not retrieve Credit Recommendations for veteran" + Logger.GetStandardErrorMessageEnding().ToString();
+                Logger.LogException(ex,
+                    userMessage,
+                    null,
+                    1,
+                    0,
+                    Convert.ToInt32(Session["UserID"]),
+                    null);
+                lblError.Text = userMessage;
+                lblError.Visible = true;
+                rbApply.Visible = false;
             }
             #endregion
 
             #region CPL type
-            string cpltypes = "";
             try
             {
                 string sql = "SELECT CPLTypeCode FROM CPLType cpl FULL JOIN VeteranCPLType vcpl on vcpl.CPLType = cpl.ID WHERE vcpl.VeteranID = @id";
@@ -182,10 +213,8 @@ namespace ems_app.modules.popups
                             connection.Open();
                             DataTable dt = new DataTable();
                             adapter.Fill(dt);
-                            if (dt.Rows.Count > 0)
-                            {
-                                cpltypes = MultipleFieldStringBuilder("CPL type(s)", dt, "cpl");
-                            }
+
+                            cpltypes = MultipleFieldStringBuilder("CPL type(s)", dt, "cpl");
 
                         }
                     }
@@ -193,12 +222,21 @@ namespace ems_app.modules.popups
             }
             catch (Exception ex)
             {
-
+                var userMessage = $"Could not retrieve CPL Types for veteran. " + Logger.GetStandardErrorMessageEnding().ToString();
+                Logger.LogException(ex,
+                    userMessage,
+                    null,
+                    1,
+                    0,
+                    Convert.ToInt32(Session["UserID"]),
+                    null);
+                lblError.Text = userMessage;
+                lblError.Visible = true;
+                rbApply.Visible = false;
             }
             #endregion
 
             #region Learning Modes
-            string learningModes = "";
             try
             {
                 string sql = "SELECT ModeofLearningCode FROM CPLModeofLearning cplmol FULL JOIN VeteranLearningMode vlm on vlm.LearningMode = cplmol.ID WHERE vlm.VeteranID = @id";
@@ -215,22 +253,28 @@ namespace ems_app.modules.popups
                             DataTable dt = new DataTable();
                             adapter.Fill(dt);
 
-                            if (dt.Rows.Count > 0)
-                            {
-                                learningModes = MultipleFieldStringBuilder("Learning Mode(s)", dt, "learning");
-                            }
+                            learningModes = MultipleFieldStringBuilder("Learning Mode(s)", dt, "learning");
                         }
                     }
                 }
             }
             catch (Exception ex)
             {
-
+                var userMessage = $"Could not retrieve Learning Modes for veteran. " + Logger.GetStandardErrorMessageEnding().ToString();
+                Logger.LogException(ex,
+                    userMessage,
+                    null,
+                    1,
+                    0,
+                    Convert.ToInt32(Session["UserID"]),
+                    null);
+                lblError.Text = userMessage;
+                lblError.Visible = true;
+                rbApply.Visible = false;
             }
             #endregion
 
             #region Documents Attached
-            string documents = "";
             try
             {
                 string sql = "SELECT documenttypeDescription, Filename FROM VeteranDocuments vd JOIN DocumentTypes dt on dt.documenttypeid = vd.DocumentTypeID WHERE VeteranID = @id";
@@ -247,24 +291,108 @@ namespace ems_app.modules.popups
                             DataTable dt = new DataTable();
                             adapter.Fill(dt);
 
-                            if (dt.Rows.Count > 0)
-                            {
-                                documents = MultipleFieldStringBuilder("Documents attached", dt, "documents");
-                            }
+                            documents = MultipleFieldStringBuilder("Documents attached", dt, "documents");
                         }
                     }
                 }
             }
             catch (Exception ex)
             {
+                var userMessage = $"Could not retrieve Documents for veteran. " + Logger.GetStandardErrorMessageEnding().ToString();
+                Logger.LogException(ex,
+                    userMessage,
+                    null,
+                    1,
+                    0,
+                    Convert.ToInt32(Session["UserID"]),
+                    null);
+                lblError.Text = userMessage;
+                lblError.Visible = true;
+                rbApply.Visible = false;
+            }
+            #endregion
 
+            #region Program of Study
+            try
+            {
+                string sql = "select ProgramStudy, program + ' - ' + cast(coalesce(ldt.short_degree,'') as varchar(50))  + ' - ' + cast(coalesce(description,'') as varchar(50)) as program from VeteranProgramStudy vps left join Program_IssuedForm pif on pif.program_id = vps.ProgramStudy LEFT join tblLookupDegreeType ldt ON pif.degree_id = ldt.degree_id where VeteranID = @id AND Value = 1";
+                using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+                {
+                    using (var cmd = new SqlCommand(sql, connection))
+                    {
+                        cmd.CommandType = CommandType.Text;
+                        cmd.Parameters.Add(new SqlParameter("@id", veteranID));
+                        using (SqlDataAdapter adapter = new SqlDataAdapter())
+                        {
+                            adapter.SelectCommand = cmd;
+                            connection.Open();
+                            DataTable dt = new DataTable();
+                            adapter.Fill(dt);
+
+                            cpltypes = MultipleFieldStringBuilder("Program of Study", dt, "programOfStudy");
+
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                var userMessage = $"Could not retrieve Program of Study for veteran. " + Logger.GetStandardErrorMessageEnding().ToString();
+                Logger.LogException(ex,
+                    userMessage,
+                    null,
+                    1,
+                    0,
+                    Convert.ToInt32(Session["UserID"]),
+                    null);
+                lblError.Text = userMessage;
+                lblError.Visible = true;
+                rbApply.Visible = false;
+            }
+            #endregion
+
+            #region Program Goals
+            try
+            {
+                string sql = "SELECT LocalAAAS as 'LocalAA/AS', ADT, CSU, UC, Certificate, Private, CareerAdvancement as 'Career Advancement', Other FROM VeteranProgramGoals WHERE VeteranID = @id";
+                using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+                {
+                    using (var cmd = new SqlCommand(sql, connection))
+                    {
+                        cmd.CommandType = CommandType.Text;
+                        cmd.Parameters.Add(new SqlParameter("@id", veteranID));
+                        using (SqlDataAdapter adapter = new SqlDataAdapter())
+                        {
+                            adapter.SelectCommand = cmd;
+                            connection.Open();
+                            DataTable dt = new DataTable();
+                            adapter.Fill(dt);
+
+                            programGoals = MultipleFieldStringBuilder("Program goals", dt, "programGoals");
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                var userMessage = $"Could not retrieve Program Goals for veteran. " + Logger.GetStandardErrorMessageEnding().ToString();
+                Logger.LogException(ex,
+                    userMessage,
+                    null,
+                    1,
+                    0,
+                    Convert.ToInt32(Session["UserID"]),
+                    null);
+                lblError.Text = userMessage;
+                lblError.Visible = true;
+                rbApply.Visible = false;
             }
             #endregion
 
             #region Main Html
             try
             {
-                string sql = "select FirstName, LastName, CONVERT(DATE, v.CreatedOn) as CreatedOn, Email, StudentID, lcy.CatalogYear, ls.Description, StudentPlanNotes from veteran v full join LookupCatalogYear lcy on lcy.ID = v.CatalogYear full join LookupService ls on ls.id = ServiceID where v.id = @id";
+                string sql = "select FirstName, LastName, CONVERT(DATE, v.CreatedOn) as CreatedOn, Email, MobilePhone, StudentID, TransferDestination, lcy.CatalogYear, ls.Description, StudentPlanNotes from veteran v full join LookupCatalogYear lcy on lcy.ID = v.CatalogYear full join LookupService ls on ls.id = ServiceID where v.id = @id";
                 using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
                 {
                     using (var cmd = new SqlCommand(sql, connection))
@@ -284,11 +412,15 @@ namespace ems_app.modules.popups
                                 html.Append(GenericFieldStringBuilder("Last Name", row["LastName"].ToString()));
                                 html.Append(GenericFieldStringBuilder("Date Created", ((DateTime)row["CreatedOn"]).ToString("M/d/yyyy")));
                                 html.Append(GenericFieldStringBuilder("Email", row["Email"].ToString()));
+                                html.Append(GenericFieldStringBuilder("Student ID", row["StudentID"].ToString()));
+                                html.Append(GenericFieldStringBuilder("Phone Number", row["MobilePhone"].ToString()));
+                                html.Append(GenericFieldStringBuilder("CPL Plan Year", row["CatalogYear"].ToString()));
                                 html.Append(cpltypes);
                                 html.Append(learningModes);
-                                html.Append(GenericFieldStringBuilder("Student ID", row["StudentID"].ToString()));
-                                html.Append(GenericFieldStringBuilder("CPL Plan Year", row["CatalogYear"].ToString()));
                                 html.Append(GenericFieldStringBuilder("Branch", row["Description"].ToString()));
+                                html.Append(programOfStudy);
+                                html.Append(programGoals);
+                                html.Append(GenericFieldStringBuilder("Transfer Destination", row["TransferDestination"].ToString()));
                                 html.Append(topAceIDs);
                                 html.Append(documents);
                                 html.Append(GenericFieldStringBuilder("Notes", row["StudentPlanNotes"].ToString()));
@@ -300,7 +432,17 @@ namespace ems_app.modules.popups
             }
             catch (Exception ex)
             {
-
+                var userMessage = "An error occurred retrieving veteran information. " + Logger.GetStandardErrorMessageEnding();
+                Logger.LogException(ex,
+                    userMessage,
+                    null,
+                    1,
+                    0,
+                    Convert.ToInt32(Session["UserID"]),
+                    null);
+                lblError.Text = userMessage;
+                lblError.Visible = true;
+                rbApply.Visible = false;
             }
             #endregion
 
@@ -311,22 +453,19 @@ namespace ems_app.modules.popups
         {
             StringBuilder html = new StringBuilder();
 
-            if (!string.IsNullOrWhiteSpace(value))
+            if (label == "Notes")
             {
-                if (label == "Notes")
-                {
-                    html.Append($"<div class=\"notes-section\">");
-                    html.Append($"<div class=\"notes-label\">{label}:</div>");
-                    html.Append($"<div class=\"notes-content\">{value}</div>");
-                    html.Append($"</div>");
-                }
-                else
-                {
-                    html.Append($"<div class=\"field-row\">");
-                    html.Append($"<div class=\"field-label\">{label}:</div>");
-                    html.Append($"<div class=\"field-value\">{value}</div>");
-                    html.Append($"</div>");
-                }
+                html.Append($"<div class=\"notes-section\">");
+                html.Append($"<div class=\"notes-label\">{label}:</div>");
+                html.Append($"<div class=\"notes-content\">{value}</div>");
+                html.Append($"</div>");
+            }
+            else
+            {
+                html.Append($"<div class=\"field-row\">");
+                html.Append($"<div class=\"field-label\">{label}:</div>");
+                html.Append($"<div class=\"field-value\">{value}</div>");
+                html.Append($"</div>");
             }
 
             return html.ToString();
@@ -399,6 +538,45 @@ namespace ems_app.modules.popups
                     }
                     html.Append($"</div>");
                     break;
+                case ("programOfStudy"):
+                    html.Append($"<div class=\"field-row\">");
+                    html.Append($"<div class=\"field-label\">{label}:</div>");
+                    html.Append($"<div class=\"field-value\">");
+                    foreach (DataRow row in dt.Rows)
+                    {
+                        html.Append(row["program"] + "<br/>");
+                    }
+                    html.Append($"</div>");
+                    html.Append($"</div>");
+                    break;
+                case ("programGoals"):
+                    html.Append($"<div class=\"field-row\">");
+                    html.Append($"<div class=\"field-label\">{label}:</div>");
+                    html.Append($"<div class=\"field-value\">");
+                    var counter = 0;
+                    foreach (DataRow row in dt.Rows)
+                    {
+                        foreach (DataColumn column in dt.Columns)
+                        {
+                            if (row[column] is bool)
+                            {
+                                if (Convert.ToBoolean(row[column]))
+                                {
+                                    html.Append(column + ", ");
+                                    counter++;
+                                }
+                            }
+                        }
+                    }
+
+                    if (counter > 1)
+                    {
+                        html.Remove(html.Length - 2, 2);
+                        html.Append($" <span class=\"mode-indicator\">(Multiple)</span>");
+                    }
+                    html.Append($"</div>");
+                    html.Append($"</div>");
+                    break;
                 default:
                     break;
             }
@@ -465,9 +643,26 @@ namespace ems_app.modules.popups
             switch (value)
             {
                 case "rbtnKeep":
-                    SetPotentialDuplicateFlag(false);
-                    Session["Saved"] = true;
-                    ScriptManager.RegisterStartupScript(this, GetType(), "refresh", "window.parent.location.href = window.parent.location.href;", true);
+                    try
+                    {
+                        SetPotentialDuplicateFlag(false);
+                        Session["Saved"] = true;
+                        ScriptManager.RegisterStartupScript(this, GetType(), "refresh", "window.parent.location.href = window.parent.location.href;", true);
+                    }
+                    catch (Exception ex)
+                    {
+                        var userMessage = "An error occurred setting veteran as unique. " + Logger.GetStandardErrorMessageEnding();
+                        Logger.LogException(ex,
+                            userMessage,
+                            null,
+                            1,
+                            0,
+                            Convert.ToInt32(Session["UserID"]),
+                            null);
+                        lblError.Text = userMessage;
+                        lblError.Visible = true;
+                        rbApply.Visible = false;
+                    }
                     break;
                 case "rbtnCombine":
                     Session["PotentialDuplicateID"] = selectedItem["veteranID"].Text;
@@ -477,18 +672,53 @@ namespace ems_app.modules.popups
                     ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
                     break;
                 case "rbtnDeletePotentialDuplicate":
-                    DeleteSelectedStudent(System.Convert.ToInt32(selectedItem["veteranID"].Text));
-                    if (GetPotentialDuplicateIDs().Count == 0)
+                    try
                     {
-                        SetPotentialDuplicateFlag(false);
+                        DeleteSelectedStudent(System.Convert.ToInt32(selectedItem["veteranID"].Text));
+                        if (GetPotentialDuplicateIDs().Count == 0)
+                        {
+                            SetPotentialDuplicateFlag(false);
+                        }
+                        Session["Saved"] = true;
+                        ScriptManager.RegisterStartupScript(this, GetType(), "refresh", "window.parent.location.href = window.parent.location.href;", true);
                     }
-                    Session["Saved"] = true;
-                    ScriptManager.RegisterStartupScript(this, GetType(), "refresh", "window.parent.location.href = window.parent.location.href;", true);
+                    catch (Exception ex)
+                    {
+                        var userMessage = "An error occurred deleting veteran. " + Logger.GetStandardErrorMessageEnding();
+                        Logger.LogException(ex,
+                            userMessage,
+                            null,
+                            1,
+                            0,
+                            Convert.ToInt32(Session["UserID"]),
+                            null);
+                        lblError.Text = userMessage;
+                        lblError.Visible = true;
+                        rbApply.Visible = false;
+                    }
+                    
                     break;
                 case "rbtnDeleteSelectedStudent":
-                    Session.Remove("Saved");
-                    DeleteSelectedStudent(System.Convert.ToInt32(hfVeteranID.Value));
-                    ScriptManager.RegisterStartupScript(this, GetType(), "close", "CloseParentWindow();", true);
+                    try
+                    {
+                        Session.Remove("Saved");
+                        DeleteSelectedStudent(System.Convert.ToInt32(hfVeteranID.Value));
+                        ScriptManager.RegisterStartupScript(this, GetType(), "close", "CloseParentWindow();", true);
+                    }
+                    catch (Exception ex)
+                    {
+                        var userMessage = "An error occurred deleting veteran. " + Logger.GetStandardErrorMessageEnding();
+                        Logger.LogException(ex,
+                            userMessage,
+                            null,
+                            1,
+                            0,
+                            Convert.ToInt32(Session["UserID"]),
+                            null);
+                        lblError.Text = userMessage;
+                        lblError.Visible = true;
+                        rbApply.Visible = false;
+                    }
                     break;
                 default:
                     break;
@@ -498,50 +728,36 @@ namespace ems_app.modules.popups
 
         private void SetPotentialDuplicateFlag(bool flag)
         {
-            try
+            using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
             {
-                using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+                using (var cmd = new SqlCommand("UPDATE veteran SET IsPotentialDuplicate = @flag WHERE id = @id;", connection))
                 {
-                    using (var cmd = new SqlCommand("UPDATE veteran SET IsPotentialDuplicate = @flag WHERE id = @id;", connection))
+                    cmd.CommandType = CommandType.Text;
+                    cmd.Parameters.Add(new SqlParameter("@id", System.Convert.ToInt32(hfVeteranID.Value)));
+                    cmd.Parameters.Add(new SqlParameter("@flag", flag));
+                    using (SqlDataAdapter adapter = new SqlDataAdapter())
                     {
-                        cmd.CommandType = CommandType.Text;
-                        cmd.Parameters.Add(new SqlParameter("@id", System.Convert.ToInt32(hfVeteranID.Value)));
-                        cmd.Parameters.Add(new SqlParameter("@flag", flag));
-                        using (SqlDataAdapter adapter = new SqlDataAdapter())
-                        {
-                            adapter.SelectCommand = cmd;
-                            connection.Open();
-                            cmd.ExecuteNonQuery();
-                        }
+                        adapter.SelectCommand = cmd;
+                        connection.Open();
+                        cmd.ExecuteNonQuery();
                     }
                 }
-            }
-            catch (Exception ex)
-            {
-
             }
         }
 
         private void DeleteSelectedStudent(int id)
         {
             var strCommand = "DELETE FROM [Veteran] WHERE [ID] = @ID";
-            try
+            using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
             {
-                using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+                connection.Open();
+
+                using (SqlCommand cmd = new SqlCommand(strCommand, connection))
                 {
-                    connection.Open();
-
-                    using (SqlCommand cmd = new SqlCommand(strCommand, connection))
-                    {
-                        SqlDataAdapter adapter = new SqlDataAdapter();
-                        cmd.Parameters.Add(new SqlParameter("@ID", id));
-                        cmd.ExecuteNonQuery();
-                    }
+                    SqlDataAdapter adapter = new SqlDataAdapter();
+                    cmd.Parameters.Add(new SqlParameter("@ID", id));
+                    cmd.ExecuteNonQuery();
                 }
-            }
-            catch (Exception ex)
-            {
-
             }
         }
 
