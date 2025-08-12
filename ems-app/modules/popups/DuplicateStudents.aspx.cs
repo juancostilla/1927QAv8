@@ -193,6 +193,7 @@ namespace ems_app.modules.popups
                     null);
                 lblError.Text = userMessage;
                 lblError.Visible = true;
+                rbApply.Visible = false;
             }
             #endregion
 
