@@ -616,9 +616,25 @@ namespace ems_app.modules.popups
             switch (value)
             {
                 case "rbtnKeep":
-                    SetPotentialDuplicateFlag(false);
-                    Session["Saved"] = true;
-                    ScriptManager.RegisterStartupScript(this, GetType(), "refresh", "window.parent.location.href = window.parent.location.href;", true);
+                    try
+                    {
+                        SetPotentialDuplicateFlag(false);
+                        Session["Saved"] = true;
+                        ScriptManager.RegisterStartupScript(this, GetType(), "refresh", "window.parent.location.href = window.parent.location.href;", true);
+                    }
+                    catch (Exception ex)
+                    {
+                        var userMessage = "An error occurred setting veteran as unique. " + Logger.GetStandardErrorMessageEnding();
+                        Logger.LogException(ex,
+                            userMessage,
+                            null,
+                            1,
+                            0,
+                            Convert.ToInt32(Session["UserID"]),
+                            null);
+                        lblError.Text = userMessage;
+                        lblError.Visible = true;
+                    }
                     break;
                 case "rbtnCombine":
                     Session["PotentialDuplicateID"] = selectedItem["veteranID"].Text;
@@ -628,18 +644,51 @@ namespace ems_app.modules.popups
                     ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
                     break;
                 case "rbtnDeletePotentialDuplicate":
-                    DeleteSelectedStudent(System.Convert.ToInt32(selectedItem["veteranID"].Text));
-                    if (GetPotentialDuplicateIDs().Count == 0)
+                    try
                     {
-                        SetPotentialDuplicateFlag(false);
+                        DeleteSelectedStudent(System.Convert.ToInt32(selectedItem["veteranID"].Text));
+                        if (GetPotentialDuplicateIDs().Count == 0)
+                        {
+                            SetPotentialDuplicateFlag(false);
+                        }
+                        Session["Saved"] = true;
+                        ScriptManager.RegisterStartupScript(this, GetType(), "refresh", "window.parent.location.href = window.parent.location.href;", true);
                     }
-                    Session["Saved"] = true;
-                    ScriptManager.RegisterStartupScript(this, GetType(), "refresh", "window.parent.location.href = window.parent.location.href;", true);
+                    catch (Exception ex)
+                    {
+                        var userMessage = "An error occurred deleting veteran. " + Logger.GetStandardErrorMessageEnding();
+                        Logger.LogException(ex,
+                            userMessage,
+                            null,
+                            1,
+                            0,
+                            Convert.ToInt32(Session["UserID"]),
+                            null);
+                        lblError.Text = userMessage;
+                        lblError.Visible = true;
+                    }
+                    
                     break;
                 case "rbtnDeleteSelectedStudent":
-                    Session.Remove("Saved");
-                    DeleteSelectedStudent(System.Convert.ToInt32(hfVeteranID.Value));
-                    ScriptManager.RegisterStartupScript(this, GetType(), "close", "CloseParentWindow();", true);
+                    try
+                    {
+                        Session.Remove("Saved");
+                        DeleteSelectedStudent(System.Convert.ToInt32(hfVeteranID.Value));
+                        ScriptManager.RegisterStartupScript(this, GetType(), "close", "CloseParentWindow();", true);
+                    }
+                    catch (Exception ex)
+                    {
+                        var userMessage = "An error occurred deleting veteran. " + Logger.GetStandardErrorMessageEnding();
+                        Logger.LogException(ex,
+                            userMessage,
+                            null,
+                            1,
+                            0,
+                            Convert.ToInt32(Session["UserID"]),
+                            null);
+                        lblError.Text = userMessage;
+                        lblError.Visible = true;
+                    }
                     break;
                 default:
                     break;
@@ -649,68 +698,36 @@ namespace ems_app.modules.popups
 
         private void SetPotentialDuplicateFlag(bool flag)
         {
-            try
+            using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
             {
-                using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+                using (var cmd = new SqlCommand("UPDATE veteran SET IsPotentialDuplicate = @flag WHERE id = @id;", connection))
                 {
-                    using (var cmd = new SqlCommand("UPDATE veteran SET IsPotentialDuplicate = @flag WHERE id = @id;", connection))
+                    cmd.CommandType = CommandType.Text;
+                    cmd.Parameters.Add(new SqlParameter("@id", System.Convert.ToInt32(hfVeteranID.Value)));
+                    cmd.Parameters.Add(new SqlParameter("@flag", flag));
+                    using (SqlDataAdapter adapter = new SqlDataAdapter())
                     {
-                        cmd.CommandType = CommandType.Text;
-                        cmd.Parameters.Add(new SqlParameter("@id", System.Convert.ToInt32(hfVeteranID.Value)));
-                        cmd.Parameters.Add(new SqlParameter("@flag", flag));
-                        using (SqlDataAdapter adapter = new SqlDataAdapter())
-                        {
-                            adapter.SelectCommand = cmd;
-                            connection.Open();
-                            cmd.ExecuteNonQuery();
-                        }
+                        adapter.SelectCommand = cmd;
+                        connection.Open();
+                        cmd.ExecuteNonQuery();
                     }
                 }
-            }
-            catch (Exception ex)
-            {
-                var userMessage = "An error occurred setting veteran as unique. " + Logger.GetStandardErrorMessageEnding();
-                Logger.LogException(ex,
-                    userMessage,
-                    null,
-                    1,
-                    0,
-                    Convert.ToInt32(Session["UserID"]),
-                    null);
-                lblError.Text = userMessage;
-                lblError.Visible = true;
             }
         }
 
         private void DeleteSelectedStudent(int id)
         {
             var strCommand = "DELETE FROM [Veteran] WHERE [ID] = @ID";
-            try
+            using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
             {
-                using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
-                {
-                    connection.Open();
+                connection.Open();
 
-                    using (SqlCommand cmd = new SqlCommand(strCommand, connection))
-                    {
-                        SqlDataAdapter adapter = new SqlDataAdapter();
-                        cmd.Parameters.Add(new SqlParameter("@ID", id));
-                        cmd.ExecuteNonQuery();
-                    }
+                using (SqlCommand cmd = new SqlCommand(strCommand, connection))
+                {
+                    SqlDataAdapter adapter = new SqlDataAdapter();
+                    cmd.Parameters.Add(new SqlParameter("@ID", id));
+                    cmd.ExecuteNonQuery();
                 }
-            }
-            catch (Exception ex)
-            {
-                var userMessage = "An error occurred deleting veteran. " + Logger.GetStandardErrorMessageEnding();
-                Logger.LogException(ex,
-                    userMessage,
-                    null,
-                    1,
-                    0,
-                    Convert.ToInt32(Session["UserID"]),
-                    null);
-                lblError.Text = userMessage;
-                lblError.Visible = true;
             }
         }
 
