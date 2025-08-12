@@ -726,7 +726,7 @@ namespace ems_app.modules.popups
 
         }
 
-        private void SetPotentialDuplicateFlag(bool flag)
+        private void SetPotentialDuplicateFlag(int veteranID,bool flag)
         {
             using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
             {
