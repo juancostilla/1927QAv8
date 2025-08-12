@@ -31,13 +31,13 @@
 </head>
 <body>
     <form id="form1" runat="server">
-        <asp:Label ID="lblError" runat="server" ForeColor="Red" Font-Size="Small" Font-Bold="true" Visible="false"></asp:Label>
         <telerik:RadScriptManager ID="RadScriptManager1" runat="server"></telerik:RadScriptManager>
         <telerik:RadAjaxManager ID="RadAjaxManager1" runat="server"></telerik:RadAjaxManager>
 
         <asp:HiddenField ID="hfVeteranID" runat="server" ClientIDMode="Static" />
 
         <telerik:RadAjaxPanel ID="RadAjaxPanel1" runat="server" Width="100%" LoadingPanelID="RadAjaxLoadingPanel1">
+            <asp:Label ID="lblError" runat="server" ForeColor="Red" Font-Size="Small" Font-Bold="true" Visible="false"></asp:Label>
             <div class ="warning-message">
                 We found potential duplicates. Please take action to proceed.
             </div>

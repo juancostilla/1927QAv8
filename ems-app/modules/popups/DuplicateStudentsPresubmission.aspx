@@ -32,7 +32,6 @@
 </head>
 <body>
     <form id="form1" runat="server">
-        <asp:Label ID="lblError" runat="server" ForeColor="Red" Font-Size="Small" Font-Bold="true" Visible="false"></asp:Label>
         <telerik:RadScriptManager ID="RadScriptManager1" runat="server"></telerik:RadScriptManager>
         <telerik:RadAjaxManager ID="RadAjaxManager1" runat="server"></telerik:RadAjaxManager>
 
@@ -40,6 +39,7 @@
         <asp:HiddenField ID="hfDuplicateVeteranID" runat="server" ClientIDMode="Static" />
         <asp:HiddenField ID="hfdDuplicateRowCount" runat="server" ClientIDMode="Static" />
 
+        <asp:Label ID="lblError" runat="server" ForeColor="Red" Font-Size="Small" Font-Bold="true" Visible="false"></asp:Label>
         <div class="alert-message">
             Select the correct information to update the student profile.
         </div>
