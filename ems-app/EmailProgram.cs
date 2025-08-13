@@ -355,7 +355,297 @@ namespace ems_app
             return totalSentEmails;
         }
 
+
+
+
+
+        public static async Task<int> ProcessPendingEmailsBackground()
+        {
+            int totalEmailsProcessed = 0;
+
+            try
+            {
+                Logger.LogDebug("BackgroundEmailProcessor: Starting email processing...");
+
+                var pendingColleges = GetCollegesWithPendingEmails();
+
+                foreach (var collegeId in pendingColleges)
+                {
+                    try
+                    {
+                        Logger.LogDebug($"Processing emails for College ID: {collegeId}");
+
+                        int emailsForCollege = await ProcessEmailsForCollege(collegeId);
+                        totalEmailsProcessed += emailsForCollege;
+
+                        Logger.LogDebug($"Processed {emailsForCollege} emails for College ID: {collegeId}");
+
+                        await Task.Delay(1000);
+                    }
+                    catch (Exception ex)
+                    {
+                        Logger.LogExceptionManual(ex, $"Error processing emails for College ID: {collegeId}");
+                    }
+                }
+
+                Logger.LogDebug($"BackgroundEmailProcessor: Completed. Total emails processed: {totalEmailsProcessed}");
+            }
+            catch (Exception ex)
+            {
+                Logger.LogExceptionManual(ex, "Error in ProcessPendingEmailsBackground");
+                throw;
+            }
+
+            return totalEmailsProcessed;
+        }
+
+
+        public static async Task<int> ProcessEmailsForCollege(int collegeId)
+        {
+            int emailsSent = 0;
+            string val_domain = GlobalUtil.GetDatabaseSetting("SiteName");
+
+            string storproc = GetTotalColleges(collegeId) > 1
+                ? "Sister_Colleges_Send_Notification_Email"
+                : "Send_Notification_Email";
+
+            using (var connection = new SqlConnection(dbConnectionString))
+            {
+                await connection.OpenAsync();
+
+                using (var command = new SqlCommand(storproc, connection))
+                {
+                    command.CommandType = CommandType.StoredProcedure;
+                    command.Parameters.AddWithValue("CollegeID", collegeId);
+                    command.Parameters.AddWithValue("Domain", val_domain);
+
+                    using (var reader = await command.ExecuteReaderAsync())
+                    {
+                        var emailTasks = new List<Task<bool>>();
+                        var messageIds = new List<int>();
+
+                        while (await reader.ReadAsync())
+                        {
+                            try
+                            {
+                                int ordinal = reader.GetOrdinal("RESULT");
+                                if (!reader.IsDBNull(ordinal) && reader.GetInt32(ordinal) == 1)
+                                {
+                                    string body = reader["txtHtml_bodyTable"].ToString();
+                                    string userEmail = reader["useremail"].ToString();
+                                    int messageId = reader.GetInt32(reader.GetOrdinal("messageID"));
+
+                                    string subject = GetOrderStageByEmail(userEmail) == 1
+                                        ? "MAP Notifications - Articulation(s) pending Your review"
+                                        : "Action Required: Articulations Pending Your Review";
+
+                                    var emailProgram = new EmailProgram();
+                                    var emailTask = emailProgram.SendEmailBackgroundAsync(userEmail, subject, body);
+                                    emailTasks.Add(emailTask);
+                                    messageIds.Add(messageId);
+                                }
+                            }
+                            catch (Exception ex)
+                            {
+                                Logger.LogExceptionManual(ex, $"Error processing email record for College ID: {collegeId}");
+                            }
+                        }
+
+                        if (emailTasks.Count > 0)
+                        {
+                            var results = await Task.WhenAll(emailTasks);
+
+                            for (int i = 0; i < results.Length; i++)
+                            {
+                                if (results[i])
+                                {
+                                    emailsSent++;
+                                    await SetIsSentMessageAsync(messageIds[i]);
+                                    //await CreateArticulationLogAsync(messageIds[i]);
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            return emailsSent;
+        }
+
+        private async Task<bool> SendEmailBackgroundAsync(string toEmail, string subject, string message)
+        {
+            try
+            {
+                var apiKey = GlobalUtil.ReadSetting("SendGridApiKey");
+                var client = new SendGridClient(apiKey);
+                var from = new EmailAddress(GlobalUtil.ReadSetting("SystemNotificationEmail"), "MAP");
+                var to = new EmailAddress(toEmail);
+                var plainTextContent = message;
+                var htmlContent = $"{message}";
+                var msg = MailHelper.CreateSingleEmail(from, to, subject, plainTextContent, htmlContent);
+
+                var response = await client.SendEmailAsync(msg);
+                return response.IsSuccessStatusCode;
+            }
+            catch (Exception ex)
+            {
+                Logger.LogExceptionManual(ex, $"Error sending background email to: {toEmail}");
+                return false;
+            }
+        }
+
+        private static List<int> GetCollegesWithPendingEmails()
+        {
+            var colleges = new List<int>();
+
+            try
+            {
+                using (var connection = new SqlConnection(dbConnectionString))
+                {
+                    connection.Open();
+
+                    string query = @"
+                        SELECT DISTINCT u.CollegeID
+                        FROM [Messages] m inner join TBLUSERS u ON m.ToUserID = u.UserID
+                        WHERE IsSent = 0
+                        AND MajorityRule = 'A' ";
+
+                    using (var command = new SqlCommand(query, connection))
+                    {
+                        using (var reader = command.ExecuteReader())
+                        {
+                            while (reader.Read())
+                            {
+                                colleges.Add(reader.GetInt32(reader.GetOrdinal("CollegeID")));
+                            }
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                Logger.LogExceptionManual(ex, "Error getting colleges with pending emails");
+            }
+
+            return colleges;
+        }
+
+        private static async Task SetIsSentMessageAsync(int messageId)
+        {
+            try
+            {
+                using (var connection = new SqlConnection(dbConnectionString))
+                {
+                    await connection.OpenAsync();
+
+                    using (var command = new SqlCommand("UPDATE Messages SET IsSent = 1, SentDate = @SentDate WHERE MessageID = @MessageID", connection))
+                    {
+                        command.Parameters.AddWithValue("@MessageID", messageId);
+                        command.Parameters.AddWithValue("@SentDate", DateTime.Now);
+                        await command.ExecuteNonQueryAsync();
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                Logger.LogExceptionManual(ex, $"Error updating message sent status for MessageID: {messageId}");
+            }
+        }
+
+        private static async Task CreateArticulationLogAsync(int messageId)
+        {
+            try
+            {
+                using (var connection = new SqlConnection(dbConnectionString))
+                {
+                    await connection.OpenAsync();
+
+                    using (var command = new SqlCommand("INSERT INTO ArticulationLogs (MessageID, CreatedDate, LogType) VALUES (@MessageID, @CreatedDate, 'EmailSent')", connection))
+                    {
+                        command.Parameters.AddWithValue("@MessageID", messageId);
+                        command.Parameters.AddWithValue("@CreatedDate", DateTime.Now);
+                        await command.ExecuteNonQueryAsync();
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                Logger.LogExceptionManual(ex, $"Error creating articulation log for MessageID: {messageId}");
+            }
+        }
+
+        private static int GetOrderStageByEmail(string userEmail)
+        {
+            try
+            {
+                using (var connection = new SqlConnection(dbConnectionString))
+                {
+                    connection.Open();
+
+                    using (var command = new SqlCommand("SELECT ISNULL(OrderStage, 0) FROM Users WHERE Email = @Email", connection))
+                    {
+                        command.Parameters.AddWithValue("@Email", userEmail);
+                        var result = command.ExecuteScalar();
+                        return result != null ? Convert.ToInt32(result) : 0;
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                Logger.LogExceptionManual(ex, $"Error getting order stage for email: {userEmail}");
+                return 0;
+            }
+        }
+
+        public static async Task<int> ProcessEmailsFromCLI(string[] args)
+        {
+            try
+            {
+                Logger.LogDebug("Starting CLI email processing...");
+
+                if (args.Length > 0)
+                {
+                    if (args[0].Equals("--help", StringComparison.OrdinalIgnoreCase) ||
+                        args[0].Equals("-h", StringComparison.OrdinalIgnoreCase))
+                    {
+                        Console.WriteLine("Usage: EmailProcessor.exe [options]");
+                        Console.WriteLine("Options:");
+                        Console.WriteLine("  --college-id <id>  Process emails for specific college");
+                        Console.WriteLine("  --help, -h         Show this help message");
+                        return 0;
+                    }
+
+                    if (args[0].Equals("--college-id", StringComparison.OrdinalIgnoreCase) && args.Length > 1)
+                    {
+                        if (int.TryParse(args[1], out int collegeId))
+                        {
+                            Logger.LogDebug($"Processing emails for specific College ID: {collegeId}");
+                            return await ProcessEmailsForCollege(collegeId);
+                        }
+                        else
+                        {
+                            Console.WriteLine("Error: Invalid college ID format");
+                            return -1;
+                        }
+                    }
+                }
+
+                return await ProcessPendingEmailsBackground();
+            }
+            catch (Exception ex)
+            {
+                Logger.LogExceptionManual(ex, "Error in CLI email processing");
+                Console.WriteLine($"Error: {ex.Message}");
+                return -1;
+            }
+        }
+
     }
+
+
+
+
+
 
 
     public class NotificacionEventArgs : EventArgs

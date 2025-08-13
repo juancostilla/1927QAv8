@@ -1720,6 +1720,33 @@ namespace ems_app.modules.settings
                         coursesCombo.DataSource = LoadCourses(Session["CollegeID"].ToString(), areaCombo.SelectedValue);
                         coursesCombo.DataBind();
                         coursesCombo.SelectedValue = dataSourceRow["Outline_id"].ToString();
+
+                        //EDITING CATALOGYEAR
+                        int ID = Convert.ToInt32(editedItem.GetDataKeyValue("ID"));
+                        using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+                        {
+                            connection.Open();
+                            using (SqlCommand command = new SqlCommand("SELECT CatalogYearID FROM DefaultAreaEGCreditCatalogYear WHERE DefaultAreaCreditID = @DefaultAreaCreditID", connection))
+                            {
+                                command.Parameters.AddWithValue("@DefaultAreaCreditID", ID);
+                                using (SqlDataAdapter adapter = new SqlDataAdapter(command))
+                                {
+                                    DataTable dt = new DataTable();
+                                    adapter.Fill(dt);
+                                    RadComboBox ddCPLPlanYear = editedItem.FindControl("rcbCPLPlanYear") as RadComboBox;
+                                    if (ddCPLPlanYear != null)
+                                    {
+                                        foreach (RadComboBoxItem item in ddCPLPlanYear.Items)
+                                        {
+                                            if (dt.AsEnumerable().Any(x => x.Field<Int32>("CatalogYearID").ToString() == item.Value))
+                                            {
+                                                item.Checked = true;
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
                     }
                 }
             }
@@ -1764,6 +1791,14 @@ namespace ems_app.modules.settings
 
                 sqlDefaultAreaEGlobalCredit.UpdateCommand = query;
                 sqlDefaultAreaEGlobalCredit.Update();
+
+                //updating catalog year list
+                deleteDefaultAreaCreditCatalogYear(Int32.Parse(ID));
+                //Adding CatalogYears
+                foreach (RadComboBoxItem item in ((RadComboBox)(editedItem["CPLPlanYear"].FindControl("rcbCPLPlanYear"))).CheckedItems)
+                {
+                    addCatalogYearListToDefaultAreaCredit(Int32.Parse(ID), Int32.Parse(item.Value));
+                }
             }
             catch (Exception ex)
             {
@@ -1802,6 +1837,7 @@ namespace ems_app.modules.settings
                 bool waive_area = (bool)(editedItem["WaiveAreaERequirement"].Controls[0] as System.Web.UI.WebControls.CheckBox).Checked;
                 string query = $"INSERT INTO DefaultAreaEGlobalCredit (Area, Title, AreaCreditTypeID, Outline_id, Min_Unit_id, Max_Unit_id, TranscriptCode, Link, Notes, CPLUnitLimit, WaiveAreaERequirement, CollegeID) VALUES ('{area}', '{title}', {area_credit}, {outline_id}, {min_unit},{max_unit}, '{transcript_code}', '{link}', '{notes}', {cpl_units}, '{waive_area}',{System.Convert.ToInt32(Session["CollegeID"])})";
 
+                int DefaultAreaEGlobalCreditID = 0;
 
                 using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
                 {
@@ -1831,6 +1867,33 @@ namespace ems_app.modules.settings
                             throw;
                         }
                     }
+
+                    //Getting DefaultAreaEGlobalCreditID created
+                    using (SqlCommand command = new SqlCommand("select max(id) from DefaultAreaEGlobalCredit where CollegeID=@CollegeID", connection))
+                    {
+                        SqlDataAdapter adapter = new SqlDataAdapter();
+                        adapter.SelectCommand = command;
+                        command.Parameters.AddWithValue("@CollegeID", System.Convert.ToInt32(Session["CollegeID"].ToString()));
+                        try
+                        {
+                            System.Data.DataTable dt = new System.Data.DataTable();
+                            adapter.Fill(dt);
+                            if (dt.Rows.Count > 0)
+                            {
+                                DefaultAreaEGlobalCreditID = Int32.Parse(dt.Rows[0].ItemArray[0].ToString());
+                            }
+                        }
+                        catch (Exception ex)
+                        {
+                            throw;
+                        }
+                    }
+                }
+
+                //Adding CatalogYears
+                foreach (RadComboBoxItem item in ((RadComboBox)(editedItem["CPLPlanYear"].FindControl("rcbCPLPlanYear"))).CheckedItems)
+                {
+                    addCatalogYearListToDefaultAreaCredit(DefaultAreaEGlobalCreditID, Int32.Parse(item.Value));
                 }
 
                 using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
@@ -1861,6 +1924,30 @@ namespace ems_app.modules.settings
                 Logger.LogException_Page(ex, "Inserting Default Arrea EG Global Credits in College Data Grids", Logger.GetStandardErrorMessageEnding().ToString(), Response, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
             }
         }
+
+        private void addCatalogYearListToDefaultAreaCredit(int DefaultAreaEGlobalCreditID, int CatalogyearID)
+        {
+
+            using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+            {
+                using (var cmd = new SqlCommand() { Connection = connection, CommandText = "insert into DefaultAreaEGCreditCatalogYear (DefaultAreaCreditID,CatalogyearID) values (@DefaultAreaCreditID,@CatalogyearID)" })
+                {
+                    cmd.Parameters.AddWithValue("@DefaultAreaCreditID", DefaultAreaEGlobalCreditID);
+                    cmd.Parameters.AddWithValue("@CatalogyearID", CatalogyearID);
+                    try
+                    {
+                        connection.Open();
+                        cmd.ExecuteScalar();
+                    }
+                    catch (Exception ex)
+                    {
+                        throw;
+                    }
+                }
+            }
+        }
+
+
         protected void rgWorkflow_ItemCommand(object sender, Telerik.Web.UI.GridCommandEventArgs e)
         {
             if (e.CommandName == "Clear")
@@ -2245,6 +2332,277 @@ namespace ems_app.modules.settings
             catch (Exception ex)
             {
                 Logger.LogException_Page(ex, "Updating Student count in Grid", Logger.GetStandardErrorMessageEnding().ToString(), Response, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
+            }
+        }
+
+        protected void rgSubjects_ItemCommand(object sender, GridCommandEventArgs e)
+        {
+            if (e.CommandName == RadGrid.PerformInsertCommandName || e.CommandName == RadGrid.UpdateCommandName)
+            {
+                GridEditableItem item = (GridEditableItem)e.Item;
+
+                string subject = (item["subject"].Controls[0] as TextBox)?.Text.Trim();
+                string subjectName = (item["subjectname"].Controls[0] as TextBox)?.Text.Trim();
+                RadioButtonList rblType = item.FindControl("rblType") as RadioButtonList;
+
+                int isAreaCredit = rblType.SelectedValue == "Area" ? 1 : 0;
+                int isElective = rblType.SelectedValue == "Elective" ? 1 : 0;
+
+                if (rblType != null)
+                {
+                    if (rblType.SelectedValue == "Area")
+                    {
+                        isAreaCredit = 1;
+                        isElective = 0;
+                    }
+                    else if (rblType.SelectedValue == "Elective")
+                    {
+                        isAreaCredit = 0;
+                        isElective = 1;
+                    }
+                }
+
+
+
+                // Validations
+                if (string.IsNullOrWhiteSpace(subject))
+                {
+                    ShowNotification("Validation Error", "Subject code is required.");
+                    e.Canceled = true;
+                    return;
+                }
+
+                if (subject.Length > 10)
+                {
+                    ShowNotification("Validation Error", "Subject code must be 10 characters or less.");
+                    e.Canceled = true;
+                    return;
+                }
+
+                if (!Regex.IsMatch(subject, @"^[A-Za-z0-9]+$"))
+                {
+                    ShowNotification("Validation Error", "Subject code must be alphanumeric with no spaces.");
+                    e.Canceled = true;
+                    return;
+                }
+
+                if (string.IsNullOrWhiteSpace(subjectName))
+                {
+                    ShowNotification("Validation Error", "Subject name is required.");
+                    e.Canceled = true;
+                    return;
+                }
+
+                if (subjectName.Length > 100)
+                {
+                    ShowNotification("Validation Error", "Subject name must be 100 characters or less.");
+                    e.Canceled = true;
+                    return;
+                }
+
+                // Set insert parameters
+                SqlDataSource sql = (SqlDataSource)Page.FindControl("sqlSubjects");
+                sql.InsertParameters["isareacredit"].DefaultValue = isAreaCredit.ToString();
+                sql.InsertParameters["iselective"].DefaultValue = isElective.ToString();
+
+                sql.UpdateParameters["isareacredit"].DefaultValue = isAreaCredit.ToString();
+                sql.UpdateParameters["iselective"].DefaultValue = isElective.ToString();
+            }
+        }
+
+
+        protected void rgSubjects_InsertCommand(object sender, GridCommandEventArgs e)
+        {
+            GridEditableItem item = (GridEditableItem)e.Item;
+
+            string subject = (item["subject"].Controls[0] as TextBox)?.Text.Trim();
+            string subjectName = (item["subjectname"].Controls[0] as TextBox)?.Text.Trim();
+            RadioButtonList rblType = item.FindControl("rblType") as RadioButtonList;
+
+            int isAreaCredit = rblType?.SelectedValue == "Area" ? 1 : 0;
+            int isElective = rblType?.SelectedValue == "Elective" ? 1 : 0;
+
+            // Validate inputs
+            if (string.IsNullOrWhiteSpace(subject) || subject.Length > 10 || !Regex.IsMatch(subject, @"^[A-Za-z0-9]+$"))
+            {
+                ShowNotification("Validation Error", "Invalid subject code.");
+                e.Canceled = true;
+                return;
+            }
+
+            if (string.IsNullOrWhiteSpace(subjectName) || subjectName.Length > 100)
+            {
+                ShowNotification("Validation Error", "Invalid subject name.");
+                e.Canceled = true;
+                return;
+            }
+
+            SqlDataSource sql = (SqlDataSource)this.FindControlRecursive("sqlSubjects");
+            sql.InsertParameters["subject"].DefaultValue = subject;
+            sql.InsertParameters["subjectname"].DefaultValue = subjectName;
+            sql.InsertParameters["secondary_key"].DefaultValue = subject;
+            sql.InsertParameters["isareacredit"].DefaultValue = isAreaCredit.ToString();
+            sql.InsertParameters["iselective"].DefaultValue = isElective.ToString();
+
+            sql.Insert();
+            e.Canceled = true; // Prevent Telerik from re-processing
+            rgSubjects.Rebind(); // Refresh the grid
+        }
+
+        public static Control FindControlRecursive(Control root, string id)
+        {
+            if (root.ID == id) return root;
+
+            foreach (Control c in root.Controls)
+            {
+                Control t = FindControlRecursive(c, id);
+                if (t != null) return t;
+            }
+            return null;
+        }
+
+        public Control FindControlRecursive(string id)
+        {
+            return FindControlRecursive(this.Page, id);
+        }
+
+
+        protected void rgSubjects_UpdateCommand(object sender, GridCommandEventArgs e)
+        {
+            GridEditableItem item = (GridEditableItem)e.Item;
+
+            int subjectId = Convert.ToInt32(item.GetDataKeyValue("subject_id"));
+            string subject = (item["subject"].Controls[0] as TextBox)?.Text.Trim();
+            string subjectName = (item["subjectname"].Controls[0] as TextBox)?.Text.Trim();
+            RadioButtonList rblType = item.FindControl("rblType") as RadioButtonList;
+
+            int isAreaCredit = rblType?.SelectedValue == "Area" ? 1 : 0;
+            int isElective = rblType?.SelectedValue == "Elective" ? 1 : 0;
+
+            if (string.IsNullOrWhiteSpace(subject) || subject.Length > 10 || !Regex.IsMatch(subject, @"^[A-Za-z0-9]+$"))
+            {
+                ShowNotification("Validation Error", "Invalid subject code.");
+                e.Canceled = true;
+                return;
+            }
+
+            if (string.IsNullOrWhiteSpace(subjectName) || subjectName.Length > 100)
+            {
+                ShowNotification("Validation Error", "Invalid subject name.");
+                e.Canceled = true;
+                return;
+            }
+
+            SqlDataSource sql = (SqlDataSource)this.FindControlRecursive("sqlSubjects");
+            sql.UpdateParameters["subject"].DefaultValue = subject;
+            sql.UpdateParameters["subjectname"].DefaultValue = subjectName;
+            sql.UpdateParameters["isareacredit"].DefaultValue = isAreaCredit.ToString();
+            sql.UpdateParameters["iselective"].DefaultValue = isElective.ToString();
+            sql.UpdateParameters["subject_id"].DefaultValue = subjectId.ToString();
+
+            sql.Update();
+            e.Canceled = true;
+            rgSubjects.Rebind();
+        }
+
+        protected void rgSubjects_DeleteCommand(object sender, GridCommandEventArgs e)
+        {
+            GridDataItem item = (GridDataItem)e.Item;
+            int subjectId = Convert.ToInt32(item.GetDataKeyValue("subject_id"));
+            int collegeId = Convert.ToInt32(Session["CollegeID"]);
+
+            using (SqlConnection conn = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ToString()))
+            {
+                conn.Open();
+                using (SqlCommand cmd = new SqlCommand("SELECT dbo.fn_IsSubjectInUse(@subject_id, @college_id)", conn))
+                {
+                    cmd.Parameters.AddWithValue("@subject_id", subjectId);
+                    cmd.Parameters.AddWithValue("@college_id", collegeId);
+
+                    bool isInUse = Convert.ToBoolean(cmd.ExecuteScalar());
+
+                    if (isInUse)
+                    {
+                        ShowNotification("Area and Elective Subjects", "This subject is currently in use in an Area or Elective Course and cannot be deleted.");
+                        e.Canceled = true;
+                        return;
+                    }
+                }
+            }
+
+            // If it's safe to delete, execute the delete manually (since AutoDeletes is false)
+            SqlDataSource sql = (SqlDataSource)this.FindControlRecursive("sqlSubjects");
+            sql.DeleteParameters["subject_id"].DefaultValue = subjectId.ToString();
+            sql.Delete();
+            e.Canceled = true;
+            rgSubjects.Rebind();
+        }
+        protected void RadGrid1_DeleteCommand(object sender, GridCommandEventArgs e)
+        {
+            try
+            {
+                GridEditableItem editedItem = e.Item as GridEditableItem;
+
+                int ID = Int32.Parse(editedItem.OwnerTableView.DataKeyValues[editedItem.ItemIndex]["ID"].ToString());
+                deleteDefaultAreaCreditCatalogYear(ID);
+
+
+            }
+            catch (Exception ex)
+            {
+                Logger.LogException_Page(ex, "Deleting Default Arrea EG Global Credits in College Data Grids", Logger.GetStandardErrorMessageEnding().ToString(), Response, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
+            }
+
+        }
+
+        protected void RadGrid1_EditCommand(object sender, GridCommandEventArgs e)
+        {
+            GridEditableItem editedItem = e.Item as GridEditableItem;
+            int ID = Int32.Parse(editedItem.OwnerTableView.DataKeyValues[editedItem.ItemIndex]["ID"].ToString());
+            using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+            {
+                connection.Open();
+                using (SqlCommand command = new SqlCommand("select  CatalogYearID from DefaultAreaEGCreditCatalogYear where DefaultAreaCreditID=@DefaultAreaCreditID", connection))
+                {
+                    SqlDataAdapter adapter = new SqlDataAdapter();
+                    command.Parameters.AddWithValue("@DefaultAreaCreditID", ID);
+                    adapter.SelectCommand = command;
+                    DataTable dt = new DataTable();
+                    adapter.Fill(dt);
+                    if (dt.Rows.Count > 0)
+                    {
+                        foreach (RadComboBoxItem item in ((RadComboBox)editedItem["CPLPlanYear"].FindControl("rcbCPLPlanYear")).Items)
+                        {
+                            if (dt.AsEnumerable().Any(x => x.Field<Int32>("CatalogYearID").ToString() == item.Value))
+                            {
+                                item.Checked = true;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        private bool deleteDefaultAreaCreditCatalogYear(int ID)
+        {
+            using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+            {
+                const string statement = "delete from DefaultAreaEGCreditCatalogYear where DefaultAreaCreditID=@DefaultAreaCreditID";
+
+                using (var cmd = new SqlCommand() { Connection = connection, CommandText = statement })
+                {
+                    cmd.Parameters.AddWithValue("@DefaultAreaCreditID", ID);
+                    try
+                    {
+                        connection.Open();
+                        cmd.ExecuteScalar();
+                        return true;
+                    }
+                    catch (Exception ex)
+                    {
+                        throw;
+                    }
+                }
             }
         }
     }

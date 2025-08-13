@@ -37,6 +37,7 @@
         <asp:HiddenField ID="hfVeteranID" runat="server" ClientIDMode="Static" />
 
         <telerik:RadAjaxPanel ID="RadAjaxPanel1" runat="server" Width="100%" LoadingPanelID="RadAjaxLoadingPanel1">
+            <asp:Label ID="lblError" runat="server" ForeColor="Red" Font-Size="Small" Font-Bold="true" Visible="false"></asp:Label>
             <div class ="warning-message">
                 We found potential duplicates. Please take action to proceed.
             </div>
@@ -52,7 +53,7 @@
                         <Columns>
                             <telerik:GridBoundColumn DataField="VeteranID" UniqueName="VeteranID" Display="false"></telerik:GridBoundColumn>
 
-                            <telerik:GridTemplateColumn HeaderText="Potential duplicate(s)" DataField="PotentialDuplicate" UniqueName="PotentialDuplicate" HeaderStyle-Width="33%" ItemStyle-Width="33%">
+                            <telerik:GridTemplateColumn HeaderText="Potential duplicate(s)" DataField="PotentialDuplicate" UniqueName="PotentialDuplicate" HeaderStyle-Width="40%" ItemStyle-Width="40%">
                                 <ItemTemplate>
                                     <div class="student-col">
                                         <%# Eval("PotentialDuplicate") %>
@@ -61,7 +62,7 @@
                                 </ItemTemplate>
                             </telerik:GridTemplateColumn>
                             
-                            <telerik:GridTemplateColumn HeaderText="Selected student" DataField="SelectedStudent" UniqueName="SelectedStudent" HeaderStyle-Width="33%" ItemStyle-Width="33%">
+                            <telerik:GridTemplateColumn HeaderText="Selected student" DataField="SelectedStudent" UniqueName="SelectedStudent" HeaderStyle-Width="40%" ItemStyle-Width="40%">
                                 <ItemTemplate>
                                     <div class="student-col">
                                         <%# Eval("SelectedStudent") %>
@@ -69,7 +70,7 @@
                                 </ItemTemplate>
                             </telerik:GridTemplateColumn>
 
-                            <telerik:GridTemplateColumn HeaderText="Action" UniqueName="Action" HeaderStyle-Width="34%" ItemStyle-Width="34%">
+                            <telerik:GridTemplateColumn HeaderText="Action" UniqueName="Action" HeaderStyle-Width="20%" ItemStyle-Width="20%">
                                 <ItemTemplate>
                                     <telerik:RadRadioButtonList runat="server" ID="rblOptions" AutoPostBack="false" CssClass="rblOptions">
                                         <Items>
@@ -93,7 +94,7 @@
                 </telerik:RadGrid>
             </div>
 
-            <div class="action-buttons">
+            <div class="action-buttons" runat="server" id="divActionButtons">
                 <telerik:RadButton ID="rbCancel" runat="server" Text="Cancel" ButtonType="StandardButton" onClick="rbCancel_Click" CausesValidation="false" AutoPostBack="true"/>
                 <telerik:RadButton ID="rbApply" runat="server" Text="Apply" ButtonType="StandardButton" Primary="true" onClick="rbApply_Click" CausesValidation="false" AutoPostBack="true"/>
             </div>
@@ -101,6 +102,20 @@
         <telerik:RadAjaxLoadingPanel ID="RadAjaxLoadingPanel1" runat="server"></telerik:RadAjaxLoadingPanel>
 
         <telerik:RadWindow ID="rwDuplicateStudentPresubmission" runat="server" Width="600px" Height="500px" Behaviors="Move, Resize" Modal="true" VisibleStatusbar="false" CenterIfModal="true" KeepInScreenBounds="true" VisibleOnPageLoad="False" NavigateUrl="~/modules/popups/DuplicateStudentsPresubmission.aspx"/>
+
+        <telerik:RadWindowManager RenderMode="Lightweight" ID="RadWindowManager1" runat="server">
+            <Windows>
+                <telerik:RadWindow ID="rwNotificationPopup" runat="server" Width="370px" Height="100px" Modal="true" VisibleOnPageLoad="False" Behaviors="None" VisibleStatusbar="false" VisibleTitlebar="false">
+                    <ContentTemplate>
+                        <div style="text-align: center; padding: 20px;">
+                            <asp:Label ID="lblDeleted" runat="server" Text="Student deleted."></asp:Label><br />
+                            <asp:Label ID="lblCountdown" runat="server" Text=""></asp:Label>
+                        </div>
+                    </ContentTemplate>
+                </telerik:RadWindow>
+            </Windows>
+        </telerik:RadWindowManager>
+        
     </form>
     
     <script type="text/javascript">
@@ -111,9 +126,22 @@
             }, 0);
         }
 
+        // Automatically closes window after 'seconds'
         function CloseParentWindow() {
             window.parent.onbeforeunload = null;
-            window.parent.close();
+
+            var seconds = 5;
+            document.getElementById("<%= lblCountdown.ClientID %>").innerHTML = "This page will automatically close in " + seconds + " seconds.";
+            $find("<%= rwNotificationPopup.ClientID %>").show()
+            var interval = setInterval(function () {
+                seconds--;
+                document.getElementById("<%= lblCountdown.ClientID %>").innerHTML = "This page will automatically close in " + seconds + " seconds.";
+
+                if (seconds <= 0) {
+                    clearInterval(interval);
+                    window.parent.close();
+                }
+            }, 1000);
         }
 
         function onRowSelected(sender, eventArgs) {

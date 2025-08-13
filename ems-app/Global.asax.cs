@@ -9,11 +9,12 @@ namespace ems_app
 {
     public class Global : System.Web.HttpApplication
     {
+        private static BackgroundJobServer _hangfireServer;
 
         protected void Application_Start(object sender, EventArgs e)
         {
             Telerik.Reporting.Services.WebApi.ReportsControllerConfiguration.RegisterRoutes(System.Web.Http.GlobalConfiguration.Configuration);
-            
+
             var configFile = new FileInfo(HttpContext.Current.Server.MapPath("~/log4net.config"));
             log4net.Config.XmlConfigurator.Configure(configFile);
 
@@ -21,13 +22,17 @@ namespace ems_app
 
             // configure hangfire for background email processing - will only run if the interval is set in the web.config
             int.TryParse(GlobalUtil.ReadSetting("BackgroundEmailProcessorIntervalMinutes"), out int intervalMinutes);
+
             if (intervalMinutes > 0)
             {
                 GlobalConfiguration.Configuration.UseInMemoryStorage();
                 var server = new BackgroundJobServer();
-                BackgroundJob.Enqueue(() => BackgroundEmailProcessor.ProcessPendingEmails());
+                BackgroundJob.Enqueue(() => BackgroundEmailProcessor.ProcessPendingEmailsSync());
             }
+
         }
+
+
 
         protected void Session_Start(object sender, EventArgs e)
         {
@@ -56,10 +61,12 @@ namespace ems_app
         private void RegisterRoutes(RouteCollection routes)
         {
             routes.MapPageRoute(
-                "activate",                                
-                "activate/{token}",            
+                "activate",
+                "activate/{token}",
                 "~/modules/security/TokenVerify.aspx"
             );
+
+ 
         }
 
         protected void Application_BeginRequest(object sender, EventArgs e)
@@ -89,7 +96,7 @@ namespace ems_app
 
         protected void Application_End(object sender, EventArgs e)
         {
-            Application["EmailTimer"] = null; // Clear the timer reference to allow it to be garbage collected
+                Application["EmailTimer"] = null; // Clear the timer reference to allow it to be garbage collected     
         }
     }
 }

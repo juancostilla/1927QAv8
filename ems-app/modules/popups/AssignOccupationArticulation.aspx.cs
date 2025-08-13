@@ -188,12 +188,22 @@ namespace ems_app.modules.popups
                     reJustification.Enabled = false;
                     reArticulationOfficer.Enabled = false;
                     
-                    // Delete button visibility logic - SuperUser has priority over all other roles
+                    // Delete button visibility logic - Faculty and Articulation Officer should NEVER have delete access
+                    // unless they are SuperUser
                     rbDelete.Visible = false;
                     rbDelete.Enabled = false;
                     
+                    // First check if user is Faculty or Articulation Officer
+                    bool isFacultyOrAO = IsFacultyOrAO();
+                    
+                    // Faculty and Articulation Officer can only delete if they are SuperUser
+                    if (isFacultyOrAO && !isSuperUser)
+                    {
+                        rbDelete.Visible = false;
+                        rbDelete.Enabled = false;
+                    }
                     // SuperUser should always have delete access regardless of base role
-                    if (isSuperUser)
+                    else if (isSuperUser)
                     {
                         rbDelete.Visible = true;
                         rbDelete.Enabled = true;
@@ -204,18 +214,12 @@ namespace ems_app.modules.popups
                         rbDelete.Visible = true;
                         rbDelete.Enabled = true;
                     }
-                    // Ambassador and Initiator have delete access (but not Faculty/AO unless they're SuperUser)
+                    // Ambassador and Initiator have delete access
                     else if (Session["RoleName"].ToString() == "Ambassador" || 
                              Session["RoleName"].ToString() == "Initiator")
                     {
                         rbDelete.Visible = true;
                         rbDelete.Enabled = true;
-                    }
-                    // Faculty and Articulation Officer do NOT have delete access (unless SuperUser)
-                    else if (IsFacultyOrAO())
-                    {
-                        rbDelete.Visible = false;
-                        rbDelete.Enabled = false;
                     }
             }
                 // SuperUser should have full access regardless of base role
@@ -457,7 +461,16 @@ namespace ems_app.modules.popups
             {
                 // SuperUser should always have delete access, regardless of base role
                 bool isSuperUser = Session["SuperUser"] != null && Convert.ToBoolean(Session["SuperUser"]);
+                bool isFacultyOrAO = IsFacultyOrAO();
                 
+                // Double-check: Faculty and Articulation Officer cannot delete unless they are SuperUser
+                if (isFacultyOrAO && !isSuperUser)
+                {
+                    DisplayMessagesControl.DisplayMessage(true, "Access denied. Faculty and Articulation Officer users do not have permission to delete articulations.");
+                    return;
+                }
+                
+                // Allow delete for authorized roles
                 if (isSuperUser || 
                     Convert.ToBoolean(Session["isAdministrator"]) ||
                     Session["RoleName"].ToString() == "Initiator" ||
@@ -465,6 +478,10 @@ namespace ems_app.modules.popups
                 {
                     GlobalUtil.DeleteArticulation(Convert.ToInt32(hvId.Value), Convert.ToInt32(Session["UserID"]));
                     DisplayMessage(false, "Articulation successfully deleted");
+                }
+                else
+                {
+                    DisplayMessagesControl.DisplayMessage(true, "Access denied. You do not have permission to delete articulations.");
                 }
             }
             catch (Exception ex1)
