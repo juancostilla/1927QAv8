@@ -645,7 +645,11 @@ namespace ems_app.modules.popups
                 case "rbtnKeep":
                     try
                     {
-                        SetPotentialDuplicateFlag(false);
+                        SetPotentialDuplicateFlag(System.Convert.ToInt32(hfVeteranID.Value), false);
+                        if (DuplicateStudentsGrid.MasterTableView.Items.Count == 1)
+                        {
+                            SetPotentialDuplicateFlag(System.Convert.ToInt32(selectedItem["veteranID"].Text), false);
+                        }
                         Session["Saved"] = true;
                         ScriptManager.RegisterStartupScript(this, GetType(), "refresh", "window.parent.location.href = window.parent.location.href;", true);
                     }
@@ -677,7 +681,7 @@ namespace ems_app.modules.popups
                         DeleteSelectedStudent(System.Convert.ToInt32(selectedItem["veteranID"].Text));
                         if (GetPotentialDuplicateIDs().Count == 0)
                         {
-                            SetPotentialDuplicateFlag(false);
+                            SetPotentialDuplicateFlag(System.Convert.ToInt32(hfVeteranID.Value), false);
                         }
                         Session["Saved"] = true;
                         ScriptManager.RegisterStartupScript(this, GetType(), "refresh", "window.parent.location.href = window.parent.location.href;", true);
@@ -726,14 +730,14 @@ namespace ems_app.modules.popups
 
         }
 
-        private void SetPotentialDuplicateFlag(bool flag)
+        private void SetPotentialDuplicateFlag(int veteranID, bool flag)
         {
             using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
             {
                 using (var cmd = new SqlCommand("UPDATE veteran SET IsPotentialDuplicate = @flag WHERE id = @id;", connection))
                 {
                     cmd.CommandType = CommandType.Text;
-                    cmd.Parameters.Add(new SqlParameter("@id", System.Convert.ToInt32(hfVeteranID.Value)));
+                    cmd.Parameters.Add(new SqlParameter("@id", veteranID));
                     cmd.Parameters.Add(new SqlParameter("@flag", flag));
                     using (SqlDataAdapter adapter = new SqlDataAdapter())
                     {
