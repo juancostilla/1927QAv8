@@ -387,20 +387,6 @@ namespace ems_app.modules.popups
                 lblError.Visible = true;
                 rbApply.Visible = false;
             }
-            catch (Exception ex)
-            {
-                var userMessage = $"Could not retrieve Program Goals for veteran. " + Logger.GetStandardErrorMessageEnding().ToString();
-                Logger.LogException(ex,
-                    userMessage,
-                    null,
-                    1,
-                    0,
-                    Convert.ToInt32(Session["UserID"]),
-                    null);
-                lblError.Text = userMessage;
-                lblError.Visible = true;
-                rbApply.Visible = false;
-            }
             #endregion
 
             #region Main Html
@@ -550,45 +536,6 @@ namespace ems_app.modules.popups
                         html.Append($"<div class=\"document-item\"><strong>Type:</strong> {row["documenttypeDescription"]}</div>");
                         html.Append($"<div class=\"document-item\"><strong>Name:</strong> {row["Filename"]}</div>");
                     }
-                    html.Append($"</div>");
-                    break;
-                case ("programOfStudy"):
-                    html.Append($"<div class=\"field-row\">");
-                    html.Append($"<div class=\"field-label\">{label}:</div>");
-                    html.Append($"<div class=\"field-value\">");
-                    foreach (DataRow row in dt.Rows)
-                    {
-                        html.Append(row["program"] + "<br/>");
-                    }
-                    html.Append($"</div>");
-                    html.Append($"</div>");
-                    break;
-                case ("programGoals"):
-                    html.Append($"<div class=\"field-row\">");
-                    html.Append($"<div class=\"field-label\">{label}:</div>");
-                    html.Append($"<div class=\"field-value\">");
-                    var counter = 0;
-                    foreach (DataRow row in dt.Rows)
-                    {
-                        foreach (DataColumn column in dt.Columns)
-                        {
-                            if (row[column] is bool)
-                            {
-                                if (Convert.ToBoolean(row[column]))
-                                {
-                                    html.Append(column + ", ");
-                                    counter++;
-                                }
-                            }
-                        }
-                    }
-
-                    if (counter > 1)
-                    {
-                        html.Remove(html.Length - 2, 2);
-                        html.Append($" <span class=\"mode-indicator\">(Multiple)</span>");
-                    }
-                    html.Append($"</div>");
                     html.Append($"</div>");
                     break;
                 case ("programOfStudy"):
@@ -799,13 +746,6 @@ namespace ems_app.modules.popups
                         cmd.ExecuteNonQuery();
                     }
                 }
-                        }
-                    }
-                }
-            }
-            catch (Exception ex)
-            {
-
             }
         }
 
