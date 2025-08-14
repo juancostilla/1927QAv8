@@ -329,7 +329,7 @@ namespace ems_app.modules.popups
                             DataTable dt = new DataTable();
                             adapter.Fill(dt);
 
-                            cpltypes = MultipleFieldStringBuilder("Program of Study", dt, "programOfStudy");
+                            programOfStudy = MultipleFieldStringBuilder("Program of Study", dt, "programOfStudy");
 
                         }
                     }
