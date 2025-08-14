@@ -36,7 +36,13 @@ namespace ems_app.modules.security
                     hvFilterByFacultySubject.Value = "0";
                     Session["ApplicationID"] = GlobalUtil.ReadSetting("AppID");
                     //tbUserID.Style.Add("display", "none");
-                    setNewUser();
+
+                    initializeNewUserSettings();
+                    pnlUser.Visible = false;
+
+                    RadTabStrip1.Visible = false;
+                    RadMultiPage1.Visible = false;
+
                     foreach (RadComboBoxItem itm in rcbSubjectsFilter.Items)
                     {
                         itm.Checked = true;
@@ -184,6 +190,12 @@ namespace ems_app.modules.security
 
                     string JavaScript = "Reset_passwordChangedIndicator();";
                     ScriptManager.RegisterStartupScript(this, this.GetType(), "script", JavaScript, true);
+
+                    rtUserInfoTab.Text = "Existing User Information";
+                    pnlUser.Visible = true;
+
+                    RadTabStrip1.Visible = true;
+                    RadMultiPage1.Visible = true;
                 }
                 if (e.CommandName == "Filter")
                 {
@@ -507,6 +519,28 @@ namespace ems_app.modules.security
             rchkActive.Visible = true;
             rbResetPassword.Visible = false;
             rtPassword.Text = autoGeneratePassword();
+            rtUserInfoTab.Text = "New User";
+            pnlUser.Visible = true;
+
+            RadTabStrip1.Visible = true;
+            RadMultiPage1.Visible = true;
+        }
+        private void initializeNewUserSettings()
+        {
+            ClearInputs();
+            sqlRoles.SelectParameters["HideImplementation"].DefaultValue = "true";
+            sqlAdditionalRoles.SelectParameters["HideImplementation"].DefaultValue = "true";
+            rcbRoles.DataBind();
+            rbUpdate.Visible = false;
+            rbResend.Visible = false;
+            rbSave.Visible = true;
+            pnlUserSubjects.Visible = false;
+            pnlUserRoles.Visible = false;
+            rchkActive.Visible = true;
+            rbResetPassword.Visible = false;
+            rtPassword.Text = autoGeneratePassword();
+            rtUserInfoTab.Text = "New User";
+            
         }
 
         private string autoGeneratePassword()

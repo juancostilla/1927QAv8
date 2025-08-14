@@ -240,6 +240,15 @@ namespace ems_app.modules.security
         protected global::Telerik.Web.UI.RadTabStrip RadTabStrip1;
 
         /// <summary>
+        /// rtUserInfoTab control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::Telerik.Web.UI.RadTab rtUserInfoTab;
+
+        /// <summary>
         /// RadMultiPage1 control.
         /// </summary>
         /// <remarks>

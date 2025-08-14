@@ -279,7 +279,7 @@
                 <div class="panel-body">
                     <telerik:RadTabStrip RenderMode="Lightweight" ID="RadTabStrip1" runat="server" EnableDragToReorder="true" MultiPageID="RadMultiPage1" SelectedIndex="0">
                         <Tabs>
-                            <telerik:RadTab Text="User Information"></telerik:RadTab>
+                            <telerik:RadTab ID="rtUserInfoTab" Text="User Information"></telerik:RadTab>
                         </Tabs>
                     </telerik:RadTabStrip>
                     <telerik:RadMultiPage ID="RadMultiPage1" runat="server" CssClass="RadMultiPage" SelectedIndex="0">
