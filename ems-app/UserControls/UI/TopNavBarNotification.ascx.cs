@@ -44,15 +44,22 @@ namespace ems_app.UserControls.UI
                 hfApplicationID.Value = GlobalUtil.ReadSetting("AppID").ToString();
                 lblUserName.Text = string.Format("{0} - {1}", hfUsername.Value, Session["RoleName"].ToString());
                 lblRole.Text = Session["RoleName"].ToString();
+                
+                // Fix for NullReferenceException after security fix
                 if (Session["ViewMessageDetails"] != null)
                 {
                     if (Session["ViewMessageDetails"].ToString() == "true")
                     {
-                        hfUsername.Value = Session["_FirstName"].ToString() + " " + Session["_LastName"].ToString();
-                        lblUserName.Text = string.Format("{0} - {1}", hfUsername.Value, Session["_RoleName"].ToString());
-                        lblRole.Text = $"{Session["_RoleName"].ToString()}";
+                        // Check if the Session variables exist before trying to use them
+                        if (Session["_FirstName"] != null && Session["_LastName"] != null && Session["_RoleName"] != null)
+                        {
+                            hfUsername.Value = Session["_FirstName"].ToString() + " " + Session["_LastName"].ToString();
+                            lblUserName.Text = string.Format("{0} - {1}", hfUsername.Value, Session["_RoleName"].ToString());
+                            lblRole.Text = $"{Session["_RoleName"].ToString()}";
+                        }
                     }
                 }
+
                 HtmlGenericControl spanPopup = new HtmlGenericControl("span");
                 spanPopup.InnerText = "Logout";
 

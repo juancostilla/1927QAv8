@@ -387,6 +387,20 @@ namespace ems_app.modules.popups
                 lblError.Visible = true;
                 rbApply.Visible = false;
             }
+            catch (Exception ex)
+            {
+                var userMessage = $"Could not retrieve Program Goals for veteran. " + Logger.GetStandardErrorMessageEnding().ToString();
+                Logger.LogException(ex,
+                    userMessage,
+                    null,
+                    1,
+                    0,
+                    Convert.ToInt32(Session["UserID"]),
+                    null);
+                lblError.Text = userMessage;
+                lblError.Visible = true;
+                rbApply.Visible = false;
+            }
             #endregion
 
             #region Main Html
@@ -577,6 +591,45 @@ namespace ems_app.modules.popups
                     html.Append($"</div>");
                     html.Append($"</div>");
                     break;
+                case ("programOfStudy"):
+                    html.Append($"<div class=\"field-row\">");
+                    html.Append($"<div class=\"field-label\">{label}:</div>");
+                    html.Append($"<div class=\"field-value\">");
+                    foreach (DataRow row in dt.Rows)
+                    {
+                        html.Append(row["program"] + "<br/>");
+                    }
+                    html.Append($"</div>");
+                    html.Append($"</div>");
+                    break;
+                case ("programGoals"):
+                    html.Append($"<div class=\"field-row\">");
+                    html.Append($"<div class=\"field-label\">{label}:</div>");
+                    html.Append($"<div class=\"field-value\">");
+                    var counter = 0;
+                    foreach (DataRow row in dt.Rows)
+                    {
+                        foreach (DataColumn column in dt.Columns)
+                        {
+                            if (row[column] is bool)
+                            {
+                                if (Convert.ToBoolean(row[column]))
+                                {
+                                    html.Append(column + ", ");
+                                    counter++;
+                                }
+                            }
+                        }
+                    }
+
+                    if (counter > 1)
+                    {
+                        html.Remove(html.Length - 2, 2);
+                        html.Append($" <span class=\"mode-indicator\">(Multiple)</span>");
+                    }
+                    html.Append($"</div>");
+                    html.Append($"</div>");
+                    break;
                 default:
                     break;
             }
@@ -645,7 +698,11 @@ namespace ems_app.modules.popups
                 case "rbtnKeep":
                     try
                     {
-                        SetPotentialDuplicateFlag(false);
+                        SetPotentialDuplicateFlag(System.Convert.ToInt32(hfVeteranID.Value), false);
+                        if (DuplicateStudentsGrid.MasterTableView.Items.Count == 1)
+                        {
+                            SetPotentialDuplicateFlag(System.Convert.ToInt32(selectedItem["veteranID"].Text), false);
+                        }
                         Session["Saved"] = true;
                         ScriptManager.RegisterStartupScript(this, GetType(), "refresh", "window.parent.location.href = window.parent.location.href;", true);
                     }
@@ -677,7 +734,7 @@ namespace ems_app.modules.popups
                         DeleteSelectedStudent(System.Convert.ToInt32(selectedItem["veteranID"].Text));
                         if (GetPotentialDuplicateIDs().Count == 0)
                         {
-                            SetPotentialDuplicateFlag(false);
+                            SetPotentialDuplicateFlag(System.Convert.ToInt32(hfVeteranID.Value), false);
                         }
                         Session["Saved"] = true;
                         ScriptManager.RegisterStartupScript(this, GetType(), "refresh", "window.parent.location.href = window.parent.location.href;", true);
@@ -726,14 +783,14 @@ namespace ems_app.modules.popups
 
         }
 
-        private void SetPotentialDuplicateFlag(bool flag)
+        private void SetPotentialDuplicateFlag(int veteranID, bool flag)
         {
             using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
             {
                 using (var cmd = new SqlCommand("UPDATE veteran SET IsPotentialDuplicate = @flag WHERE id = @id;", connection))
                 {
                     cmd.CommandType = CommandType.Text;
-                    cmd.Parameters.Add(new SqlParameter("@id", System.Convert.ToInt32(hfVeteranID.Value)));
+                    cmd.Parameters.Add(new SqlParameter("@id", veteranID));
                     cmd.Parameters.Add(new SqlParameter("@flag", flag));
                     using (SqlDataAdapter adapter = new SqlDataAdapter())
                     {
@@ -742,6 +799,13 @@ namespace ems_app.modules.popups
                         cmd.ExecuteNonQuery();
                     }
                 }
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+
             }
         }
 

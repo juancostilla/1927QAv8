@@ -583,55 +583,62 @@
                     </asp:SqlDataSource>
                     
                     <div class="row">
-                        <div class="row"  >
+                      
                              <p></p> 
-                            <p>Elective credits :</p> 
-                            </div>
+                           
+                            
                     </div.unit-range-note
                     <div class="row">
                         <div class="row">
+                          
+                                               
+                                                    <div>Elective Subject:</div>
+                                                    <telerik:RadComboBox ID="ddlElectiveSubject" runat="server"
+                            DataSourceID="sqlElectiveSubjectsDropdown"
+                            DataTextField="SubjectName"
+                            DataValueField="subject_id"
+                            AppendDataBoundItems="true"
+                            EmptyMessage="-- Select Subject --"
+                            EnableLoadOnDemand="false"
+                            MarkFirstMatch="true"
+                            AllowCustomText="false"
+                            Width="320px"
+                            CssClass="custom-radcombo"
+                            RenderMode="Lightweight">
+                        </telerik:RadComboBox>
+
+                                               
+                                           
                             <div class="unit-stepper">
                                 <button type="button" onclick="adjustUnits(-0.25)">−</button>
                                 <asp:TextBox ID="txtManualUnits" runat="server" CssClass="form-control" ReadOnly="true" />
                                 <button type="button" onclick="adjustUnits(0.25)">+</button>
+                                 
                             </div>
                             <div class="unit-range-note">Minimum 1.0 and Maximum 15.0</div>
+
+                           
                         </div>
                         <asp:CompareValidator runat="server" ID="rfvUnits" ValidationGroup="validateUnits" ValueToCompare="0" Display="Dynamic" Operator="GreaterThan" ControlToValidate="txtManualUnits" ErrorMessage="* Required" ForeColor="Red" />
                     </div>
                         <asp:SqlDataSource ID="sqlElectiveSubjectsDropdown" runat="server"
                             ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>"
-                            SelectCommand="SELECT e.subject_id, s.SubjectName 
-                                           FROM tblElectiveSubjects e 
-                                           INNER JOIN tblSubjects s ON s.subject_id = e.subject_id 
-                                           WHERE e.college_id = @CollegeID">
+                            SelectCommand="select subject_id, subjectname from tblsubjects where iselective = 1 and college_id = @CollegeID">
                             <SelectParameters>
                                 <asp:SessionParameter Name="CollegeID" SessionField="CollegeID" Type="Int32" />
                             </SelectParameters>
                         </asp:SqlDataSource>
-                    <div class="row">
-                        <div class="row">
-                            <div>Elective Subject:</div>
-                            <asp:DropDownList ID="ddlElectiveSubject" runat="server"
-                                DataSourceID="sqlElectiveSubjectsDropdown"
-                                DataTextField="SubjectName"
-                                DataValueField="subject_id"
-                                AppendDataBoundItems="true"
-                                CssClass="form-control" Width="320px">
-                                <asp:ListItem Text="-- Select Subject --" Value="" />
-                            </asp:DropDownList>
-                        </div>
-                    </div>
+                    
                     <p></p>
                     <p></p>
                     <div class="row">
                         <div class="row">
                             <div>Notes (optional) :</div> 
                         
-                            <telerik:RadTextBox RenderMode="Lightweight" runat="server" ID="radTextBoxNotes" Width="320px" Height="80px" CssClass="urlStyle2" TextMode="MultiLine" Resize="None" EmptyMessage="" Text=""></telerik:RadTextBox>
+                            <telerik:RadTextBox RenderMode="Lightweight" runat="server" ID="radTextBoxNotes" Width="486px" Height="80px" CssClass="urlStyle2" TextMode="MultiLine" Resize="None" EmptyMessage="" Text=""></telerik:RadTextBox>
                         </div>
                     </div>
-                    <div class="row" style="margin-top:-36px !important;">
+                    <div class="row" style="margin-top:-11px !important; margin-right: 33px !important;">
                         <div class="d-flex justify-content-end gap-2 mt-4">
                             <telerik:RadButton ID="btnCancelElectiveUnits" runat="server" Text="Cancel" OnClientClicked="CancelModalElectiveUnits" AutoPostBack="false"></telerik:RadButton>
                             <telerik:RadButton ID="btnElectiveUnits" runat="server" OnClick="btnElectiveUnits_Click" Text="Ok" ValidationGroup="validateUnits" CssClass="btn" BackColor="#203864" ForeColor="White" BorderStyle="Solid" BorderColor="White"></telerik:RadButton>
@@ -639,7 +646,7 @@
                     </div>
                     <div class="row">
                     <div class="col" style="text-align:center">
-                      <telerik:RadLabel runat="server" ID="radLabelMessage" Text="This CR has already been articulated with an Area or Course Credit, please enter a note (Optional)" CssClass="urlStyle"></telerik:RadLabel>
+                      <telerik:RadLabel runat="server" ID="radLabelMessage" Text="" CssClass="urlStyle"></telerik:RadLabel>
                       </div>
                     </div>
                  </div>
@@ -946,7 +953,7 @@
                     <telerik:RadLabel ID="rlname" runat="server" Font-Bold="true" Text="First Name:"></telerik:RadLabel>
                 </div>
                 <div class="col-md-2 col-sm-4">
-                    <asp:TextBox runat="server" ID="txtFirstName" CssClass="form-control" placeholder="Enter First Name (Required)" Width="100%" MaxLength="50" BackColor="#ffffe0" TabIndex="1" onkeyup="convertToCamelCase(this)"></asp:TextBox>
+                    <asp:TextBox runat="server" ID="txtFirstName" CssClass="form-control" placeholder="Enter First Name (Required)" Width="100%" MaxLength="50" BackColor="#ffffe0" TabIndex="1"></asp:TextBox>
                     <asp:HiddenField ID="hfFirstName" runat="server" ClientIDMode="Static" />
                     <asp:RequiredFieldValidator ID="rfvFirstName" runat="server" Display="Dynamic" ValidationGroup="StudentInformation" ControlToValidate="txtFirstName" ErrorMessage="* Required" ForeColor="Red" Font-Size="X-Small"></asp:RequiredFieldValidator>
                 </div>
@@ -985,7 +992,7 @@
                     <telerik:RadLabel ID="rlLastName" runat="server" Font-Bold="true" Text="Last Name:"></telerik:RadLabel>
                 </div>
                 <div class="col-md-2 col-sm-4">
-                    <asp:TextBox runat="server" ID="txtLastName" CssClass="form-control" placeholder="Enter Last Name (Required)" Width="100%" MaxLength="50" BackColor="#ffffe0" TabIndex="2" onkeyup="convertToCamelCase(this)"></asp:TextBox>
+                    <asp:TextBox runat="server" ID="txtLastName" CssClass="form-control" placeholder="Enter Last Name (Required)" Width="100%" MaxLength="50" BackColor="#ffffe0" TabIndex="2"></asp:TextBox>
                     <asp:HiddenField ID="hfLastName" runat="server" ClientIDMode="Static" />
                     <asp:RequiredFieldValidator ID="rfvLastName" runat="server" Display="Dynamic" ControlToValidate="txtLastName" ValidationGroup="StudentInformation" ErrorMessage="* Required" ForeColor="Red" Font-Size="X-Small"></asp:RequiredFieldValidator>
                 </div>
@@ -1791,12 +1798,13 @@
     }
 
     .unit-range-note {
-        font-size: 12px;
+        font-size: 10px;
         color: #888;
-        margin-left: 10px;
+        margin-left: 318px;
         width: 240px;
         text-align: left;
         align-self: center;
+        margin-top: 3px;
     }
 </style>
     <style type="text/css">
@@ -2245,19 +2253,7 @@
             oWnd.close();
         }
         function convertToCamelCase(inputElement) {
-            let value = inputElement.value;
-            let camelCaseValue = value
-                .split(' ')   
-                .map((word, index) => { 
-                    if (index === 0) {
-                        return word.charAt(0).toUpperCase() + word.slice(1).toLowerCase(); 
-                    } else {
-                        return word.charAt(0).toUpperCase() + word.slice(1).toLowerCase(); 
-                    }
-                })
-                .join('');                          
-
-            inputElement.value = camelCaseValue;
+            
         }
 
         function validateInput(inputElement) {

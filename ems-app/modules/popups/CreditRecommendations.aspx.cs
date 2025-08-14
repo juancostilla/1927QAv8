@@ -500,7 +500,16 @@ namespace ems_app.modules.popups
             {
                 string unitsValue = hfUnits.Value;
                 string[] courseText = criteriaPackageCourses.Split('-');
-                courseText[courseText.Length - 2] = " Units : " + unitsValue;
+
+                // If articulating as Area or elective
+                if (courseText.Length == 1)
+                {
+                    courseText[0] = courseText[0] + " - Units : " + unitsValue;
+                }
+                else
+                {
+                    courseText[courseText.Length - 2] = " Units : " + unitsValue;
+                } 
 
                 criteriaPackageCourses = string.Join("-", courseText);
             }
@@ -843,7 +852,7 @@ namespace ems_app.modules.popups
             string connectionString = ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString;
 
             // Get selected unit ID based on the provided unit string
-            string query = "SELECT TOP 1 unit_id FROM tblLookupUnits WHERE CASE WHEN RIGHT(@unit, 2) = '00' THEN REPLACE(@unit, '00', '0') WHEN LEFT(@unit, 1) = '0' THEN LEFT(@unit, LEN(@unit) - 1) WHEN RIGHT(@unit, 1) = '0' THEN LEFT(@unit, LEN(@unit) - 1) WHEN @unit NOT LIKE '%.%' THEN CONCAT(@unit, '.0') ELSE @unit END = unit";
+            string query = "SELECT TOP 1 unit_id FROM tblLookupUnits WHERE CASE WHEN RIGHT(@unit, 2) = '00' THEN REPLACE(@unit, '00', '0') WHEN RIGHT(@unit, 2) = '.0' THEN @unit WHEN RIGHT(@unit, 1) = '0' THEN LEFT(@unit, LEN(@unit) - 1) ELSE @unit END = unit";
 
             using (SqlConnection connection = new SqlConnection(connectionString))
             {
