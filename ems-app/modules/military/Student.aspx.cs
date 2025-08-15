@@ -1388,14 +1388,27 @@ namespace ems_app.modules.military
                                                             //update Veteran table IsValidPDF
                                                             using (SqlConnection conn = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
                                                             {
-                                                                SqlCommand cmd = new SqlCommand("UPDATE Veteran SET IsValidPdfFormat = @IsValidPdfFormat, CPLDoc = @CPLDoc WHERE id = @VeteranID", conn);
+                                                                SqlCommand cmd = new SqlCommand("UPDATE Veteran SET IsValidPdfFormat = @IsValidPdfFormat, CPLDoc = @CPLDoc, ServiceID=@Branch WHERE id = @VeteranID", conn);
                                                                 conn.Open();
 
                                                                 cmd.Parameters.Add("@VeteranID", SqlDbType.Int).Value = hfVeteranID.Value;
                                                                 cmd.Parameters.AddWithValue("@IsValidPdfFormat", jstLooksGood);
                                                                 cmd.Parameters.AddWithValue("@CPLDoc", jstLooksGood);
+                                                                cmd.Parameters.AddWithValue("@Branch", veteran.Branch);
                                                                 cmd.ExecuteNonQuery();
                                                             }
+
+                                                            //update CPL Type and Learning Mode
+                                                            using (SqlConnection conn = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+                                                            {
+                                                                SqlCommand cmd = new SqlCommand("ManuallyJSTAddVeteran", conn);
+                                                                conn.Open();
+
+                                                                cmd.Parameters.Add("@VeteranID", SqlDbType.Int).Value = hfVeteranID.Value;
+                                                                cmd.ExecuteNonQuery();
+                                                            }
+
+
 
                                                             string fileUploaded = "";
                                                             string collegeIDfromJST = "";
