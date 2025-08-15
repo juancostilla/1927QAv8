@@ -229,7 +229,7 @@
 
                         <div class="form-group d-flex align-items-center mb-3 mt-3">
                             <label for="txtSubject" class="fw-bold me-2 mb-0" style="text-align:right; font-weight: bold; font-size: 14px; color: #607d8b !important;">Subject:</label>
-                            <input type="text" id="txtSubject" class="form-control" value="Credit for Prior Learning Student Report" />
+                            <input type="text" id="txtSubject" runat="server" class="form-control" value="Credit for Prior Learning Student Report" />
                         </div>
 
                          
