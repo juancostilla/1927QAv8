@@ -107,7 +107,8 @@ namespace ems_app.modules.military
                 
                 if (isReadOnly)
                 {
-                    Response.Redirect("~/AccessDenied.aspx");
+                    Response.Redirect("~/AccessDenied.aspx", false);
+                    Context.ApplicationInstance.CompleteRequest();
                     return;
                 }
                 
