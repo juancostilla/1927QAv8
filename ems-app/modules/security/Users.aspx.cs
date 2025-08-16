@@ -129,11 +129,20 @@ namespace ems_app.modules.security
             rtPassword.Text = "";
             rtUserName.Text = "";
             rtbEmail.Text = "";
+            rtTitle.Text = ""; // Add this line
+
+            rcbCollegeRoles.ClearSelection(); // Add this line
+            rcbAdditionalRoles.ClearSelection(); // Add this line
+            rcbUserSubjects.ClearSelection(); // Add this line
+
             rchkAutomaticNotification.Checked = true;
             rchkWelcome.Checked = true;
             rchkSuperUser.Checked = false;
             rchkDistrictAdministrator.Checked = false;
             rchkActive.Checked = true;
+
+            rchkStudentInquiry.Checked = false; // Add this line
+            rchkMAPInitiative.Checked = false; // Add this line
         }
         protected void rgUsers_ItemCommand(object sender, Telerik.Web.UI.GridCommandEventArgs e)
         {
@@ -151,9 +160,20 @@ namespace ems_app.modules.security
                     rtLastName.Text = p.LastName;
                     rtUserName.Text = p.UserName;
                     rtbEmail.Text = p.Email;
+
+                    rtTitle.Text = item["Title"].Text == "&nbsp;" ? "" : item["Title"].Text;
+
                     rtPassword.Text = getUserPassword(GlobalUtil.Decrypt(p.Password));
 
                     rcbRoles.SelectedValue = item["RoleID"].Text== "&nbsp;" ? "0":p.RoleID.ToString();
+
+                    PopulateCollegeRoles(item["CollegeRoles"].Text);
+
+                    PopulateAdditionalRoles(userID);
+
+                    PopulateUserSubjects(userID);
+
+
                     isFaculty = Convert.ToBoolean(p.ReviewArticulations);
                     rchkAutomaticNotification.Checked = p.AutomaticNotify;
                     rchkWelcome.Checked = p.Welcome;
@@ -161,6 +181,10 @@ namespace ems_app.modules.security
                     rchkDistrictAdministrator.Checked = p.DistrictAdministrator;
                     rchkActive.Visible = true;
                     rchkActive.Checked = GetActive(p.UserID);
+
+                    rchkStudentInquiry.Checked = item["StudentInquiry"].Text.ToLower() == "true";
+                    rchkMAPInitiative.Checked = item["MAPInitiative"].Text.ToLower() == "true";
+
                     if (norco_db.GetStageOrderByRoleId(p.CollegeID, p.RoleID) != 4)
                     {
                         sqlRoles.SelectParameters["HideImplementation"].DefaultValue = "true";
@@ -251,11 +275,98 @@ namespace ems_app.modules.security
             }
         }
 
+        private void PopulateCollegeRoles(string collegeRolesText)
+        {
+            rcbCollegeRoles.ClearSelection();
+            if (!string.IsNullOrEmpty(collegeRolesText) && collegeRolesText != "&nbsp;")
+            {
+                string[] roles = collegeRolesText.Split(',');
+                foreach (string role in roles)
+                {
+                    string trimmedRole = role.Trim();
+                    var item = rcbCollegeRoles.Items.FindItemByValue(trimmedRole);
+                    if (item != null)
+                    {
+                        item.Checked = true;
+                    }
+                }
+            }
+        }
+
+        private void PopulateAdditionalRoles(int userID)
+        {
+            rcbAdditionalRoles.ClearSelection();
+            try
+            {
+                using (SqlConnection connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+                {
+                    string query = @"SELECT R.RoleID, R.RoleName 
+                            FROM ROLES_USER RU 
+                            JOIN ROLES R ON RU.RoleID = R.RoleID 
+                            WHERE RU.UserID = @UserID AND R.IsAdditionalRole = 1";
+
+                    SqlCommand cmd = new SqlCommand(query, connection);
+                    cmd.Parameters.AddWithValue("@UserID", userID);
+
+                    connection.Open();
+                    using (SqlDataReader reader = cmd.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            string roleId = reader["RoleID"].ToString();
+                            var item = rcbAdditionalRoles.Items.FindItemByValue(roleId);
+                            if (item != null)
+                            {
+                                item.Checked = true;
+                            }
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                Logger.LogException(ex, "Error populating additional roles", ex.Message, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
+            }
+        }
+
+        private void PopulateUserSubjects(int userID)
+        {
+            rcbUserSubjects.ClearSelection();
+            try
+            {
+                using (SqlConnection connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+                {
+                    string query = @"SELECT US.SubjectID 
+                            FROM UserSubjects US 
+                            WHERE US.UserID = @UserID";
+
+                    SqlCommand cmd = new SqlCommand(query, connection);
+                    cmd.Parameters.AddWithValue("@UserID", userID);
+
+                    connection.Open();
+                    using (SqlDataReader reader = cmd.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            string subjectId = reader["SubjectID"].ToString();
+                            var item = rcbUserSubjects.Items.FindItemByValue(subjectId);
+                            if (item != null)
+                            {
+                                item.Checked = true;
+                            }
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                Logger.LogException(ex, "Error populating user subjects", ex.Message, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
+            }
+        }
         private void updateUserData()
         {
             try
             {
-
                 if (unselectedMailRole())
                 {
                     return;
@@ -263,30 +374,22 @@ namespace ems_app.modules.security
 
                 String oldPassword = userOldPassword;
                 userPasswordValue = rtPassword.Text;
-
-                int updUser =0;
+                int updUser = 0;
 
                 if (Session["SuperUser"].ToString() == "False")
                 {
-                     updUser = Controllers.User.UpdateNotSuperUser(rtUserName.Text, rtFirstName.Text, rtLastName.Text, rtbEmail.Text, Convert.ToInt32(rcbRoles.SelectedValue), Convert.ToInt32(hfUserID.Value), rchkAutomaticNotification.Checked, rchkWelcome.Checked, rchkSuperUser.Checked, rchkDistrictAdministrator.Checked, rchkEnable2FAForTesting.Checked);
-
+                    updUser = Controllers.User.UpdateNotSuperUser(rtUserName.Text, rtFirstName.Text, rtLastName.Text, rtbEmail.Text, Convert.ToInt32(rcbRoles.SelectedValue), Convert.ToInt32(hfUserID.Value), rchkAutomaticNotification.Checked, rchkWelcome.Checked, rchkSuperUser.Checked, rchkDistrictAdministrator.Checked, rchkEnable2FAForTesting.Checked);
                 }
                 else
                 {
-                     updUser = Controllers.User.UpdateUser(rtUserName.Text, GlobalUtil.Encrypt(userPasswordValue), rtFirstName.Text, rtLastName.Text, rtbEmail.Text, Convert.ToInt32(rcbRoles.SelectedValue), Convert.ToInt32(hfUserID.Value), rchkAutomaticNotification.Checked, rchkWelcome.Checked, rchkSuperUser.Checked, rchkDistrictAdministrator.Checked, rchkEnable2FAForTesting.Checked);
-                       
-                     Logger.LogException(null,
-                      "User Data update",
-                      "Old Password: " + oldPassword + ", New Password: " + userPasswordValue,
-                      7,
-                      _MenuID,
-                      Int32.Parse(Session["UserID"].ToString()),
-                      null);
+                    updUser = Controllers.User.UpdateUser(rtUserName.Text, GlobalUtil.Encrypt(userPasswordValue), rtFirstName.Text, rtLastName.Text, rtbEmail.Text, Convert.ToInt32(rcbRoles.SelectedValue), Convert.ToInt32(hfUserID.Value), rchkAutomaticNotification.Checked, rchkWelcome.Checked, rchkSuperUser.Checked, rchkDistrictAdministrator.Checked, rchkEnable2FAForTesting.Checked);
                 }
 
                 if (updUser == 0)
-
                 {
+                    // Update additional fields that aren't handled by the User controller
+                    UpdateAdditionalUserFields(Convert.ToInt32(hfUserID.Value));
+
                     SetActiveUser(Convert.ToInt32(hfUserID.Value), (bool)rchkActive.Checked);
                     lblUserMessage.CssClass = "alert alert-success";
                     lblUserMessage.Text = Resources.Messages.UserUpdated;
@@ -297,16 +400,8 @@ namespace ems_app.modules.security
                     lblUserMessage.CssClass = "alert-warning";
                     lblUserMessage.Text = Resources.Messages.UserExist;
                 }
-                Logger.LogException(null,
-                  "User Data update",
-                  "Old Password: " + oldPassword + ", New Password: " + userPasswordValue,
-                  7,
-                  _MenuID,
-                  Int32.Parse(Session["UserID"].ToString()),
-                  null);
 
                 bool isFaculty = rcbRoles.Text.Trim() == "Faculty" ? true : false;
-
                 DeleteFacultySubjectsForNotFaculties(Convert.ToInt32(hfUserID.Value), isFaculty);
                 toggleUserRoles(Convert.ToInt32(hfUserID.Value), isFaculty);
                 rgUserRoles.DataBind();
@@ -320,6 +415,153 @@ namespace ems_app.modules.security
             }
         }
 
+        private void UpdateAdditionalUserFields(int userID)
+        {
+            try
+            {
+                // Update Title field
+                UpdateUserTitle(userID, rtTitle.Text);
+
+                // Update College Roles
+                UpdateUserCollegeRoles(userID, GetSelectedComboBoxValues(rcbCollegeRoles));
+
+                // Update Additional Roles
+                UpdateUserAdditionalRoles(userID, GetSelectedComboBoxValues(rcbAdditionalRoles));
+
+                // Update User Subjects  
+                UpdateUserSubjects(userID, GetSelectedComboBoxValues(rcbUserSubjects));
+
+                // Update new checkboxes
+                UpdateUserCheckboxes(userID, rchkStudentInquiry.Checked, rchkMAPInitiative.Checked);
+
+            }
+            catch (Exception ex)
+            {
+                Logger.LogException(ex, "Error updating additional user fields", ex.Message, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
+                throw;
+            }
+        }
+
+
+        private void UpdateUserTitle(int userID, string title)
+        {
+            using (SqlConnection connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+            {
+                string query = "UPDATE TBLUSERS SET Title = @Title WHERE UserID = @UserID";
+                SqlCommand cmd = new SqlCommand(query, connection);
+                cmd.Parameters.AddWithValue("@Title", title);
+                cmd.Parameters.AddWithValue("@UserID", userID);
+
+                connection.Open();
+                cmd.ExecuteNonQuery();
+            }
+        }
+
+        private void UpdateUserCollegeRoles(int userID, string collegeRoles)
+        {
+            using (SqlConnection connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+            {
+                string query = "UPDATE TBLUSERS SET CollegeRoles = @CollegeRoles WHERE UserID = @UserID";
+                SqlCommand cmd = new SqlCommand(query, connection);
+                cmd.Parameters.AddWithValue("@CollegeRoles", collegeRoles);
+                cmd.Parameters.AddWithValue("@UserID", userID);
+
+                connection.Open();
+                cmd.ExecuteNonQuery();
+            }
+        }
+
+        private void UpdateUserAdditionalRoles(int userID, string additionalRoleIDs)
+        {
+            // First, remove existing additional roles for this user
+            using (SqlConnection connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+            {
+                string deleteQuery = @"DELETE FROM ROLES_USER 
+                              WHERE UserID = @UserID 
+                              AND RoleID IN (SELECT RoleID FROM ROLES WHERE IsAdditionalRole = 1)";
+                SqlCommand deleteCmd = new SqlCommand(deleteQuery, connection);
+                deleteCmd.Parameters.AddWithValue("@UserID", userID);
+
+                connection.Open();
+                deleteCmd.ExecuteNonQuery();
+
+                // Now insert the selected additional roles
+                if (!string.IsNullOrEmpty(additionalRoleIDs))
+                {
+                    string[] roleIds = additionalRoleIDs.Split(',');
+                    foreach (string roleId in roleIds)
+                    {
+                        if (!string.IsNullOrEmpty(roleId.Trim()))
+                        {
+                            string insertQuery = @"INSERT INTO ROLES_USER (UserID, RoleID, DefaultRole) 
+                                          VALUES (@UserID, @RoleID, 0)";
+                            SqlCommand insertCmd = new SqlCommand(insertQuery, connection);
+                            insertCmd.Parameters.AddWithValue("@UserID", userID);
+                            insertCmd.Parameters.AddWithValue("@RoleID", Convert.ToInt32(roleId.Trim()));
+                            insertCmd.ExecuteNonQuery();
+                        }
+                    }
+                }
+            }
+        }
+
+        private void UpdateUserSubjects(int userID, string subjectIDs)
+        {
+            // First, remove existing subjects for this user
+            using (SqlConnection connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+            {
+                string deleteQuery = "DELETE FROM UserSubjects WHERE UserID = @UserID";
+                SqlCommand deleteCmd = new SqlCommand(deleteQuery, connection);
+                deleteCmd.Parameters.AddWithValue("@UserID", userID);
+
+                connection.Open();
+                deleteCmd.ExecuteNonQuery();
+
+                // Now insert the selected subjects
+                if (!string.IsNullOrEmpty(subjectIDs))
+                {
+                    string[] subjectIdArray = subjectIDs.Split(',');
+                    foreach (string subjectId in subjectIdArray)
+                    {
+                        if (!string.IsNullOrEmpty(subjectId.Trim()))
+                        {
+                            string insertQuery = "INSERT INTO UserSubjects (UserID, SubjectID) VALUES (@UserID, @SubjectID)";
+                            SqlCommand insertCmd = new SqlCommand(insertQuery, connection);
+                            insertCmd.Parameters.AddWithValue("@UserID", userID);
+                            insertCmd.Parameters.AddWithValue("@SubjectID", Convert.ToInt32(subjectId.Trim()));
+                            insertCmd.ExecuteNonQuery();
+                        }
+                    }
+                }
+            }
+        }
+
+        private void UpdateUserCheckboxes(int userID, bool studentInquiry, bool mapInitiative)
+        {
+            using (SqlConnection connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+            {
+                string query = @"UPDATE TBLUSERS 
+                        SET StudentInquiry = @StudentInquiry, 
+                            MAPInitiative = @MAPInitiative 
+                        WHERE UserID = @UserID";
+                SqlCommand cmd = new SqlCommand(query, connection);
+                cmd.Parameters.AddWithValue("@StudentInquiry", studentInquiry);
+                cmd.Parameters.AddWithValue("@MAPInitiative", mapInitiative);
+                cmd.Parameters.AddWithValue("@UserID", userID);
+
+                connection.Open();
+                cmd.ExecuteNonQuery();
+            }
+        }
+        private string GetSelectedComboBoxValues(RadComboBox comboBox)
+        {
+            List<string> selectedValues = new List<string>();
+            foreach (RadComboBoxItem item in comboBox.CheckedItems)
+            {
+                selectedValues.Add(item.Value);
+            }
+            return string.Join(",", selectedValues);
+        }
         private string getUserPassword(string password)
         {
             userOldPassword = password;
@@ -456,6 +698,10 @@ namespace ems_app.modules.security
 
                     if (insertUser > 0)
                     {
+                        hfUserID.Value = insertUser.ToString(); // Set this BEFORE calling UpdateAdditionalUserFields
+
+                        UpdateAdditionalUserFields(insertUser);
+
                         hfUserID.Value = insertUser.ToString();
                         sendCredentialsEmail("User Credentials");
                         lblUserMessage.CssClass = "alert alert-success";
@@ -521,6 +767,7 @@ namespace ems_app.modules.security
             rtPassword.Text = autoGeneratePassword();
             rtUserInfoTab.Text = "New User";
             pnlUser.Visible = true;
+
 
             RadTabStrip1.Visible = true;
             RadMultiPage1.Visible = true;
