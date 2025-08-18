@@ -435,6 +435,7 @@ private void UpdateAutoCompleteBox(RadAutoCompleteBox racb, string value)
             int result = (int)cmd.ExecuteScalar();
             hasInitiatorRole = (result == 1);
         }
+        hasInitiatorRole = (Session["RoleName"].ToString() == "Initiator") && hasInitiatorRole;
 
         return hasInitiatorRole;
     }
