@@ -155,6 +155,14 @@ namespace ems_app.modules.security
                     UserData p = Controllers.User.GetUserDataById(userID);
                     bool isFaculty = false;
 
+                    hfUserID.Value = userID.ToString();
+
+
+                    sqlRoles.DataBind();
+                    rcbRoles.DataBind();
+
+                    
+
                     //tbUserID.Text = p.UserID.ToString();
                     rtFirstName.Text = p.FirstName;
                     rtLastName.Text = p.LastName;
@@ -166,6 +174,13 @@ namespace ems_app.modules.security
                     rtPassword.Text = getUserPassword(GlobalUtil.Decrypt(p.Password));
 
                     rcbRoles.SelectedValue = item["RoleID"].Text== "&nbsp;" ? "0":p.RoleID.ToString();
+
+                    sqlAdditionalRoles.DataBind();
+
+                    sqlUserSubjects.DataBind();
+
+                    rcbAdditionalRoles.DataBind();
+                    rcbUserSubjects.DataBind();
 
                     PopulateCollegeRoles(item["CollegeRoles"].Text);
 
@@ -182,13 +197,41 @@ namespace ems_app.modules.security
                     rchkActive.Visible = true;
                     rchkActive.Checked = GetActive(p.UserID);
 
-                    rchkStudentInquiry.Checked = item["StudentInquiry"].Text.ToLower() == "true";
-                    rchkMAPInitiative.Checked = item["MAPInitiative"].Text.ToLower() == "true";
+                    bool studentInquiry = false;
+                    bool mapInitiative = false;
+
+                    //if (bool.TryParse(item["StudentInquiry"].Text, out studentInquiry))
+                    //{
+                    //    rchkStudentInquiry.Checked = studentInquiry;
+                    //}
+
+                    //if (bool.TryParse(item["MAPInitiative"].Text, out mapInitiative))
+                    //{
+                    //    rchkMAPInitiative.Checked = mapInitiative;
+                    //}
+
+                    //bool.TryParse(item["StudentInquiry"].Text, out studentInquiry);
+                    //rchkStudentInquiry.Checked = studentInquiry;
+
+                    //// Parse and set MAPInitiative checkbox - always set the checkbox value  
+                    //bool.TryParse(item["MAPInitiative"].Text, out mapInitiative);
+                    //rchkMAPInitiative.Checked = mapInitiative;
+
+                    PopulateUserCheckboxes(userID);
+
 
                     if (norco_db.GetStageOrderByRoleId(p.CollegeID, p.RoleID) != 4)
                     {
                         sqlRoles.SelectParameters["HideImplementation"].DefaultValue = "true";
                         sqlAdditionalRoles.SelectParameters["HideImplementation"].DefaultValue = "true";
+
+                        sqlRoles.DataBind();
+                        sqlAdditionalRoles.DataBind();
+                        rcbRoles.DataBind();
+                        rcbAdditionalRoles.DataBind(); // Add this line
+
+                        rcbRoles.SelectedValue = item["RoleID"].Text == "&nbsp;" ? "0" : p.RoleID.ToString();
+                        PopulateAdditionalRoles(userID);
                     }
                     rchkEnable2FAForTesting.Checked = p.Enable2FAForTesting;
 
@@ -199,14 +242,12 @@ namespace ems_app.modules.security
                     }
                     rbUpdate.Visible = true;
                     rbSave.Visible = false;
-                    hfUserID.Value = userID.ToString();
-                    sqlUserSubjects.DataBind();
+                    
+                    
                     toggleUserRoles(userID, isFaculty);
                     lblUserMessage.Text = string.Empty;
                     lblUserMessage.CssClass = string.Empty;
-                    sqlRoles.DataBind();
-                    sqlAdditionalRoles.DataBind();
-                    rcbRoles.DataBind();
+                    
                     rbResetPassword.Visible = (bool)Session["SuperUser"] == true ? false : true;
                     rbResend.Visible = (bool)Session["SuperUser"];
                     rtPassword.Enabled = (bool)Session["SuperUser"];
@@ -363,6 +404,59 @@ namespace ems_app.modules.security
                 Logger.LogException(ex, "Error populating user subjects", ex.Message, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
             }
         }
+
+        private void PopulateUserCheckboxes(int userID)
+        {
+            try
+            {
+                using (SqlConnection connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+                {
+                    string query = @"SELECT StudentInquiry, MAPInitiative 
+                           FROM TBLUSERS 
+                           WHERE UserID = @UserID";
+
+                    SqlCommand cmd = new SqlCommand(query, connection);
+                    cmd.Parameters.AddWithValue("@UserID", userID);
+
+                    connection.Open();
+                    using (SqlDataReader reader = cmd.ExecuteReader())
+                    {
+                        if (reader.Read())
+                        {
+                            // Handle StudentInquiry
+                            bool studentInquiry = false;
+                            if (reader["StudentInquiry"] != DBNull.Value)
+                            {
+                                studentInquiry = Convert.ToBoolean(reader["StudentInquiry"]);
+                            }
+                            rchkStudentInquiry.Checked = studentInquiry;
+
+                            // Handle MAPInitiative
+                            bool mapInitiative = false;
+                            if (reader["MAPInitiative"] != DBNull.Value)
+                            {
+                                mapInitiative = Convert.ToBoolean(reader["MAPInitiative"]);
+                            }
+                            rchkMAPInitiative.Checked = mapInitiative;
+                        }
+                        else
+                        {
+                            // User not found, set defaults
+                            rchkStudentInquiry.Checked = false;
+                            rchkMAPInitiative.Checked = false;
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                Logger.LogException(ex, "Error populating user checkboxes", ex.Message, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
+                // Set defaults on error
+                rchkStudentInquiry.Checked = false;
+                rchkMAPInitiative.Checked = false;
+            }
+        }
+
         private void updateUserData()
         {
             try
@@ -405,8 +499,13 @@ namespace ems_app.modules.security
                 DeleteFacultySubjectsForNotFaculties(Convert.ToInt32(hfUserID.Value), isFaculty);
                 toggleUserRoles(Convert.ToInt32(hfUserID.Value), isFaculty);
                 rgUserRoles.DataBind();
-                rgUsers.DataBind();
+
+                int currentUserID = Convert.ToInt32(hfUserID.Value);
+
+                //rgUsers.DataBind();
                 rgUserSubjects.Rebind();
+
+
             }
             catch (Exception ex)
             {
@@ -432,7 +531,9 @@ namespace ems_app.modules.security
                 UpdateUserSubjects(userID, GetSelectedComboBoxValues(rcbUserSubjects));
 
                 // Update new checkboxes
-                UpdateUserCheckboxes(userID, rchkStudentInquiry.Checked, rchkMAPInitiative.Checked);
+                UpdateUserCheckboxes(userID,
+                    rchkStudentInquiry.Checked ?? false,
+                    rchkMAPInitiative.Checked ?? false);
 
             }
             catch (Exception ex)

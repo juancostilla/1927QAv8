@@ -9,6 +9,8 @@
             font-weight: normal;
         }
 
+
+
         .ambassador-details label {
             display: block;
             margin-top: 10px;
@@ -255,7 +257,7 @@
                                                 </telerik:RadScriptBlock>
                                             </FilterTemplate>
                                         </telerik:GridDropDownColumn>
-                                        <telerik:GridBoundColumn DataField="AdditionalRoles" HeaderText="Additional" UniqueName="AdditionalRoles" Display="true" CurrentFilterFunction="Contains" AutoPostBackOnFilter="true" Exportable="true" HeaderStyle-Width="100px" FilterControlWidth="80px">
+                                        <telerik:GridBoundColumn DataField="Roles" HeaderText="Additional" UniqueName="AdditionalRoles" Display="true" CurrentFilterFunction="Contains" AutoPostBackOnFilter="true" Exportable="true" HeaderStyle-Width="100px" FilterControlWidth="80px">
                                         </telerik:GridBoundColumn>
                                         <telerik:GridBoundColumn DataField="Subjects" HeaderText="Subjects" UniqueName="Subjects" CurrentFilterFunction="Contains" AutoPostBackOnFilter="true" Exportable="true" HeaderStyle-Width="100px" FilterControlWidth="80px">
                                         </telerik:GridBoundColumn>
