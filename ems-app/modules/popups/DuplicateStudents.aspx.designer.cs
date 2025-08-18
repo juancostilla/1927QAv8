@@ -51,6 +51,24 @@ namespace ems_app.modules.popups
         protected global::Telerik.Web.UI.RadAjaxManager RadAjaxManager1;
 
         /// <summary>
+        /// RadWindowManager2 control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::Telerik.Web.UI.RadWindowManager RadWindowManager2;
+
+        /// <summary>
+        /// rwDuplicateStudentPresubmission control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::Telerik.Web.UI.RadWindow rwDuplicateStudentPresubmission;
+
+        /// <summary>
         /// hfVeteranID control.
         /// </summary>
         /// <remarks>
@@ -69,6 +87,15 @@ namespace ems_app.modules.popups
         protected global::Telerik.Web.UI.RadAjaxPanel RadAjaxPanel1;
 
         /// <summary>
+        /// lblError control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Label lblError;
+
+        /// <summary>
         /// DuplicateStudentsGrid control.
         /// </summary>
         /// <remarks>
@@ -76,6 +103,15 @@ namespace ems_app.modules.popups
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
         protected global::Telerik.Web.UI.RadGrid DuplicateStudentsGrid;
+
+        /// <summary>
+        /// divActionButtons control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.HtmlControls.HtmlGenericControl divActionButtons;
 
         /// <summary>
         /// rbCancel control.
@@ -103,15 +139,6 @@ namespace ems_app.modules.popups
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
         protected global::Telerik.Web.UI.RadAjaxLoadingPanel RadAjaxLoadingPanel1;
-
-        /// <summary>
-        /// rwDuplicateStudentPresubmission control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::Telerik.Web.UI.RadWindow rwDuplicateStudentPresubmission;
 
         /// <summary>
         /// RadWindowManager1 control.

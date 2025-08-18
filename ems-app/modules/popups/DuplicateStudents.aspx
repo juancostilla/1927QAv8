@@ -32,11 +32,25 @@
 <body>
     <form id="form1" runat="server">
         <telerik:RadScriptManager ID="RadScriptManager1" runat="server"></telerik:RadScriptManager>
-        <telerik:RadAjaxManager ID="RadAjaxManager1" runat="server"></telerik:RadAjaxManager>
+        <telerik:RadAjaxManager ID="RadAjaxManager1" runat="server">
+            <AjaxSettings>
+                <telerik:AjaxSetting AjaxControlID="rbApply">
+                    <UpdatedControls>
+                        <telerik:AjaxUpdatedControl ControlID="rwDuplicateStudentPresubmission" />
+                    </UpdatedControls>
+                </telerik:AjaxSetting>
+            </AjaxSettings>
+        </telerik:RadAjaxManager>
+        <telerik:RadWindowManager ID="RadWindowManager2" runat="server">
+            <Windows>
+                <telerik:RadWindow ID="rwDuplicateStudentPresubmission" ClientIDMode="Static" runat="server" Width="600px" Height="500px" Behaviors="Move, Resize" Modal="true" VisibleStatusbar="false" CenterIfModal="true" KeepInScreenBounds="true" VisibleOnPageLoad="False" NavigateUrl="~/modules/popups/DuplicateStudentsPresubmission.aspx" ReloadOnShow="true"/>
+            </Windows>
+        </telerik:RadWindowManager>
 
         <asp:HiddenField ID="hfVeteranID" runat="server" ClientIDMode="Static" />
 
         <telerik:RadAjaxPanel ID="RadAjaxPanel1" runat="server" Width="100%" LoadingPanelID="RadAjaxLoadingPanel1">
+            <asp:Label ID="lblError" runat="server" ForeColor="Red" Font-Size="Small" Font-Bold="true" Visible="false"></asp:Label>
             <div class ="warning-message">
                 We found potential duplicates. Please take action to proceed.
             </div>
@@ -52,7 +66,7 @@
                         <Columns>
                             <telerik:GridBoundColumn DataField="VeteranID" UniqueName="VeteranID" Display="false"></telerik:GridBoundColumn>
 
-                            <telerik:GridTemplateColumn HeaderText="Potential duplicate(s)" DataField="PotentialDuplicate" UniqueName="PotentialDuplicate" HeaderStyle-Width="33%" ItemStyle-Width="33%">
+                            <telerik:GridTemplateColumn HeaderText="Potential duplicate(s)" DataField="PotentialDuplicate" UniqueName="PotentialDuplicate" HeaderStyle-Width="40%" ItemStyle-Width="40%">
                                 <ItemTemplate>
                                     <div class="student-col">
                                         <%# Eval("PotentialDuplicate") %>
@@ -61,7 +75,7 @@
                                 </ItemTemplate>
                             </telerik:GridTemplateColumn>
                             
-                            <telerik:GridTemplateColumn HeaderText="Selected student" DataField="SelectedStudent" UniqueName="SelectedStudent" HeaderStyle-Width="33%" ItemStyle-Width="33%">
+                            <telerik:GridTemplateColumn HeaderText="Selected student" DataField="SelectedStudent" UniqueName="SelectedStudent" HeaderStyle-Width="40%" ItemStyle-Width="40%">
                                 <ItemTemplate>
                                     <div class="student-col">
                                         <%# Eval("SelectedStudent") %>
@@ -69,7 +83,7 @@
                                 </ItemTemplate>
                             </telerik:GridTemplateColumn>
 
-                            <telerik:GridTemplateColumn HeaderText="Action" UniqueName="Action" HeaderStyle-Width="34%" ItemStyle-Width="34%">
+                            <telerik:GridTemplateColumn HeaderText="Action" UniqueName="Action" HeaderStyle-Width="20%" ItemStyle-Width="20%">
                                 <ItemTemplate>
                                     <telerik:RadRadioButtonList runat="server" ID="rblOptions" AutoPostBack="false" CssClass="rblOptions">
                                         <Items>
@@ -93,14 +107,12 @@
                 </telerik:RadGrid>
             </div>
 
-            <div class="action-buttons">
+            <div class="action-buttons" runat="server" id="divActionButtons">
                 <telerik:RadButton ID="rbCancel" runat="server" Text="Cancel" ButtonType="StandardButton" onClick="rbCancel_Click" CausesValidation="false" AutoPostBack="true"/>
                 <telerik:RadButton ID="rbApply" runat="server" Text="Apply" ButtonType="StandardButton" Primary="true" onClick="rbApply_Click" CausesValidation="false" AutoPostBack="true"/>
             </div>
         </telerik:RadAjaxPanel>
         <telerik:RadAjaxLoadingPanel ID="RadAjaxLoadingPanel1" runat="server"></telerik:RadAjaxLoadingPanel>
-
-        <telerik:RadWindow ID="rwDuplicateStudentPresubmission" runat="server" Width="600px" Height="500px" Behaviors="Move, Resize" Modal="true" VisibleStatusbar="false" CenterIfModal="true" KeepInScreenBounds="true" VisibleOnPageLoad="False" NavigateUrl="~/modules/popups/DuplicateStudentsPresubmission.aspx"/>
 
         <telerik:RadWindowManager RenderMode="Lightweight" ID="RadWindowManager1" runat="server">
             <Windows>

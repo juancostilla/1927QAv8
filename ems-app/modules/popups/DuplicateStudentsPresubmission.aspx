@@ -39,6 +39,7 @@
         <asp:HiddenField ID="hfDuplicateVeteranID" runat="server" ClientIDMode="Static" />
         <asp:HiddenField ID="hfdDuplicateRowCount" runat="server" ClientIDMode="Static" />
 
+        <asp:Label ID="lblError" runat="server" ForeColor="Red" Font-Size="Small" Font-Bold="true" Visible="false"></asp:Label>
         <div class="alert-message">
             Select the correct information to update the student profile.
         </div>
@@ -87,7 +88,7 @@
           <div class="notes">
             *Note: Documents from both students will be added into the combined profile.
           </div>  
-          <div class="action-buttons">
+          <div class="action-buttons" runat="server" id="divActionButtons">
             <telerik:RadButton ID="rbCancel" runat="server" Text="Cancel" ButtonType="StandardButton" onClick="rbCancel_Click" CausesValidation="false" AutoPostBack="true"/>
             <telerik:RadButton ID="rbApply" runat="server" Text="Update" ButtonType="StandardButton" Primary="true" onClick="rbApply_Click" CausesValidation="false" AutoPostBack="true"/>
           </div>
