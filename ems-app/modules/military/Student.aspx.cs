@@ -2870,7 +2870,7 @@ namespace ems_app.modules.military
                                 criteria = rtbCreditRec2.Text.Replace(",", "|");
                                 var unit = new String(criteria.TakeWhile(Char.IsDigit).ToArray());
                                 Session["criteria"] = criteria;
-                                Session["outline_id"] = Controllers.Course.GetCourseIDByUnits(unit, Convert.ToInt32(Session["CollegeID"]));
+                                Session["outline_id"] = Controllers.Course.GetCourseIDByUnits(unit, Convert.ToInt32(Session["CollegeID"]), Convert.ToInt32(25734) ); // i need to finish this subject_id
 
 
 
@@ -3941,7 +3941,7 @@ namespace ems_app.modules.military
 
             if (GlobalUtil.IsNumeric(unitsPart) && int.TryParse(unitsPart, out int units))
             {
-                var outline_id = Controllers.Course.GetCourseIDByUnits(unitsPart, Convert.ToInt32(Session["CollegeID"]));
+                var outline_id = Controllers.Course.GetCourseIDByUnits(hfManualUnits.Value, Convert.ToInt32(Session["CollegeID"]), Convert.ToInt32(ddlElectiveSubject.SelectedValue));
 
                 if (Controllers.Course.CheckCourseIsElective(outline_id) != 1)
                 {
@@ -4004,7 +4004,7 @@ namespace ems_app.modules.military
 
 
                     string manualUnitsStr = manualUnits.ToString("0.##", CultureInfo.InvariantCulture);
-                    outline_id = Controllers.Course.GetCourseIDByUnits(manualUnitsStr, Convert.ToInt32(Session["CollegeID"]));
+                    outline_id = Controllers.Course.GetCourseIDByUnits(hfManualUnits.Value, Convert.ToInt32(Session["CollegeID"]), Convert.ToInt32(ddlElectiveSubject.SelectedValue));
 
 
 

@@ -6,7 +6,7 @@
 
 
 <asp:Content ID="Content1" ContentPlaceHolderID="cphStyles" runat="server">
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/intro.js/4.3.0/introjs.min.css" rel="stylesheet" />
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/intro.js/4.3.0/introjs.min.css" rel="style" />
     <style>
         .RadWizard .rwzContent {
             overflow: hidden !important;
@@ -67,6 +67,29 @@
 	        flex: 1 1 auto !important;
 	        width: auto !important;
         }
+
+        /* required editors (only while row is in edit/insert) */
+          .rgEditRow td.reqCell {
+            background: LightYellow !important;         /* LightYellow */
+            position: relative;
+          }
+          .rgEditRow td.reqCell:before {
+            content: "*";
+            color: #c00;
+            position: absolute;
+            left: 0px;
+            top: 6px;
+            font-weight: 700;
+          }
+
+        .RadGrid_Material .rgEditRow {
+        background-color: white !important;
+        }
+          /* avoid overlap with the star */
+          .rgEditRow td.reqCell .rcbInput,
+          .rgEditRow td.reqCell input[type="text"] {
+            padding-left: 10px;
+          }
 
     </style>
 </asp:Content>
@@ -538,7 +561,7 @@
                             Skin="Web20" Position="Center" OffsetY="50" AutoCloseDelay="5000">
                         </telerik:RadNotification>--%>
 
-                        <telerik:RadNotification ID="RadNotification1" runat="server" EnableRoundedCorners="true" Width="400px" Height="120px" Position="Center" OffsetY="50" AutoCloseDelay="5000">
+                        <telerik:RadNotification ID="RadNotification1" runat="server" EnableRoundedCorners="true" Width="400px" Height="120px" Position="Center" OffsetY="50" AutoCloseDelay="6000">
                         </telerik:RadNotification>
 
 
@@ -685,10 +708,10 @@
 
                     <telerik:RadPanelBar RenderMode="Lightweight" runat="server" ID="rpbSubjects" Width="100%" CssClass="mb-2">
                         <Items>
-                            <telerik:RadPanelItem Text="Area and Elective Subjects" Expanded="false" EnableTheming="false" CssClass="bg-light">
+                            <telerik:RadPanelItem Text="Area and Elective Courses" Expanded="false" EnableTheming="false" CssClass="bg-light">
                                 <HeaderTemplate>
                                     <div class="d-flex justify-content-between align-items-center bg-light">
-                                        <div class="col-3">Area and Elective Subjects</div>
+                                        <div class="col-3">Area and Elective Courses</div>
                                         <div class="col-8 d-flex justify-content-end fs-6 gap-3"></div>
                                         <div class="col-1">
                                             <a class="rpExpandable">
@@ -700,72 +723,130 @@
                                 <ContentTemplate>
                                     <div class="row">
                                         <div class="col-12">
-                                            <telerik:RadGrid ID="rgSubjects" runat="server" DataSourceID="sqlSubjects" Width="100%" AllowAutomaticInserts="false" AllowAutomaticUpdates="false" AllowAutomaticDeletes="false" PageSize="10" AllowSorting="true" AllowPaging="true" OnInsertCommand="rgSubjects_InsertCommand"
-    OnUpdateCommand="rgSubjects_UpdateCommand" OnDeleteCommand="rgSubjects_DeleteCommand">
-                                                <MasterTableView AutoGenerateColumns="False" DataKeyNames="subject_id" CommandItemDisplay="Top" EditMode="InPlace">
-                                                    <Columns>
-                                                        <telerik:GridEditCommandColumn UniqueName="EditCommandColumn" />
-                                                        <telerik:GridTemplateColumn HeaderText="Type" UniqueName="Type">
-                                                            <ItemTemplate>
-                                                                <%# Eval("isareacredit") != DBNull.Value && Convert.ToInt32(Eval("isareacredit")) == 1 ? "Area" : "Elective" %>
+                                           
+                                              <asp:SqlDataSource ID="sqlSubjects" runat="server"
+                                                ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>"
+                                                SelectCommand="
+                                                  SELECT subject_id, subject
+                                                  FROM dbo.tblSubjects
+                                                  WHERE college_id = @CollegeID
+                                                    AND (iselective = 1 OR isareacredit = 1)
+                                                  ORDER BY subject">
+                                                <SelectParameters>
+                                                  <asp:SessionParameter Name="CollegeID" SessionField="CollegeID" Type="Int32" />
+                                                </SelectParameters>
+                                              </asp:SqlDataSource>
 
-                                                            </ItemTemplate>
-                                                            <EditItemTemplate>
-                                                                <asp:RadioButtonList ID="rblType" runat="server" RepeatDirection="Horizontal" SelectedValue='<%# 
-                                                                            (Eval("isareacredit") is DBNull) ? "Elective" : 
-                                                                            (Convert.ToInt32(Eval("isareacredit")) == 1 ? "Area" : "Elective") 
-                                                                        %>
-                                                                        '>
-                                                                    <asp:ListItem Text="Area" Value="Area" />
-                                                                    <asp:ListItem Text="Elective" Value="Elective" />
-                                                                </asp:RadioButtonList>
-                                                            </EditItemTemplate>
-                                                        </telerik:GridTemplateColumn>
-                                                        <telerik:GridBoundColumn DataField="subject_id" UniqueName="subject_id" Display="false" ReadOnly="true" />
-                                                        <telerik:GridBoundColumn DataField="subject" HeaderText="Subject Code" UniqueName="subject" MaxLength="10" />
-                                                        <telerik:GridBoundColumn DataField="subjectname" HeaderText="Subject Name" UniqueName="subjectname" />
-                                                        
-                                                        
-                                                        <telerik:GridButtonColumn ConfirmText="Are you sure you want to delete this subject?" ButtonType="FontIconButton" HeaderText="Delete" CommandName="Delete" Text="" UniqueName="DeleteColumn" />
-                                                    </Columns>
-                                                </MasterTableView>
+                                            <telerik:RadGrid ID="rgCourses" runat="server"
+                                                DataSourceID="sqlCourses1"
+                                                AllowAutomaticInserts="false" AllowAutomaticUpdates="false"
+                                                AllowAutomaticDeletes="false"
+                                                OnInsertCommand="rgCourses_InsertCommand"
+                                                OnItemDataBound="rgCourses_ItemDataBound"
+                                                OnDeleteCommand="rgCourses_DeleteCommand"
+                                                OnUpdateCommand="rgCourses_UpdateCommand"
+                                                AllowSorting="true"
+                                                >
+                                              <MasterTableView AutoGenerateColumns="false" DataKeyNames="outline_id,subject_id, IssuedFormID" CommandItemDisplay="Top" EditMode="InPlace" InsertItemDisplay="Top">
+                                                  <CommandItemSettings ShowAddNewRecordButton="true" AddNewRecordText="Add new course" />
+                                                <Columns>
+                                                  <telerik:GridEditCommandColumn UniqueName="EditCol" />
+
+                                                  <telerik:GridTemplateColumn HeaderText="Type" UniqueName="Type" AllowSorting="true" SortExpression="isareacredit">
+                                                  <EditItemTemplate>
+                                                    <telerik:RadComboBox ID="rcbType" runat="server"
+                                                        RenderMode="Lightweight" Width="180px"
+                                                        EmptyMessage="Select type" OnClientSelectedIndexChanged="onTypeChanged" OnClientLoad="onTypeChanged">
+                                                      <Items>
+                                                        <telerik:RadComboBoxItem Text="Area"     Value="Area" />
+                                                        <telerik:RadComboBoxItem Text="Elective" Value="Elective" />
+                                                      </Items>
+                                                    </telerik:RadComboBox>
+                                                  </EditItemTemplate>
+                                                  <ItemTemplate>
+                                                    <%# (Eval("isareacredit") != DBNull.Value && Convert.ToInt32(Eval("isareacredit")) == 1) ? "Area" : "Elective" %>
+                                                  </ItemTemplate>
+                                                </telerik:GridTemplateColumn>
+
+
+                                                 
+                                                  <telerik:GridTemplateColumn HeaderText="Subject" UniqueName="Subject" AllowSorting="true" SortExpression="subject">
+                                                      <EditItemTemplate>
+                                                        <telerik:RadComboBox ID="rcbSubject" runat="server" DataSourceID="sqlSubjects" MaxLength="10"
+                                                            DataTextField="subject" DataValueField="subject_id"
+                                                            AllowCustomText="true" Filter="Contains" Width="220px"
+                                                            EmptyMessage="Type or pick a subject"
+                                                            OnClientLoad="toggleSubjectName"
+                                                            OnClientKeyPressing="toggleSubjectName"
+                                                            OnClientBlur="toggleSubjectName"
+                                                            OnClientSelectedIndexChanged="toggleSubjectName"
+                                                            OnClientDropDownClosed="toggleSubjectName" />
+                                                      </EditItemTemplate>
+                                                      <ItemTemplate><%# Eval("subject") %></ItemTemplate>
+                                                      <ItemStyle CssClass="reqCell" />
+                                                    </telerik:GridTemplateColumn>
+
+                                                    <telerik:GridBoundColumn DataField="course_number"
+                                                        HeaderText="Course Number" UniqueName="course_number" AllowSorting="true" MaxLength="10">
+                                                      <ItemStyle CssClass="reqCell" />
+                                                    </telerik:GridBoundColumn>
+
+                                                    <telerik:GridTemplateColumn HeaderText="Subject Name" UniqueName="SubjectName" AllowSorting="true" SortExpression="subjectname">
+                                                      <EditItemTemplate>
+                                                        <asp:TextBox ID="txtSubjectName" runat="server"
+                                                            Width="220px" Placeholder="Subject Name (for new)" Style="display:none;"/>
+                                                      </EditItemTemplate>
+                                                      <ItemTemplate><%# Eval("subjectname") %></ItemTemplate>
+                                                    </telerik:GridTemplateColumn>
+
+                                                   <telerik:GridBoundColumn DataField="course_title"
+                                                    HeaderText="Course Title" UniqueName="course_title" AllowSorting="true">
+                                                  <ItemStyle CssClass="reqCell" />
+                                                </telerik:GridBoundColumn>
+                                                    <telerik:GridButtonColumn UniqueName="DeleteColumn"
+                                                        HeaderText="Delete"
+                                                        ButtonType="FontIconButton"
+                                                        CommandName="Delete"
+                                                        ConfirmDialogType="RadWindow"
+                                                        ConfirmTitle="Confirm delete"
+                                                        ConfirmText="Are you sure you want to delete this course?" />
+
+                                                 
+                                                </Columns>
+                                              </MasterTableView>
                                             </telerik:RadGrid>
+
+
                                         </div>
                                     </div>
                                 </ContentTemplate>
                             </telerik:RadPanelItem>
                         </Items>
                     </telerik:RadPanelBar>
-                    <asp:SqlDataSource ID="sqlSubjects" runat="server"
+                    <asp:SqlDataSource ID="sqlCourses1" runat="server"
                         ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>"
-                        SelectCommand="SELECT subject_id, subject, subjectname, college_id, secondary_key, iselective, isareacredit, default_value FROM tblSubjects WHERE college_id = @CollegeID and (iselective = 1 or isareacredit = 1) order by subject_id desc"
-                        InsertCommand="INSERT INTO tblSubjects (subject, subjectname, college_id, secondary_key, iselective, isareacredit, default_value, user_id) VALUES (@subject, @subjectname, @college_id, @secondary_key, @iselective, @isareacredit, @default_value, @user_id)"
-                        UpdateCommand="UPDATE tblSubjects SET subject=@subject, subjectname=@subjectname, iselective=@iselective, isareacredit=@isareacredit, user_id=@user_id WHERE subject_id=@subject_id"
-                        DeleteCommand="DELETE FROM tblSubjects WHERE subject_id=@subject_id">
-                        <SelectParameters>
-                            <asp:SessionParameter Name="CollegeID" SessionField="CollegeID" Type="Int32" />
-                        </SelectParameters>
-                        <InsertParameters>
-                            <asp:Parameter Name="subject" Type="String" />
-                            <asp:Parameter Name="subjectname" Type="String" />
-                            <asp:SessionParameter Name="college_id" SessionField="CollegeID" Type="Int32" />
-                            <asp:SessionParameter Name="user_id" SessionField="UserID" Type="Int32" />
-                            <asp:Parameter Name="secondary_key" Type="String" />
-                            <asp:Parameter Name="iselective" Type="Int32" />
-                            <asp:Parameter Name="isareacredit" Type="Int32" />
-                            <asp:Parameter Name="default_value" Type="Int32" DefaultValue="0" />
-
-                        </InsertParameters>
-                        <UpdateParameters>
-                            <asp:Parameter Name="subject" Type="String" />
-                            <asp:Parameter Name="subjectname" Type="String" />
-                            <asp:Parameter Name="iselective" Type="Int32" />
-                            <asp:Parameter Name="isareacredit" Type="Int32" />
-                            <asp:Parameter Name="subject_id" Type="Int32" />
-                        </UpdateParameters>
-                        <DeleteParameters>
-                            <asp:Parameter Name="subject_id" Type="Int32" />
-                        </DeleteParameters>
+                        SelectCommand="
+                          SELECT
+                            c.IssuedFormID, 
+                            c.outline_id,
+                            c.course_title,
+                            c.course_number, 
+                            s.subject_id,
+                            s.subject,
+                            s.subjectname,
+                            s.isareacredit,
+                            s.iselective,
+                            s.college_id
+                          FROM dbo.course_issuedform c
+                          LEFT JOIN dbo.tblSubjects s
+                            ON s.subject_id = c.subject_id
+                           AND s.college_id = c.college_id
+                          WHERE s.college_id = @CollegeID AND (ISNULL(s.isareacredit,0)=1 OR ISNULL(s.iselective,0)=1) and unit_id = 4
+                          ORDER BY c.outline_id DESC"
+                    >
+                      <SelectParameters>
+                        <asp:SessionParameter Name="CollegeID" SessionField="CollegeID" Type="Int32" />
+                      </SelectParameters>
                     </asp:SqlDataSource>
 
            
@@ -1472,6 +1553,38 @@
                 event.preventDefault();
             }
         });
+
+        function toggleSubjectName(sender) {
+            var row = sender.get_element().closest('tr');
+            var box = row && row.querySelector('input[id$="txtSubjectName"]');
+            var cell = box && box.closest('td');
+            if (!box || !cell) return;
+
+            var hasSelection = !!sender.get_value();
+            var typed = (sender.get_text && sender.get_text().trim()) || '';
+            var needs = (!hasSelection && typed.length > 0);
+
+            box.style.display = needs ? '' : 'none';
+            if (needs) cell.classList.add('reqCell'); else cell.classList.remove('reqCell');
+        }
+
+        function onTypeChanged(sender) {
+            var row = sender.get_element().closest('tr');
+            // GridBoundColumn editor renders as <input ... id="...course_number">
+            var tb = row && row.querySelector('input[id$="course_number"]');
+            if (!tb) return;
+
+            var type = sender.get_value ? sender.get_value() : (sender.get_text && sender.get_text());
+            if (type === "Elective") {
+                tb.value = "00";
+                tb.readOnly = true;      // keep consistent with the rule
+            } else { // Area
+                if (tb.value === "00") tb.value = "";
+                tb.readOnly = false;
+            }
+        }
+
+       
 
     </script>
 
