@@ -297,28 +297,22 @@ namespace ems_app.modules.cpl
             if (e.Item is GridDataItem)
             {
                 GridDataItem dataBoundItem = e.Item as GridDataItem;
-                LinkButton btnClone = e.Item.FindControl("btnClone") as LinkButton;
                 LinkButton btnView = e.Item.FindControl("btnView") as LinkButton;
                 LinkButton btnEdit = e.Item.FindControl("btnEdit") as LinkButton;
                 LinkButton btnDelete = e.Item.FindControl("btnDelete") as LinkButton;
                 LinkButton btnPrint = e.Item.FindControl("btnPrint") as LinkButton;
-                btnClone.Visible = false;
                 btnView.Visible = false;
                 if (dataBoundItem["CollegeID"].Text != Session["CollegeID"].ToString())
                 {
-                    btnClone.Visible = false;
                     btnView.Visible = true;
                     btnEdit.Visible = false;
                     btnDelete.Visible = false;
                 }
                 else
                 {
-                    // Hide Edit, Delete, Clone buttons for read-only users
                     btnEdit.Visible = !_readOnly;
                     btnDelete.Visible = !_readOnly;
-                    btnClone.Visible = !_readOnly;
                 }
-                btnClone.Enabled = false;
 
                 int id = Convert.ToInt32(dataBoundItem["ID"].Text);
                 var url = $"'../reports/CPLExhibits.aspx?ExhibitID={id}&CollegeID={hfCollegeID.Value}'";
