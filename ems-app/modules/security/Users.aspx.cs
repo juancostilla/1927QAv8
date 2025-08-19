@@ -144,124 +144,254 @@ namespace ems_app.modules.security
             rchkStudentInquiry.Checked = false; // Add this line
             rchkMAPInitiative.Checked = false; // Add this line
         }
+
+        private void EditUser(GridDataItem item)
+        {
+            sqlAdditionalRoles.SelectParameters["HideImplementation"].DefaultValue = "false";
+            Int32 userID = Convert.ToInt32(item["UserID"].Text);
+            UserData p = Controllers.User.GetUserDataById(userID);
+            bool isFaculty = false;
+
+            hfUserID.Value = userID.ToString();
+
+            sqlRoles.DataBind();
+            rcbRoles.DataBind();
+
+            //tbUserID.Text = p.UserID.ToString();
+            rtFirstName.Text = p.FirstName;
+            rtLastName.Text = p.LastName;
+            rtUserName.Text = p.UserName;
+            rtbEmail.Text = p.Email;
+
+            rtTitle.Text = item["Title"].Text == "&nbsp;" ? "" : item["Title"].Text;
+
+            rtPassword.Text = getUserPassword(GlobalUtil.Decrypt(p.Password));
+
+            rcbRoles.SelectedValue = item["RoleID"].Text == "&nbsp;" ? "0" : p.RoleID.ToString();
+
+            sqlAdditionalRoles.DataBind();
+            sqlUserSubjects.DataBind();
+            rcbAdditionalRoles.DataBind();
+            rcbUserSubjects.DataBind();
+
+            //PopulateCollegeRoles(item["CollegeRoles"].Text);
+            PopulateCollegeRolesFromDatabase(userID);
+            PopulateAdditionalRoles(userID);
+            PopulateUserSubjects(userID);
+
+            isFaculty = Convert.ToBoolean(p.ReviewArticulations);
+            rchkAutomaticNotification.Checked = p.AutomaticNotify;
+            rchkWelcome.Checked = p.Welcome;
+            rchkSuperUser.Checked = p.SuperUser;
+            rchkDistrictAdministrator.Checked = p.DistrictAdministrator;
+            rchkActive.Visible = true;
+            rchkActive.Checked = GetActive(p.UserID);
+
+            PopulateUserCheckboxes(userID);
+
+            if (norco_db.GetStageOrderByRoleId(p.CollegeID, p.RoleID) != 4)
+            {
+                sqlRoles.SelectParameters["HideImplementation"].DefaultValue = "true";
+                sqlAdditionalRoles.SelectParameters["HideImplementation"].DefaultValue = "true";
+
+                sqlRoles.DataBind();
+                sqlAdditionalRoles.DataBind();
+                rcbRoles.DataBind();
+                rcbAdditionalRoles.DataBind();
+
+                rcbRoles.SelectedValue = item["RoleID"].Text == "&nbsp;" ? "0" : p.RoleID.ToString();
+                PopulateAdditionalRoles(userID);
+            }
+            rchkEnable2FAForTesting.Checked = p.Enable2FAForTesting;
+
+            pnlUserSubjects.Visible = false;
+            if (isFaculty)
+            {
+                pnlUserSubjects.Visible = true;
+            }
+            rbUpdate.Visible = true;
+            rbSave.Visible = false;
+
+            toggleUserRoles(userID, isFaculty);
+            lblUserMessage.Text = string.Empty;
+            lblUserMessage.CssClass = string.Empty;
+
+            rbResetPassword.Visible = (bool)Session["SuperUser"] == true ? false : true;
+            rbResend.Visible = (bool)Session["SuperUser"];
+            rtPassword.Enabled = (bool)Session["SuperUser"];
+            rgUserSubjects.DataBind();
+
+            string JavaScript = "Reset_passwordChangedIndicator();";
+            ScriptManager.RegisterStartupScript(this, this.GetType(), "script", JavaScript, true);
+
+            rtUserInfoTab.Text = "Existing User Information";
+            pnlUser.Visible = true;
+
+            RadTabStrip1.Visible = true;
+            RadMultiPage1.Visible = true;
+        }
+
+        private void PopulateCollegeRolesFromDatabase(int userID)
+        {
+            rcbCollegeRoles.ClearSelection();
+            try
+            {
+                using (SqlConnection connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+                {
+                    string query = @"SELECT CollegeRoles FROM TBLUSERS WHERE UserID = @UserID";
+                    SqlCommand cmd = new SqlCommand(query, connection);
+                    cmd.Parameters.AddWithValue("@UserID", userID);
+
+                    connection.Open();
+                    object result = cmd.ExecuteScalar();
+
+                    if (result != null && result != DBNull.Value)
+                    {
+                        string collegeRoles = result.ToString();
+                        if (!string.IsNullOrEmpty(collegeRoles))
+                        {
+                            string[] roles = collegeRoles.Split(',');
+                            foreach (string role in roles)
+                            {
+                                string trimmedRole = role.Trim();
+                                var item = rcbCollegeRoles.Items.FindItemByValue(trimmedRole);
+                                if (item != null)
+                                {
+                                    item.Checked = true;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                Logger.LogException(ex, "Error populating college roles from database", ex.Message, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
+            }
+        }
         protected void rgUsers_ItemCommand(object sender, Telerik.Web.UI.GridCommandEventArgs e)
         {
-            try { 
-                if (e.CommandName == "RowClick")
+            try {
+                if (e.CommandName == "EditUser")
                 {
-                    GridDataItem item = (GridDataItem)rgUsers.MasterTableView.Items[rgUsers.SelectedItems[0].ItemIndex];
-                    sqlAdditionalRoles.SelectParameters["HideImplementation"].DefaultValue = "false";
-                    Int32 userID = Convert.ToInt32(item["UserID"].Text);
-                    UserData p = Controllers.User.GetUserDataById(userID);
-                    bool isFaculty = false;
-
-                    hfUserID.Value = userID.ToString();
-
-
-                    sqlRoles.DataBind();
-                    rcbRoles.DataBind();
-
-                    
-
-                    //tbUserID.Text = p.UserID.ToString();
-                    rtFirstName.Text = p.FirstName;
-                    rtLastName.Text = p.LastName;
-                    rtUserName.Text = p.UserName;
-                    rtbEmail.Text = p.Email;
-
-                    rtTitle.Text = item["Title"].Text == "&nbsp;" ? "" : item["Title"].Text;
-
-                    rtPassword.Text = getUserPassword(GlobalUtil.Decrypt(p.Password));
-
-                    rcbRoles.SelectedValue = item["RoleID"].Text== "&nbsp;" ? "0":p.RoleID.ToString();
-
-                    sqlAdditionalRoles.DataBind();
-
-                    sqlUserSubjects.DataBind();
-
-                    rcbAdditionalRoles.DataBind();
-                    rcbUserSubjects.DataBind();
-
-                    PopulateCollegeRoles(item["CollegeRoles"].Text);
-
-                    PopulateAdditionalRoles(userID);
-
-                    PopulateUserSubjects(userID);
-
-
-                    isFaculty = Convert.ToBoolean(p.ReviewArticulations);
-                    rchkAutomaticNotification.Checked = p.AutomaticNotify;
-                    rchkWelcome.Checked = p.Welcome;
-                    rchkSuperUser.Checked = p.SuperUser;
-                    rchkDistrictAdministrator.Checked = p.DistrictAdministrator;
-                    rchkActive.Visible = true;
-                    rchkActive.Checked = GetActive(p.UserID);
-
-                    bool studentInquiry = false;
-                    bool mapInitiative = false;
-
-                    //if (bool.TryParse(item["StudentInquiry"].Text, out studentInquiry))
-                    //{
-                    //    rchkStudentInquiry.Checked = studentInquiry;
-                    //}
-
-                    //if (bool.TryParse(item["MAPInitiative"].Text, out mapInitiative))
-                    //{
-                    //    rchkMAPInitiative.Checked = mapInitiative;
-                    //}
-
-                    //bool.TryParse(item["StudentInquiry"].Text, out studentInquiry);
-                    //rchkStudentInquiry.Checked = studentInquiry;
-
-                    //// Parse and set MAPInitiative checkbox - always set the checkbox value  
-                    //bool.TryParse(item["MAPInitiative"].Text, out mapInitiative);
-                    //rchkMAPInitiative.Checked = mapInitiative;
-
-                    PopulateUserCheckboxes(userID);
-
-
-                    if (norco_db.GetStageOrderByRoleId(p.CollegeID, p.RoleID) != 4)
-                    {
-                        sqlRoles.SelectParameters["HideImplementation"].DefaultValue = "true";
-                        sqlAdditionalRoles.SelectParameters["HideImplementation"].DefaultValue = "true";
-
-                        sqlRoles.DataBind();
-                        sqlAdditionalRoles.DataBind();
-                        rcbRoles.DataBind();
-                        rcbAdditionalRoles.DataBind(); // Add this line
-
-                        rcbRoles.SelectedValue = item["RoleID"].Text == "&nbsp;" ? "0" : p.RoleID.ToString();
-                        PopulateAdditionalRoles(userID);
-                    }
-                    rchkEnable2FAForTesting.Checked = p.Enable2FAForTesting;
-
-                    pnlUserSubjects.Visible = false;
-                    if (isFaculty)
-                    {
-                        pnlUserSubjects.Visible = true;
-                    }
-                    rbUpdate.Visible = true;
-                    rbSave.Visible = false;
-                    
-                    
-                    toggleUserRoles(userID, isFaculty);
-                    lblUserMessage.Text = string.Empty;
-                    lblUserMessage.CssClass = string.Empty;
-                    
-                    rbResetPassword.Visible = (bool)Session["SuperUser"] == true ? false : true;
-                    rbResend.Visible = (bool)Session["SuperUser"];
-                    rtPassword.Enabled = (bool)Session["SuperUser"];
-                    rgUserSubjects.DataBind();
-
-                    string JavaScript = "Reset_passwordChangedIndicator();";
-                    ScriptManager.RegisterStartupScript(this, this.GetType(), "script", JavaScript, true);
-
-                    rtUserInfoTab.Text = "Existing User Information";
-                    pnlUser.Visible = true;
-
-                    RadTabStrip1.Visible = true;
-                    RadMultiPage1.Visible = true;
+                    GridDataItem item = (GridDataItem)e.Item;
+                    EditUser(item);
                 }
+                //else if (e.CommandName == "RowClick")
+                //{
+                //    GridDataItem item = (GridDataItem)rgUsers.MasterTableView.Items[rgUsers.SelectedItems[0].ItemIndex];
+                //    sqlAdditionalRoles.SelectParameters["HideImplementation"].DefaultValue = "false";
+                //    Int32 userID = Convert.ToInt32(item["UserID"].Text);
+                //    UserData p = Controllers.User.GetUserDataById(userID);
+                //    bool isFaculty = false;
+
+                //    hfUserID.Value = userID.ToString();
+
+
+                //    sqlRoles.DataBind();
+                //    rcbRoles.DataBind();
+
+                    
+
+                //    //tbUserID.Text = p.UserID.ToString();
+                //    rtFirstName.Text = p.FirstName;
+                //    rtLastName.Text = p.LastName;
+                //    rtUserName.Text = p.UserName;
+                //    rtbEmail.Text = p.Email;
+
+                //    rtTitle.Text = item["Title"].Text == "&nbsp;" ? "" : item["Title"].Text;
+
+                //    rtPassword.Text = getUserPassword(GlobalUtil.Decrypt(p.Password));
+
+                //    rcbRoles.SelectedValue = item["RoleID"].Text== "&nbsp;" ? "0":p.RoleID.ToString();
+
+                //    sqlAdditionalRoles.DataBind();
+
+                //    sqlUserSubjects.DataBind();
+
+                //    rcbAdditionalRoles.DataBind();
+                //    rcbUserSubjects.DataBind();
+
+                //    PopulateCollegeRoles(item["CollegeRoles"].Text);
+
+                //    PopulateAdditionalRoles(userID);
+
+                //    PopulateUserSubjects(userID);
+
+
+                //    isFaculty = Convert.ToBoolean(p.ReviewArticulations);
+                //    rchkAutomaticNotification.Checked = p.AutomaticNotify;
+                //    rchkWelcome.Checked = p.Welcome;
+                //    rchkSuperUser.Checked = p.SuperUser;
+                //    rchkDistrictAdministrator.Checked = p.DistrictAdministrator;
+                //    rchkActive.Visible = true;
+                //    rchkActive.Checked = GetActive(p.UserID);
+
+                //    bool studentInquiry = false;
+                //    bool mapInitiative = false;
+
+                //    //if (bool.TryParse(item["StudentInquiry"].Text, out studentInquiry))
+                //    //{
+                //    //    rchkStudentInquiry.Checked = studentInquiry;
+                //    //}
+
+                //    //if (bool.TryParse(item["MAPInitiative"].Text, out mapInitiative))
+                //    //{
+                //    //    rchkMAPInitiative.Checked = mapInitiative;
+                //    //}
+
+                //    //bool.TryParse(item["StudentInquiry"].Text, out studentInquiry);
+                //    //rchkStudentInquiry.Checked = studentInquiry;
+
+                //    //// Parse and set MAPInitiative checkbox - always set the checkbox value  
+                //    //bool.TryParse(item["MAPInitiative"].Text, out mapInitiative);
+                //    //rchkMAPInitiative.Checked = mapInitiative;
+
+                //    PopulateUserCheckboxes(userID);
+
+
+                //    if (norco_db.GetStageOrderByRoleId(p.CollegeID, p.RoleID) != 4)
+                //    {
+                //        sqlRoles.SelectParameters["HideImplementation"].DefaultValue = "true";
+                //        sqlAdditionalRoles.SelectParameters["HideImplementation"].DefaultValue = "true";
+
+                //        sqlRoles.DataBind();
+                //        sqlAdditionalRoles.DataBind();
+                //        rcbRoles.DataBind();
+                //        rcbAdditionalRoles.DataBind(); // Add this line
+
+                //        rcbRoles.SelectedValue = item["RoleID"].Text == "&nbsp;" ? "0" : p.RoleID.ToString();
+                //        PopulateAdditionalRoles(userID);
+                //    }
+                //    rchkEnable2FAForTesting.Checked = p.Enable2FAForTesting;
+
+                //    pnlUserSubjects.Visible = false;
+                //    if (isFaculty)
+                //    {
+                //        pnlUserSubjects.Visible = true;
+                //    }
+                //    rbUpdate.Visible = true;
+                //    rbSave.Visible = false;
+                    
+                    
+                //    toggleUserRoles(userID, isFaculty);
+                //    lblUserMessage.Text = string.Empty;
+                //    lblUserMessage.CssClass = string.Empty;
+                    
+                //    rbResetPassword.Visible = (bool)Session["SuperUser"] == true ? false : true;
+                //    rbResend.Visible = (bool)Session["SuperUser"];
+                //    rtPassword.Enabled = (bool)Session["SuperUser"];
+                //    rgUserSubjects.DataBind();
+
+                //    string JavaScript = "Reset_passwordChangedIndicator();";
+                //    ScriptManager.RegisterStartupScript(this, this.GetType(), "script", JavaScript, true);
+
+                //    rtUserInfoTab.Text = "Existing User Information";
+                //    pnlUser.Visible = true;
+
+                //    RadTabStrip1.Visible = true;
+                //    RadMultiPage1.Visible = true;
+                //}
                 if (e.CommandName == "Filter")
                 {
                     RadGrid grid = (RadGrid)sender;
@@ -286,6 +416,8 @@ namespace ems_app.modules.security
                 Logger.LogException_Page(ex, "Click/Filter User Grid", Logger.GetStandardErrorMessageEnding().ToString(), Response, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
             }
         }
+
+        
 
         protected void rbUpdate_Click(object sender, EventArgs e)
         {
