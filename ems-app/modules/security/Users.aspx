@@ -253,8 +253,43 @@
                                                 </asp:LinkButton>
                                             </ItemTemplate>
                                         </telerik:GridTemplateColumn>
-                                        <telerik:GridBoundColumn DataField="Status" FilterControlAltText="Filter Status column" HeaderText="Status" SortExpression="Status" UniqueName="Status" CurrentFilterFunction="Contains" AutoPostBackOnFilter="true" ReadOnly="true" FilterControlWidth="50px" HeaderStyle-Width="70px">
-                                        </telerik:GridBoundColumn>
+                                        <%--<telerik:GridBoundColumn DataField="Status" FilterControlAltText="Filter Status column" HeaderText="Status" SortExpression="Status" UniqueName="Status" CurrentFilterFunction="Contains" AutoPostBackOnFilter="true" ReadOnly="true" FilterControlWidth="50px" HeaderStyle-Width="70px">
+                                        </telerik:GridBoundColumn>--%>
+                                        <telerik:GridTemplateColumn HeaderText="Status" UniqueName="Status" SortExpression="Status" 
+                                            HeaderStyle-Width="80px" AllowFiltering="true" CurrentFilterFunction="Contains" 
+                                            AutoPostBackOnFilter="true" FilterControlWidth="60px" HeaderStyle-Font-Bold="true">
+                                            <ItemTemplate>
+                                                <telerik:RadDropDownList ID="ddlStatus" runat="server" AutoPostBack="true" 
+                                                    OnSelectedIndexChanged="ddlStatus_SelectedIndexChanged" 
+                                                    SelectedValue='<%# GetUserActiveStatus(Eval("UserID")) ? "1" : "0" %>'
+                                                    Width="70px" RenderMode="Lightweight">
+                                                    <Items>
+                                                        <telerik:DropDownListItem Text="Active" Value="1" />
+                                                        <telerik:DropDownListItem Text="Inactive" Value="0" />
+                                                    </Items>
+                                                </telerik:RadDropDownList>
+                                            </ItemTemplate>
+                                            <FilterTemplate>
+                                                <telerik:RadComboBox ID="RadComboBoxStatus" Width="70px" Height="150px" 
+                                                    AppendDataBoundItems="true" 
+                                                    SelectedValue='<%# ((GridItem)Container).OwnerTableView.GetColumn("Status").CurrentFilterValue %>'
+                                                    runat="server" OnClientSelectedIndexChanged="StatusFilterIndexChanged">
+                                                    <Items>
+                                                        <telerik:RadComboBoxItem Text="All" Value="" />
+                                                        <telerik:RadComboBoxItem Text="Active" Value="Active" />
+                                                        <telerik:RadComboBoxItem Text="Inactive" Value="Inactive" />
+                                                    </Items>
+                                                </telerik:RadComboBox>
+                                                <telerik:RadScriptBlock ID="RadScriptBlockStatus" runat="server">
+                                                    <script type="text/javascript">
+                                                        function StatusFilterIndexChanged(sender, args) {
+                                                            var tableView = $find('<%# ((GridItem)Container).OwnerTableView.ClientID %>');
+                                                            tableView.filter("Status", args.get_item().get_value(), "EqualTo");
+                                                        }
+                                                    </script>
+                                                </telerik:RadScriptBlock>
+                                            </FilterTemplate>
+                                        </telerik:GridTemplateColumn>
                                         <telerik:GridDateTimeColumn ReadOnly="true" DataField="Updated" DataType="System.DateTime" FilterControlAltText="Filter Updated column" HeaderText="Updated" SortExpression="Updated" UniqueName="Updated" DataFormatString="{0:M/d/yy}" AutoPostBackOnFilter="true" PickerType="DatePicker" FilterControlWidth="70px" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" HeaderStyle-Width="80px" HeaderStyle-Font-Bold="true" CurrentFilterFunction="EqualTo" ShowFilterIcon="false">
                                             <ItemStyle HorizontalAlign="Center" />
                                         </telerik:GridDateTimeColumn>

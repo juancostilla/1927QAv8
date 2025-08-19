@@ -1151,6 +1151,14 @@ namespace ems_app.modules.security
                 {
                     item["CollegeRoles"].Text = ConvertCollegeRolesToDisplayText(collegeRoles);
                 }
+
+                RadDropDownList ddlStatus = (RadDropDownList)item.FindControl("ddlStatus");
+                if (ddlStatus != null)
+                {
+                    int userID = Convert.ToInt32(item["UserID"].Text);
+                    bool isActive = GetActive(userID);
+                    ddlStatus.SelectedValue = isActive ? "1" : "0";
+                }
             }
         }
         protected void rgUsers_PreRender(object sender, EventArgs e)
@@ -1209,7 +1217,44 @@ namespace ems_app.modules.security
             }
         }
 
-        
+        protected void ddlStatus_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            try
+            {
+                RadDropDownList ddlStatus = (RadDropDownList)sender;
+                GridDataItem item = (GridDataItem)ddlStatus.NamingContainer;
+                int userID = Convert.ToInt32(item["UserID"].Text);
+                bool isActive = ddlStatus.SelectedValue == "1";
+
+                SetActiveUser(userID, isActive);
+
+                // Refresh the grid to show updated status
+                rgUsers.DataBind();
+
+                // Log the change
+                Logger.LogException(null,
+                    $"User status changed to {(isActive ? "Active" : "Inactive")} for UserID: {userID}",
+                    "",
+                    4,
+                    _MenuID,
+                    Convert.ToInt32(Session["UserID"]),
+                    null);
+            }
+            catch (Exception ex)
+            {
+                Logger.LogException_Page(ex, "Update user status dropdown", Logger.GetStandardErrorMessageEnding().ToString(), Response, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
+            }
+        }
+
+
+        protected bool GetUserActiveStatus(object userID)
+        {
+            if (userID != null && int.TryParse(userID.ToString(), out int id))
+            {
+                return GetActive(id);
+            }
+            return false;
+        }
 
         protected void rsShowDisbled_CheckedChanged(object sender, EventArgs e)
         {
