@@ -508,6 +508,13 @@ namespace ems_app.modules.military
                     {
                         using (Stream streamJST = uploadedFile.InputStream)
                         {
+                            
+
+
+
+
+
+
                             // First check for an image. If it's an image, we can't redact it so we need to ask what the user wants to do.
                             // The challenge is that the user may upload a mix of images and pdfs, so we need to decide how to handle these.
                             var valid = pdf.IsValidPDFFormatForScan(streamJST);

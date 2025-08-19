@@ -18,6 +18,9 @@ using System.Diagnostics;
 using System.Text;
 using DocumentFormat.OpenXml.Drawing.Diagrams;
 using System.Web;
+using Telerik.CallHome.OpenAPI.Client;
+using static ems_app.Common.infrastructure.MapApiJstResult;
+using Newtonsoft.Json;
 
 namespace ems_app.modules.military
 {
@@ -1317,6 +1320,32 @@ namespace ems_app.modules.military
 
                         if (htypeDocto.Value == "1")
                         {
+                            try
+                            {
+                                // call MapApi to parse JST
+                                var processJstSingleResult = MapApi.Post($"api/documents/Documents/ProcessJstSingle?fileName={e.File.FileName}&veteranId={hfVeteranID.Value}&userId={hfUserID.Value}", "stream");
+                                // deserialize the response
+                                JstSingleResult response = JsonConvert.DeserializeObject<JstSingleResult>(processJstSingleResult);
+                            }
+                            catch (Exception ex)
+                            {
+                                Logger.LogException_Popup(ex, "parsing JSON response", Logger.GetStandardErrorMessageEnding().ToString(), RadWindowManager1, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
+
+                            }
+
+                            //Logger.LogException(null,
+                            //                    $"The file {fileUploaded} has been uploaded into the System successfully with TranscriptCollegeName: {veteran.TranscriptCollegeName}.",
+                            //                    collegeIDfromJST,
+                            //                    3,
+                            //                    _MenuID,
+                            //                    Int32.Parse(Session["UserID"].ToString()),
+                            //                    "Upload into document section of student profile",
+                            //                    null);
+
+                            //response.
+
+
+
                             TelerikPDF.Redaction pdf = new TelerikPDF.Redaction();
 
                             var valid = pdf.IsValidPDFFormatForScan(stream);
