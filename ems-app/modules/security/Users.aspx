@@ -43,7 +43,7 @@
             margin: 0 !important;
         }
 
-        .edit-button-column {
+        /*.edit-button-column {
             padding: 5px !important;
         }
 
@@ -59,8 +59,11 @@
 
         .edit-button-column input[type="button"]:hover {
             background-color: #0056b3;
-        }
+        }*/
 
+        .RadGrid_Material .rgRow > td > a, .RadGrid_Material .rgAltRow > td > a {
+            color: #455A64 !important;
+        }
         /*.RadCheckBox {
             display: flex !important;
             flex-direction: column !important;
@@ -227,8 +230,8 @@
                         </div>
                         <div style="width: 100%; overflow-x: auto; overflow-y: hidden;">
                             <telerik:RadGrid ID="rgUsers" runat="server" AllowFilteringByColumn="True" AllowPaging="True" AllowSorting="True" Culture="es-ES" DataSourceID="sqlUsers" OnItemCommand="rgUsers_ItemCommand" OnPreRender="rgUsers_PreRender" OnItemDataBound="rgUsers_ItemDataBound" Width="100%">
-                                <ClientSettings EnablePostBackOnRowClick="true">
-                                    <Selecting AllowRowSelect="true" />
+                                <ClientSettings EnablePostBackOnRowClick="false">
+                                    <Selecting AllowRowSelect="false" />
                                     <ClientEvents OnFilterMenuShowing="FilteringMenu" />
                                     <%--<Scrolling AllowScroll="true" ScrollHeight="680px" />--%>
                                 </ClientSettings>
@@ -240,9 +243,16 @@
                                         <telerik:GridSortExpression FieldName="Status" SortOrder="Ascending" />
                                     </SortExpressions>
                                     <Columns>
-                                        <telerik:GridButtonColumn CommandName="EditUser" Text="Edit" ButtonType="PushButton" UniqueName="EditColumn" HeaderStyle-Width="60px" ItemStyle-HorizontalAlign="Center" HeaderStyle-HorizontalAlign="Center" HeaderText="Action">
+                                        <%--<telerik:GridButtonColumn CommandName="EditUser" Text="Edit" ButtonType="PushButton" UniqueName="EditColumn" HeaderStyle-Width="60px" ItemStyle-HorizontalAlign="Center" HeaderStyle-HorizontalAlign="Center" HeaderText="Action">
                                             <ItemStyle CssClass="edit-button-column" />
-                                        </telerik:GridButtonColumn>
+                                        </telerik:GridButtonColumn>--%>
+                                        <telerik:GridTemplateColumn HeaderText="Edit" AllowFiltering="false" HeaderStyle-HorizontalAlign="Center" HeaderStyle-Width="40px" ItemStyle-Width="10px" ReadOnly="true" HeaderStyle-Font-Bold="true" Exportable="false">
+                                            <ItemTemplate>
+                                                <asp:LinkButton runat="server" CommandName="EditUser" ID="btnEditUser" ToolTip="Edit User" CausesValidation="false">
+                                                    <i class="fa fa-edit" style="font-size: 1.5em; color: #455A64;"></i>
+                                                </asp:LinkButton>
+                                            </ItemTemplate>
+                                        </telerik:GridTemplateColumn>
                                         <telerik:GridBoundColumn DataField="Status" FilterControlAltText="Filter Status column" HeaderText="Status" SortExpression="Status" UniqueName="Status" CurrentFilterFunction="Contains" AutoPostBackOnFilter="true" ReadOnly="true" FilterControlWidth="50px" HeaderStyle-Width="70px">
                                         </telerik:GridBoundColumn>
                                         <telerik:GridDateTimeColumn ReadOnly="true" DataField="Updated" DataType="System.DateTime" FilterControlAltText="Filter Updated column" HeaderText="Updated" SortExpression="Updated" UniqueName="Updated" DataFormatString="{0:M/d/yy}" AutoPostBackOnFilter="true" PickerType="DatePicker" FilterControlWidth="70px" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" HeaderStyle-Width="80px" HeaderStyle-Font-Bold="true" CurrentFilterFunction="EqualTo" ShowFilterIcon="false">
