@@ -1247,7 +1247,7 @@ namespace ems_app.modules.security
         }
 
 
-        protected bool GetUserActiveStatus(object userID)
+        public bool GetUserActiveStatus(object userID)
         {
             if (userID != null && int.TryParse(userID.ToString(), out int id))
             {
@@ -1256,18 +1256,6 @@ namespace ems_app.modules.security
             return false;
         }
 
-        protected void rsShowDisbled_CheckedChanged(object sender, EventArgs e)
-        {
-            if (rsShowDisbled.Checked == true)
-            {
-                hvShowDisabled.Value = rsShowDisbled.ToggleStates.ToggleStateOn.Value;
-            }
-            else
-            {
-                hvShowDisabled.Value = rsShowDisbled.ToggleStates.ToggleStateOff.Value;
-            }
-            rgUsers.DataBind();
-        }
 
         protected void sqlUserRoles_Inserted(object sender, SqlDataSourceStatusEventArgs e)
         {
