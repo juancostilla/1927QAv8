@@ -960,6 +960,67 @@ namespace ems_app.modules.security
             }
         }
 
+        private string ConvertCollegeRolesToDisplayText(string collegeRolesValues)
+        {
+            if (string.IsNullOrEmpty(collegeRolesValues) || collegeRolesValues == "&nbsp;")
+                return string.Empty;
+
+            Dictionary<string, string> roleMapping = new Dictionary<string, string>()
+    {
+        {"AMBASSADOR", "Primary Ambassador"},
+        {"INITIATOR", "Lead Initiator"},
+        {"FACULTY_MEMBER", "Faculty"},
+        {"FACULTY", "Faculty Lead"},
+        {"ARTICULATION", "Lead Articulation Officer"},
+        {"EVALUATOR", "Lead Evaluator"},
+        {"VPAA", "VPAA"},
+        {"VPSS", "VPSS"},
+        {"SCO", "School Certifying Official"},
+        {"VETERAN_COUNSELOR", "Veteran Rep/Counselor"},
+        {"CONTACT", "Primary Contact"},
+        {"CPL_COUNSELOR_MEMBER", "CPL Counselor"},
+        {"CPL_COUNSELOR", "Lead CPL Counselor"},
+        {"CPL_COORDINATOR", "CPL Coordinator"},
+        {"SENATE", "Academic Senate President"},
+        {"COLLEGE_PRESIDENT", "College President"},
+        {"CURRICULUM", "Lead Curriculum Specialist"},
+        {"REGISTRAR", "Registrar"},
+        {"STUDENT_SERVICES", "Lead Student Services Coordinator"},
+        {"ASSOCIATE_DEAN", "Associate Dean"},
+        {"DEPARTMENT_CHAIR", "Department Chair"}
+    };
+
+            string[] roleValues = collegeRolesValues.Split(',');
+            List<string> displayTexts = new List<string>();
+
+            foreach (string roleValue in roleValues)
+            {
+                string trimmedValue = roleValue.Trim();
+                if (roleMapping.ContainsKey(trimmedValue))
+                {
+                    displayTexts.Add(roleMapping[trimmedValue]);
+                }
+                else
+                {
+                    displayTexts.Add(trimmedValue); // fallback to original value
+                }
+            }
+
+            return string.Join(", ", displayTexts);
+        }
+        protected void rgUsers_ItemDataBound(object sender, GridItemEventArgs e)
+        {
+            if (e.Item is GridDataItem)
+            {
+                GridDataItem item = (GridDataItem)e.Item;
+                string collegeRoles = item["CollegeRoles"].Text;
+
+                if (!string.IsNullOrEmpty(collegeRoles) && collegeRoles != "&nbsp;")
+                {
+                    item["CollegeRoles"].Text = ConvertCollegeRolesToDisplayText(collegeRoles);
+                }
+            }
+        }
         protected void rgUsers_PreRender(object sender, EventArgs e)
         {
             if (rgUsers.IsExporting)

@@ -208,7 +208,7 @@
                             </div>
                         </div>
                         <div style="width: 100%; overflow-x: auto; overflow-y: hidden;">
-                            <telerik:RadGrid ID="rgUsers" runat="server" AllowFilteringByColumn="True" AllowPaging="True" AllowSorting="True" Culture="es-ES" DataSourceID="sqlUsers" OnItemCommand="rgUsers_ItemCommand" OnPreRender="rgUsers_PreRender" Width="100%">
+                            <telerik:RadGrid ID="rgUsers" runat="server" AllowFilteringByColumn="True" AllowPaging="True" AllowSorting="True" Culture="es-ES" DataSourceID="sqlUsers" OnItemCommand="rgUsers_ItemCommand" OnPreRender="rgUsers_PreRender" OnItemDataBound="rgUsers_ItemDataBound" Width="100%">
                                 <ClientSettings EnablePostBackOnRowClick="true">
                                     <Selecting AllowRowSelect="true" />
                                     <ClientEvents OnFilterMenuShowing="FilteringMenu" />
