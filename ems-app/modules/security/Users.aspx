@@ -43,27 +43,34 @@
             margin: 0 !important;
         }
 
-        /*.edit-button-column {
-            padding: 5px !important;
-        }
-
-        .edit-button-column input[type="button"] {
-            background-color: #007bff;
-            color: white;
-            border: none;
-            padding: 5px 10px;
-            border-radius: 3px;
-            cursor: pointer;
-            font-size: 12px;
-        }
-
-        .edit-button-column input[type="button"]:hover {
-            background-color: #0056b3;
-        }*/
+        
 
         .RadGrid_Material .rgRow > td > a, .RadGrid_Material .rgAltRow > td > a {
             color: #455A64 !important;
         }
+
+        /* Status dropdown styling */
+        .status-dropdown {
+            min-width: 90px !important;
+            width: 90px !important;
+        }
+
+        .status-dropdown .rddlInput {
+            text-overflow: clip !important;
+            white-space: nowrap !important;
+            overflow: visible !important;
+            width: 100% !important;
+        }
+
+        .status-dropdown .rddlDropDown {
+            min-width: 90px !important;
+        }
+
+        /* Ensure dropdown text is fully visible */
+        .RadDropDownList .rddlInput {
+            padding-right: 20px !important;
+        }
+
         /*.RadCheckBox {
             display: flex !important;
             flex-direction: column !important;
@@ -256,13 +263,13 @@
                                         <%--<telerik:GridBoundColumn DataField="Status" FilterControlAltText="Filter Status column" HeaderText="Status" SortExpression="Status" UniqueName="Status" CurrentFilterFunction="Contains" AutoPostBackOnFilter="true" ReadOnly="true" FilterControlWidth="50px" HeaderStyle-Width="70px">
                                         </telerik:GridBoundColumn>--%>
                                         <telerik:GridTemplateColumn HeaderText="Status" UniqueName="Status" SortExpression="Status" 
-                                            HeaderStyle-Width="80px" AllowFiltering="true" CurrentFilterFunction="Contains" 
-                                            AutoPostBackOnFilter="true" FilterControlWidth="60px" HeaderStyle-Font-Bold="true">
+                                            HeaderStyle-Width="100px" AllowFiltering="true" CurrentFilterFunction="Contains" 
+                                            AutoPostBackOnFilter="true" FilterControlWidth="80px" HeaderStyle-Font-Bold="true">
                                             <ItemTemplate>
                                                 <telerik:RadDropDownList ID="ddlStatus" runat="server" AutoPostBack="true" 
                                                     OnSelectedIndexChanged="ddlStatus_SelectedIndexChanged" 
                                                     SelectedValue='<%# GetUserActiveStatus(Eval("UserID")) ? "1" : "0" %>'
-                                                    Width="70px" RenderMode="Lightweight">
+                                                    Width="90px" RenderMode="Lightweight">
                                                     <Items>
                                                         <telerik:DropDownListItem Text="Active" Value="1" />
                                                         <telerik:DropDownListItem Text="Inactive" Value="0" />
@@ -270,7 +277,7 @@
                                                 </telerik:RadDropDownList>
                                             </ItemTemplate>
                                             <FilterTemplate>
-                                                <telerik:RadComboBox ID="RadComboBoxStatus" Width="70px" Height="150px" 
+                                                <telerik:RadComboBox ID="RadComboBoxStatus" Width="90px" Height="150px" 
                                                     AppendDataBoundItems="true" 
                                                     SelectedValue='<%# ((GridItem)Container).OwnerTableView.GetColumn("Status").CurrentFilterValue %>'
                                                     runat="server" OnClientSelectedIndexChanged="StatusFilterIndexChanged">
