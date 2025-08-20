@@ -418,6 +418,7 @@ namespace ems_app
                     command.CommandType = CommandType.StoredProcedure;
                     command.Parameters.AddWithValue("CollegeID", collegeId);
                     command.Parameters.AddWithValue("Domain", val_domain);
+                    command.Parameters.AddWithValue("Majority", 1);
 
                     using (var reader = await command.ExecuteReaderAsync())
                     {
