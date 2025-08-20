@@ -455,7 +455,7 @@
             <asp:SessionParameter Name="ApplicationID" SessionField="ApplicationID" Type="Int32" DefaultValue="1" />
             <asp:ControlParameter Name="facultyUsers" ControlID="hvFilterByFacultySubject" PropertyName="Value" Type="Int32" DefaultValue="0" />
             <asp:ControlParameter Name="subjectList" ControlID="hvSelectedSubjects" PropertyName="Value" Type="String" DefaultValue="0" />
-            <asp:Parameter Name="ShowDisabled" Type="Boolean" DefaultValue="False" />
+            <asp:Parameter Name="ShowDisabled" Type="Boolean" DefaultValue="True" />
         </SelectParameters>
     </asp:SqlDataSource>
     <asp:SqlDataSource ID="sqlRoles" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="SELECT 0 as RoleID, '' as RoleName UNION ALL SELECT R.RoleID, RoleName FROM [ROLES] r LEFT OUTER JOIN Stages S ON R.RoleID = S.RoleId WHERE r.ApplicationID  = @ApplicationID and r.[CollegeID] = @CollegeID AND (@HideImplementation = 0 OR (@HideImplementation = 1 AND ISNULL(S.[ORDER],0) <> 4 ))" CancelSelectOnNullParameter="false">
@@ -548,8 +548,8 @@
                                     <%--<telerik:GridBoundColumn DataField="Status" FilterControlAltText="Filter Status column" HeaderText="Status" SortExpression="Status" UniqueName="Status" CurrentFilterFunction="Contains" AutoPostBackOnFilter="true" ReadOnly="true" FilterControlWidth="50px" HeaderStyle-Width="70px">
                                     </telerik:GridBoundColumn>--%>
                                     <telerik:GridTemplateColumn HeaderText="Status" UniqueName="Status" SortExpression="Status" 
-                                        HeaderStyle-Width="100px" AllowFiltering="true" CurrentFilterFunction="Contains" 
-                                        AutoPostBackOnFilter="true" FilterControlWidth="80px" HeaderStyle-Font-Bold="true">
+                                        HeaderStyle-Width="100px" AllowFiltering="true" CurrentFilterFunction="EqualTo" 
+                                        AutoPostBackOnFilter="true" FilterControlWidth="80px" HeaderStyle-Font-Bold="true" DataField="Status">
                                         <ItemTemplate>
                                             <telerik:RadDropDownList ID="ddlStatus" runat="server" AutoPostBack="true" 
                                                 OnSelectedIndexChanged="ddlStatus_SelectedIndexChanged" 
