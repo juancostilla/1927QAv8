@@ -507,7 +507,7 @@
                             <div class="users-search-box">
                                 <input type="text" placeholder="Search users..." id="searchUsersInput" />
                             </div>
-                            <a href="#" class="btn-role-descriptions">
+                            <a href="../../Common/documents/role-descriptions.png" target="_blank" class="btn-role-descriptions">
                                 <i class="fa fa-info-circle"></i> Role Descriptions
                             </a>
                             <telerik:RadButton ID="btnAddNewUser" CssClass="btn-add-new" runat="server" OnClick="rbNewUser_Click" Text="Add New" Primary="true">
@@ -877,7 +877,7 @@
                 <div class="search-box">
                     <input type="text" placeholder="Search users..." id="searchUsers" />
                 </div>
-                <a href="#" class="btn-role-descriptions">
+                <a href="~../../Common/documents/role-descriptions.png" target="_blank" class="btn-role-descriptions">
                     <i class="fa fa-info-circle"></i> Role Descriptions
                 </a>
             </div>
