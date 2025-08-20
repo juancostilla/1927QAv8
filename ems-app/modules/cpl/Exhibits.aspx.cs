@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Configuration;
 using System.Data;
 using System.Data.SqlClient;
+using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Web.UI;
@@ -18,6 +19,7 @@ namespace ems_app.modules.cpl
         int fileId;
         byte[] fileData;
         string fileName;
+        List<string> checkedOutlineIds;
         NORCODataContext db = new NORCODataContext();
         private bool _readOnly = false;
         private bool _readOnlyOverride = false;
@@ -33,15 +35,17 @@ namespace ems_app.modules.cpl
                     {
                         throw new UriFormatException("URL has been tampered with");
                     }
-                    
+
+
+
                     // SuperUser always has full access - check first
                     bool isSuperUser = Session["SuperUser"] != null && Convert.ToBoolean(Session["SuperUser"]);
-                    
+
                     // Only apply read-only restrictions to non-SuperUsers with Faculty/AO roles
-                    _readOnly = !isSuperUser && Session["RoleName"] != null && 
-                               (Session["RoleName"].ToString() == "Faculty" || 
+                    _readOnly = !isSuperUser && Session["RoleName"] != null &&
+                               (Session["RoleName"].ToString() == "Faculty" ||
                                 Session["RoleName"].ToString() == "Articulation Officer");
-                    
+
                     ViewState["NewAceID"] = "";
                     hfCollegeID.Value = Session["CollegeID"].ToString();
                     hfUserID.Value = Session["UserID"].ToString();
@@ -64,36 +68,42 @@ namespace ems_app.modules.cpl
                                 _readOnly = true;
                             }
                         }
-                        
-                        // Apply read-only settings only for non-SuperUsers
-                        if (_readOnly && !isSuperUser)
-                        {
-                            ApplyReadOnlySettings();
-                        }
+
+                        System.Diagnostics.Debug.WriteLine("Read only: " + _readOnly);
+
                         //if (Session["RoleName"].ToString() == "Ambassador" && hfCollegeID.Value == hfExhibitCollegeID.Value)
                         //{
                         //    divCPLStatus.Style["display"] = "block";
                         //}
                         rcbStatus.DataBind();
-                        if ((Session["RoleName"].ToString() == "Ambassador" || Session["RoleName"].ToString() == "Initiator" || Convert.ToBoolean(Session["SuperUser"]) == true) && rcbStatus.SelectedItem.Text == "Draft")
+
+                        // Apply read-only settings 
+                        if (_readOnly)
                         {
-                            rcbSourceCode.Enabled = true;
-                            rtUniformTitle.Enabled = true;
-                            rcbModelLearning.Enabled = true;
-                            rcbCPLType.Enabled = true;
-                            rcbSourceCode.BackColor = System.Drawing.Color.LightYellow;
-                            rtUniformTitle.BackColor = System.Drawing.Color.LightYellow;
-                            rcbModelLearning.BackColor = System.Drawing.Color.LightYellow;
-                            rcbCPLType.BackColor = System.Drawing.Color.LightYellow;
-                            rcbStatus.BackColor = System.Drawing.Color.LightYellow;
+                            ApplyReadOnlySettings();
                         }
-                        // SuperUser always overrides read-only restrictions
-                        if (Convert.ToBoolean(Session["SuperUser"]) == true)
+                        else
                         {
-                            _readOnly = false;
-                            _readOnlyOverride = true;
-                            ShowSuperUser();
+                            if ((Session["RoleName"].ToString() == "Ambassador" || Session["RoleName"].ToString() == "Initiator" || Convert.ToBoolean(Session["SuperUser"]) == true) && rcbStatus.SelectedItem.Text == "Draft")
+                            {
+                                rcbSourceCode.Enabled = true;
+                                rtUniformTitle.Enabled = true;
+                                rcbModelLearning.Enabled = true;
+                                rcbCPLType.Enabled = true;
+                                rcbSourceCode.BackColor = System.Drawing.Color.LightYellow;
+                                rtUniformTitle.BackColor = System.Drawing.Color.LightYellow;
+                                rcbModelLearning.BackColor = System.Drawing.Color.LightYellow;
+                                rcbCPLType.BackColor = System.Drawing.Color.LightYellow;
+                                rcbStatus.BackColor = System.Drawing.Color.LightYellow;
+                            }
+                            if (Convert.ToBoolean(Session["SuperUser"]) == true)
+                            {
+                                //_readOnly = false;
+                                //_readOnlyOverride = true;
+                                ShowSuperUser();
+                            }
                         }
+
                         // handle CR add workflow (to "disable" Confirm Form Resubmission)
                         if (Session["ArticulationWorkflowContent"] != null && !string.IsNullOrEmpty(Session["ArticulationWorkflowContent"].ToString()))
                         {
@@ -125,7 +135,7 @@ namespace ems_app.modules.cpl
         {
             // Hide save button
             rbUpdate.Visible = false;
-            
+
             // Disable all input controls
             rcbSourceCode.Enabled = false;
             rcbCPLType.Enabled = false;
@@ -141,28 +151,46 @@ namespace ems_app.modules.cpl
             rcbCollaborative.Enabled = false;
             rtCollaborativeNotes.Enabled = false;
             rsIsPrivate.Enabled = false;
-            
+
             // Disable course selection
             rcbCourses.Enabled = false;
             rbAddCourses.Visible = false;
             rbClear.Visible = false;
-            
+
             // Hide upload functionality
             divUpload.Visible = false;
-            
+
+            // Applies color to show it's marked as disabled
+            rcbSourceCode.BackColor = System.Drawing.Color.White;
+            rcbCPLType.BackColor = System.Drawing.Color.White;
+            rcbModelLearning.BackColor = System.Drawing.Color.White;
+            rcbStatus.BackColor = System.Drawing.Color.White;
+            rtUniformTitle.BackColor = System.Drawing.Color.White;
+            rtbTeamRevd.BackColor = System.Drawing.Color.White;
+            rtStartDate.BackColor = System.Drawing.Color.White;
+            rtEndDate.BackColor = System.Drawing.Color.White;
+            rtEstimatedHours.BackColor = System.Drawing.Color.White;
+            rtbNotes.BackColor = System.Drawing.Color.White;
+            rtbRevisedBy.BackColor = System.Drawing.Color.White;
+            rcbCollaborative.BackColor = System.Drawing.Color.White;
+            rtCollaborativeNotes.BackColor = System.Drawing.Color.White;
+            rsIsPrivate.BackColor = System.Drawing.Color.White;
+            rcbCourses.BackColor = System.Drawing.Color.White;
+
+
             // Apply read-only to all grids
             ApplyGridReadOnlySettings();
         }
-        
+
         private void ApplyGridReadOnlySettings()
         {
             // Hide command items and delete columns for all grids
             var grids = new[] { rgCreditRecommendations, rgEvidenceCompetency, rgRubricItems, rgCPLExhibitDocs };
-            
+
             foreach (var grid in grids)
             {
                 grid.MasterTableView.CommandItemDisplay = GridCommandItemDisplay.None;
-                
+
                 var deleteColumn = grid.MasterTableView.Columns.Cast<GridColumn>()
                     .FirstOrDefault(c => c.UniqueName == "DeleteColumn");
                 if (deleteColumn != null)
@@ -291,6 +319,42 @@ namespace ems_app.modules.cpl
             var script = string.Empty;
             script = "function f(){$find(\"" + modalWorkflow.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
             ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
+
+            // check and create course in case of variable course selected
+            string connectionString = ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString;
+
+            var checkedValues = rcbCourses.CheckedItems.Cast<RadComboBoxItem>()
+                .Select(item => item.Value)
+                .ToList();
+            string courses = string.Join(",", rcbCourses.CheckedItems.Cast<RadComboBoxItem>().Select(item => item.Text));
+            string result = "";
+
+            using (SqlConnection connection = new SqlConnection(connectionString))
+            {
+                using (SqlCommand command = new SqlCommand("spCheckVariableUnitCourseExhibit", connection))
+                {
+                    command.CommandType = CommandType.StoredProcedure;
+                    command.Parameters.Add(new SqlParameter("@Courses", courses.Trim()));
+                    command.Parameters.Add(new SqlParameter("@CollegeID", Convert.ToInt32(Session["CollegeID"].ToString())));
+
+                    var resultParam = new SqlParameter("@OutlineIdList", SqlDbType.VarChar, 500)
+                    {
+                        Direction = ParameterDirection.Output
+                    };
+                    command.Parameters.Add(resultParam);
+
+                    connection.Open();
+                    command.ExecuteNonQuery();
+
+                    result = resultParam.Value?.ToString();
+                }
+            }
+
+            checkedOutlineIds = result.Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries)
+                         .Select(s => s.Trim())
+                         .ToList();
+
+            Session["CheckedOutlineIDs"] = checkedOutlineIds;
         }
 
         public static int AddCreditRecommendation(string exhibit_id, string outline_id, string criteria, string notes, string created_by)
@@ -886,13 +950,13 @@ namespace ems_app.modules.cpl
         }
 
 
-     
+
         protected void rgCreditRecommendations_UpdateCommand(object sender, SqlDataSourceCommandEventArgs e)
         {
             var criteria = e.Command.Parameters[0].Value;
             var id = e.Command.Parameters[2].Value;
-       
-            if (criteria != null && id !=null)
+
+            if (criteria != null && id != null)
             {
                 UpdateCreditRecommendationNotAceExhibits(id.ToString(), criteria.ToString());
             }
@@ -1245,6 +1309,7 @@ namespace ems_app.modules.cpl
                 // #1372 - if the page is read-only, users should not be allowed to create articulations. They should also not be able to view articulation details if the articulation is from another college.
                 bool readOnlyRow = false;
                 int.TryParse(dataBoundItem.GetDataKeyValue("CollegeID").ToString(), out int rowCollegeID);
+
                 if (rowCollegeID != int.Parse(hfCollegeID.Value) && !_readOnlyOverride)
                 {
                     readOnlyRow = true;
@@ -1377,14 +1442,18 @@ namespace ems_app.modules.cpl
             string info = "";
             string role = Session["RoleName"].ToString() == "Ambassador" ? "Initiator" : Session["RoleName"].ToString();
             List<string> courses = new List<string>();
-            var collection = rcbCourses.CheckedItems;
-            if (collection.Count != 0)
-            {
-                foreach (var item in collection)
-                {
-                    courses.Add(item.Value);
-                }
-            }
+            //var collection = rcbCourses.CheckedItems;
+            //if (collection.Count != 0)
+            //{
+            //    foreach (var item in collection)
+            //    {
+            //        courses.Add(item.Value);
+            //    }
+            //}
+
+            // user selected outline id
+            courses = Session["CheckedOutlineIDs"] as List<string>;
+
             DataTable course_list = GetCoursesCreditRecommendations(string.Join(",", courses));
             if (course_list != null)
             {
@@ -1562,19 +1631,38 @@ namespace ems_app.modules.cpl
             {
                 List<int> selectedSubjectIds = new List<int>();
                 List<int> selectedOutlineIds = new List<int>();
-                foreach (RadComboBoxItem course in rcbCourses.CheckedItems)
+
+                // if the user selected courses from the checkbox set list to selected outline ids 
+                checkedOutlineIds = Session["CheckedOutlineIDs"] as List<string>;
+                if (checkedOutlineIds.Count > 0)
                 {
-                    int outline_id = Convert.ToInt32(course.Value);
-                    if (!selectedOutlineIds.Contains(outline_id))
+                    selectedOutlineIds = checkedOutlineIds.Select(int.Parse).ToList();
+                    foreach (int outline_id in selectedOutlineIds)
                     {
-                        selectedOutlineIds.Add(outline_id);
-                    }
-                    int subject_id = GetSubjectIdFromOutlineId(outline_id);
-                    if (!selectedSubjectIds.Contains(subject_id))
-                    {
-                        selectedSubjectIds.Add(subject_id);
+                        int subject_id = GetSubjectIdFromOutlineId(outline_id);
+                        if (!selectedSubjectIds.Contains(subject_id))
+                        {
+                            selectedSubjectIds.Add(subject_id);
+                        }
                     }
                 }
+                else
+                {
+                    foreach (RadComboBoxItem course in rcbCourses.CheckedItems)
+                    {
+                        int outline_id = Convert.ToInt32(course.Value);
+                        if (!selectedOutlineIds.Contains(outline_id))
+                        {
+                            selectedOutlineIds.Add(outline_id);
+                        }
+                        int subject_id = GetSubjectIdFromOutlineId(outline_id);
+                        if (!selectedSubjectIds.Contains(subject_id))
+                        {
+                            selectedSubjectIds.Add(subject_id);
+                        }
+                    }
+                }
+
                 string subjectIds = string.Join("-", selectedSubjectIds);
                 string outlineIds = string.Join("-", selectedOutlineIds);
                 rwArticulationPresubmission.NavigateUrl = $"../popups/ArticulationPresubmission.aspx?subjectIDs={subjectIds}&outlineIDs={outlineIds}&sendToStage={rcbRoles.SelectedItem.Text.Replace(" ", "")}";
@@ -1638,5 +1726,7 @@ namespace ems_app.modules.cpl
             }
             return documentTypeId;
         }
+
+
     }
 }

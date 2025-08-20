@@ -69,6 +69,25 @@ namespace ems_app.modules.military
             Totals
         }
 
+        /// <summary>
+        /// Consolidated method to determine if user has enhanced access (superuser-level features)
+        /// This includes superusers, administrators, and ambassadors
+        /// </summary>
+        /// <returns>True if user should have enhanced access, false otherwise</returns>
+        private bool HasEnhancedAccess()
+        {
+            // Check for explicit superuser/administrator flags
+            bool isSuperUser = (Session["isSuperUser"] != null && Convert.ToBoolean(Session["isSuperUser"])) || 
+                              (Session["isAdministrator"] != null && Convert.ToBoolean(Session["isAdministrator"])) ||
+                              (Session["SuperUser"] != null && Convert.ToBoolean(Session["SuperUser"]));
+            
+            // Check if user is an ambassador - ambassadors should always have enhanced access
+            bool isAmbassador = Session["RoleName"] != null && Session["RoleName"].ToString() == "Ambassador";
+            
+            // Return true if user is either a superuser or ambassador
+            return isSuperUser || isAmbassador;
+        }
+
         protected void Page_Load(object sender, EventArgs e)
         {
             Response.Cache.SetExpires(DateTime.UtcNow.AddMinutes(-1));
@@ -77,18 +96,23 @@ namespace ems_app.modules.military
 
             try
             {
+                // Use consolidated method to check for enhanced access
+                bool hasEnhancedAccess = HasEnhancedAccess();
+                
                 // Check if user should have read-only access to Student Log
                 bool isReadOnly = Session["RoleName"] != null &&
                                  (Session["RoleName"].ToString() == "Faculty" ||
                                   Session["RoleName"].ToString() == "Articulation Officer") &&
-                                 !(Session["SuperUser"] != null && Convert.ToBoolean(Session["SuperUser"]));
-                
+                                 !hasEnhancedAccess;
+
                 if (isReadOnly)
                 {
-                    Response.Redirect("~/AccessDenied.aspx");
-                    return;
+                    Response.Redirect("~/modules/dashboard/default.aspx", false);
+                    //Response.Redirect("~/AccessDenied.aspx", false);
+                    Context.ApplicationInstance.CompleteRequest();
+                    //return;
                 }
-                
+
                 if (!IsPostBack)
                 {
                     Session["CPLSearchUpload"] = 0;
@@ -111,6 +135,7 @@ namespace ems_app.modules.military
                     var excludedColumns = new string[] { "EligibleCredits", "CreditsInReview", "AppliedCredits", "TranscribedCredits", "CollegeCount", "HighestPotentialCredits" };
                     ViewState["FilterAndSortBuilder"] = new RadGridFilterAndSortSqlBuilder(excludedColumns);
 
+                    ShowPotentialDuplicateBanner();
                     Logger.LogException(null,
                              "Access detected",
                              "",
@@ -125,6 +150,46 @@ namespace ems_app.modules.military
                 Logger.LogException_Page(ex, "loading Student List Page", Logger.GetStandardErrorMessageEnding().ToString(), Response, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
             }
         }
+
+        private void ShowPotentialDuplicateBanner()
+        {
+            // 1. Get all students (reuse your existing stored procedure call)
+            var queryInfo = GetStudentListQueryInfo(StudentListResultsetType.Details);
+            var allStudents = Database.ExecuteStoredProcedure("GetStudentList", queryInfo.Parameters);
+
+            if (allStudents == null || allStudents.Rows.Count == 0)
+            {
+                lblPotentialDuplicates.Visible = false;
+                return;
+            }
+
+            // 2. Find duplicate groups by FirstName + LastName (count > 1)
+            var duplicatesGroups = allStudents.AsEnumerable()
+                .GroupBy(r => new
+                {
+                    FirstName = r.Field<string>("FirstName")?.ToLowerInvariant(),
+                    LastName = r.Field<string>("LastName")?.ToLowerInvariant()
+                })
+                .Where(g => g.Count() > 1);
+
+            // 3. Flatten groups into a list of duplicate rows
+            var duplicates = duplicatesGroups.SelectMany(g => g);
+
+            // 4. Count duplicates where PotentialStudent = true
+            int potentialStudentCount = duplicates.Count(r => r.Field<bool>("PotentialStudent"));
+
+            // 5. Show or hide the banner accordingly
+            if (potentialStudentCount > 0)
+            {
+                lblPotentialDuplicates.Text = $"You have {potentialStudentCount} new publicly uploaded student(s) that might be duplicates{(potentialStudentCount == 1 ? "" : "")}";
+                lblPotentialDuplicates.Visible = true;
+            }
+            else
+            {
+                lblPotentialDuplicates.Visible = false;
+            }
+        }
+
 
         private static string EncryptVetID_SI(string veteranID)
         {
@@ -2074,7 +2139,12 @@ namespace ems_app.modules.military
                     }
                 }
             }
-            if (Session["RoleName"].ToString() != "Ambassador")
+            
+            // Use the consolidated HasEnhancedAccess method to check for superuser privileges
+            bool hasEnhancedAccess = HasEnhancedAccess();
+            
+            // Show features to users with enhanced access (superusers, administrators, ambassadors)
+            if (!hasEnhancedAccess)
             {
                 GridItem item = rgStudents.MasterTableView.GetItems(GridItemType.CommandItem)[0];
                 RadButton downloadJstButton = item.FindControl("btnDownloadJst") as RadButton;
@@ -2529,10 +2599,10 @@ namespace ems_app.modules.military
 
                 var studentListTotals = new StudentListTotals
                 {
-                    EligibleCredits = totalEligibleCredits.ToString("N1"),
-                    CreditsInReview = totalCreditsInReview.ToString("N1"),
-                    AppliedCredits = TotalAppliedCredits.ToString("N1"),
-                    TranscribedCredits = totalTranscribedCredits.ToString("N1")
+                    EligibleCredits = totalEligibleCredits.ToString("N2"),
+                    CreditsInReview = totalCreditsInReview.ToString("N2"),
+                    AppliedCredits = TotalAppliedCredits.ToString("N2"),
+                    TranscribedCredits = totalTranscribedCredits.ToString("N2")
                 };
 
                 return studentListTotals;

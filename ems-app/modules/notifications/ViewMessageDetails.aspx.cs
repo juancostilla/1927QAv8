@@ -141,37 +141,6 @@ namespace ems_app.modules.notifications
 
             if (!IsPostBack)
             {
-
-                var authUser = norco_db.ValidateUser(DecryptDB(Request["AceID"]), DecryptDB(Request["TeamRevd"]));
-                if (authUser.Count() != 0)
-                {
-                    var userData = norco_db.GetUserDataByUserName(DecryptDB(Request["AceID"]), 1);
-                    foreach (GetUserDataByUserNameResult p in userData)
-                    {
-                        Session["_UserID"] = p.UserID;
-                        Session["_LastName"] = p.LastName;
-                        Session["_FirstName"] = p.FirstName;
-                        Session["_UserName"] = p.UserName;
-                        Session["_CollegeID"] = p.CollegeID;
-                        Session["_College"] = p.College;
-                        //Session["RoleID"] = p.RoleID;
-                        //Session["RoleName"] = p.RoleName;
-                        Session["_RoleID"] = p.RoleID;
-                        Session["_RoleName"] = p.RoleName;
-
-                        Session["_StyleSheet"] = p.StyleSheet;
-                        Session["_isAdministrator"] = p.isAdministrator;
-                        Session["_reviewArticulations"] = p.reviewArticulations;
-                        Session["_isArticulationOfficer"] = p.isArticulationOfficer;
-                        Session["_PendingDataIntake"] = p.PendingDataIntake;
-                        Session["_UserStageID"] = norco_db.GetStageIDByRoleId(p.CollegeID, p.RoleID);
-                        Session["_CollegeLogo"] = p.CollegeLogo;
-                        Session["_OnBoarding"] = p.Welcome.ToString();
-                        Session["_SuperUser"] = p.SuperUser;
-                        Session["_DistrictAdministrator"] = p.DistrictAdministrator;
-                        FormsAuthentication.SetAuthCookie(p.UserName, false);
-                    }
-                }
                 DataTable messages = GetMessage(Convert.ToInt32(DecryptDB(Request["MessageID"])));
                 if (messages != null)
                 {
@@ -692,6 +661,20 @@ namespace ems_app.modules.notifications
             }
             return result;
         }
-        
+
+        public string FormatUnits(object units)
+        {
+            if (units == null || string.IsNullOrWhiteSpace(units.ToString()))
+                return "<span style='color:red;'>Error</span>";
+
+            if (units.ToString().Contains('-'))
+            {
+                string unitsParsed = units.ToString().Split(' ')[0].ToString();
+                return unitsParsed;
+            }
+
+            return units.ToString();
+        }
+
     }
 }

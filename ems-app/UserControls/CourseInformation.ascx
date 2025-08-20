@@ -30,7 +30,7 @@
 </telerik:RadToolTip>
     </div>
     <hr />
-    <asp:Repeater ID="rptCourseDetails" runat="server" DataSourceID="sqlCoursesDetails">
+    <asp:Repeater ID="rptCourseDetails" runat="server" DataSourceID="sqlCoursesDetails" OnItemDataBound="rptCourseDetails_ItemDataBound">
         <HeaderTemplate>
             <table>
         </HeaderTemplate>

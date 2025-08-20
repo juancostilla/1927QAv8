@@ -317,5 +317,16 @@ namespace ems_app.modules.dashboard
             return retRoleID;
         }
 
+        protected void rgCollegeList_ItemCommand(object sender, GridCommandEventArgs e)
+        {
+            if (e.CommandName == Telerik.Web.UI.RadGrid.ExportToExcelCommandName)
+            {
+                rgCollegeList.ExportSettings.Excel.Format = Telerik.Web.UI.GridExcelExportFormat.Xlsx;
+                rgCollegeList.ExportSettings.FileName = "CollegeDistrictContacts";
+                rgCollegeList.ExportSettings.IgnorePaging = true;
+                rgCollegeList.ExportSettings.ExportOnlyData = true;
+            }
+        }
+
     }
 }

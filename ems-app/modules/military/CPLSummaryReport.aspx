@@ -215,8 +215,8 @@
                 <ContentTemplate>
                     <div style="padding: 0px 10px;">
                         <div class="form-group mt-3">
-                            <label for="txtRecipients"><i class="fa fa-user-o" aria-hidden="true"></i>  Recipients</label>
-                            <div class="input-group">
+                            <label for="txtRecipients" style="font-weight: bold; font-size: 14px; color: #607d8b !important;"><i class="fa fa-user-o" aria-hidden="true"></i>  Recipient(s)</label>
+                           <div class="input-group">
                                 <input type="text" id="txtRecipients" class="form-control" style="margin-right: 10px;" placeholder="Enter email address(es): four entries max" onkeyup="handleEmailInput(this, event)" />
                                 <button id="btnAddEmail" class="btn btn-primary btn-rounded" type="button" onclick="addEmailFromInput()" disabled>Add</button>
                             </div>
@@ -224,30 +224,30 @@
                         </div>
 
                         <div class="form-group mt-3">
-                            <label for="txtMessage2"><i class="fa fa-envelope-o" aria-hidden="true"></i>  Message</label>
+                            <label for="txtMessage2" style="font-weight: bold; font-size: 14px; color: #607d8b !important;"><i class="fa fa-envelope-o" aria-hidden="true"></i>  Message</label>
                         </div>
 
                         <div class="form-group d-flex align-items-center mb-3 mt-3">
-                            <label for="txtSubject" class="fw-bold me-2 mb-0" style="text-align:right;">Subject:</label>
-                            <input type="text" id="txtSubject" class="form-control" value="Credit for Prior Learning Student Report" />
+                            <label for="txtSubject" class="fw-bold me-2 mb-0" style="text-align:right; font-weight: bold; font-size: 14px; color: #607d8b !important;">Subject:</label>
+                            <input type="text" id="txtSubject" runat="server" class="form-control" value="Credit for Prior Learning Student Report" />
                         </div>
 
                          
                         <div class="form-group mt-3">
-                            <label for="txtMessage"><i class="fa-regular fa-file-lines"></i> Message text</label>
+                            <label for="txtMessage" style="font-weight: bold; font-size: 14px; color: #607d8b !important;"><i class="fa-regular fa-file-lines"></i> Message text</label>
                             <telerik:RadTextBox ID="txtMessage" runat="server" TextMode="MultiLine" Rows="9" Width="100%" Style="border: 1px solid #ccc; border-radius: 4px;" />                           
                         </div>
 
                         <div class="form-group mt-3">
-                            <label for="txtMessage2"><i class="fa-regular fa-lock"></i>  Footer or email</label>
+                            <label for="txtMessage2" style="font-weight: bold; font-size: 14px; color: #607d8b !important;"><i class="fa-regular fa-lock"></i> <span style="text-decoration: underline; text-decoration-thickness: 2px;">Footer of email:</span> </label>
                             <small class="text-muted mt-2 d-block" style="font-size: 12px;">
-                                Disclaimer: This email contains Personally Identifiable Information (PII) and educational records. Recipients are responsible for ensuring compliance with the Family Educational Rights and Privacy Act (FERPA).
+                                <span style="font-weight: bolder;">Disclaimer:</span> This email contains Personally Identifiable Information (PII) and educational records. Recipients are responsible for ensuring compliance with the Family Educational Rights and Privacy Act (FERPA).
                             </small>
                         </div>
 
                         <div class="form-group mt-3">
                             <div class="form-check d-flex align-items-start">
-                                <input type="checkbox" class="form-check-input me-2" style="width: 30px; height: 18px;" id="chkConfirm" checked />
+                                <input type="checkbox" class="form-check-input me-2" style="width: 30px; height: 18px;" id="chkConfirm" />
                                 <label class="form-check-label" for="chkConfirm" style="font-size: 13px; line-height: 1.4; text-align: center; color: #FF0000;">
                                     By clicking 'Send Email', you acknowledge that you are authorized to share this personally identifiable information (PII) and educational record and that your actions comply with FERPA and all applicable institutional policies.
                                 </label>
@@ -274,7 +274,7 @@
             </telerik:RadWindow>
         </Windows>
     </telerik:RadWindowManager>
-    <telerik:RadNotification ID="rnMessages" runat="server" Position="Center" Width="300px" Height="150px"></telerik:RadNotification>
+    <telerik:RadNotification ID="rnMessages" runat="server" Position="Center" Width="350px" Height="150px"></telerik:RadNotification>
     <div class="container text-center" style="margin-bottom: 40px;">
         <h1 style="padding-bottom: 10px;">CPL Summary</h1>
 
@@ -694,7 +694,17 @@
             return pattern.test(email);
         }
 
-        function collectEmailsBeforeSubmit() {
+        function collectEmailsBeforeSubmit(sender, args) {
+            var checkbox = document.getElementById('chkConfirm');
+            if (!checkbox || !checkbox.checked) {
+                alert('Please check the authorization checkbox before sending the email.');
+
+                if (args) {
+                    args.set_cancel(true);
+                }
+                return false;
+            }
+
             const tags = document.querySelectorAll('#emailTagsContainer .label');
             const emails = Array.from(tags).map(tag => tag.textContent.trim());
             const txtSendEmail = $find("<%= txtSendEmail.ClientID %>");

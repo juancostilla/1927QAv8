@@ -10,7 +10,7 @@ namespace ems_app.Controllers
 {
     public class VeteranEligibleCredits
     {
-        public static int AddVeteranEligibleCredits(int veteran_id, string exhibit_id, int user_id, int outline_id, string criteria, int? unit_id, int sourceid, string note, int criteriaId)
+        public static int AddVeteranEligibleCredits(int veteran_id, string exhibit_id, int user_id, int outline_id, string criteria, int? unit_id, int sourceid, string note, int criteriaId, int subject_id)
         {
             using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
             {
@@ -27,6 +27,7 @@ namespace ems_app.Controllers
                     cmd.Parameters.AddWithValue("@sourceid", sourceid);
                     cmd.Parameters.AddWithValue("@note", note);
                     cmd.Parameters.AddWithValue("@CriteriaId", criteriaId);
+                    cmd.Parameters.AddWithValue("@subject_id", subject_id);
                     cmd.Parameters.Add("@Id", SqlDbType.Int);
                     cmd.Parameters["@Id"].Direction = ParameterDirection.Output;
                     cmd.ExecuteReader();

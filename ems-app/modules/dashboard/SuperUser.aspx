@@ -105,7 +105,7 @@ div.RadListView {
     <h2>Welcome <asp:Label runat="server" ID="lblUserName"></asp:Label>!<br />
     Please select a college to view.</h2>
     <asp:Label ID="lblError" runat="server" Visible="false" ForeColor="Red"></asp:Label>
-    <telerik:RadGrid RenderMode="Lightweight" ID="rgCollegeList" runat="server" DataSourceID="sqlCollegeList" AllowPaging="true" AllowSorting="true" AllowFilteringByColumn="true" Width="100%" AutoGenerateColumns="false" PageSize="20" ShowGroupPanel="true" AllowMultiRowSelection="true" OnPreRender="rgCollegeList_PreRender">
+    <telerik:RadGrid RenderMode="Lightweight" ID="rgCollegeList" runat="server" DataSourceID="sqlCollegeList" AllowPaging="true" AllowSorting="true" AllowFilteringByColumn="true" Width="100%" AutoGenerateColumns="false" PageSize="20" ShowGroupPanel="true" AllowMultiRowSelection="true" OnPreRender="rgCollegeList_PreRender" OnItemCommand="rgCollegeList_ItemCommand">
         <GroupingSettings CollapseAllTooltip="Collapse all groups" CaseSensitive="False" RetainGroupFootersVisibility="true" ShowUnGroupButton="true"></GroupingSettings>
         <ExportSettings FileName="CollegeDistrictContacts" ExportOnlyData="True" IgnorePaging="True">
         </ExportSettings>

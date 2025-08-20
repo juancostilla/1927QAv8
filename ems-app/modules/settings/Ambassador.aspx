@@ -6,7 +6,7 @@
 
 
 <asp:Content ID="Content1" ContentPlaceHolderID="cphStyles" runat="server">
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/intro.js/4.3.0/introjs.min.css" rel="stylesheet" />
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/intro.js/4.3.0/introjs.min.css" rel="style" />
     <style>
         .RadWizard .rwzContent {
             overflow: hidden !important;
@@ -67,6 +67,29 @@
 	        flex: 1 1 auto !important;
 	        width: auto !important;
         }
+
+        /* required editors (only while row is in edit/insert) */
+          .rgEditRow td.reqCell {
+            background: LightYellow !important;         /* LightYellow */
+            position: relative;
+          }
+          .rgEditRow td.reqCell:before {
+            content: "*";
+            color: #c00;
+            position: absolute;
+            left: 0px;
+            top: 6px;
+            font-weight: 700;
+          }
+
+        .RadGrid_Material .rgEditRow {
+        background-color: white !important;
+        }
+          /* avoid overlap with the star */
+          .rgEditRow td.reqCell .rcbInput,
+          .rgEditRow td.reqCell input[type="text"] {
+            padding-left: 10px;
+          }
 
     </style>
 </asp:Content>
@@ -538,7 +561,7 @@
                             Skin="Web20" Position="Center" OffsetY="50" AutoCloseDelay="5000">
                         </telerik:RadNotification>--%>
 
-                        <telerik:RadNotification ID="RadNotification1" runat="server" EnableRoundedCorners="true" Width="400px" Height="120px" Position="Center" OffsetY="50" AutoCloseDelay="5000">
+                        <telerik:RadNotification ID="RadNotification1" runat="server" EnableRoundedCorners="true" Width="400px" Height="120px" Position="Center" OffsetY="50" AutoCloseDelay="6000">
                         </telerik:RadNotification>
 
 
@@ -638,7 +661,8 @@
                                             </div>
                                         </div>
                                         <div style="text-align: center;">
-                                            <telerik:RadLabel runat="server" Text="Note: Only students in the current catalog year can be edited, please utilize the help chat if you need support"></telerik:RadLabel>
+ <%--                                           <telerik:RadLabel runat="server" Text="Note: Only students in the current catalog year can be edited, please utilize the help chat if you need support"></telerik:RadLabel>
+     --%>
                                         </div>
                                     </div>
                                 </ContentTemplate>
@@ -681,6 +705,154 @@
                             <asp:SessionParameter Name="CollegeID" SessionField="CollegeID" Type="Int32" />
                         </SelectParameters>
                     </asp:SqlDataSource>
+
+                    <telerik:RadPanelBar RenderMode="Lightweight" runat="server" ID="rpbSubjects" Width="100%" CssClass="mb-2">
+                        <Items>
+                            <telerik:RadPanelItem Text="Area and Elective Courses" Expanded="false" EnableTheming="false" CssClass="bg-light">
+                                <HeaderTemplate>
+                                    <div class="d-flex justify-content-between align-items-center bg-light">
+                                        <div class="col-3">Area and Elective Courses</div>
+                                        <div class="col-8 d-flex justify-content-end fs-6 gap-3"></div>
+                                        <div class="col-1">
+                                            <a class="rpExpandable">
+                                                <span class="rpExpandHandle"><i class="fa fa-angle-down" aria-hidden="true"></i></span>
+                                            </a>
+                                        </div>
+                                    </div>
+                                </HeaderTemplate>
+                                <ContentTemplate>
+                                    <div class="row">
+                                        <div class="col-12">
+                                           
+                                              <asp:SqlDataSource ID="sqlSubjects" runat="server"
+                                                ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>"
+                                                SelectCommand="
+                                                  SELECT subject_id, subject
+                                                  FROM dbo.tblSubjects
+                                                  WHERE college_id = @CollegeID
+                                                    AND (iselective = 1 OR isareacredit = 1)
+                                                  ORDER BY subject">
+                                                <SelectParameters>
+                                                  <asp:SessionParameter Name="CollegeID" SessionField="CollegeID" Type="Int32" />
+                                                </SelectParameters>
+                                              </asp:SqlDataSource>
+
+                                            <telerik:RadGrid ID="rgCourses" runat="server"
+                                                DataSourceID="sqlCourses1"
+                                                AllowAutomaticInserts="false" AllowAutomaticUpdates="false"
+                                                AllowAutomaticDeletes="false"
+                                                OnInsertCommand="rgCourses_InsertCommand"
+                                                OnItemDataBound="rgCourses_ItemDataBound"
+                                                OnDeleteCommand="rgCourses_DeleteCommand"
+                                                OnUpdateCommand="rgCourses_UpdateCommand"
+                                                AllowSorting="true"
+                                                >
+                                              <MasterTableView AutoGenerateColumns="false" DataKeyNames="outline_id,subject_id, IssuedFormID" CommandItemDisplay="Top" EditMode="InPlace" InsertItemDisplay="Top">
+                                                  <CommandItemSettings ShowAddNewRecordButton="true" AddNewRecordText="Add new course" />
+                                                <Columns>
+                                                  <telerik:GridEditCommandColumn UniqueName="EditCol" />
+
+                                                  <telerik:GridTemplateColumn HeaderText="Type" UniqueName="Type" AllowSorting="true" SortExpression="isareacredit">
+                                                  <EditItemTemplate>
+                                                    <telerik:RadComboBox ID="rcbType" runat="server"
+                                                        RenderMode="Lightweight" Width="180px"
+                                                        EmptyMessage="Select type" OnClientSelectedIndexChanged="onTypeChanged" OnClientLoad="onTypeChanged">
+                                                      <Items>
+                                                        <telerik:RadComboBoxItem Text="Area"     Value="Area" />
+                                                        <telerik:RadComboBoxItem Text="Elective" Value="Elective" />
+                                                      </Items>
+                                                    </telerik:RadComboBox>
+                                                  </EditItemTemplate>
+                                                  <ItemTemplate>
+                                                    <%# (Eval("isareacredit") != DBNull.Value && Convert.ToInt32(Eval("isareacredit")) == 1) ? "Area" : "Elective" %>
+                                                  </ItemTemplate>
+                                                </telerik:GridTemplateColumn>
+
+
+                                                 
+                                                  <telerik:GridTemplateColumn HeaderText="Subject" UniqueName="Subject" AllowSorting="true" SortExpression="subject">
+                                                      <EditItemTemplate>
+                                                        <telerik:RadComboBox ID="rcbSubject" runat="server" DataSourceID="sqlSubjects" MaxLength="10"
+                                                            DataTextField="subject" DataValueField="subject_id"
+                                                            AllowCustomText="true" Filter="Contains" Width="220px"
+                                                            EmptyMessage="Type or pick a subject"
+                                                            OnClientLoad="toggleSubjectName"
+                                                            OnClientKeyPressing="toggleSubjectName"
+                                                            OnClientBlur="toggleSubjectName"
+                                                            OnClientSelectedIndexChanged="toggleSubjectName"
+                                                            OnClientDropDownClosed="toggleSubjectName" />
+                                                      </EditItemTemplate>
+                                                      <ItemTemplate><%# Eval("subject") %></ItemTemplate>
+                                                      <ItemStyle CssClass="reqCell" />
+                                                    </telerik:GridTemplateColumn>
+
+                                                    <telerik:GridBoundColumn DataField="course_number"
+                                                        HeaderText="Course Number" UniqueName="course_number" AllowSorting="true" MaxLength="10">
+                                                      <ItemStyle CssClass="reqCell" />
+                                                    </telerik:GridBoundColumn>
+
+                                                    <telerik:GridTemplateColumn HeaderText="Subject Name" UniqueName="SubjectName" AllowSorting="true" SortExpression="subjectname">
+                                                      <EditItemTemplate>
+                                                        <asp:TextBox ID="txtSubjectName" runat="server"
+                                                            Width="220px" Placeholder="Subject Name (for new)" Style="display:none;"/>
+                                                      </EditItemTemplate>
+                                                      <ItemTemplate><%# Eval("subjectname") %></ItemTemplate>
+                                                    </telerik:GridTemplateColumn>
+
+                                                   <telerik:GridBoundColumn DataField="course_title"
+                                                    HeaderText="Course Title" UniqueName="course_title" AllowSorting="true">
+                                                  <ItemStyle CssClass="reqCell" />
+                                                </telerik:GridBoundColumn>
+                                                    <telerik:GridButtonColumn UniqueName="DeleteColumn"
+                                                        HeaderText="Delete"
+                                                        ButtonType="FontIconButton"
+                                                        CommandName="Delete"
+                                                        ConfirmDialogType="RadWindow"
+                                                        ConfirmTitle="Confirm delete"
+                                                        ConfirmText="Are you sure you want to delete this course?" />
+
+                                                 
+                                                </Columns>
+                                              </MasterTableView>
+                                            </telerik:RadGrid>
+
+
+                                        </div>
+                                    </div>
+                                </ContentTemplate>
+                            </telerik:RadPanelItem>
+                        </Items>
+                    </telerik:RadPanelBar>
+                    <asp:SqlDataSource ID="sqlCourses1" runat="server"
+                        ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>"
+                        SelectCommand="
+                          SELECT
+                            c.IssuedFormID, 
+                            c.outline_id,
+                            c.course_title,
+                            c.course_number, 
+                            s.subject_id,
+                            s.subject,
+                            s.subjectname,
+                            s.isareacredit,
+                            s.iselective,
+                            s.college_id
+                          FROM dbo.course_issuedform c
+                          LEFT JOIN dbo.tblSubjects s
+                            ON s.subject_id = c.subject_id
+                           AND s.college_id = c.college_id
+                          WHERE s.college_id = @CollegeID AND (ISNULL(s.isareacredit,0)=1 OR ISNULL(s.iselective,0)=1) and unit_id = 4
+                          ORDER BY c.outline_id DESC"
+                    >
+                      <SelectParameters>
+                        <asp:SessionParameter Name="CollegeID" SessionField="CollegeID" Type="Int32" />
+                      </SelectParameters>
+                    </asp:SqlDataSource>
+
+           
+
+
+
                     <telerik:RadPanelBar RenderMode="Lightweight" runat="server" ID="rpbSLOs" Width="100%" CssClass="mb-2">
                         <Items>
                             <telerik:RadPanelItem Text="Course Student Learning Outcomes" Expanded="true" EnableTheming="false" ToolTip="Click here to collapse/expand this area" CssClass="bg-light">
@@ -834,7 +1006,7 @@
                                     </asp:SqlDataSource>
                                     <asp:SqlDataSource ID="sqlUnits" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="SELECT unit_id, TRY_CONVERT(DECIMAL(10,1), unit) unit, default_value, college_id, secondary_key FROM tblLookupUnits WHERE college_id = 1 AND TRY_CONVERT(DECIMAL(10,2), unit) > 0 AND TRY_CONVERT(DECIMAL(10,2), unit) * 2 = FLOOR(TRY_CONVERT(DECIMAL(10,2), unit) * 2) AND CHARINDEX('.', unit) > 0 AND unit_id <> 6 ORDER BY TRY_CONVERT(FLOAT, unit)"></asp:SqlDataSource>
                                     <asp:SqlDataSource ID="sqlAreaCreditType" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="select * from AreaCreditType"></asp:SqlDataSource>
-                                    <asp:SqlDataSource ID="sqlDefaultAreaEGlobalCredit" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="select ac.ID, ac.CollegeID, ac.Area, ac.Min_Unit_id, ac.Max_Unit_id, ac.WaiveAreaERequirement, ac.AreaCreditTypeID, ac.Title, ac.TranscriptCode, ac.Link, ac.Notes, ac.CPLUnitLimit, ac.Outline_id, act.AreaCreditType, concat(s.subject,'-',c.course_number,' ',c.course_title) 'CourseName' from DefaultAreaEGlobalCredit ac left outer join AreaCreditType act on ac.AreaCreditTypeID = act.AreaCreditTypeID left outer join Course_IssuedForm c on ac.Outline_id = c.outline_id left outer join tblSubjects s on c.subject_id = s.subject_id where CollegeID = @CollegeID" DeleteCommand="DELETE FROM DefaultAreaEGlobalCredit WHERE ID = @ID" UpdateCommand="UPDATE [dbo].[DefaultAreaEGlobalCredit] SET [Area] = @Area ,[Min_Unit_id] = @Min_Unit_id ,[Max_Unit_id] = @Max_Unit_id ,[WaiveAreaERequirement] = @WaiveAreaERequirement ,[AreaCreditTypeID] = @AreaCreditTypeID ,[Title] = @Title ,[TranscriptCode] = @TranscriptCode ,[Link] = @Link ,[Notes] = @Notes ,[CPLUnitLimit] = @CPLUnitLimit ,[Outline_id] = @Outline_id WHERE ID = @ID" InsertCommand="INSERT INTO [dbo].[DefaultAreaEGlobalCredit] ([CollegeID] ,[Area] ,[Min_Unit_id] ,[Max_Unit_id] ,[WaiveAreaERequirement] ,[AreaCreditTypeID] ,[Title] ,[TranscriptCode] ,[Link] ,[Notes] ,[CPLUnitLimit] ,[Outline_id]) VALUES (@CollegeID ,@Area ,@Min_Unit_id ,@Max_Unit_id ,@WaiveAreaERequirement ,@AreaCreditTypeID ,@Title ,@TranscriptCode ,@Link ,@Notes ,@CPLUnitLimit ,@Outline_id)">
+                                    <asp:SqlDataSource ID="sqlDefaultAreaEGlobalCredit" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="select ac.ID, ac.CollegeID, ac.Area, ac.Min_Unit_id, ac.Max_Unit_id, ac.WaiveAreaERequirement, ac.AreaCreditTypeID, ac.Title, ac.TranscriptCode, ac.Link, ac.Notes, ac.CPLUnitLimit, ac.Outline_id, act.AreaCreditType, concat(s.subject,'-',c.course_number,' ',c.course_title) 'CourseName',dbo.fn_GetCatalogYearDescription(ac.ID) as CatalogYear,dbo.fn_GetCatalogYearDescriptionToolTip(ac.ID) as CatalogYearToolTip from DefaultAreaEGlobalCredit ac left outer join AreaCreditType act on ac.AreaCreditTypeID = act.AreaCreditTypeID left outer join Course_IssuedForm c on ac.Outline_id = c.outline_id left outer join tblSubjects s on c.subject_id = s.subject_id where CollegeID = @CollegeID" DeleteCommand="DELETE FROM DefaultAreaEGlobalCredit WHERE ID = @ID" UpdateCommand="UPDATE [dbo].[DefaultAreaEGlobalCredit] SET [Area] = @Area ,[Min_Unit_id] = @Min_Unit_id ,[Max_Unit_id] = @Max_Unit_id ,[WaiveAreaERequirement] = @WaiveAreaERequirement ,[AreaCreditTypeID] = @AreaCreditTypeID ,[Title] = @Title ,[TranscriptCode] = @TranscriptCode ,[Link] = @Link ,[Notes] = @Notes ,[CPLUnitLimit] = @CPLUnitLimit ,[Outline_id] = @Outline_id WHERE ID = @ID" InsertCommand="INSERT INTO [dbo].[DefaultAreaEGlobalCredit] ([CollegeID] ,[Area] ,[Min_Unit_id] ,[Max_Unit_id] ,[WaiveAreaERequirement] ,[AreaCreditTypeID] ,[Title] ,[TranscriptCode] ,[Link] ,[Notes] ,[CPLUnitLimit] ,[Outline_id]) VALUES (@CollegeID ,@Area ,@Min_Unit_id ,@Max_Unit_id ,@WaiveAreaERequirement ,@AreaCreditTypeID ,@Title ,@TranscriptCode ,@Link ,@Notes ,@CPLUnitLimit ,@Outline_id)">
                                         <SelectParameters>
                                             <asp:SessionParameter Name="CollegeID" SessionField="CollegeID" Type="Int32" />
                                         </SelectParameters>
@@ -913,7 +1085,10 @@
                                             AllowAutomaticDeletes="true"
                                             OnUpdateCommand="RadGrid1_UpdateCommand"
                                             OnItemDataBound="RadGrid1_ItemDataBound"
-                                            OnInsertCommand="RadGrid1_InsertCommand">
+                                            OnInsertCommand="RadGrid1_InsertCommand"
+                                            OnDeleteCommand="RadGrid1_DeleteCommand"
+                                          
+                                            >
                                             <MasterTableView AutoGenerateColumns="False" DataSourceID="sqlDefaultAreaEGlobalCredit"
                                                 DataKeyNames="ID" CommandItemDisplay="Top" CommandItemSettings-ShowRefreshButton="false">
                                                 <Columns>
@@ -944,6 +1119,27 @@
                                                             ErrorMessage="Title is required" Display="Dynamic" ForeColor="Red" EnableClientScript ="false" Enabled="false"></asp:RequiredFieldValidator>
                                                         </EditItemTemplate>
                                                     </telerik:GridTemplateColumn>
+                                                     <telerik:GridTemplateColumn DataField="CPLPlanYear" HeaderText="Eligible CPL Plan Year(s)*:" UniqueName="CPLPlanYear">
+                                                         <ItemTemplate>
+                                                            <asp:Label ID="lblCatalogyear" runat="server" Text='<%# Eval("CatalogYear") %>' ToolTip='<%# Eval("CatalogYearToolTip") %>'></asp:Label>
+                                                        </ItemTemplate>
+                                                         <EditItemTemplate>
+                                                              <asp:SqlDataSource ID="sqlCPLPlanYear" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="select ID, CatalogYear from LookupCatalogYear order by ID" >
+                                                              </asp:SqlDataSource>
+     
+                                                              <telerik:RadComboBox ID="rcbCPLPlanYear"  Width="200px" EmptyMessage="Select CPL Plan Year(s)" 
+                                                                  DataSourceID="sqlCPLPlanYear" 
+                                                                  DataTextField="CatalogYear" 
+                                                                  DataValueField="ID" 
+                                                                  runat="server" 
+                                                                  CheckBoxes="true"
+                                                                  AutoClose="false" 
+                                                                  OnClientItemChecked="onClientItemChecked"
+                                                                  AutoPostBack="false"
+                                                                  >
+                                                               </telerik:RadComboBox> 
+                                                         </EditItemTemplate>
+                                                     </telerik:GridTemplateColumn>
                                                     <telerik:GridTemplateColumn DataField="AreaCreditType" HeaderText="Area Credit Type*" UniqueName="AreaCreditType">
                                                         <ItemTemplate>
                                                             <asp:Label ID="Label3" runat="server" Text='<%# Eval("AreaCreditType") %>'></asp:Label>
@@ -1239,11 +1435,47 @@
             </asp:Panel>
         </div>
     </div>
+
+    <telerik:RadWindowManager ID="RadWindowManager2" runat="server">
+        <Windows>
+          <telerik:RadWindow RenderMode="Lightweight" ID="modalVeteranExists" runat="server" Title="Notice" Width="550px" Height="230px" Behaviors="Close" Modal="true" VisibleStatusbar="false">
+              <ContentTemplate>
+                  <div class="row">
+                      <div class="col" style="text-align: center">
+                          <p>
+                              <h5>It is not possible to uncheck this catalog year due to </h5>
+                              <h5>there are veterans with this default area credits in the same range of years.</h5>
+                          </p>
+                      </div>
+                  </div>
+              </ContentTemplate>
+          </telerik:RadWindow>
+         </Windows>
+    </telerik:RadWindowManager>
+
 </asp:Content>
 <asp:Content ID="Content4" ContentPlaceHolderID="cphScripts" runat="server">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/intro.js/4.3.0/intro.min.js" type="text/javascript"></script>
     <script src="../../Common/js/onboarding/Ambassador.js?v=16" type="text/javascript"></script>
     <script>
+
+        function onClientItemChecked(sender, eventArgs) {
+            var item = eventArgs.get_item();
+            var checked = item.get_checked();
+
+            if (!checked) {
+                __doPostBack(sender.get_id(), 'OnItemChecked');
+            }
+        }
+
+
+        function openModalVeteransExists() {
+            var win = $find("modalVeteranExists");
+            if (win) {
+                win.show();
+            }
+        }
+
         function checkBoxClick(sender, args) {
 
             var initialValue = sender.checked;
@@ -1321,6 +1553,38 @@
                 event.preventDefault();
             }
         });
+
+        function toggleSubjectName(sender) {
+            var row = sender.get_element().closest('tr');
+            var box = row && row.querySelector('input[id$="txtSubjectName"]');
+            var cell = box && box.closest('td');
+            if (!box || !cell) return;
+
+            var hasSelection = !!sender.get_value();
+            var typed = (sender.get_text && sender.get_text().trim()) || '';
+            var needs = (!hasSelection && typed.length > 0);
+
+            box.style.display = needs ? '' : 'none';
+            if (needs) cell.classList.add('reqCell'); else cell.classList.remove('reqCell');
+        }
+
+        function onTypeChanged(sender) {
+            var row = sender.get_element().closest('tr');
+            // GridBoundColumn editor renders as <input ... id="...course_number">
+            var tb = row && row.querySelector('input[id$="course_number"]');
+            if (!tb) return;
+
+            var type = sender.get_value ? sender.get_value() : (sender.get_text && sender.get_text());
+            if (type === "Elective") {
+                tb.value = "00";
+                tb.readOnly = true;      // keep consistent with the rule
+            } else { // Area
+                if (tb.value === "00") tb.value = "";
+                tb.readOnly = false;
+            }
+        }
+
+       
 
     </script>
 

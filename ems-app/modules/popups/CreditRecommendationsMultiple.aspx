@@ -59,6 +59,20 @@
         .RadGrid .rgHeader input[type="checkbox"]:first-child {
             display: none;
         }
+        .circle-btn {
+            border-radius: 50% !important;
+            width: 32px;
+            height: 32px;
+            padding: 0;
+            text-align: center;
+            line-height: 32px;
+            font-size: 18px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background-color: whitesmoke;
+            border-color: whitesmoke;
+        }
 /*        .RadGrid .rgDetailTable thead {
             position: fixed;
             top: 120px;
@@ -132,6 +146,8 @@
                 <asp:HiddenField ID="hfExcludeArticulationOverYears" runat="server" ClientIDMode="Static" />
                 <asp:HiddenField ID="hfUnits" runat="server" ClientIDMode="Static" />
                 <asp:HiddenField ID="hfUnitsID" runat="server" ClientIDMode="Static" />
+                <asp:HiddenField ID="hfUnitsMax" runat="server" ClientIDMode="Static" />
+                <asp:HiddenField ID="hfUnitsMin" runat="server" ClientIDMode="Static" />
 
                 <asp:Panel ID="pnlCriteriaPackage" runat="server" class="row p-2 alert alert-info alert-dismissible fade show" role="alert">
                     <div class="row">
@@ -186,9 +202,16 @@
                                     <div class="col-3"><b>Title :</b></div>
                                     <div class="col-9"><%# Eval("_CourseTitle") %></div>
                                     <div class="col-3"><b>Units :</b></div>
-                                    <div class="col-9">
+                                    <%--<div class="col-9">
                                         <telerik:RadComboBox ID="rbcUnits" DataSourceID="sqlUnits" DataTextField="unit" DataValueField="unit_id" Width="100%" ToolTip="Search units" runat="server" MarkFirstMatch="true" OnSelectedIndexChanged="rbcUnits_SelectedIndexChanged" >
                                         </telerik:RadComboBox>
+                                    </div>--%>
+                                    <div class="col-9">
+                                        <div style="max-width: 200px; display: flex; align-items: center;">
+                                            <button runat="server" id="btnMinus" type="button" class="btn btn-outline-secondary circle-btn" onclick="adjustUnitsLabel(this, -0.25)">-</button>
+                                            <span id="unitsLabel" style="width: 60px; text-align: center;"><%= hfUnits.Value %></span>
+                                            <button runat="server" id="btnAdd" type="button" class="btn btn-outline-secondary circle-btn" onclick="adjustUnitsLabel(this, 0.25)">+</button>
+                                        </div>
                                     </div>
                                     <div class="col-3"><b>Division :</b></div>
                                     <div class="col-9"><%# Eval("_Division") %></div>
@@ -401,7 +424,7 @@
             let selected = grid.get_selectedItems();
             document.getElementById('<%=tbSelectedItems.ClientID %>').value = selected.length;
         }
-        
+
         function toggleSelection(sender, args) {
             args.get_gridDataItem().set_selected(!args.get_gridDataItem().get_selected());
         }
@@ -488,7 +511,79 @@
             $find('<%=rwArticulationPresubmission.ClientID%>').show();
         }
 
-        
+        function adjustUnitsLabel(btn, delta) {
+            console.log(delta);
+
+            // Find the label and hidden field in the same container
+            var $container = $(btn).closest('div');
+            var $label = $container.find('#unitsLabel');
+            var hidden = parseFloat($('#hfUnits').val());
+            var minValue = parseFloat($('#hfUnitsMin').val());
+            var maxValue = parseFloat($('#hfUnitsMax').val());
+
+            // Parse the current value
+            var currentValue = parseFloat($label.text());
+            if (isNaN(currentValue)) currentValue = 0;
+
+            // Calculate the new value
+            var newValue = (currentValue + delta).toFixed(2);
+            console.log(minValue + " - " + maxValue);
+            if (newValue >= minValue && newValue <= maxValue) {
+                console.log(newValue);
+                $label.text(parseFloat(newValue).toFixed(2));
+                $('#hfUnits').val(parseFloat(newValue).toFixed(2));
+            }
+        }
+
+        function adjustUnitsLabel(btn, delta) {
+            console.log(delta);
+
+            // Find the label and hidden field in the same container
+            var $container = $(btn).closest('div');
+            var $label = $container.find('#unitsLabel');
+            var hidden = parseFloat($('#hfUnits').val());
+            var minValue = parseFloat($('#hfUnitsMin').val());
+            var maxValue = parseFloat($('#hfUnitsMax').val());
+
+            // Parse the current value
+            var currentValue = parseFloat($label.text());
+            if (isNaN(currentValue)) currentValue = 0;
+
+            // Calculate the new value
+            var newValue = (currentValue + delta).toFixed(2);
+            console.log(minValue + " - " + maxValue);
+            if (newValue >= minValue && newValue <= maxValue) {
+                console.log(newValue);
+                $label.text(parseFloat(newValue).toFixed(2));
+                $('#hfUnits').val(parseFloat(newValue).toFixed(2));
+            }
+        }
+
+        function adjustUnitsLabel(btn, delta) {
+            console.log(delta);
+
+            // Find the label and hidden field in the same container
+            var $container = $(btn).closest('div');
+            var $label = $container.find('#unitsLabel');
+            var hidden = parseFloat($('#hfUnits').val());
+            var minValue = parseFloat($('#hfUnitsMin').val());
+            var maxValue = parseFloat($('#hfUnitsMax').val());
+
+            // Parse the current value
+            var currentValue = parseFloat($label.text());
+            if (isNaN(currentValue)) currentValue = 0;
+
+            // Calculate the new value
+            var newValue = (currentValue + delta).toFixed(2);
+            console.log(minValue + " - " + maxValue);
+            if (newValue >= minValue && newValue <= maxValue) {
+                console.log(newValue);
+                $label.text(parseFloat(newValue).toFixed(2));
+                $('#hfUnits').val(parseFloat(newValue).toFixed(2));
+            }
+        }
+
+
     </script>
 </body>
 </html>

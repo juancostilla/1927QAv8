@@ -55,6 +55,20 @@
             font-size:11px !important;
             font-weight:normal !important;
         }
+        .circle-btn {
+            border-radius: 50% !important;
+            width: 32px;
+            height: 32px;
+            padding: 0;
+            text-align: center;
+            line-height: 32px;
+            font-size: 18px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background-color: whitesmoke;
+            border-color: whitesmoke;
+        }
 /*        .RadGrid .rgDetailTable thead {
             position: fixed;
             top: 120px;
@@ -116,6 +130,40 @@
             margin-right: 0px !important;
         }
     </style>
+    <style>
+    .unit-stepper{
+      display:inline-flex; align-items:center;
+      border:1px solid #CFD8DC; border-radius:6px;
+      padding:0 6px; background:#fff;
+    }
+    .unit-stepper .unit-input{
+      border:0; width:64px; text-align:center;
+      background:transparent; pointer-events:none; font-weight:600;
+    }
+
+    .unit-stepper button {
+        border: none;
+        background: none;
+        font-size: 20px;
+        padding: 0 10px;
+        color: #444;
+        cursor: pointer;
+    }
+
+    .unit-stepper button:hover {
+        color: #000;			 
+    }
+
+    .unit-range-note {
+        font-size: 18px;
+        color: #888;
+        margin-left: -127px;
+        width: 280px;
+        text-align: left;
+        align-self: center;
+        margin-top: 3px;
+    }
+</style>
     <script type="text/javascript">
         // #1255 - these scripts need to be in the header in order to be available for calling from the code behind in a startup script
         function closeWindowWithoutReload() {
@@ -155,6 +203,8 @@
                 <asp:HiddenField ID="hfExcludeArticulationOverYears" runat="server" ClientIDMode="Static" />
                 <asp:HiddenField ID="hfUnits" runat="server" ClientIDMode="Static" />
                 <asp:HiddenField ID="hfUnitsID" runat="server" ClientIDMode="Static" />
+                <asp:HiddenField ID="hfUnitsMax" runat="server" ClientIDMode="Static" />
+                <asp:HiddenField ID="hfUnitsMin" runat="server" ClientIDMode="Static" />
                 <asp:HiddenField ID="hfAceExhibitID" runat="server" ClientIDMode="Static" />
                 <asp:HiddenField ID="hfCourseType" runat="server" ClientIDMode="Static" />
                 <asp:Panel ID="pnlCriteriaPackage" runat="server">
@@ -167,7 +217,7 @@
                 <div class="row">
                     <div class="col-lg-3 col-md-6 col-12">
                         <div id="pnlSelectCourse" runat="server">
-                            <telerik:RadComboBox ID="rcbCourses" DataSourceID="sqlCourses" DataTextField="CourseDescription" DataValueField="outline_id" MaxHeight="200px" Width="100%" EmptyMessage="Select College Course..." AllowCustomText="false" ToolTip="Search for a college course (i.e. BUS 10) " runat="server" MarkFirstMatch="true" Filter="Contains" DropDownAutoWidth="Enabled" Label="Course : " AutoPostBack="true" Font-Bold="true" OnSelectedIndexChanged="rcbCourses_SelectedIndexChanged" OnClientSelectedIndexChanged="SelectedIndexChanged" BackColor="#ffffe0" AppendDataBoundItems="true">
+                            <telerik:RadComboBox ID="rcbCourses" DataSourceID="sqlCourses" DataTextField="CourseDescription" DataValueField="outline_id" MaxHeight="200px" Width="100%" EmptyMessage="Select College Course..." AllowCustomText="false" ToolTip="Search for a college course (i.e. BUS 10) " runat="server" MarkFirstMatch="true" Filter="Contains" DropDownAutoWidth="Enabled" Label="Course : " AutoPostBack="true" Font-Bold="true" OnSelectedIndexChanged="rcbCourses_SelectedIndexChanged" OnClientSelectedIndexChanged="onCourseChanged" OnClientLoad="onCourseChanged" BackColor="#ffffe0" AppendDataBoundItems="true">
                                 <Items>
                                     <telerik:RadComboBoxItem Text="" Value="" />
                                 </Items>
@@ -203,11 +253,33 @@
                                     <div class="col-9"><%# String.Concat(Eval("_Subject"), " ", Eval("_CourseNumber")) %></div>
                                     <div class="col-3"><b>Title :</b></div>
                                     <div class="col-9"><%# Eval("_CourseTitle") %></div>
-                                    <div class="col-3"><b>Units :</b></div>
-                                    <div class="col-9">
-                                        <telerik:RadComboBox ID="rbcUnits" DataSourceID="sqlUnits" DataTextField="unit" DataValueField="unit_id" Width="100%" ToolTip="Search units" runat="server" MarkFirstMatch="true" OnSelectedIndexChanged="rbcUnits_SelectedIndexChanged" >
-                                        </telerik:RadComboBox>
+                                    <div id="rowUnitStepper" runat="server" visible="false" class="row">
+                                      <div class="col-3"><b>Units :</b></div>
+                                      <div class="col-9">
+                                        <div class="unit-stepper">
+                                          <button type="button" 
+                                                  onclick="adjustUnitsLabel(this, -0.25)">−</button>
+
+                                          <asp:TextBox ID="txtStepperUnits" runat="server"
+                                                       CssClass="unit-input" ReadOnly="true" />
+
+                                          <button type="button" 
+                                                  onclick="adjustUnitsLabel(this, 0.25)">+</button>
+                                        </div>
+
+                                        <div class="unit-range-note">Minimum 1.0 and Maximum 15.0</div>
+                                      </div>
                                     </div>
+
+                                    <div id="rowUnitStatic" runat="server" class="row">
+                                      <div class="col-3"><b>Units :</b></div>
+                                      <div class="col-9">
+                                        <div style="max-width:200px; display:flex; align-items:center;">
+                                          <asp:Label ID="lblUnitsStatic" runat="server" />
+                                        </div>
+                                      </div>
+                                    </div>
+
                                     <div class="col-3"><b>Division :</b></div>
                                     <div class="col-9"><%# Eval("_Division") %></div>
                                     <div class="col-12"><b>Catalog Description :</b></div>
@@ -542,8 +614,6 @@
             $find('<%=rwArticulationPresubmission.ClientID%>').show();
         }
 
-
-        
     </script>
 
     
@@ -623,11 +693,27 @@
         });
     }
 
-    function adjustPopupSize(width, height) {        
+    function adjustPopupSize(width, height) {
         var oWindow = window.frameElement.radWindow;
         oWindow.setSize(width * 0.95, height * 0.95);
         oWindow.center();
     }
+
+    function adjustUnitsLabel(btn, delta) {
+        var $c = $(btn).closest('.unit-stepper');
+        var $box = $c.find('.unit-input');
+
+        var current = parseFloat($box.val() || $('#hfUnits').val() || "0");
+        var minV = parseFloat($('#hfUnitsMin').val() || "1");
+        var maxV = parseFloat($('#hfUnitsMax').val() || "15");
+
+        var next = Math.round((current + delta) * 100) / 100; // step .25
+        if (next < minV || next > maxV) return;
+
+        $box.val(next.toFixed(2));       // visible value between − / +
+        $('#hfUnits').val(next.toFixed(2)); // hidden value used on submit
+    }
+
 
     // Detect if it is in a `RadWindow` and request size from the parent
     document.addEventListener("DOMContentLoaded", function () {
@@ -650,8 +736,69 @@
             adjustPopupSize(event.data.width, event.data.height);
         }
     }, false);
+
+
+    function parseUnitsFromText(t) {
+        var m = /Units\s*:\s*([0-9]+(?:\.[0-9]+)?)/i.exec(t || "");
+        return m ? parseFloat(m[1]) : null;
+    }
+
+    // Normalize to your step and clamp to min/max
+    function normalizeUnits(v, min, max, step) {
+        var n = parseFloat(v);
+        if (isNaN(n)) n = min;
+        n = Math.round(n / step) * step;
+        if (max) n = Math.min(max, n);
+        n = Math.max(min, n);
+        return Math.round(n * 100) / 100;
+    }
+
+    function getTopUnitsBox() {
+        // finds the top stepper textbox if it exists
+        return document.querySelector('input[id$="txtManualUnits"]');
+    }
+
+    function onCourseChanged(sender) {
+        var combo = sender;
+        var text = combo.get_text();
+        var u = parseUnitsFromText(text);
+        if (u == null) return;
+
+        var val = u.toFixed(2);
+
+        var topBox = getTopUnitsBox();
+        if (topBox) topBox.value = val;
+
+        // update the label inside the repeater (if present)
+        document.querySelectorAll('span[id$="unitsLabel"]').forEach(function (el) {
+            el.textContent = val;
+        });
+
+        var hfU = document.getElementById("<%=hfUnits.ClientID%>");
+        if (hfU) hfU.value = val;
+    }
+
+    function adjustUnits(delta) {
+        var hfU = document.getElementById("<%=hfUnits.ClientID%>");
+  var min  = parseFloat(document.getElementById("<%=hfUnitsMin.ClientID%>").value || "0");
+    var max = parseFloat(document.getElementById("<%=hfUnitsMax.ClientID%>").value || "0");
+    var step = 0.25;
+
+    var cur = parseFloat(hfU && hfU.value ? hfU.value : "0");
+    var next = normalizeUnits(cur + delta, min, max, step);
+
+    var topBox = getTopUnitsBox();
+    if (topBox) topBox.value = next.toFixed(2);
+
+    document.querySelectorAll('span[id$="unitsLabel"]').forEach(function (el) {
+        el.textContent = next.toFixed(2);
+    });
+
+    if (hfU) hfU.value = next.toFixed(2);
+
+    selectCourseVariantByUnits(next); // keeps the RadComboBox selection in sync
+}
 </script>
 
 </body>
 </html>
-
