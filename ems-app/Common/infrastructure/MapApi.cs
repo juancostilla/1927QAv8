@@ -62,14 +62,14 @@ namespace ems_app.Common.infrastructure
             }
         }
 
-        public static string PostStream(string endpoint, Stream stream, string contentType)
+        public static string PostStream(string endpoint, Stream stream)
         {
             var token = GetAuthToken();
             using (var client = HttpClientFactoryProvider.GetHttpClientFactory().CreateClient(_httpClientKey))
             {
                 client.DefaultRequestHeaders.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", token);
                 var content = new StreamContent(stream);
-                content.Headers.ContentType = new System.Net.Http.Headers.MediaTypeHeaderValue(contentType);
+                content.Headers.ContentType = new System.Net.Http.Headers.MediaTypeHeaderValue("application/octet-stream");
                 content.Headers.ContentLength = stream.Length;
                 var response = client.PostAsync(endpoint, content).Result;
                 if (response.IsSuccessStatusCode)

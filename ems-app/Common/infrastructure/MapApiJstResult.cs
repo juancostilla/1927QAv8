@@ -36,6 +36,30 @@ namespace ems_app.Common.infrastructure
             public string ErrorMessage { get; set; }
         }
 
+        public class JstMultipleResult
+        {
+            [JsonProperty("validPdfFormat")]
+            public bool ValidPdfFormat { get; set; }
+
+            [JsonProperty("readablePDF")]
+            public bool ReadablePDF { get; set; }
+
+            [JsonProperty("multipleVeterans")]
+            public bool MultipleVeterans { get; set; }
+
+            [JsonProperty("dlptScores")]
+            public bool DlptScores { get; set; }
+
+            [JsonProperty("dsstScores")]
+            public bool DsstScores { get; set; }
+
+            [JsonProperty("veteranJstResult")]
+            public List<VeteranJstResult> VeteranJstResult { get; set; }
+
+            [JsonProperty("errorMessage")]
+            public string ErrorMessage { get; set; }
+        }
+
         public class VeteranJstResult
         {
             [JsonProperty("veteranId")]
