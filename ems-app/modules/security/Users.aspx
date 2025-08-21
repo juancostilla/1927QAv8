@@ -344,8 +344,8 @@
         /* Grey bubble/badge styles for additional roles */
         .additional-role-bubble {
             display: inline-block;
-            background-color: #f8f9fa; /* Light grey background */
-            color: #212529; /* Black text */
+            background-color: #f8f9fa; 
+            color: #212529; 
             padding: 4px 8px;
             margin: 2px;
             border-radius: 12px;
@@ -353,18 +353,58 @@
             font-weight: 500;
             white-space: nowrap;
             line-height: 1.2;
-            border: 1px solid #212529; /* Black border */
+            border: 1px solid #212529; 
         }
 
         .additional-role-bubbles-container {
             display: flex;
             flex-wrap: wrap;
             gap: 2px;
-            max-width: 100px; /* Adjust based on your column width */
+            max-width: 100px; 
         }
 
         .additional-role-bubble:hover {
-            background-color: #e9ecef; /* Slightly darker grey on hover */
+            background-color: #e9ecef; 
+            cursor: default;
+        }
+
+        .RadGrid_Material .rgRow td .additional-role-bubbles-container,
+        .RadGrid_Material .rgAltRow td .additional-role-bubbles-container {
+            margin: 0;
+            padding: 2px 0;
+        }
+
+        .subject-bubble {
+            display: inline-block;
+            background-color: #f8f9fa; 
+            color: #212529; 
+            padding: 4px 8px;
+            margin: 2px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 500;
+            white-space: nowrap;
+            line-height: 1.2;
+            border: 1px solid #212529; 
+        }
+
+        .subject-bubbles-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 2px;
+            max-width: 100px; 
+        }
+
+        
+        .RadGrid_Material .rgRow td .subject-bubbles-container,
+        .RadGrid_Material .rgAltRow td .subject-bubbles-container {
+            margin: 0;
+            padding: 2px 0;
+        }
+
+        
+        .subject-bubble:hover {
+            background-color: #e9ecef; 
             cursor: default;
         }
 
@@ -704,8 +744,21 @@
                                                 Width="80px" />
                                         </FilterTemplate>
                                     </telerik:GridTemplateColumn>
-                                    <telerik:GridBoundColumn DataField="Subjects" HeaderText="Subjects" UniqueName="Subjects" CurrentFilterFunction="Contains" AutoPostBackOnFilter="true" Exportable="true" HeaderStyle-Width="100px" FilterControlWidth="80px">
-                                    </telerik:GridBoundColumn>
+                                    <telerik:GridTemplateColumn HeaderText="Subjects" UniqueName="Subjects" 
+                                        CurrentFilterFunction="Contains" AutoPostBackOnFilter="true" Exportable="true" 
+                                        HeaderStyle-Width="100px" FilterControlWidth="80px" DataField="Subjects">
+                                        <ItemTemplate>
+                                            <div class="subject-bubbles-container">
+                                                <%# FormatSubjectsAsBubbles(Eval("Subjects")) %>
+                                            </div>
+                                        </ItemTemplate>
+                                        <FilterTemplate>
+                                            <telerik:RadTextBox ID="txtSubjectsFilter" runat="server" 
+                                                Text='<%# ((GridItem)Container).OwnerTableView.GetColumn("Subjects").CurrentFilterValue %>'
+                                                AutoPostBack="true" OnTextChanged="SubjectsFilter_TextChanged"
+                                                Width="80px" />
+                                        </FilterTemplate>
+                                    </telerik:GridTemplateColumn>
                                     <telerik:GridCheckBoxColumn DataField="StudentInquiry" HeaderText="Student" UniqueName="StudentInquiry" HeaderStyle-Width="70px" ItemStyle-HorizontalAlign="Center" HeaderStyle-HorizontalAlign="Center">
                                     </telerik:GridCheckBoxColumn>
                                     <telerik:GridCheckBoxColumn DataField="MAPInitiative" HeaderText="MAP" UniqueName="MAPInitiative" HeaderStyle-Width="60px" ItemStyle-HorizontalAlign="Center" HeaderStyle-HorizontalAlign="Center">

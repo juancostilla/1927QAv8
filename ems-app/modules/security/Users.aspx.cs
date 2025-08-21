@@ -803,6 +803,52 @@ namespace ems_app.modules.security
             return userPasswordDots;
         }
 
+        protected string FormatSubjectsAsBubbles(object subjectsData)
+        {
+            if (subjectsData == null || subjectsData == DBNull.Value)
+                return string.Empty;
+
+            string subjects = subjectsData.ToString();
+
+            if (string.IsNullOrEmpty(subjects) || subjects == "&nbsp;")
+                return string.Empty;
+
+            
+            string[] subjectArray = subjects.Split(new char[] { ',' }, StringSplitOptions.RemoveEmptyEntries);
+            var bubbles = new List<string>();
+
+            
+            var trimmedSubjects = subjectArray.Select(s => s.Trim()).Where(s => !string.IsNullOrEmpty(s)).ToArray();
+
+            if (trimmedSubjects.Length == 0)
+                return string.Empty;
+
+            
+            int maxDisplay = Math.Min(2, trimmedSubjects.Length);
+            for (int i = 0; i < maxDisplay; i++)
+            {
+                bubbles.Add($"<span class=\"subject-bubble\">{HttpUtility.HtmlEncode(trimmedSubjects[i])}</span>");
+            }
+
+            
+            if (trimmedSubjects.Length > 2)
+            {
+                int remainingCount = trimmedSubjects.Length - 2;
+                bubbles.Add($"<span class=\"subject-bubble\">+{remainingCount}</span>");
+            }
+
+            return string.Join("", bubbles);
+        }
+
+        
+        protected void SubjectsFilter_TextChanged(object sender, EventArgs e)
+        {
+            RadTextBox textBox = (RadTextBox)sender;
+            GridItem gridItem = (GridItem)textBox.NamingContainer;
+
+            gridItem.OwnerTableView.GetColumn("Subjects").CurrentFilterValue = textBox.Text;
+            gridItem.OwnerTableView.Rebind();
+        }
         protected string FormatCollegeRolesAsBubbles(object collegeRolesData)
         {
             if (collegeRolesData == null || collegeRolesData == DBNull.Value)
@@ -813,13 +859,13 @@ namespace ems_app.modules.security
             if (string.IsNullOrEmpty(collegeRoles) || collegeRoles == "&nbsp;")
                 return string.Empty;
 
-            // Convert from stored values to display text (using your existing method)
+            
             string displayRoles = ConvertCollegeRolesToDisplayText(collegeRoles);
 
             if (string.IsNullOrEmpty(displayRoles))
                 return string.Empty;
 
-            // Split the roles and create blue bubbles
+            
             string[] roles = displayRoles.Split(new char[] { ',' }, StringSplitOptions.RemoveEmptyEntries);
             var bubbles = new List<string>();
 
@@ -835,7 +881,7 @@ namespace ems_app.modules.security
             return string.Join("", bubbles);
         }
 
-        // Add the filter event handler
+        
         protected void CollegeRolesFilter_TextChanged(object sender, EventArgs e)
         {
             RadTextBox textBox = (RadTextBox)sender;
