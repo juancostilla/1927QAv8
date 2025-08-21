@@ -229,6 +229,11 @@ namespace ems_app.modules.security
 
             RadTabStrip1.Visible = true;
             RadMultiPage1.Visible = true;
+
+            string showFormScript = @"
+                document.querySelector('.col-12.col-md-3').classList.add('user-selected');
+            ";
+            ScriptManager.RegisterStartupScript(this, this.GetType(), "showUserForm", showFormScript, true);
         }
 
         private void PopulateCollegeRolesFromDatabase(int userID)
@@ -1128,6 +1133,24 @@ namespace ems_app.modules.security
 
             RadTabStrip1.Visible = true;
             RadMultiPage1.Visible = true;
+
+            string showFormScript = @"
+                document.querySelector('.col-12.col-md-3').classList.add('user-selected');
+            ";
+            ScriptManager.RegisterStartupScript(this, this.GetType(), "showUserForm", showFormScript, true);
+        }
+
+        private void HideUserForm()
+        {
+            pnlUser.Visible = false;
+            RadTabStrip1.Visible = false;
+            RadMultiPage1.Visible = false;
+
+            // Remove CSS class to hide the form
+            string hideFormScript = @"
+                document.querySelector('.col-12.col-md-3').classList.remove('user-selected');
+            ";
+            ScriptManager.RegisterStartupScript(this, this.GetType(), "hideUserForm", hideFormScript, true);
         }
         private void initializeNewUserSettings()
         {

@@ -546,6 +546,42 @@
             cursor: default;
         }
 
+        /* User form styling - add border and rounded edges */
+        .panel-body {
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            padding: 20px;
+            background: white;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        /* Alternative: More specific targeting for just the user form */
+        .col-12.col-md-3 .panel-body {
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            padding: 20px;
+            background: white;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        /* Style the form container specifically */
+        #pnlUser {
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            padding: 20px;
+            background: #f8f9fa;
+            margin-top: 10px;
+        }
+
+        .col-12.col-md-3 {
+            display: none;
+        }
+
+        /* Show the form only when a user is selected */
+        .col-12.col-md-3.user-selected {
+            display: block;
+        }
+
         /* Blue bubble/badge styles for college roles */
         .role-bubble {
             display: inline-block;
