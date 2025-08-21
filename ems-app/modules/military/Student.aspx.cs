@@ -1646,13 +1646,9 @@ namespace ems_app.modules.military
                                                 }
                                             }
                                         }
+                                        vetIndex++;
                                     }
-                                    //else
-                                    //{
-                                    //    rnStudent.Text += $" <br/><br/><span style='font-weight:bold; color:red;'>Notice: </span>The veteran " + txtLastName.Text + ", " + txtFirstName.Text + " was not found on the PDF.<br/>";
-                                    //    rnStudent.Text += $" <br/><strong>To ensure accuracy, we recommend that you obtain an original PDF version of the JST (" + link + ") and reupload the JST. </strong>";
-                                    //}
-                                    vetIndex++;
+                                    
                                 }
 
                                 if (!vetFound)
