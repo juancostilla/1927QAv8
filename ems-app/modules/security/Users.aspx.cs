@@ -695,6 +695,9 @@ namespace ems_app.modules.security
                     rchkStudentInquiry.Checked ?? false,
                     rchkMAPInitiative.Checked ?? false);
 
+                // Update CreatedDate to current date/time
+                UpdateUserCreatedDate(userID);
+
             }
             catch (Exception ex)
             {
@@ -703,6 +706,19 @@ namespace ems_app.modules.security
             }
         }
 
+        private void UpdateUserCreatedDate(int userID)
+        {
+            using (SqlConnection connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+            {
+                string query = "UPDATE TBLUSERS SET CreatedDate = @CreatedDate WHERE UserID = @UserID";
+                SqlCommand cmd = new SqlCommand(query, connection);
+                cmd.Parameters.AddWithValue("@CreatedDate", DateTime.Now);
+                cmd.Parameters.AddWithValue("@UserID", userID);
+
+                connection.Open();
+                cmd.ExecuteNonQuery();
+            }
+        }
 
         private void UpdateUserTitle(int userID, string title)
         {

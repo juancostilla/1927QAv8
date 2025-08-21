@@ -283,20 +283,20 @@
             margin: 0 !important;
         }
 
-        /* Rounded table corners for RadGrid */
+
         .RadGrid_Material {
             border-radius: 12px;
             overflow: hidden;
             border: 1px solid #adadad;
             box-shadow: 0 2px 4px rgba(0,0,0,0.1);
         }
-        /* Header text styling for grey theme */
+
         .RadGrid_Material .rgHeader th {
             color: #555555;
             font-weight: 600;
             background: transparent;
         }
-        /* Center all RadGrid header text - more specific targeting */
+
         .RadGrid_Material .rgHeader th {
             color: #555555;
             font-weight: 600;
@@ -304,52 +304,44 @@
             text-align: center !important;
         }
 
-        /* Center header text content specifically */
         .RadGrid_Material .rgHeader th .rgHeaderDiv {
             text-align: center !important;
         }
 
-        /* Center any links in headers */
         .RadGrid_Material .rgHeader th a {
             text-align: center !important;
             display: block;
             width: 100%;
         }
 
-        /* Center filter controls and content */
         .RadGrid_Material .rgHeader th .rgSorted {
             text-align: center !important;
         }
 
-        /* Ensure header spans are centered */
         .RadGrid_Material .rgHeader th span {
             text-align: center !important;
             display: block;
             width: 100%;
         }
-        /* Ensure the table header has proper rounded corners */
+
         .RadGrid_Material .rgMasterTable {
             border-radius: 12px;
             overflow: hidden;
         }
 
-        /* Header styling with rounded top corners */
         .RadGrid_Material .rgHeader {
             background: #d9dadb;
             border-bottom: 1px solid #dee2e6;
         }
 
-        /* First header cell - rounded top-left */
         .RadGrid_Material .rgHeader th:first-child {
             border-top-left-radius: 12px;
         }
 
-        /* Last header cell - rounded top-right */
         .RadGrid_Material .rgHeader th:last-child {
             border-top-right-radius: 12px;
         }
 
-        /* Last row styling for bottom rounded corners */
         .RadGrid_Material .rgMasterTable tr:last-child td:first-child {
             border-bottom-left-radius: 12px;
         }
@@ -358,7 +350,6 @@
             border-bottom-right-radius: 12px;
         }
 
-        /* Footer styling if present */
         .RadGrid_Material .rgFooter td:first-child {
             border-bottom-left-radius: 12px;
         }
@@ -367,7 +358,6 @@
             border-bottom-right-radius: 12px;
         }
 
-        /* Pager styling with rounded bottom corners */
         .RadGrid_Material .rgPager {
             border-bottom-left-radius: 12px;
             border-bottom-right-radius: 12px;
@@ -375,7 +365,7 @@
             border-top: 1px solid #dee2e6;
         }
 
-        /* Additional pager overrides to ensure the color applies */
+       
         .RadGrid_Material .rgPager td {
             background: #d9dadb !important;
         }
@@ -388,7 +378,6 @@
             background: transparent !important;
         }
 
-        /* Pager text styling - make text black */
         .RadGrid_Material .rgPager,
         .RadGrid_Material .rgPager td,
         .RadGrid_Material .rgPager span,
@@ -398,14 +387,12 @@
         .RadGrid_Material .rgPager .rgNumPart {
             color: #000000 !important;
         }
-
-        /* Specific targeting for pager text elements */
+        
         .RadGrid_Material .rgPager .rgInfoPart span,
         .RadGrid_Material .rgPager .rgAdvancedPart span {
             color: #000000 !important;
         }
-
-        /* Links in pager should remain clickable appearance */
+        
         .RadGrid_Material .rgPager a {
             color: #007bff !important;
         }
@@ -413,19 +400,16 @@
         .RadGrid_Material .rgPager a:hover {
             color: #0056b3 !important;
         }
-
-        /* Remove default borders that might interfere */
+        
         .RadGrid_Material .rgMasterTable {
             border-collapse: separate;
             border-spacing: 0;
         }
-
-        /* Smooth the filter row if present */
+        
         .RadGrid_Material .rgFilterRow td {
             border-bottom: 1px solid #dee2e6;
         }
-
-        /* Ensure command item (Export bar) respects rounded corners */
+        
         .RadGrid_Material .rgCommandRow {
             background: #f1f1f1;
         }
@@ -438,7 +422,7 @@
             border-top-right-radius: 12px;
         }
 
-        /* Round filter boxes for RadGrid columns */
+        
         .RadGrid_Material .rgFilterRow input[type="text"] {
             border-radius: 15px !important;
             padding: 6px 12px !important;
@@ -446,7 +430,6 @@
             font-size: 14px !important;
         }
 
-        /* Specific targeting for RadTextBox filter controls */
         .RadGrid_Material .rgFilterRow .RadTextBox .riTextBox {
             border-radius: 15px !important;
             padding: 6px 12px !important;
@@ -454,7 +437,6 @@
             font-size: 14px !important;
         }
 
-        /* Focus state for rounded filter boxes */
         .RadGrid_Material .rgFilterRow input[type="text"]:focus,
         .RadGrid_Material .rgFilterRow .RadTextBox .riTextBox:focus {
             border-color: #007bff !important;
@@ -462,7 +444,6 @@
             outline: none !important;
         }
 
-        /* Ensure consistent styling across all text filters */
         .RadGrid_Material .rgFilterRow td input {
             border-radius: 15px !important;
             padding: 6px 12px !important;
@@ -471,7 +452,6 @@
             transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out !important;
         }
 
-        /* Make Status dropdown larger and more visible */
         .RadGrid_Material .rgRow .RadDropDownList,
         .RadGrid_Material .rgAltRow .RadDropDownList {
             min-width: 120px !important;
@@ -486,14 +466,12 @@
             line-height: 1.4 !important;
         }
 
-        /* Make the dropdown arrow more visible */
         .RadGrid_Material .rgRow .RadDropDownList .rddlArrow,
         .RadGrid_Material .rgAltRow .RadDropDownList .rddlArrow {
             width: 20px !important;
             height: 32px !important;
         }
 
-        /* Status filter dropdown styling */
         .RadGrid_Material .rgFilterRow .RadComboBox {
             min-width: 120px !important;
             width: 120px !important;
@@ -506,7 +484,6 @@
             line-height: 1.4 !important;
         }
 
-        /* Updated date column styling - make date picker larger */
         .RadGrid_Material .rgFilterRow .RadDatePicker {
             min-width: 120px !important;
             width: 120px !important;
@@ -520,13 +497,11 @@
             width: calc(100% - 24px) !important;
         }
 
-        /* Date picker button styling */
         .RadGrid_Material .rgFilterRow .RadDatePicker .rcCalPopup {
             width: 24px !important;
             height: 32px !important;
         }
 
-        /* Make Updated column content more readable */
         .RadGrid_Material .rgRow td[data-field="Updated"],
         .RadGrid_Material .rgAltRow td[data-field="Updated"] {
             font-size: 14px !important;
@@ -534,7 +509,6 @@
             text-align: center !important;
         }
 
-        /* Increase overall row height to accommodate larger controls */
         .RadGrid_Material .rgRow td,
         .RadGrid_Material .rgAltRow td,
         .RadGrid_Material .rgFilterRow td {
@@ -542,7 +516,6 @@
             vertical-align: middle !important;
         }
 
-        /* Specifically target Status column cells */
         .RadGrid_Material .rgRow td:nth-child(2),
         .RadGrid_Material .rgAltRow td:nth-child(2),
         .RadGrid_Material .rgFilterRow td:nth-child(2) {
@@ -550,7 +523,6 @@
             width: 130px !important;
         }
 
-        /* Specifically target Updated column cells */
         .RadGrid_Material .rgRow td:nth-child(3),
         .RadGrid_Material .rgAltRow td:nth-child(3),
         .RadGrid_Material .rgFilterRow td:nth-child(3) {
@@ -558,7 +530,6 @@
             width: 120px !important;
         }
 
-        /* Override existing status dropdown styling */
         .status-dropdown {
             min-width: 120px !important;
             width: 120px !important;
@@ -573,7 +544,7 @@
             overflow: hidden !important;
             width: calc(100% - 20px) !important;
         }
-        /* Users Tab Toolbar Styles */
+
         .users-toolbar {
             display: flex;
             justify-content: space-between;
@@ -610,7 +581,6 @@
             font-size: 14px;
         }
 
-        /*Temporarily hiding this while working on functionality*/
         .users-search-box {
             display: none !important;
         }
@@ -645,7 +615,6 @@
             color: #455A64 !important;
         }
 
-        /* Grey bubble/badge styles for additional roles */
         .additional-role-bubble {
             display: inline-block;
             background-color: #f8f9fa; 
@@ -712,7 +681,6 @@
             cursor: default;
         }
 
-        /* User form styling - add border and rounded edges */
         .panel-body {
             border: 1px solid #dee2e6;
             border-radius: 8px;
@@ -721,7 +689,6 @@
             box-shadow: 0 2px 4px rgba(0,0,0,0.1);
         }
 
-        /* Alternative: More specific targeting for just the user form */
         .col-12.col-md-3 .panel-body {
             border: 1px solid #dee2e6;
             border-radius: 8px;
@@ -730,7 +697,6 @@
             box-shadow: 0 2px 4px rgba(0,0,0,0.1);
         }
 
-        /* Style the form container specifically */
         #pnlUser {
             border: 1px solid #dee2e6;
             border-radius: 8px;
@@ -743,12 +709,10 @@
             display: none;
         }
 
-        /* Show the form only when a user is selected */
         .col-12.col-md-3.user-selected {
             display: block;
         }
 
-        /* Blue bubble/badge styles for college roles */
         .role-bubble {
             display: inline-block;
             background-color: #e3f2fd;
@@ -782,7 +746,6 @@
             cursor: default;
         }
 
-        /* Status dropdown styling */
         .status-dropdown {
             min-width: 90px !important;
             width: 90px !important;
@@ -799,16 +762,10 @@
             min-width: 90px !important;
         }
 
-        /* Ensure dropdown text is fully visible */
         .RadDropDownList .rddlInput {
             padding-right: 20px !important;
         }
 
-        /*.RadCheckBox {
-            display: flex !important;
-            flex-direction: column !important;
-            align-items: center !important;
-        }*/
 
         /* screen smaller than 992px */
         @media (max-width: 991.98px) {
