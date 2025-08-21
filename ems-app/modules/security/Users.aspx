@@ -608,8 +608,41 @@
             color: white;
             text-decoration: none;
         }
+        /* Align user form with the table, not the toolbar */
+        /* More precise alignment calculation */
+        .col-12.col-md-3 {
+            display: none;
+            align-self: flex-start;
+            /* Add top margin to push the form down to align with table */
+            margin-top: 76px; /* This should align with the table header */
+        }
 
-        
+        .col-12.col-md-3.user-selected {
+            display: block;
+            align-self: flex-start;
+            /* Add top margin to push the form down to align with table */
+            margin-top: 76px; /* This should align with the table header */
+        }
+
+        /* Remove any existing margin-top from panel elements */
+        /*.col-12.col-md-3 .panel-heading {
+            margin-top: 0;
+            padding-top: 0;
+        }
+
+        .col-12.col-md-3 .panel-body {
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            padding: 20px;
+            background: white;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            margin-top: 0;*/ /* Remove any top margin */
+        /*}*/
+
+        /* Ensure the tab strip starts at the proper level */
+        /*.col-12.col-md-3 .RadTabStrip {
+            margin-top: 0 !important;
+        }*/
 
         .RadGrid_Material .rgRow > td > a, .RadGrid_Material .rgAltRow > td > a {
             color: #455A64 !important;
@@ -914,7 +947,7 @@
         SelectCommand="SELECT UserID, FirstName + ' ' + LastName AS FullName, Title, Email, CreatedDate, CollegeRoles 
                        FROM TBLUSERS 
                        WHERE Active = 1 AND CollegeID = @CollegeID 
-                       AND (CollegeRoles LIKE '%VPAA%' OR CollegeRoles LIKE '%SCO%' OR CollegeRoles LIKE '%VETERAN_COUNSELOR%')
+                       AND (CollegeRoles LIKE '%VPAA%' OR CollegeRoles LIKE '%SCO%' OR CollegeRoles LIKE '%VETERAN_COUNSELOR%' OR CollegeRoles LIKE '%VPSS%')
                        ORDER BY CreatedDate DESC">
         <SelectParameters>
             <asp:SessionParameter Name="CollegeID" SessionField="CollegeID" Type="Int32" />
@@ -1512,6 +1545,23 @@
                                 </ItemTemplate>
                                 <FooterTemplate>
                                     <asp:PlaceHolder runat="server" Visible='<%# !HasRoleInData(Container.NamingContainer, "VPAA") %>'>
+                                        <span class="institution-not-assigned">Not assigned</span>
+                                    </asp:PlaceHolder>
+                                </FooterTemplate>
+                            </asp:Repeater>
+                        </div>
+
+                        <!-- VPSS - ADD THIS NEW SECTION -->
+                        <div class="institution-contact-item">
+                            <div class="institution-role-title">VPSS:</div>
+                            <asp:Repeater ID="rptVPSS" runat="server" DataSourceID="sqlVeteransResourceContacts">
+                                <ItemTemplate>
+                                    <%# IsInRole(Eval("CollegeRoles"), "VPSS") ? 
+                                        "<a href=\"mailto:" + Eval("Email") + "\" class=\"institution-contact-person\">" + 
+                                        Eval("FullName") + " | " + Eval("Email") + "</a>" : "" %>
+                                </ItemTemplate>
+                                <FooterTemplate>
+                                    <asp:PlaceHolder runat="server" Visible='<%# !HasRoleInData(Container.NamingContainer, "VPSS") %>'>
                                         <span class="institution-not-assigned">Not assigned</span>
                                     </asp:PlaceHolder>
                                 </FooterTemplate>

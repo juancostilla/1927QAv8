@@ -654,6 +654,15 @@ namespace ems_app.modules.security
         protected global::System.Web.UI.WebControls.Repeater rptVPAA;
 
         /// <summary>
+        /// rptVPSS control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Repeater rptVPSS;
+
+        /// <summary>
         /// rptSCO control.
         /// </summary>
         /// <remarks>

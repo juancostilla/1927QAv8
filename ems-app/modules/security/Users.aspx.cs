@@ -1184,6 +1184,7 @@ namespace ems_app.modules.security
                 rptFacultyLeads.DataBind();
                 rptArticulationOfficers.DataBind();
                 rptVPAA.DataBind();
+                rptVPSS.DataBind();
                 rptSCO.DataBind();
                 rptVeteranCounselors.DataBind();
                 rptPrimaryContacts.DataBind();
