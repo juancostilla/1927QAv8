@@ -910,6 +910,41 @@
             <asp:SessionParameter Name="CollegeID" SessionField="CollegeID" Type="Int32" />
         </SelectParameters>
     </asp:SqlDataSource>
+    <asp:SqlDataSource ID="sqlMAPWorkflowContacts" runat="server" 
+        ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" 
+        SelectCommand="SELECT UserID, FirstName + ' ' + LastName AS FullName, Title, Email, CreatedDate, CollegeRoles 
+                       FROM TBLUSERS 
+                       WHERE Active = 1 AND CollegeID = @CollegeID 
+                       AND (CollegeRoles LIKE '%AMBASSADOR%' OR CollegeRoles LIKE '%INITIATOR%' OR CollegeRoles LIKE '%FACULTY%' OR CollegeRoles LIKE '%ARTICULATION%')
+                       ORDER BY CreatedDate DESC">
+        <SelectParameters>
+            <asp:SessionParameter Name="CollegeID" SessionField="CollegeID" Type="Int32" />
+        </SelectParameters>
+    </asp:SqlDataSource>
+
+    <asp:SqlDataSource ID="sqlVeteransResourceContacts" runat="server" 
+        ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" 
+        SelectCommand="SELECT UserID, FirstName + ' ' + LastName AS FullName, Title, Email, CreatedDate, CollegeRoles 
+                       FROM TBLUSERS 
+                       WHERE Active = 1 AND CollegeID = @CollegeID 
+                       AND (CollegeRoles LIKE '%VPAA%' OR CollegeRoles LIKE '%SCO%' OR CollegeRoles LIKE '%VETERAN_COUNSELOR%')
+                       ORDER BY CreatedDate DESC">
+        <SelectParameters>
+            <asp:SessionParameter Name="CollegeID" SessionField="CollegeID" Type="Int32" />
+        </SelectParameters>
+    </asp:SqlDataSource>
+
+    <asp:SqlDataSource ID="sqlInstitutionContacts" runat="server" 
+        ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" 
+        SelectCommand="SELECT UserID, FirstName + ' ' + LastName AS FullName, Title, Email, CreatedDate, CollegeRoles 
+                       FROM TBLUSERS 
+                       WHERE Active = 1 AND CollegeID = @CollegeID 
+                       AND (CollegeRoles LIKE '%CONTACT%' OR CollegeRoles LIKE '%CPL_COUNSELOR%' OR CollegeRoles LIKE '%CPL_COORDINATOR%' OR CollegeRoles LIKE '%SENATE%' OR CollegeRoles LIKE '%COLLEGE_PRESIDENT%')
+                       ORDER BY CreatedDate DESC">
+        <SelectParameters>
+            <asp:SessionParameter Name="CollegeID" SessionField="CollegeID" Type="Int32" />
+        </SelectParameters>
+    </asp:SqlDataSource>
     <telerik:RadAjaxPanel ID="RadAjaxPanel1" runat="server" Width="100%" LoadingPanelID="RadAjaxLoadingPanel1">
         <asp:HiddenField runat="server" ID="hfUserID" />
         <asp:HiddenField runat="server" ID="hvFilterByFacultySubject" />
@@ -1405,75 +1440,219 @@
                     <!-- MAP Workflow Card -->
                     <div class="institution-contact-card">
                         <h4>MAP Workflow</h4>
+            
+                        <!-- MAP Ambassador -->
                         <div class="institution-contact-item">
                             <div class="institution-role-title">MAP Ambassador:</div>
-                            <a href="mailto:michael.rodriguez@college.edu" class="institution-contact-person">
-                                Michael Rodriguez | michael.rodriguez@college.edu
-                            </a>
+                            <asp:Repeater ID="rptMAPAmbassadors" runat="server" DataSourceID="sqlMAPWorkflowContacts">
+                                <ItemTemplate>
+                                    <%# IsInRole(Eval("CollegeRoles"), "AMBASSADOR") ? 
+                                        "<a href=\"mailto:" + Eval("Email") + "\" class=\"institution-contact-person\">" + 
+                                        Eval("FullName") + " | " + Eval("Email") + "</a>" : "" %>
+                                </ItemTemplate>
+                                <FooterTemplate>
+                                    <asp:PlaceHolder runat="server" Visible='<%# !HasRoleInData(Container.NamingContainer, "AMBASSADOR") %>'>
+                                        <span class="institution-not-assigned">Not assigned</span>
+                                    </asp:PlaceHolder>
+                                </FooterTemplate>
+                            </asp:Repeater>
                         </div>
+
+                        <!-- Lead Initiator -->
                         <div class="institution-contact-item">
                             <div class="institution-role-title">Lead Initiator:</div>
-                            <a href="mailto:david.thompson@college.edu" class="institution-contact-person">
-                                David Thompson | david.thompson@college.edu
-                            </a>
+                            <asp:Repeater ID="rptLeadInitiators" runat="server" DataSourceID="sqlMAPWorkflowContacts">
+                                <ItemTemplate>
+                                    <%# IsInRole(Eval("CollegeRoles"), "INITIATOR") ? 
+                                        "<a href=\"mailto:" + Eval("Email") + "\" class=\"institution-contact-person\">" + 
+                                        Eval("FullName") + " | " + Eval("Email") + "</a>" : "" %>
+                                </ItemTemplate>
+                                <FooterTemplate>
+                                    <asp:PlaceHolder runat="server" Visible='<%# !HasRoleInData(Container.NamingContainer, "INITIATOR") %>'>
+                                        <span class="institution-not-assigned">Not assigned</span>
+                                    </asp:PlaceHolder>
+                                </FooterTemplate>
+                            </asp:Repeater>
                         </div>
+
+                        <!-- Faculty Lead -->
                         <div class="institution-contact-item">
                             <div class="institution-role-title">Faculty Lead:</div>
-                            <span class="institution-not-assigned">Not assigned</span>
+                            <asp:Repeater ID="rptFacultyLeads" runat="server" DataSourceID="sqlMAPWorkflowContacts">
+                                <ItemTemplate>
+                                    <%# IsInRole(Eval("CollegeRoles"), "FACULTY") ? 
+                                        "<a href=\"mailto:" + Eval("Email") + "\" class=\"institution-contact-person\">" + 
+                                        Eval("FullName") + " | " + Eval("Email") + "</a>" : "" %>
+                                </ItemTemplate>
+                                <FooterTemplate>
+                                    <asp:PlaceHolder runat="server" Visible='<%# !HasRoleInData(Container.NamingContainer, "FACULTY") %>'>
+                                        <span class="institution-not-assigned">Not assigned</span>
+                                    </asp:PlaceHolder>
+                                </FooterTemplate>
+                            </asp:Repeater>
                         </div>
+
+                        <!-- Articulation Officer -->
                         <div class="institution-contact-item">
                             <div class="institution-role-title">Articulation Officer:</div>
-                            <span class="institution-not-assigned">Not assigned</span>
+                            <asp:Repeater ID="rptArticulationOfficers" runat="server" DataSourceID="sqlMAPWorkflowContacts">
+                                <ItemTemplate>
+                                    <%# IsInRole(Eval("CollegeRoles"), "ARTICULATION") ? 
+                                        "<a href=\"mailto:" + Eval("Email") + "\" class=\"institution-contact-person\">" + 
+                                        Eval("FullName") + " | " + Eval("Email") + "</a>" : "" %>
+                                </ItemTemplate>
+                                <FooterTemplate>
+                                    <asp:PlaceHolder runat="server" Visible='<%# !HasRoleInData(Container.NamingContainer, "ARTICULATION") %>'>
+                                        <span class="institution-not-assigned">Not assigned</span>
+                                    </asp:PlaceHolder>
+                                </FooterTemplate>
+                            </asp:Repeater>
                         </div>
                     </div>
 
                     <!-- Veterans Resource Card -->
                     <div class="institution-contact-card">
                         <h4>Veterans Resource</h4>
+            
+                        <!-- VPAA -->
                         <div class="institution-contact-item">
                             <div class="institution-role-title">VPAA:</div>
-                            <a href="mailto:chelsea.marada@college.edu" class="institution-contact-person">
-                                Chelsea Marada | chelsea.marada@college.edu
-                            </a>
+                            <asp:Repeater ID="rptVPAA" runat="server" DataSourceID="sqlVeteransResourceContacts">
+                                <ItemTemplate>
+                                    <%# IsInRole(Eval("CollegeRoles"), "VPAA") ? 
+                                        "<a href=\"mailto:" + Eval("Email") + "\" class=\"institution-contact-person\">" + 
+                                        Eval("FullName") + " | " + Eval("Email") + "</a>" : "" %>
+                                </ItemTemplate>
+                                <FooterTemplate>
+                                    <asp:PlaceHolder runat="server" Visible='<%# !HasRoleInData(Container.NamingContainer, "VPAA") %>'>
+                                        <span class="institution-not-assigned">Not assigned</span>
+                                    </asp:PlaceHolder>
+                                </FooterTemplate>
+                            </asp:Repeater>
                         </div>
+
+                        <!-- School Certifying Official -->
                         <div class="institution-contact-item">
                             <div class="institution-role-title">School Certifying Official:</div>
-                            <span class="institution-not-assigned">Not assigned</span>
+                            <asp:Repeater ID="rptSCO" runat="server" DataSourceID="sqlVeteransResourceContacts">
+                                <ItemTemplate>
+                                    <%# IsInRole(Eval("CollegeRoles"), "SCO") ? 
+                                        "<a href=\"mailto:" + Eval("Email") + "\" class=\"institution-contact-person\">" + 
+                                        Eval("FullName") + " | " + Eval("Email") + "</a>" : "" %>
+                                </ItemTemplate>
+                                <FooterTemplate>
+                                    <asp:PlaceHolder runat="server" Visible='<%# !HasRoleInData(Container.NamingContainer, "SCO") %>'>
+                                        <span class="institution-not-assigned">Not assigned</span>
+                                    </asp:PlaceHolder>
+                                </FooterTemplate>
+                            </asp:Repeater>
                         </div>
+
+                        <!-- Veteran Rep/Counselor -->
                         <div class="institution-contact-item">
                             <div class="institution-role-title">Veteran Rep/Counselor:</div>
-                            <a href="mailto:james.wilson@college.edu" class="institution-contact-person">
-                                James Wilson | james.wilson@college.edu
-                            </a>
+                            <asp:Repeater ID="rptVeteranCounselors" runat="server" DataSourceID="sqlVeteransResourceContacts">
+                                <ItemTemplate>
+                                    <%# IsInRole(Eval("CollegeRoles"), "VETERAN_COUNSELOR") ? 
+                                        "<a href=\"mailto:" + Eval("Email") + "\" class=\"institution-contact-person\">" + 
+                                        Eval("FullName") + " | " + Eval("Email") + "</a>" : "" %>
+                                </ItemTemplate>
+                                <FooterTemplate>
+                                    <asp:PlaceHolder runat="server" Visible='<%# !HasRoleInData(Container.NamingContainer, "VETERAN_COUNSELOR") %>'>
+                                        <span class="institution-not-assigned">Not assigned</span>
+                                    </asp:PlaceHolder>
+                                </FooterTemplate>
+                            </asp:Repeater>
                         </div>
                     </div>
 
                     <!-- Institution Contacts Card -->
                     <div class="institution-contact-card">
                         <h4>Institution Contacts</h4>
+            
+                        <!-- Primary Contact -->
                         <div class="institution-contact-item">
                             <div class="institution-role-title">Primary Contact:</div>
-                            <a href="mailto:michael.rodriguez@college.edu" class="institution-contact-person">
-                                Michael Rodriguez | michael.rodriguez@college.edu
-                            </a>
+                            <asp:Repeater ID="rptPrimaryContacts" runat="server" DataSourceID="sqlInstitutionContacts">
+                                <ItemTemplate>
+                                    <%# IsInRole(Eval("CollegeRoles"), "CONTACT") ? 
+                                        "<a href=\"mailto:" + Eval("Email") + "\" class=\"institution-contact-person\">" + 
+                                        Eval("FullName") + " | " + Eval("Email") + "</a>" : "" %>
+                                </ItemTemplate>
+                                <FooterTemplate>
+                                    <asp:PlaceHolder runat="server" Visible='<%# !HasRoleInData(Container.NamingContainer, "CONTACT") %>'>
+                                        <span class="institution-not-assigned">Not assigned</span>
+                                    </asp:PlaceHolder>
+                                </FooterTemplate>
+                            </asp:Repeater>
                         </div>
+
+                        <!-- CPL Counselor Contact -->
                         <div class="institution-contact-item">
                             <div class="institution-role-title">CPL Counselor Contact:</div>
-                            <span class="institution-not-assigned">Not assigned</span>
+                            <asp:Repeater ID="rptCPLCounselors" runat="server" DataSourceID="sqlInstitutionContacts">
+                                <ItemTemplate>
+                                    <%# IsInRole(Eval("CollegeRoles"), "CPL_COUNSELOR") ? 
+                                        "<a href=\"mailto:" + Eval("Email") + "\" class=\"institution-contact-person\">" + 
+                                        Eval("FullName") + " | " + Eval("Email") + "</a>" : "" %>
+                                </ItemTemplate>
+                                <FooterTemplate>
+                                    <asp:PlaceHolder runat="server" Visible='<%# !HasRoleInData(Container.NamingContainer, "CPL_COUNSELOR") %>'>
+                                        <span class="institution-not-assigned">Not assigned</span>
+                                    </asp:PlaceHolder>
+                                </FooterTemplate>
+                            </asp:Repeater>
                         </div>
+
+                        <!-- CPL Coordinator -->
                         <div class="institution-contact-item">
                             <div class="institution-role-title">CPL Coordinator:</div>
-                            <span class="institution-not-assigned">Not assigned</span>
+                            <asp:Repeater ID="rptCPLCoordinators" runat="server" DataSourceID="sqlInstitutionContacts">
+                                <ItemTemplate>
+                                    <%# IsInRole(Eval("CollegeRoles"), "CPL_COORDINATOR") ? 
+                                        "<a href=\"mailto:" + Eval("Email") + "\" class=\"institution-contact-person\">" + 
+                                        Eval("FullName") + " | " + Eval("Email") + "</a>" : "" %>
+                                </ItemTemplate>
+                                <FooterTemplate>
+                                    <asp:PlaceHolder runat="server" Visible='<%# !HasRoleInData(Container.NamingContainer, "CPL_COORDINATOR") %>'>
+                                        <span class="institution-not-assigned">Not assigned</span>
+                                    </asp:PlaceHolder>
+                                </FooterTemplate>
+                            </asp:Repeater>
                         </div>
+
+                        <!-- Academic Senate President -->
                         <div class="institution-contact-item">
                             <div class="institution-role-title">Academic Senate President:</div>
-                            <a href="mailto:john.smith@college.edu" class="institution-contact-person">
-                                John Smith | john.smith@college.edu
-                            </a>
+                            <asp:Repeater ID="rptSenatePresidents" runat="server" DataSourceID="sqlInstitutionContacts">
+                                <ItemTemplate>
+                                    <%# IsInRole(Eval("CollegeRoles"), "SENATE") ? 
+                                        "<a href=\"mailto:" + Eval("Email") + "\" class=\"institution-contact-person\">" + 
+                                        Eval("FullName") + " | " + Eval("Email") + "</a>" : "" %>
+                                </ItemTemplate>
+                                <FooterTemplate>
+                                    <asp:PlaceHolder runat="server" Visible='<%# !HasRoleInData(Container.NamingContainer, "SENATE") %>'>
+                                        <span class="institution-not-assigned">Not assigned</span>
+                                    </asp:PlaceHolder>
+                                </FooterTemplate>
+                            </asp:Repeater>
                         </div>
+
+                        <!-- College President -->
                         <div class="institution-contact-item">
                             <div class="institution-role-title">College President:</div>
-                            <span class="institution-not-assigned">Not assigned</span>
+                            <asp:Repeater ID="rptCollegePresidents" runat="server" DataSourceID="sqlInstitutionContacts">
+                                <ItemTemplate>
+                                    <%# IsInRole(Eval("CollegeRoles"), "COLLEGE_PRESIDENT") ? 
+                                        "<a href=\"mailto:" + Eval("Email") + "\" class=\"institution-contact-person\">" + 
+                                        Eval("FullName") + " | " + Eval("Email") + "</a>" : "" %>
+                                </ItemTemplate>
+                                <FooterTemplate>
+                                    <asp:PlaceHolder runat="server" Visible='<%# !HasRoleInData(Container.NamingContainer, "COLLEGE_PRESIDENT") %>'>
+                                        <span class="institution-not-assigned">Not assigned</span>
+                                    </asp:PlaceHolder>
+                                </FooterTemplate>
+                            </asp:Repeater>
                         </div>
                     </div>
                 </div>

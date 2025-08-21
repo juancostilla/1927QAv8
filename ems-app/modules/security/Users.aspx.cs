@@ -1136,6 +1136,51 @@ namespace ems_app.modules.security
             setNewUser();
 
         }
+        protected bool IsInRole(object collegeRoles, string roleToCheck)
+        {
+            if (collegeRoles == null || collegeRoles == DBNull.Value)
+                return false;
+
+            string roles = collegeRoles.ToString();
+            if (string.IsNullOrEmpty(roles))
+                return false;
+
+            return roles.Contains(roleToCheck);
+        }
+
+        protected bool HasRoleInData(Control container, string roleToCheck)
+        {
+            
+            return false;
+        }
+
+        private void BindInstitutionContactData()
+        {
+            try
+            {
+                sqlMAPWorkflowContacts.DataBind();
+                sqlVeteransResourceContacts.DataBind();
+                sqlInstitutionContacts.DataBind();
+
+                // Bind all the repeaters
+                rptMAPAmbassadors.DataBind();
+                rptLeadInitiators.DataBind();
+                rptFacultyLeads.DataBind();
+                rptArticulationOfficers.DataBind();
+                rptVPAA.DataBind();
+                rptSCO.DataBind();
+                rptVeteranCounselors.DataBind();
+                rptPrimaryContacts.DataBind();
+                rptCPLCounselors.DataBind();
+                rptCPLCoordinators.DataBind();
+                rptSenatePresidents.DataBind();
+                rptCollegePresidents.DataBind();
+            }
+            catch (Exception ex)
+            {
+                Logger.LogException(ex, "Error binding institution contact data", ex.Message, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
+            }
+        }
 
         public void setNewUser()
         {
