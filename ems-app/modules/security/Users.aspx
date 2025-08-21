@@ -1052,13 +1052,13 @@
                                     <telerik:GridDateTimeColumn ReadOnly="true" DataField="Updated" DataType="System.DateTime" FilterControlAltText="Filter Updated column" HeaderText="Updated" SortExpression="Updated" UniqueName="Updated" DataFormatString="{0:M/d/yy}" AutoPostBackOnFilter="true" PickerType="DatePicker" FilterControlWidth="120px" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" HeaderStyle-Width="80px" HeaderStyle-Font-Bold="true" CurrentFilterFunction="EqualTo" ShowFilterIcon="false">
                                         <ItemStyle HorizontalAlign="Center" />
                                     </telerik:GridDateTimeColumn>
-                                    <telerik:GridBoundColumn DataField="UserName" FilterControlAltText="Filter UserName column" HeaderText="Username" SortExpression="UserName" UniqueName="UserName" CurrentFilterFunction="Contains" AutoPostBackOnFilter="true" ReadOnly="true" FilterControlWidth="70px" HeaderStyle-Width="90px">
+                                    <telerik:GridBoundColumn DataField="UserName" FilterControlAltText="Filter UserName column" HeaderText="Username" SortExpression="UserName" UniqueName="UserName" CurrentFilterFunction="Contains" AutoPostBackOnFilter="true" ReadOnly="true" FilterControlWidth="70px" HeaderStyle-Width="90px" ShowFilterIcon="false">
                                     </telerik:GridBoundColumn>
-                                    <telerik:GridBoundColumn DataField="FullName" FilterControlAltText="Filter Name column" HeaderText="Name" SortExpression="FullName" UniqueName="FullName" CurrentFilterFunction="Contains" AutoPostBackOnFilter="true" ReadOnly="true" FilterControlWidth="100px" HeaderStyle-Width="120px">
+                                    <telerik:GridBoundColumn DataField="FullName" FilterControlAltText="Filter Name column" HeaderText="Name" SortExpression="FullName" UniqueName="FullName" CurrentFilterFunction="Contains" AutoPostBackOnFilter="true" ReadOnly="true" FilterControlWidth="100px" HeaderStyle-Width="120px" ShowFilterIcon="false">
                                     </telerik:GridBoundColumn>
-                                    <telerik:GridBoundColumn DataField="Email" FilterControlAltText="Filter Email column" HeaderText="Email" SortExpression="Email" UniqueName="Email" CurrentFilterFunction="Contains" AutoPostBackOnFilter="true" HeaderStyle-Width="150px" ReadOnly="true" FilterControlWidth="120px">
+                                    <telerik:GridBoundColumn DataField="Email" FilterControlAltText="Filter Email column" HeaderText="Email" SortExpression="Email" UniqueName="Email" CurrentFilterFunction="Contains" AutoPostBackOnFilter="true" HeaderStyle-Width="150px" ReadOnly="true" FilterControlWidth="120px" ShowFilterIcon="false">
                                     </telerik:GridBoundColumn>
-                                    <telerik:GridBoundColumn DataField="Title" FilterControlAltText="Filter Title column" HeaderText="Title" SortExpression="Title" UniqueName="Title" CurrentFilterFunction="Contains" AutoPostBackOnFilter="true" ReadOnly="true" FilterControlWidth="100px" HeaderStyle-Width="120px">
+                                    <telerik:GridBoundColumn DataField="Title" FilterControlAltText="Filter Title column" HeaderText="Title" SortExpression="Title" UniqueName="Title" CurrentFilterFunction="Contains" AutoPostBackOnFilter="true" ReadOnly="true" FilterControlWidth="100px" HeaderStyle-Width="120px" ShowFilterIcon="false">
                                     </telerik:GridBoundColumn>
                                     <telerik:GridTemplateColumn HeaderText="College Roles" UniqueName="CollegeRoles" 
                                         CurrentFilterFunction="Contains" AutoPostBackOnFilter="true" Exportable="true" 
@@ -1125,11 +1125,11 @@
                                                 Width="80px" />
                                         </FilterTemplate>
                                     </telerik:GridTemplateColumn>
-                                    <telerik:GridCheckBoxColumn DataField="StudentInquiry" HeaderText="Student Inquiry Recipient" UniqueName="StudentInquiry" HeaderStyle-Width="70px" ItemStyle-HorizontalAlign="Center" HeaderStyle-HorizontalAlign="Center">
+                                    <telerik:GridCheckBoxColumn DataField="StudentInquiry" HeaderText="Student Inquiry Recipient" UniqueName="StudentInquiry" HeaderStyle-Width="70px" ItemStyle-HorizontalAlign="Center" HeaderStyle-HorizontalAlign="Center" ShowFilterIcon="false">
                                     </telerik:GridCheckBoxColumn>
-                                    <telerik:GridCheckBoxColumn DataField="MAPInitiative" HeaderText="MAP Initiative Outreach Contact" UniqueName="MAPInitiative" HeaderStyle-Width="60px" ItemStyle-HorizontalAlign="Center" HeaderStyle-HorizontalAlign="Center">
+                                    <telerik:GridCheckBoxColumn DataField="MAPInitiative" HeaderText="MAP Initiative Outreach Contact" UniqueName="MAPInitiative" HeaderStyle-Width="60px" ItemStyle-HorizontalAlign="Center" HeaderStyle-HorizontalAlign="Center" ShowFilterIcon="false">
                                     </telerik:GridCheckBoxColumn>
-                                    <telerik:GridCheckBoxColumn DataField="AllowNotifications" HeaderText="Articulation Email Notifications" UniqueName="AllowNotifications" HeaderStyle-Width="60px" ItemStyle-HorizontalAlign="Center" HeaderStyle-HorizontalAlign="Center">
+                                    <telerik:GridCheckBoxColumn DataField="AllowNotifications" HeaderText="Articulation Email Notifications" UniqueName="AllowNotifications" HeaderStyle-Width="60px" ItemStyle-HorizontalAlign="Center" HeaderStyle-HorizontalAlign="Center" ShowFilterIcon="false">
                                     </telerik:GridCheckBoxColumn>
                                     <telerik:GridBoundColumn DataField="UserID" DataType="System.Int32" FilterControlAltText="Filter UserID column" HeaderText="User ID" ReadOnly="True" SortExpression="UserID" UniqueName="UserID" Display="false" Exportable="false">
                                     </telerik:GridBoundColumn>
