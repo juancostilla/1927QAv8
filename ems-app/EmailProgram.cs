@@ -436,7 +436,7 @@ namespace ems_app
                                     string userEmail = reader["useremail"].ToString();
                                     int messageId = reader.GetInt32(reader.GetOrdinal("messageID"));
 
-                                    string subject = GetOrderStageByEmail(userEmail) == 1
+                                    string subject = GetOrderStage(userEmail) == 1
                                         ? "MAP Notifications - Articulation(s) pending Your review"
                                         : "Action Required: Articulations Pending Your Review";
 
@@ -539,10 +539,10 @@ namespace ems_app
                 {
                     await connection.OpenAsync();
 
-                    using (var command = new SqlCommand("UPDATE Messages SET IsSent = 1, SentDate = @SentDate WHERE MessageID = @MessageID", connection))
+                    using (var command = new SqlCommand("UPDATE Messages SET IsSent = 1, EmailSentAt = @EmailSentAt WHERE MessageID = @MessageID", connection))
                     {
                         command.Parameters.AddWithValue("@MessageID", messageId);
-                        command.Parameters.AddWithValue("@SentDate", DateTime.Now);
+                        command.Parameters.AddWithValue("@EmailSentAt", DateTime.Now);
                         await command.ExecuteNonQueryAsync();
                     }
                 }
