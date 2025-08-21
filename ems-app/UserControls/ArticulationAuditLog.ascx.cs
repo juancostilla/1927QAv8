@@ -1,9 +1,11 @@
-﻿using System;
+﻿using DocumentFormat.OpenXml.Office2010.Excel;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Web;
 using System.Web.UI;
 using System.Web.UI.WebControls;
+using Telerik.Web.UI;
 
 namespace ems_app.UserControls
 {
@@ -42,5 +44,78 @@ namespace ems_app.UserControls
         //        rgAuditTrail.Rebind();
         //    }
         //}
+
+        string CleanAction(string action)
+        {
+            if (string.IsNullOrWhiteSpace(action))
+                return "";
+
+            string result;
+
+            // Check if the string contains " by " (case-insensitive)
+            int byIndex = action.IndexOf(" by ", StringComparison.OrdinalIgnoreCase);
+            if (byIndex >= 0)
+            {
+                // Split into two parts
+                string firstPart = action.Substring(0, byIndex);
+                string rest = action.Substring(byIndex); // includes " by " and what follows
+
+                // Capitalize first letter of firstPart, rest lowercase
+                firstPart = firstPart.Substring(0, 1).ToUpper() + firstPart.Substring(1).ToLower();
+
+                result = firstPart + rest; // rest remains as-is
+            }
+            else
+            {
+                // No "by" — just capitalize first letter, rest lowercase
+                result = action.Substring(0, 1).ToUpper() + action.Substring(1).ToLower();
+            }
+
+            return result;
+        }
+
+
+        protected void auditSummmary(object sender, Telerik.Web.UI.GridItemEventArgs e)
+        {
+            //System.Diagnostics.Debug.WriteLine("item: " + e.Item);
+
+            if (e.Item is GridDataItem dataItem)
+            {
+                string action = dataItem.GetDataKeyValue("Event")?.ToString() ?? "";
+                string userRaw = dataItem.GetDataKeyValue("Username")?.ToString() ?? "";
+                string role = dataItem.GetDataKeyValue("Role")?.ToString() ?? "";
+
+                // Reformat user: "Doe, John" > "John Doe"
+                string user = userRaw.Contains(", ")
+                    ? string.Join(" ", userRaw.Split(',').Reverse().Select(s => s.Trim()))
+                    : userRaw;
+
+                System.Diagnostics.Debug.WriteLine("action: " + action);
+                System.Diagnostics.Debug.WriteLine("user: " + user);
+                System.Diagnostics.Debug.WriteLine("role: " + role);
+
+                string displayText;
+
+                switch (action.ToLower())
+                {
+                    case "created by":
+                        displayText = $"Created by {user} ({role})";
+                        break;
+                    case "articulation approved by":
+                        displayText = $"Approved by {user} ({role})";
+                        break;
+                    case "denied by":
+                        displayText = $"Denied by {user} ({role})";
+                        break;
+                    default:
+                        displayText = action;
+                        break;
+                }
+
+                //System.Diagnostics.Debug.WriteLine(displayText);
+
+                dataItem["ActionSummary"].Text = displayText;
+            }
+        }
     }
 }
