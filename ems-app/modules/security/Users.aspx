@@ -6,7 +6,7 @@
         /* User Management Tab Slider Styles */
         .user-management-tabs {
             display: flex;
-            margin-bottom: 20px;
+            margin-bottom: 10px;
             border-bottom: 1px solid #dee2e6;
         }
 
@@ -30,10 +30,15 @@
         }
 
         .tab-button.active {
-            background: #007bff;
+            background: #203864;
             color: white;
-            border-color: #007bff;
+            border-color: #203864;
             box-shadow: 0 2px 4px rgba(0,123,255,0.25);
+        }
+
+        .tab-button.active:hover {
+            background: #13213b;
+            border-color: #13213b;
         }
 
         .tab-content {
@@ -278,14 +283,138 @@
             margin: 0 !important;
         }
 
+        /* Rounded table corners for RadGrid */
+        .RadGrid_Material {
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid #adadad;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        /* Header text styling for grey theme */
+        .RadGrid_Material .rgHeader th {
+            color: #555555;
+            font-weight: 600;
+            background: transparent;
+        }
+
+        /* Ensure the table header has proper rounded corners */
+        .RadGrid_Material .rgMasterTable {
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        /* Header styling with rounded top corners */
+        .RadGrid_Material .rgHeader {
+            background: #d9dadb;
+            border-bottom: 1px solid #dee2e6;
+        }
+
+        /* First header cell - rounded top-left */
+        .RadGrid_Material .rgHeader th:first-child {
+            border-top-left-radius: 12px;
+        }
+
+        /* Last header cell - rounded top-right */
+        .RadGrid_Material .rgHeader th:last-child {
+            border-top-right-radius: 12px;
+        }
+
+        /* Last row styling for bottom rounded corners */
+        .RadGrid_Material .rgMasterTable tr:last-child td:first-child {
+            border-bottom-left-radius: 12px;
+        }
+
+        .RadGrid_Material .rgMasterTable tr:last-child td:last-child {
+            border-bottom-right-radius: 12px;
+        }
+
+        /* Footer styling if present */
+        .RadGrid_Material .rgFooter td:first-child {
+            border-bottom-left-radius: 12px;
+        }
+
+        .RadGrid_Material .rgFooter td:last-child {
+            border-bottom-right-radius: 12px;
+        }
+
+        /* Pager styling with rounded bottom corners */
+        .RadGrid_Material .rgPager {
+            border-bottom-left-radius: 12px;
+            border-bottom-right-radius: 12px;
+            background: #d9dadb;
+            border-top: 1px solid #dee2e6;
+        }
+
+        /* Additional pager overrides to ensure the color applies */
+        .RadGrid_Material .rgPager td {
+            background: #d9dadb !important;
+        }
+
+        .RadGrid_Material .rgPager .rgPagerTable {
+            background: #d9dadb !important;
+        }
+
+        .RadGrid_Material .rgPager .rgPagerTable td {
+            background: transparent !important;
+        }
+
+        /* Pager text styling - make text black */
+        .RadGrid_Material .rgPager,
+        .RadGrid_Material .rgPager td,
+        .RadGrid_Material .rgPager span,
+        .RadGrid_Material .rgPager .rgInfoPart,
+        .RadGrid_Material .rgPager .rgAdvancedPart,
+        .RadGrid_Material .rgPager .rgPages,
+        .RadGrid_Material .rgPager .rgNumPart {
+            color: #000000 !important;
+        }
+
+        /* Specific targeting for pager text elements */
+        .RadGrid_Material .rgPager .rgInfoPart span,
+        .RadGrid_Material .rgPager .rgAdvancedPart span {
+            color: #000000 !important;
+        }
+
+        /* Links in pager should remain clickable appearance */
+        .RadGrid_Material .rgPager a {
+            color: #007bff !important;
+        }
+
+        .RadGrid_Material .rgPager a:hover {
+            color: #0056b3 !important;
+        }
+
+        /* Remove default borders that might interfere */
+        .RadGrid_Material .rgMasterTable {
+            border-collapse: separate;
+            border-spacing: 0;
+        }
+
+        /* Smooth the filter row if present */
+        .RadGrid_Material .rgFilterRow td {
+            border-bottom: 1px solid #dee2e6;
+        }
+
+        /* Ensure command item (Export bar) respects rounded corners */
+        .RadGrid_Material .rgCommandRow {
+            background: #f1f1f1;
+        }
+
+        .RadGrid_Material .rgCommandRow td:first-child {
+            border-top-left-radius: 12px;
+        }
+
+        .RadGrid_Material .rgCommandRow td:last-child {
+            border-top-right-radius: 12px;
+        }
         /* Users Tab Toolbar Styles */
         .users-toolbar {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 20px;
+            margin-bottom: 10px;
             padding: 15px;
-            background: #f8f9fa;
+            background: white;
             border-radius: 8px;
         }
 
@@ -313,6 +442,15 @@
             border: 1px solid #ced4da;
             border-radius: 4px;
             font-size: 14px;
+        }
+
+        /*Temporarily hiding this while working on functionality*/
+        .users-search-box {
+            display: none !important;
+        }
+
+        .search-box {
+            display: none !important;
         }
 
         .btn-add-new {
@@ -631,7 +769,7 @@
                             <ExportSettings HideStructureColumns="false" ExportOnlyData="True" OpenInNewWindow="True" IgnorePaging="True" Excel-AutoFitColumnWidth="AutoFitAll" FileName="Users" Excel-WorksheetName="Users" Excel-Format="Xlsx">
                             </ExportSettings>
                             <GroupingSettings CaseSensitive="false" />
-                            <MasterTableView AutoGenerateColumns="False" DataKeyNames="UserID" DataSourceID="sqlUsers" PageSize="10" AllowSorting="true" AllowPaging="true" AllowMultiColumnSorting="true" EnableHeaderContextMenu="true" HeaderStyle-Font-Bold="true" CommandItemSettings-ShowExportToExcelButton="true" CommandItemSettings-ExportToExcelText="Export to Excel" CommandItemSettings-ShowAddNewRecordButton="false" CommandItemSettings-ShowRefreshButton="false" CommandItemDisplay="Top">
+                            <MasterTableView AutoGenerateColumns="False" DataKeyNames="UserID" DataSourceID="sqlUsers" PageSize="10" AllowSorting="true" AllowPaging="true" AllowMultiColumnSorting="true" EnableHeaderContextMenu="true" HeaderStyle-Font-Bold="true" CommandItemSettings-ShowExportToExcelButton="true" CommandItemSettings-ExportToExcelText="Export to Excel" CommandItemSettings-ShowAddNewRecordButton="false" CommandItemSettings-ShowRefreshButton="false" CommandItemDisplay="None">
                                 <SortExpressions>
                                     <telerik:GridSortExpression FieldName="Status" SortOrder="Ascending" />
                                 </SortExpressions>
@@ -759,11 +897,11 @@
                                                 Width="80px" />
                                         </FilterTemplate>
                                     </telerik:GridTemplateColumn>
-                                    <telerik:GridCheckBoxColumn DataField="StudentInquiry" HeaderText="Student" UniqueName="StudentInquiry" HeaderStyle-Width="70px" ItemStyle-HorizontalAlign="Center" HeaderStyle-HorizontalAlign="Center">
+                                    <telerik:GridCheckBoxColumn DataField="StudentInquiry" HeaderText="Student Inquiry Recipient" UniqueName="StudentInquiry" HeaderStyle-Width="70px" ItemStyle-HorizontalAlign="Center" HeaderStyle-HorizontalAlign="Center">
                                     </telerik:GridCheckBoxColumn>
-                                    <telerik:GridCheckBoxColumn DataField="MAPInitiative" HeaderText="MAP" UniqueName="MAPInitiative" HeaderStyle-Width="60px" ItemStyle-HorizontalAlign="Center" HeaderStyle-HorizontalAlign="Center">
+                                    <telerik:GridCheckBoxColumn DataField="MAPInitiative" HeaderText="MAP Initiative Outreach Contact" UniqueName="MAPInitiative" HeaderStyle-Width="60px" ItemStyle-HorizontalAlign="Center" HeaderStyle-HorizontalAlign="Center">
                                     </telerik:GridCheckBoxColumn>
-                                    <telerik:GridCheckBoxColumn DataField="AllowNotifications" HeaderText="Notify" UniqueName="AllowNotifications" HeaderStyle-Width="60px" ItemStyle-HorizontalAlign="Center" HeaderStyle-HorizontalAlign="Center">
+                                    <telerik:GridCheckBoxColumn DataField="AllowNotifications" HeaderText="Articulation Email Notifications" UniqueName="AllowNotifications" HeaderStyle-Width="60px" ItemStyle-HorizontalAlign="Center" HeaderStyle-HorizontalAlign="Center">
                                     </telerik:GridCheckBoxColumn>
                                     <telerik:GridBoundColumn DataField="UserID" DataType="System.Int32" FilterControlAltText="Filter UserID column" HeaderText="User ID" ReadOnly="True" SortExpression="UserID" UniqueName="UserID" Display="false" Exportable="false">
                                     </telerik:GridBoundColumn>
@@ -1017,7 +1155,7 @@
                 <div class="search-box">
                     <input type="text" placeholder="Search users..." id="searchUsers" />
                 </div>
-                <a href="~../../Common/documents/role-descriptions.png" target="_blank" class="btn-role-descriptions">
+                <a href="../../Common/documents/role-descriptions.png" target="_blank" class="btn-role-descriptions">
                     <i class="fa fa-info-circle"></i> Role Descriptions
                 </a>
             </div>
