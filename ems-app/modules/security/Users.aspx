@@ -407,6 +407,142 @@
         .RadGrid_Material .rgCommandRow td:last-child {
             border-top-right-radius: 12px;
         }
+
+        /* Round filter boxes for RadGrid columns */
+        .RadGrid_Material .rgFilterRow input[type="text"] {
+            border-radius: 15px !important;
+            padding: 6px 12px !important;
+            border: 1px solid #ced4da !important;
+            font-size: 14px !important;
+        }
+
+        /* Specific targeting for RadTextBox filter controls */
+        .RadGrid_Material .rgFilterRow .RadTextBox .riTextBox {
+            border-radius: 15px !important;
+            padding: 6px 12px !important;
+            border: 1px solid #ced4da !important;
+            font-size: 14px !important;
+        }
+
+        /* Focus state for rounded filter boxes */
+        .RadGrid_Material .rgFilterRow input[type="text"]:focus,
+        .RadGrid_Material .rgFilterRow .RadTextBox .riTextBox:focus {
+            border-color: #007bff !important;
+            box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25) !important;
+            outline: none !important;
+        }
+
+        /* Ensure consistent styling across all text filters */
+        .RadGrid_Material .rgFilterRow td input {
+            border-radius: 15px !important;
+            padding: 6px 12px !important;
+            border: 1px solid #ced4da !important;
+            font-size: 14px !important;
+            transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out !important;
+        }
+
+        /* Make Status dropdown larger and more visible */
+        .RadGrid_Material .rgRow .RadDropDownList,
+        .RadGrid_Material .rgAltRow .RadDropDownList {
+            min-width: 120px !important;
+            width: 120px !important;
+        }
+
+        .RadGrid_Material .rgRow .RadDropDownList .rddlInput,
+        .RadGrid_Material .rgAltRow .RadDropDownList .rddlInput {
+            padding: 8px 12px !important;
+            font-size: 14px !important;
+            min-height: 32px !important;
+            line-height: 1.4 !important;
+        }
+
+        /* Make the dropdown arrow more visible */
+        .RadGrid_Material .rgRow .RadDropDownList .rddlArrow,
+        .RadGrid_Material .rgAltRow .RadDropDownList .rddlArrow {
+            width: 20px !important;
+            height: 32px !important;
+        }
+
+        /* Status filter dropdown styling */
+        .RadGrid_Material .rgFilterRow .RadComboBox {
+            min-width: 120px !important;
+            width: 120px !important;
+        }
+
+        .RadGrid_Material .rgFilterRow .RadComboBox .rcbInput {
+            padding: 8px 12px !important;
+            font-size: 14px !important;
+            min-height: 32px !important;
+            line-height: 1.4 !important;
+        }
+
+        /* Updated date column styling - make date picker larger */
+        .RadGrid_Material .rgFilterRow .RadDatePicker {
+            min-width: 120px !important;
+            width: 120px !important;
+        }
+
+        .RadGrid_Material .rgFilterRow .RadDatePicker .riTextBox {
+            padding: 8px 12px !important;
+            font-size: 14px !important;
+            min-height: 32px !important;
+            line-height: 1.4 !important;
+            width: calc(100% - 24px) !important;
+        }
+
+        /* Date picker button styling */
+        .RadGrid_Material .rgFilterRow .RadDatePicker .rcCalPopup {
+            width: 24px !important;
+            height: 32px !important;
+        }
+
+        /* Make Updated column content more readable */
+        .RadGrid_Material .rgRow td[data-field="Updated"],
+        .RadGrid_Material .rgAltRow td[data-field="Updated"] {
+            font-size: 14px !important;
+            font-weight: 500 !important;
+            text-align: center !important;
+        }
+
+        /* Increase overall row height to accommodate larger controls */
+        .RadGrid_Material .rgRow td,
+        .RadGrid_Material .rgAltRow td,
+        .RadGrid_Material .rgFilterRow td {
+            padding: 8px 6px !important;
+            vertical-align: middle !important;
+        }
+
+        /* Specifically target Status column cells */
+        .RadGrid_Material .rgRow td:nth-child(2),
+        .RadGrid_Material .rgAltRow td:nth-child(2),
+        .RadGrid_Material .rgFilterRow td:nth-child(2) {
+            min-width: 130px !important;
+            width: 130px !important;
+        }
+
+        /* Specifically target Updated column cells */
+        .RadGrid_Material .rgRow td:nth-child(3),
+        .RadGrid_Material .rgAltRow td:nth-child(3),
+        .RadGrid_Material .rgFilterRow td:nth-child(3) {
+            min-width: 120px !important;
+            width: 120px !important;
+        }
+
+        /* Override existing status dropdown styling */
+        .status-dropdown {
+            min-width: 120px !important;
+            width: 120px !important;
+        }
+
+        .status-dropdown .rddlInput {
+            padding: 8px 12px !important;
+            font-size: 14px !important;
+            min-height: 32px !important;
+            text-overflow: ellipsis !important;
+            white-space: nowrap !important;
+            overflow: hidden !important;
+            width: calc(100% - 20px) !important;
+        }
         /* Users Tab Toolbar Styles */
         .users-toolbar {
             display: flex;
@@ -823,8 +959,8 @@
                                     <%--<telerik:GridBoundColumn DataField="Status" FilterControlAltText="Filter Status column" HeaderText="Status" SortExpression="Status" UniqueName="Status" CurrentFilterFunction="Contains" AutoPostBackOnFilter="true" ReadOnly="true" FilterControlWidth="50px" HeaderStyle-Width="70px">
                                     </telerik:GridBoundColumn>--%>
                                     <telerik:GridTemplateColumn HeaderText="Status" UniqueName="Status" SortExpression="Status" 
-                                        HeaderStyle-Width="100px" AllowFiltering="true" CurrentFilterFunction="EqualTo" 
-                                        AutoPostBackOnFilter="true" FilterControlWidth="80px" HeaderStyle-Font-Bold="true" DataField="Status">
+                                        HeaderStyle-Width="120px" AllowFiltering="true" CurrentFilterFunction="EqualTo" 
+                                        AutoPostBackOnFilter="true" FilterControlWidth="120px" HeaderStyle-Font-Bold="true" DataField="Status">
                                         <ItemTemplate>
                                             <telerik:RadDropDownList ID="ddlStatus" runat="server" AutoPostBack="true" 
                                                 OnSelectedIndexChanged="ddlStatus_SelectedIndexChanged" 
@@ -857,7 +993,7 @@
                                             </telerik:RadScriptBlock>
                                         </FilterTemplate>
                                     </telerik:GridTemplateColumn>
-                                    <telerik:GridDateTimeColumn ReadOnly="true" DataField="Updated" DataType="System.DateTime" FilterControlAltText="Filter Updated column" HeaderText="Updated" SortExpression="Updated" UniqueName="Updated" DataFormatString="{0:M/d/yy}" AutoPostBackOnFilter="true" PickerType="DatePicker" FilterControlWidth="70px" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" HeaderStyle-Width="80px" HeaderStyle-Font-Bold="true" CurrentFilterFunction="EqualTo" ShowFilterIcon="false">
+                                    <telerik:GridDateTimeColumn ReadOnly="true" DataField="Updated" DataType="System.DateTime" FilterControlAltText="Filter Updated column" HeaderText="Updated" SortExpression="Updated" UniqueName="Updated" DataFormatString="{0:M/d/yy}" AutoPostBackOnFilter="true" PickerType="DatePicker" FilterControlWidth="120px" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" HeaderStyle-Width="80px" HeaderStyle-Font-Bold="true" CurrentFilterFunction="EqualTo" ShowFilterIcon="false">
                                         <ItemStyle HorizontalAlign="Center" />
                                     </telerik:GridDateTimeColumn>
                                     <telerik:GridBoundColumn DataField="UserName" FilterControlAltText="Filter UserName column" HeaderText="Username" SortExpression="UserName" UniqueName="UserName" CurrentFilterFunction="Contains" AutoPostBackOnFilter="true" ReadOnly="true" FilterControlWidth="70px" HeaderStyle-Width="90px">
