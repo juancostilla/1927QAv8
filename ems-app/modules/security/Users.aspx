@@ -296,7 +296,37 @@
             font-weight: 600;
             background: transparent;
         }
+        /* Center all RadGrid header text - more specific targeting */
+        .RadGrid_Material .rgHeader th {
+            color: #555555;
+            font-weight: 600;
+            background: transparent;
+            text-align: center !important;
+        }
 
+        /* Center header text content specifically */
+        .RadGrid_Material .rgHeader th .rgHeaderDiv {
+            text-align: center !important;
+        }
+
+        /* Center any links in headers */
+        .RadGrid_Material .rgHeader th a {
+            text-align: center !important;
+            display: block;
+            width: 100%;
+        }
+
+        /* Center filter controls and content */
+        .RadGrid_Material .rgHeader th .rgSorted {
+            text-align: center !important;
+        }
+
+        /* Ensure header spans are centered */
+        .RadGrid_Material .rgHeader th span {
+            text-align: center !important;
+            display: block;
+            width: 100%;
+        }
         /* Ensure the table header has proper rounded corners */
         .RadGrid_Material .rgMasterTable {
             border-radius: 12px;
@@ -1095,7 +1125,7 @@
                                             </telerik:RadScriptBlock>
                                         </FilterTemplate>
                                     </telerik:GridDropDownColumn>
-                                    <telerik:GridTemplateColumn HeaderText="Additional" UniqueName="AdditionalRoles" 
+                                    <telerik:GridTemplateColumn HeaderText="Additional Role(s)" UniqueName="AdditionalRoles" 
                                         CurrentFilterFunction="Contains" AutoPostBackOnFilter="true" Exportable="true" 
                                         HeaderStyle-Width="100px" FilterControlWidth="80px" DataField="Roles">
                                         <ItemTemplate>
@@ -1110,7 +1140,7 @@
                                                 Width="80px" />
                                         </FilterTemplate>
                                     </telerik:GridTemplateColumn>
-                                    <telerik:GridTemplateColumn HeaderText="Subjects" UniqueName="Subjects" 
+                                    <telerik:GridTemplateColumn HeaderText="Subject(s)" UniqueName="Subjects" 
                                         CurrentFilterFunction="Contains" AutoPostBackOnFilter="true" Exportable="true" 
                                         HeaderStyle-Width="100px" FilterControlWidth="80px" DataField="Subjects">
                                         <ItemTemplate>
