@@ -341,6 +341,67 @@
             color: #455A64 !important;
         }
 
+        /* Grey bubble/badge styles for additional roles */
+        .additional-role-bubble {
+            display: inline-block;
+            background-color: #f8f9fa; /* Light grey background */
+            color: #212529; /* Black text */
+            padding: 4px 8px;
+            margin: 2px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 500;
+            white-space: nowrap;
+            line-height: 1.2;
+            border: 1px solid #212529; /* Black border */
+        }
+
+        .additional-role-bubbles-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 2px;
+            max-width: 100px; /* Adjust based on your column width */
+        }
+
+        .additional-role-bubble:hover {
+            background-color: #e9ecef; /* Slightly darker grey on hover */
+            cursor: default;
+        }
+
+        /* Blue bubble/badge styles for college roles */
+        .role-bubble {
+            display: inline-block;
+            background-color: #e3f2fd;
+            color: #1565c0;
+            padding: 4px 8px;
+            margin: 2px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 500;
+            white-space: nowrap;
+            line-height: 1.2;
+            border: 1px solid #1565c0;
+        }
+
+        .role-bubbles-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 2px;
+            max-width: 120px; 
+        }
+
+        .RadGrid_Material .rgRow td .role-bubbles-container,
+        .RadGrid_Material .rgAltRow td .role-bubbles-container {
+            margin: 0;
+            padding: 2px 0;
+        }
+
+        
+        .role-bubble:hover {
+            background-color: #bbdefb;
+            cursor: default;
+        }
+
         /* Status dropdown styling */
         .status-dropdown {
             min-width: 90px !important;
@@ -593,8 +654,21 @@
                                     </telerik:GridBoundColumn>
                                     <telerik:GridBoundColumn DataField="Title" FilterControlAltText="Filter Title column" HeaderText="Title" SortExpression="Title" UniqueName="Title" CurrentFilterFunction="Contains" AutoPostBackOnFilter="true" ReadOnly="true" FilterControlWidth="100px" HeaderStyle-Width="120px">
                                     </telerik:GridBoundColumn>
-                                    <telerik:GridBoundColumn DataField="CollegeRoles" HeaderText="College Roles" UniqueName="CollegeRoles" Display="true" CurrentFilterFunction="Contains" AutoPostBackOnFilter="true" Exportable="true" HeaderStyle-Width="120px" FilterControlWidth="100px">
-                                    </telerik:GridBoundColumn>
+                                    <telerik:GridTemplateColumn HeaderText="College Roles" UniqueName="CollegeRoles" 
+                                        CurrentFilterFunction="Contains" AutoPostBackOnFilter="true" Exportable="true" 
+                                        HeaderStyle-Width="120px" FilterControlWidth="100px" DataField="CollegeRoles">
+                                        <ItemTemplate>
+                                            <div class="role-bubbles-container">
+                                                <%# FormatCollegeRolesAsBubbles(Eval("CollegeRoles")) %>
+                                            </div>
+                                        </ItemTemplate>
+                                        <FilterTemplate>
+                                            <telerik:RadTextBox ID="txtCollegeRolesFilter" runat="server" 
+                                                Text='<%# ((GridItem)Container).OwnerTableView.GetColumn("CollegeRoles").CurrentFilterValue %>'
+                                                AutoPostBack="true" OnTextChanged="CollegeRolesFilter_TextChanged"
+                                                Width="100px" />
+                                        </FilterTemplate>
+                                    </telerik:GridTemplateColumn>
                                     <telerik:GridDropDownColumn UniqueName="RoleID" DataField="RoleID" HeaderText="Primary Role"
                                         HeaderStyle-Width="110px" DataSourceID="sqlRoles" ListTextField="RoleName" ListValueField="RoleID">
                                         <FilterTemplate>
@@ -615,8 +689,21 @@
                                             </telerik:RadScriptBlock>
                                         </FilterTemplate>
                                     </telerik:GridDropDownColumn>
-                                    <telerik:GridBoundColumn DataField="Roles" HeaderText="Additional" UniqueName="AdditionalRoles" Display="true" CurrentFilterFunction="Contains" AutoPostBackOnFilter="true" Exportable="true" HeaderStyle-Width="100px" FilterControlWidth="80px">
-                                    </telerik:GridBoundColumn>
+                                    <telerik:GridTemplateColumn HeaderText="Additional" UniqueName="AdditionalRoles" 
+                                        CurrentFilterFunction="Contains" AutoPostBackOnFilter="true" Exportable="true" 
+                                        HeaderStyle-Width="100px" FilterControlWidth="80px" DataField="Roles">
+                                        <ItemTemplate>
+                                            <div class="additional-role-bubbles-container">
+                                                <%# FormatAdditionalRolesAsBubbles(Eval("Roles")) %>
+                                            </div>
+                                        </ItemTemplate>
+                                        <FilterTemplate>
+                                            <telerik:RadTextBox ID="txtAdditionalRolesFilter" runat="server" 
+                                                Text='<%# ((GridItem)Container).OwnerTableView.GetColumn("AdditionalRoles").CurrentFilterValue %>'
+                                                AutoPostBack="true" OnTextChanged="AdditionalRolesFilter_TextChanged"
+                                                Width="80px" />
+                                        </FilterTemplate>
+                                    </telerik:GridTemplateColumn>
                                     <telerik:GridBoundColumn DataField="Subjects" HeaderText="Subjects" UniqueName="Subjects" CurrentFilterFunction="Contains" AutoPostBackOnFilter="true" Exportable="true" HeaderStyle-Width="100px" FilterControlWidth="80px">
                                     </telerik:GridBoundColumn>
                                     <telerik:GridCheckBoxColumn DataField="StudentInquiry" HeaderText="Student" UniqueName="StudentInquiry" HeaderStyle-Width="70px" ItemStyle-HorizontalAlign="Center" HeaderStyle-HorizontalAlign="Center">

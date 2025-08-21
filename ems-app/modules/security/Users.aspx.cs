@@ -803,6 +803,84 @@ namespace ems_app.modules.security
             return userPasswordDots;
         }
 
+        protected string FormatCollegeRolesAsBubbles(object collegeRolesData)
+        {
+            if (collegeRolesData == null || collegeRolesData == DBNull.Value)
+                return string.Empty;
+
+            string collegeRoles = collegeRolesData.ToString();
+
+            if (string.IsNullOrEmpty(collegeRoles) || collegeRoles == "&nbsp;")
+                return string.Empty;
+
+            // Convert from stored values to display text (using your existing method)
+            string displayRoles = ConvertCollegeRolesToDisplayText(collegeRoles);
+
+            if (string.IsNullOrEmpty(displayRoles))
+                return string.Empty;
+
+            // Split the roles and create blue bubbles
+            string[] roles = displayRoles.Split(new char[] { ',' }, StringSplitOptions.RemoveEmptyEntries);
+            var bubbles = new List<string>();
+
+            foreach (string role in roles)
+            {
+                string trimmedRole = role.Trim();
+                if (!string.IsNullOrEmpty(trimmedRole))
+                {
+                    bubbles.Add($"<span class=\"role-bubble\">{HttpUtility.HtmlEncode(trimmedRole)}</span>");
+                }
+            }
+
+            return string.Join("", bubbles);
+        }
+
+        // Add the filter event handler
+        protected void CollegeRolesFilter_TextChanged(object sender, EventArgs e)
+        {
+            RadTextBox textBox = (RadTextBox)sender;
+            GridItem gridItem = (GridItem)textBox.NamingContainer;
+
+            gridItem.OwnerTableView.GetColumn("CollegeRoles").CurrentFilterValue = textBox.Text;
+            gridItem.OwnerTableView.Rebind();
+        }
+
+        protected string FormatAdditionalRolesAsBubbles(object additionalRolesData)
+        {
+            if (additionalRolesData == null || additionalRolesData == DBNull.Value)
+                return string.Empty;
+
+            string additionalRoles = additionalRolesData.ToString();
+
+            if (string.IsNullOrEmpty(additionalRoles) || additionalRoles == "&nbsp;")
+                return string.Empty;
+
+            // Split the roles and create grey bubbles
+            string[] roles = additionalRoles.Split(new char[] { ',' }, StringSplitOptions.RemoveEmptyEntries);
+            var bubbles = new List<string>();
+
+            foreach (string role in roles)
+            {
+                string trimmedRole = role.Trim();
+                if (!string.IsNullOrEmpty(trimmedRole))
+                {
+                    bubbles.Add($"<span class=\"additional-role-bubble\">{HttpUtility.HtmlEncode(trimmedRole)}</span>");
+                }
+            }
+
+            return string.Join("", bubbles);
+        }
+
+        // Add the filter event handler for additional roles
+        protected void AdditionalRolesFilter_TextChanged(object sender, EventArgs e)
+        {
+            RadTextBox textBox = (RadTextBox)sender;
+            GridItem gridItem = (GridItem)textBox.NamingContainer;
+
+            gridItem.OwnerTableView.GetColumn("AdditionalRoles").CurrentFilterValue = textBox.Text;
+            gridItem.OwnerTableView.Rebind();
+        }
+
         protected void rbResetPassword_Click(object sender, EventArgs e)
         {
             try
