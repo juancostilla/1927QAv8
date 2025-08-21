@@ -889,6 +889,27 @@
             <asp:SessionParameter Name="CollegeID" SessionField="CollegeID" Type="Int32" />
         </SelectParameters>
     </asp:SqlDataSource>
+    <asp:SqlDataSource ID="sqlMAPInitiativeContacts" runat="server" 
+    ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" 
+    SelectCommand="SELECT UserID, FirstName + ' ' + LastName AS FullName, Title, Email, CreatedDate 
+                   FROM TBLUSERS 
+                   WHERE MAPInitiative = 1 AND Active = 1 AND CollegeID = @CollegeID 
+                   ORDER BY CreatedDate DESC">
+    <SelectParameters>
+        <asp:SessionParameter Name="CollegeID" SessionField="CollegeID" Type="Int32" />
+    </SelectParameters>
+    </asp:SqlDataSource>
+
+    <asp:SqlDataSource ID="sqlStudentInquiryContacts" runat="server" 
+        ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" 
+        SelectCommand="SELECT UserID, FirstName + ' ' + LastName AS FullName, Title, Email, CreatedDate 
+                       FROM TBLUSERS 
+                       WHERE StudentInquiry = 1 AND Active = 1 AND CollegeID = @CollegeID 
+                       ORDER BY CreatedDate DESC">
+        <SelectParameters>
+            <asp:SessionParameter Name="CollegeID" SessionField="CollegeID" Type="Int32" />
+        </SelectParameters>
+    </asp:SqlDataSource>
     <telerik:RadAjaxPanel ID="RadAjaxPanel1" runat="server" Width="100%" LoadingPanelID="RadAjaxLoadingPanel1">
         <asp:HiddenField runat="server" ID="hfUserID" />
         <asp:HiddenField runat="server" ID="hvFilterByFacultySubject" />
@@ -1336,35 +1357,44 @@
             <div class="contact-cards">
                 <div class="contact-card">
                     <h4>MAP Initiative Outreach Contacts</h4>
-                    <!-- Sample contact items - replace with dynamic content -->
-                    <div class="contact-item">
-                        <div class="contact-name">Jennifer Lee</div>
-                        <div class="contact-role">Lead Faculty Member</div>
-                        <a href="mailto:jennifer.lee@college.edu" class="contact-email">jennifer.lee@college.edu</a>
-                        <div class="contact-date">Last updated: 12/30/24</div>
-                    </div>
-                    <div class="contact-item">
-                        <div class="contact-name">Michael Rodriguez</div>
-                        <div class="contact-role">Primary Ambassador</div>
-                        <a href="mailto:michael.rodriguez@college.edu" class="contact-email">michael.rodriguez@college.edu</a>
-                        <div class="contact-date">Last updated: 1/1/25</div>
-                    </div>
+                    <asp:Repeater ID="rptMAPInitiativeContacts" runat="server" DataSourceID="sqlMAPInitiativeContacts">
+                        <ItemTemplate>
+                            <div class="contact-item">
+                                <div class="contact-name"><%# Eval("FullName") %></div>
+                                <div class="contact-role"><%# Eval("Title") %></div>
+                                <a href="mailto:<%# Eval("Email") %>" class="contact-email"><%# Eval("Email") %></a>
+                                <div class="contact-date">Updated: <%# Eval("CreatedDate", "{0:M/d/yy}") %></div>
+                            </div>
+                        </ItemTemplate>
+                        <FooterTemplate>
+                            <asp:PlaceHolder runat="server" Visible='<%# ((Repeater)Container.NamingContainer).Items.Count == 0 %>'>
+                                <div class="contact-item">
+                                    <div class="contact-name" style="color: #858796; font-style: italic;">No MAP Initiative outreach contacts found</div>
+                                </div>
+                            </asp:PlaceHolder>
+                        </FooterTemplate>
+                    </asp:Repeater>
                 </div>
 
                 <div class="contact-card">
                     <h4>Student Inquiry Recipients</h4>
-                    <div class="contact-item">
-                        <div class="contact-name">Amanda Brown</div>
-                        <div class="contact-role">Regular Faculty</div>
-                        <a href="mailto:amanda.brown@college.edu" class="contact-email">amanda.brown@college.edu</a>
-                        <div class="contact-date">Last updated: 12/28/24</div>
-                    </div>
-                    <div class="contact-item">
-                        <div class="contact-name">David Thompson</div>
-                        <div class="contact-role">Lead Initiator</div>
-                        <a href="mailto:david.thompson@college.edu" class="contact-email">david.thompson@college.edu</a>
-                        <div class="contact-date">Last updated: 12/29/24</div>
-                    </div>
+                    <asp:Repeater ID="rptStudentInquiryContacts" runat="server" DataSourceID="sqlStudentInquiryContacts">
+                        <ItemTemplate>
+                            <div class="contact-item">
+                                <div class="contact-name"><%# Eval("FullName") %></div>
+                                <div class="contact-role"><%# Eval("Title") %></div>
+                                <a href="mailto:<%# Eval("Email") %>" class="contact-email"><%# Eval("Email") %></a>
+                                <div class="contact-date">Updated: <%# Eval("CreatedDate", "{0:M/d/yy}") %></div>
+                            </div>
+                        </ItemTemplate>
+                        <FooterTemplate>
+                            <asp:PlaceHolder runat="server" Visible='<%# ((Repeater)Container.NamingContainer).Items.Count == 0 %>'>
+                                <div class="contact-item">
+                                    <div class="contact-name" style="color: #858796; font-style: italic;">No student inquiry recipients found</div>
+                                </div>
+                            </asp:PlaceHolder>
+                        </FooterTemplate>
+                    </asp:Repeater>
                 </div>
             </div>
 
@@ -1519,13 +1549,18 @@
             var contactItems = document.querySelectorAll('.contact-item');
 
             contactItems.forEach(function (item) {
-                var name = item.querySelector('.contact-name').textContent.toLowerCase();
-                var email = item.querySelector('.contact-email').textContent.toLowerCase();
+                var nameElement = item.querySelector('.contact-name');
+                var emailElement = item.querySelector('.contact-email');
 
-                if (name.includes(searchTerm) || email.includes(searchTerm)) {
-                    item.style.display = 'block';
-                } else {
-                    item.style.display = 'none';
+                if (nameElement && emailElement) {
+                    var name = nameElement.textContent.toLowerCase();
+                    var email = emailElement.textContent.toLowerCase();
+
+                    if (name.includes(searchTerm) || email.includes(searchTerm)) {
+                        item.style.display = 'block';
+                    } else {
+                        item.style.display = 'none';
+                    }
                 }
             });
         }

@@ -78,6 +78,24 @@ namespace ems_app.modules.security
         protected global::System.Web.UI.WebControls.SqlDataSource sqlSubjects;
 
         /// <summary>
+        /// sqlMAPInitiativeContacts control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.SqlDataSource sqlMAPInitiativeContacts;
+
+        /// <summary>
+        /// sqlStudentInquiryContacts control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.SqlDataSource sqlStudentInquiryContacts;
+
+        /// <summary>
         /// RadAjaxPanel1 control.
         /// </summary>
         /// <remarks>
@@ -544,6 +562,24 @@ namespace ems_app.modules.security
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
         protected global::Telerik.Web.UI.RadGrid rgUserSubjects;
+
+        /// <summary>
+        /// rptMAPInitiativeContacts control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Repeater rptMAPInitiativeContacts;
+
+        /// <summary>
+        /// rptStudentInquiryContacts control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Repeater rptStudentInquiryContacts;
 
         /// <summary>
         /// RadAjaxLoadingPanel1 control.

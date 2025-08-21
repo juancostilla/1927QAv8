@@ -50,6 +50,7 @@ namespace ems_app.modules.security
                     hvSelectedSubjects.Value = SetSelectedIndexChange("rcbSubjectsFilter").ToString();
                     sqlUsers.DataBind();
                     rgUsers.DataBind();
+                    BindContactLogData();
                     toggleUserRoles(Convert.ToInt32(Session["UserID"]));
 
                 
@@ -92,6 +93,26 @@ namespace ems_app.modules.security
             {
                 Logger.LogException_Page(ex, "loading User Page", Logger.GetStandardErrorMessageEnding().ToString(), Response, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
             }
+        }
+
+        private void BindContactLogData()
+        {
+            try
+            {
+                sqlMAPInitiativeContacts.DataBind();
+                sqlStudentInquiryContacts.DataBind();
+                rptMAPInitiativeContacts.DataBind();
+                rptStudentInquiryContacts.DataBind();
+            }
+            catch (Exception ex)
+            {
+                Logger.LogException(ex, "Error binding contact log data", ex.Message, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
+            }
+        }
+
+        private void RefreshContactLogData()
+        {
+            BindContactLogData();
         }
 
         protected string FormatContactInfo(object name, object email)
@@ -625,6 +646,8 @@ namespace ems_app.modules.security
                     lblUserMessage.CssClass = "alert alert-success";
                     lblUserMessage.Text = Resources.Messages.UserUpdated;
                     rtPassword.Text = getUserPassword(userPasswordValue);
+
+                    RefreshContactLogData();
                 }
                 else
                 {
@@ -1071,6 +1094,8 @@ namespace ems_app.modules.security
                         ClearInputs();
                         rtPassword.Text = autoGeneratePassword();
                         rgUsers.DataBind();
+
+                        RefreshContactLogData();
                     }
                     else
                     {
