@@ -609,7 +609,7 @@
             text-decoration: none;
         }
 
-        .col-12.col-md-3 {
+        /*.col-12.col-md-3 {
             display: none;
             align-self: flex-start;
             margin-top: 76px; 
@@ -619,7 +619,7 @@
             display: block;
             align-self: flex-start;
             margin-top: 76px; 
-        }
+        }*/
 
         
 
@@ -701,28 +701,117 @@
             box-shadow: 0 2px 4px rgba(0,0,0,0.1);
         }
 
-        .col-12.col-md-3 .panel-body {
+        /*.col-12.col-md-3 .panel-body {
             border: 1px solid #dee2e6;
             border-radius: 8px;
             padding: 20px;
             background: white;
             box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-        }
+        }*/
 
-        #pnlUser {
+        /*#pnlUser {
             border: 1px solid #dee2e6;
             border-radius: 8px;
             padding: 20px;
             background: #f8f9fa;
             margin-top: 10px;
-        }
+        }*/
 
-        .col-12.col-md-3 {
+        /*.col-12.col-md-3 {
             display: none;
         }
 
         .col-12.col-md-3.user-selected {
             display: block;
+        }*/
+
+        /* Modal popup styles for user form */
+        .user-modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            display: none;
+        }
+
+        .user-modal-content {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+            width: 90%;
+            max-width: 700px;
+            max-height: 90vh;
+            overflow-y: auto;
+            z-index: 1001;
+        }
+
+        .user-modal-header {
+            padding: 20px 20px 10px 20px;
+            border-bottom: 1px solid #dee2e6;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #f8f9fa;
+            border-radius: 8px 8px 0 0;
+        }
+
+        .user-modal-header h4 {
+            margin: 0;
+            color: #203864;
+            font-weight: 600;
+        }
+
+        .user-modal-close {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: #666;
+            padding: 0;
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .user-modal-close:hover {
+            color: #000;
+        }
+
+        .user-modal-body {
+            padding: 20px;
+        }
+
+        /* Hide the right column completely */
+        .col-12.col-md-3 {
+            display: none !important;
+        }
+
+        /* Make the main content area full width */
+        .users-main-content {
+            width: 100% !important;
+            max-width: 100% !important;
+            flex: 0 0 100% !important;
+        }
+
+        /* Modal form styling */
+        .user-modal-body #pnlUser {
+            border: none;
+            padding: 0;
+            background: transparent;
+            margin-top: 0;
+        }
+
+        .user-modal-body .RadTabStrip {
+            margin-bottom: 15px;
         }
 
         .role-bubble {
@@ -954,10 +1043,10 @@
             <div class="tab-button" onclick="switchTab('contactlog')">Contact Log</div>
         </div>
 
- <!-- Users Tab Content -->
+        <!-- Users Tab Content -->
         <div id="users-tab" class="tab-content active">
             <div class="row">
-                <div class="col-12 col-md-9">
+                <div class="col-12 users-main-content">
                     <%--paste code here--%>
                     <!-- Users Toolbar -->
                     <div class="users-toolbar">
@@ -1138,243 +1227,8 @@
                     </div>              
                     <br />
                 </div>
-                <div class="col-12 col-md-3">
-                    <div class="panel-heading">
-                    </div>
-                    <div class="panel-body">
-                        <telerik:RadTabStrip RenderMode="Lightweight" ID="RadTabStrip1" runat="server" EnableDragToReorder="true" MultiPageID="RadMultiPage1" SelectedIndex="0">
-                            <Tabs>
-                                <telerik:RadTab ID="rtUserInfoTab" Text="User Information"></telerik:RadTab>
-                            </Tabs>
-                        </telerik:RadTabStrip>
-                        <telerik:RadMultiPage ID="RadMultiPage1" runat="server" CssClass="RadMultiPage" SelectedIndex="0">
-                            <telerik:RadPageView ID="RadPageView1" runat="server" Style="overflow: hidden">
-                                <asp:Panel ID="pnlUser" runat="server" DefaultButton="rbUpdate">
-                                    <div class="form-group" style="margin-top: 10px;">
-                                        <div class="row">
-                                            <div class="col-sm-4">
-                                                <label style="font-weight: bold;">First Name *</label>
-                                            </div>
-                                            <div class="col-sm-8">
-                                                <telerik:RadTextBox ID="rtFirstName" runat="server" Width="100%"></telerik:RadTextBox>
-                                                <asp:RequiredFieldValidator ID="rfvFirstName" runat="server" ControlToValidate="rtFirstName" ErrorMessage="* Required Field" ValidationGroup="UserData" CssClass="text-danger" Display="Dynamic" />
-                                            </div>
-                                        </div>
-        
-                                        <div class="row" style="margin-top: 10px;">
-                                            <div class="col-sm-4">
-                                                <label style="font-weight: bold;">Last Name *</label>
-                                            </div>
-                                            <div class="col-sm-8">
-                                                <telerik:RadTextBox ID="rtLastName" runat="server" Width="100%"></telerik:RadTextBox>
-                                                <asp:RequiredFieldValidator ID="rfvLastName" runat="server" ControlToValidate="rtLastName" ErrorMessage="* Required Field" ValidationGroup="UserData" CssClass="text-danger" Display="Dynamic" />
-                                            </div>
-                                        </div>
-        
-                                        <div class="row" style="margin-top: 10px;">
-                                            <div class="col-sm-4">
-                                                <label style="font-weight: bold;">Username *</label>
-                                            </div>
-                                            <div class="col-sm-8">
-                                                <telerik:RadTextBox ID="rtUserName" runat="server" Width="100%"></telerik:RadTextBox>
-                                                <asp:RequiredFieldValidator ID="rfvUserName" runat="server" ControlToValidate="rtUserName" ErrorMessage="* Required Field" ValidationGroup="UserData" CssClass="text-danger" Display="Dynamic" />
-                                            </div>
-                                        </div>
-        
-                                        <div class="row" style="margin-top: 10px;">
-                                            <div class="col-sm-4">
-                                                <label style="font-weight: bold;">Email *</label>
-                                            </div>
-                                            <div class="col-sm-8">
-                                                <telerik:RadTextBox ID="rtbEmail" InputType="Email" runat="server" Width="100%"></telerik:RadTextBox>
-                                                <asp:RequiredFieldValidator ID="RequiredFieldValidator1" runat="server" ControlToValidate="rtbEmail" ErrorMessage="* Required Field" ValidationGroup="UserData" CssClass="text-danger" Display="Dynamic" />
-                                            </div>
-                                        </div>
-        
-                                        <div class="row" style="margin-top: 10px;">
-                                            <div class="col-sm-4">
-                                                <label style="font-weight: bold;">Title *</label>
-                                            </div>
-                                            <div class="col-sm-8">
-                                                <telerik:RadTextBox ID="rtTitle" runat="server" Width="100%"></telerik:RadTextBox>
-                                                <asp:RequiredFieldValidator ID="rfvTitle" runat="server" ControlToValidate="rtTitle" ErrorMessage="* Required Field" ValidationGroup="UserData" CssClass="text-danger" Display="Dynamic" />
-                                            </div>
-                                        </div>
-        
-                                        <div class="row" style="margin-top: 10px;">
-                                            <div class="col-sm-4">
-                                                <label style="font-weight: bold;">College Roles</label>
-                                            </div>
-                                            <div class="col-sm-8">
-                                                <telerik:RadComboBox ID="rcbCollegeRoles" runat="server" Width="100%" Culture="es-ES" EmptyMessage="Select college roles" CheckBoxes="true" EnableCheckAllItemsCheckBox="true" Filter="Contains">
-                                                    <Items>
-                                                        <telerik:RadComboBoxItem Text="Primary Ambassador" Value="AMBASSADOR" />
-                                                        <telerik:RadComboBoxItem Text="Lead Initiator" Value="INITIATOR" />
-                                                        <telerik:RadComboBoxItem Text="Faculty" Value="FACULTY_MEMBER" />
-                                                        <telerik:RadComboBoxItem Text="Faculty Lead" Value="FACULTY" />
-                                                        <telerik:RadComboBoxItem Text="Lead Articulation Officer" Value="ARTICULATION" />
-                                                        <telerik:RadComboBoxItem Text="Lead Evaluator" Value="EVALUATOR" />
-                                                        <telerik:RadComboBoxItem Text="VPAA" Value="VPAA" />
-                                                        <telerik:RadComboBoxItem Text="VPSS" Value="VPSS" />
-                                                        <telerik:RadComboBoxItem Text="School Certifying Official" Value="SCO" />
-                                                        <telerik:RadComboBoxItem Text="Primary SCO" Value="SCO" />
-                                                        <telerik:RadComboBoxItem Text="SCO" Value="SCO" />
-                                                        <telerik:RadComboBoxItem Text="Veteran Rep/Counselor" Value="VETERAN_COUNSELOR" />
-                                                        <telerik:RadComboBoxItem Text="Lead Veteran Rep/Counselor" Value="VETERAN_COUNSELOR" />
-                                                        <telerik:RadComboBoxItem Text="Primary Contact" Value="CONTACT" />
-                                                        <telerik:RadComboBoxItem Text="CPL Counselor" Value="CPL_COUNSELOR_MEMBER" />
-                                                        <telerik:RadComboBoxItem Text="Lead CPL Counselor" Value="CPL_COUNSELOR" />
-                                                        <telerik:RadComboBoxItem Text="CPL Counselor Contact" Value="CPL_COUNSELOR_MEMBER" />
-                                                        <telerik:RadComboBoxItem Text="CPL Coordinator" Value="CPL_COORDINATOR" />
-                                                        <telerik:RadComboBoxItem Text="Lead CPL Coordinator" Value="CPL_COORDINATOR" />
-                                                        <telerik:RadComboBoxItem Text="Academic Senate President" Value="SENATE" />
-                                                        <telerik:RadComboBoxItem Text="College President" Value="COLLEGE_PRESIDENT" />
-                                                        <telerik:RadComboBoxItem Text="Lead Curriculum Specialist" Value="CURRICULUM" />
-                                                        <telerik:RadComboBoxItem Text="Registrar" Value="REGISTRAR" />
-                                                        <telerik:RadComboBoxItem Text="Lead Student Services Coordinator" Value="STUDENT_SERVICES" />
-                                                        <telerik:RadComboBoxItem Text="Associate Dean" Value="ASSOCIATE_DEAN" />
-                                                        <telerik:RadComboBoxItem Text="Department Chair" Value="DEPARTMENT_CHAIR" />
-                                                    </Items>
-                                                </telerik:RadComboBox>
-                                            </div>
-                                        </div>
-        
-                                        <div class="row" style="margin-top: 10px;">
-                                            <div class="col-sm-4">
-                                                <label style="font-weight: bold;">Primary Role *</label>
-                                            </div>
-                                            <div class="col-sm-8">
-                                                <telerik:RadComboBox ID="rcbRoles" runat="server" Width="100%" Culture="es-ES" EmptyMessage="Select primary role" DataSourceID="sqlRoles" DataTextField="RoleName" DataValueField="RoleID"></telerik:RadComboBox>
-                                                <asp:RequiredFieldValidator ID="rfvPrimaryRole" runat="server" ControlToValidate="rcbRoles" ErrorMessage="* Required Field" ValidationGroup="UserData" CssClass="text-danger" Display="Dynamic" InitialValue="" />
-                                            </div>
-                                        </div>
-        
-                                        <div class="row" style="margin-top: 10px;">
-                                            <div class="col-sm-4">
-                                                <label style="font-weight: bold;">Additional Roles</label>
-                                            </div>
-                                            <div class="col-sm-8">
-                                                <telerik:RadComboBox ID="rcbAdditionalRoles" runat="server" Width="100%" Culture="es-ES" EmptyMessage="Select additional roles" DataSourceID="sqlAdditionalRoles" DataTextField="RoleName" DataValueField="RoleID" CheckBoxes="true" EnableCheckAllItemsCheckBox="true" Filter="Contains"></telerik:RadComboBox>
-                                            </div>
-                                        </div>
-        
-                                        <div class="row" style="margin-top: 10px;">
-                                            <div class="col-sm-4">
-                                                <label style="font-weight: bold;">Subjects</label>
-                                            </div>
-                                            <div class="col-sm-8">
-                                                <telerik:RadComboBox ID="rcbUserSubjects" runat="server" Width="100%" Culture="es-ES" EmptyMessage="Select subjects" DataSourceID="sqlSubjects" DataTextField="subject" DataValueField="subject_id" CheckBoxes="true" EnableCheckAllItemsCheckBox="true" Filter="Contains"></telerik:RadComboBox>
-                                            </div>
-                                        </div>
-        
-                                        <div class="row" style="margin-top: 15px;">
-                                            <div class="col-sm-12">
-                                                <telerik:RadCheckBox ID="rchkStudentInquiry" runat="server" Text="Student inquiry recipient (for public upload and CPL landing page)" AutoPostBack="false" CausesValidation="false" />
-                                            </div>
-                                        </div>
-        
-                                        <div class="row" style="margin-top: 10px;">
-                                            <div class="col-sm-12">
-                                                <telerik:RadCheckBox ID="rchkMAPInitiative" runat="server" Text="MAP initiative outreach contact" AutoPostBack="false" CausesValidation="false" />
-                                            </div>
-                                        </div>
-        
-                                        <div class="row" style="margin-top: 10px;">
-                                            <div class="col-sm-12">
-                                                <telerik:RadCheckBox ID="rchkAutomaticNotification" AutoPostBack="false" runat="server" CausesValidation="false" Text="Allow articulation email notifications" />
-                                            </div>
-                                        </div>
-        
-                                        <div class="row" style="margin-top: 10px;">
-                                            <div class="col-sm-12">
-                                                <telerik:RadCheckBox ID="rchkActive" AutoPostBack="false" runat="server" CausesValidation="false" Text="Active user" />
-                                            </div>
-                                        </div>
-
-                                        <!-- Hidden fields for backward compatibility -->
-                                        <div style="display: none;">
-                                            <telerik:RadTextBox ID="rtPassword" runat="server" Width="100%" MaxLength="15"></telerik:RadTextBox>
-                                            <telerik:RadCheckBox ID="rchkWelcome" AutoPostBack="false" runat="server" CausesValidation="false" Text="Show Self-Guided Training" />
-                                            <telerik:RadCheckBox ID="rchkSuperUser" Visible="false" AutoPostBack="false" runat="server" CausesValidation="false" Text="Super User" />
-                                            <telerik:RadCheckBox ID="rchkDistrictAdministrator" Visible="false" AutoPostBack="false" runat="server" CausesValidation="false" Text="District Administrator" />
-                                            <telerik:RadCheckBox ID="rchkEnable2FAForTesting" AutoPostBack="true" runat="server" CausesValidation="false" Text="Enable 2FA for Testing" />
-                                        </div>
-
-                                        <div class="row" style="margin-top: 20px;">
-                                            <div class="col-sm-6" style="text-align: center">
-                                                <telerik:RadButton ID="rbCancel" CssClass="btn btn-secondary" runat="server" Text="Cancel" OnClientClicked="function() { return false; }"></telerik:RadButton>
-                                            </div>
-                                            <div class="col-sm-6" style="text-align: center">
-                                                <telerik:RadButton ID="rbSave" CssClass="btn btn-primary" runat="server" OnClick="rbSave_Click" Text="Save" ValidationGroup="UserData" Primary="true"></telerik:RadButton>
-                                                <telerik:RadButton ID="rbUpdate" CssClass="btn btn-primary" runat="server" OnClick="rbUpdate_Click" Text="Save" ValidationGroup="UserData"></telerik:RadButton>
-                                            </div>
-                                        </div>
-                                    </div>
-
-                                    <!-- Legacy panels for backward compatibility -->
-                                    <asp:Panel ID="Panel1" runat="server" Visible="false" style="display: none;">
-                                        <telerik:RadGrid ID="RadGrid1" runat="server" AllowAutomaticDeletes="True" AllowAutomaticInserts="True" AllowSorting="True" AutoGenerateColumns="False" DataSourceID="sqlUserRoles" GroupPanelPosition="Top" MasterTableView-EditFormSettings-EditColumn-HeaderStyle-Width="50px" MasterTableView-NoMasterRecordsText="No additional roles" OnItemInserted="rgUserRoles_ItemInserted" OnItemDeleted="rgUserRoles_ItemDeleted" Visible="false">
-                                        </telerik:RadGrid>
-                                    </asp:Panel>
-                                    <asp:Panel ID="Panel2" runat="server" Visible="false" style="display: none;">
-                                        <telerik:RadGrid ID="RadGrid2" runat="server" AllowAutomaticDeletes="True" AllowAutomaticInserts="True" AllowAutomaticUpdates="True" AllowSorting="True" AutoGenerateColumns="False" AutoGenerateEditColumn="True" DataSourceID="sqlUserSubjects" GroupPanelPosition="Top" MasterTableView-EditFormSettings-EditColumn-HeaderStyle-Width="50px" MasterTableView-NoMasterRecordsText="No subjects" OnItemInserted="rgUserSubjects_ItemInserted" OnItemDeleted="rgUserSubjects_ItemDeleted" OnPreRender="rgUserSubjects_PreRender" Visible="false">
-                                        </telerik:RadGrid>
-                                    </asp:Panel>
-    
-                                    <!-- Hidden legacy buttons -->
-                                    <div style="display: none;">
-                                        <telerik:RadButton ID="rbResend" CssClass="btn btn-default" runat="server" OnClick="rbResend_Click" Text="Resend Credentials" ValidationGroup="UserData"></telerik:RadButton>
-                                        <telerik:RadButton ID="rbResetPassword" CssClass="btn btn-default" Font-Size="10px" Visible="false" runat="server" OnClick="rbResetPassword_Click" Text="Reset Password"></telerik:RadButton>
-                                    </div>
-                                </asp:Panel>
-                                    <asp:Panel ID="pnlUserRoles" runat="server" Visible="false">
-                                        <h3 style="text-align: center">Additional Roles assigned to this user :</h3>
-                                        <telerik:RadGrid ID="rgUserRoles" runat="server" AllowAutomaticDeletes="True" AllowAutomaticInserts="True" AllowSorting="True" AutoGenerateColumns="False" DataSourceID="sqlUserRoles" GroupPanelPosition="Top" MasterTableView-EditFormSettings-EditColumn-HeaderStyle-Width="50px" MasterTableView-NoMasterRecordsText="No additional roles" OnItemInserted="rgUserRoles_ItemInserted" OnItemDeleted="rgUserRoles_ItemDeleted">
-                                            <MasterTableView CommandItemDisplay="Top" DataKeyNames="RoleUserID" DataSourceID="sqlUserRoles" CommandItemSettings-ShowRefreshButton="false" CommandItemSettings-CancelChangesText="Cancel" CommandItemSettings-SaveChangesText="Save" CommandItemSettings-AddNewRecordText="Add">
-                                                <Columns>
-                                                    <telerik:GridBoundColumn DataField="RoleUserID" UniqueName="RoleUserID" DataType="System.Int32" ReadOnly="true" Display="false">
-                                                    </telerik:GridBoundColumn>
-                                            <telerik:GridDropDownColumn DataField="RoleID" DataSourceID="sqlAdditionalRoles" FilterControlAltText="Filter RoleID column" HeaderText="Role" UniqueName="RoleID" ListTextField="RoleName" ListValueField="RoleID" HeaderStyle-Font-Bold="true">
-                                                    </telerik:GridDropDownColumn>
-                                                    <telerik:GridCheckBoxColumn UniqueName="DefaultRole" DataField="DefaultRole" HeaderText="Default Role" Display="false" DefaultInsertValue="false" ReadOnly="true">
-                                                    </telerik:GridCheckBoxColumn>
-                                                    <telerik:GridButtonColumn CommandName="Delete" Text="Delete" ConfirmDialogType="RadWindow" ConfirmText="Are you sure want to delete this User Role ?" HeaderStyle-Width="50px" UniqueName="DeleteColumn"></telerik:GridButtonColumn>
-                                                </Columns>
-                                            </MasterTableView>
-                                        </telerik:RadGrid>
-                                        <br />
-                                    </asp:Panel>
-                                    <asp:Panel ID="pnlUserSubjects" runat="server" Visible="false">
-                                        <h3 style="text-align: center">Assigned subjects for faculty users</h3>
-                                        <telerik:RadGrid ID="rgUserSubjects" runat="server" AllowAutomaticDeletes="True" AllowAutomaticInserts="True" AllowAutomaticUpdates="True" AllowSorting="True" AutoGenerateColumns="False" AutoGenerateEditColumn="True" DataSourceID="sqlUserSubjects" GroupPanelPosition="Top" MasterTableView-EditFormSettings-EditColumn-HeaderStyle-Width="50px" MasterTableView-NoMasterRecordsText="No subjects" OnItemInserted="rgUserSubjects_ItemInserted" OnItemDeleted="rgUserSubjects_ItemDeleted" OnPreRender="rgUserSubjects_PreRender">
-                                            <MasterTableView CommandItemDisplay="Top" DataKeyNames="id" DataSourceID="sqlUserSubjects" EditMode="Batch" CommandItemSettings-ShowRefreshButton="false" CommandItemSettings-CancelChangesText="Cancel" CommandItemSettings-SaveChangesText="Save" CommandItemSettings-AddNewRecordText="Add">
-                                                <BatchEditingSettings EditType="Row" />
-                                                <Columns>
-                                                    <telerik:GridBoundColumn DataField="ID" FilterControlAltText="Filter id column" HeaderText="id" SortExpression="id" UniqueName="id" DataType="System.Int32" ReadOnly="True" Display="false">
-                                                    </telerik:GridBoundColumn>
-                                                    <telerik:GridBoundColumn DataField="UserID" FilterControlAltText="Filter UserID column" HeaderText="UserID" SortExpression="UserID" UniqueName="UserID" DataType="System.Int32" ReadOnly="True" Display="false">
-                                                    </telerik:GridBoundColumn>
-                                                    <telerik:GridTemplateColumn HeaderText="Subject" UniqueName="SubjectID" DataField="SubjectID">
-                                                        <ItemTemplate>
-                                                            <%# Eval("subject") %>
-                                                        </ItemTemplate>
-                                                        <EditItemTemplate>
-                                                            <telerik:RadDropDownList RenderMode="Lightweight" ID="SubjectIDDropDown" runat="server" DataTextField="subject" DataValueField="subject_id">
-                                                            </telerik:RadDropDownList>
-                                                        </EditItemTemplate>
-                                                    </telerik:GridTemplateColumn>
-                                                    <telerik:GridButtonColumn CommandName="Delete" Text="Delete" ConfirmDialogType="RadWindow" ConfirmText="Are you sure want to delete this Subject ?" HeaderStyle-Width="50px" UniqueName="DeleteColumn"></telerik:GridButtonColumn>
-                                                </Columns>
-                                            </MasterTableView>
-                                        </telerik:RadGrid>
-                                    </asp:Panel>
-
-                            </telerik:RadPageView>
-                        </telerik:RadMultiPage>
-                    </div>
-                </div>
             </div>
-        </div>
+        </div>        
         <!-- Contact Log Tab Content -->
         <div id="contactlog-tab" class="tab-content">
             <!-- Search and Role Descriptions toolbar -->
@@ -1674,7 +1528,249 @@
                 </div>
             </div>
         </div> <!-- End Contact Log Tab -->
+        <!-- User Form Modal -->
+        <div id="userModal" class="user-modal-overlay">
+            <div class="user-modal-content">
+                <div class="user-modal-header">
+                    <h4 id="modalTitle">User Information</h4>
+                    <button type="button" class="user-modal-close" onclick="closeUserModal()">&times;</button>
+                </div>
+                <div class="user-modal-body">
+                    <telerik:RadTabStrip RenderMode="Lightweight" ID="RadTabStrip1" runat="server" EnableDragToReorder="true" MultiPageID="RadMultiPage1" SelectedIndex="0">
+                        <Tabs>
+                            <telerik:RadTab ID="rtUserInfoTab" Text="User Information"></telerik:RadTab>
+                        </Tabs>
+                    </telerik:RadTabStrip>
+                    <telerik:RadMultiPage ID="RadMultiPage1" runat="server" CssClass="RadMultiPage" SelectedIndex="0">
+                        <telerik:RadPageView ID="RadPageView1" runat="server" Style="overflow: hidden">
+                            <asp:Panel ID="pnlUser" runat="server" DefaultButton="rbUpdate">
+                                <div class="form-group" style="margin-top: 10px;">
+                                    <div class="row">
+                                        <div class="col-sm-4">
+                                            <label style="font-weight: bold;">First Name *</label>
+                                        </div>
+                                        <div class="col-sm-8">
+                                            <telerik:RadTextBox ID="rtFirstName" runat="server" Width="100%"></telerik:RadTextBox>
+                                            <asp:RequiredFieldValidator ID="rfvFirstName" runat="server" ControlToValidate="rtFirstName" ErrorMessage="* Required Field" ValidationGroup="UserData" CssClass="text-danger" Display="Dynamic" />
+                                        </div>
+                                    </div>
+
+                                    <div class="row" style="margin-top: 10px;">
+                                        <div class="col-sm-4">
+                                            <label style="font-weight: bold;">Last Name *</label>
+                                        </div>
+                                        <div class="col-sm-8">
+                                            <telerik:RadTextBox ID="rtLastName" runat="server" Width="100%"></telerik:RadTextBox>
+                                            <asp:RequiredFieldValidator ID="rfvLastName" runat="server" ControlToValidate="rtLastName" ErrorMessage="* Required Field" ValidationGroup="UserData" CssClass="text-danger" Display="Dynamic" />
+                                        </div>
+                                    </div>
+
+                                    <div class="row" style="margin-top: 10px;">
+                                        <div class="col-sm-4">
+                                            <label style="font-weight: bold;">Username *</label>
+                                        </div>
+                                        <div class="col-sm-8">
+                                            <telerik:RadTextBox ID="rtUserName" runat="server" Width="100%"></telerik:RadTextBox>
+                                            <asp:RequiredFieldValidator ID="rfvUserName" runat="server" ControlToValidate="rtUserName" ErrorMessage="* Required Field" ValidationGroup="UserData" CssClass="text-danger" Display="Dynamic" />
+                                        </div>
+                                    </div>
+
+                                    <div class="row" style="margin-top: 10px;">
+                                        <div class="col-sm-4">
+                                            <label style="font-weight: bold;">Email *</label>
+                                        </div>
+                                        <div class="col-sm-8">
+                                            <telerik:RadTextBox ID="rtbEmail" InputType="Email" runat="server" Width="100%"></telerik:RadTextBox>
+                                            <asp:RequiredFieldValidator ID="RequiredFieldValidator1" runat="server" ControlToValidate="rtbEmail" ErrorMessage="* Required Field" ValidationGroup="UserData" CssClass="text-danger" Display="Dynamic" />
+                                        </div>
+                                    </div>
+
+                                    <div class="row" style="margin-top: 10px;">
+                                        <div class="col-sm-4">
+                                            <label style="font-weight: bold;">Title *</label>
+                                        </div>
+                                        <div class="col-sm-8">
+                                            <telerik:RadTextBox ID="rtTitle" runat="server" Width="100%"></telerik:RadTextBox>
+                                            <asp:RequiredFieldValidator ID="rfvTitle" runat="server" ControlToValidate="rtTitle" ErrorMessage="* Required Field" ValidationGroup="UserData" CssClass="text-danger" Display="Dynamic" />
+                                        </div>
+                                    </div>
+
+                                    <div class="row" style="margin-top: 10px;">
+                                        <div class="col-sm-4">
+                                            <label style="font-weight: bold;">College Roles</label>
+                                        </div>
+                                        <div class="col-sm-8">
+                                            <telerik:RadComboBox ID="rcbCollegeRoles" runat="server" Width="100%" Culture="es-ES" EmptyMessage="Select college roles" CheckBoxes="true" EnableCheckAllItemsCheckBox="true" Filter="Contains">
+                                                <Items>
+                                                    <telerik:RadComboBoxItem Text="Primary Ambassador" Value="AMBASSADOR" />
+                                                    <telerik:RadComboBoxItem Text="Lead Initiator" Value="INITIATOR" />
+                                                    <telerik:RadComboBoxItem Text="Faculty" Value="FACULTY_MEMBER" />
+                                                    <telerik:RadComboBoxItem Text="Faculty Lead" Value="FACULTY" />
+                                                    <telerik:RadComboBoxItem Text="Lead Articulation Officer" Value="ARTICULATION" />
+                                                    <telerik:RadComboBoxItem Text="Lead Evaluator" Value="EVALUATOR" />
+                                                    <telerik:RadComboBoxItem Text="VPAA" Value="VPAA" />
+                                                    <telerik:RadComboBoxItem Text="VPSS" Value="VPSS" />
+                                                    <telerik:RadComboBoxItem Text="School Certifying Official" Value="SCO" />
+                                                    <telerik:RadComboBoxItem Text="Primary SCO" Value="SCO" />
+                                                    <telerik:RadComboBoxItem Text="SCO" Value="SCO" />
+                                                    <telerik:RadComboBoxItem Text="Veteran Rep/Counselor" Value="VETERAN_COUNSELOR" />
+                                                    <telerik:RadComboBoxItem Text="Lead Veteran Rep/Counselor" Value="VETERAN_COUNSELOR" />
+                                                    <telerik:RadComboBoxItem Text="Primary Contact" Value="CONTACT" />
+                                                    <telerik:RadComboBoxItem Text="CPL Counselor" Value="CPL_COUNSELOR_MEMBER" />
+                                                    <telerik:RadComboBoxItem Text="Lead CPL Counselor" Value="CPL_COUNSELOR" />
+                                                    <telerik:RadComboBoxItem Text="CPL Counselor Contact" Value="CPL_COUNSELOR_MEMBER" />
+                                                    <telerik:RadComboBoxItem Text="CPL Coordinator" Value="CPL_COORDINATOR" />
+                                                    <telerik:RadComboBoxItem Text="Lead CPL Coordinator" Value="CPL_COORDINATOR" />
+                                                    <telerik:RadComboBoxItem Text="Academic Senate President" Value="SENATE" />
+                                                    <telerik:RadComboBoxItem Text="College President" Value="COLLEGE_PRESIDENT" />
+                                                    <telerik:RadComboBoxItem Text="Lead Curriculum Specialist" Value="CURRICULUM" />
+                                                    <telerik:RadComboBoxItem Text="Registrar" Value="REGISTRAR" />
+                                                    <telerik:RadComboBoxItem Text="Lead Student Services Coordinator" Value="STUDENT_SERVICES" />
+                                                    <telerik:RadComboBoxItem Text="Associate Dean" Value="ASSOCIATE_DEAN" />
+                                                    <telerik:RadComboBoxItem Text="Department Chair" Value="DEPARTMENT_CHAIR" />
+                                                </Items>
+                                            </telerik:RadComboBox>
+                                        </div>
+                                    </div>
+
+                                    <div class="row" style="margin-top: 10px;">
+                                        <div class="col-sm-4">
+                                            <label style="font-weight: bold;">Primary Role *</label>
+                                        </div>
+                                        <div class="col-sm-8">
+                                            <telerik:RadComboBox ID="rcbRoles" runat="server" Width="100%" Culture="es-ES" EmptyMessage="Select primary role" DataSourceID="sqlRoles" DataTextField="RoleName" DataValueField="RoleID"></telerik:RadComboBox>
+                                            <asp:RequiredFieldValidator ID="rfvPrimaryRole" runat="server" ControlToValidate="rcbRoles" ErrorMessage="* Required Field" ValidationGroup="UserData" CssClass="text-danger" Display="Dynamic" InitialValue="" />
+                                        </div>
+                                    </div>
+
+                                    <div class="row" style="margin-top: 10px;">
+                                        <div class="col-sm-4">
+                                            <label style="font-weight: bold;">Additional Roles</label>
+                                        </div>
+                                        <div class="col-sm-8">
+                                            <telerik:RadComboBox ID="rcbAdditionalRoles" runat="server" Width="100%" Culture="es-ES" EmptyMessage="Select additional roles" DataSourceID="sqlAdditionalRoles" DataTextField="RoleName" DataValueField="RoleID" CheckBoxes="true" EnableCheckAllItemsCheckBox="true" Filter="Contains"></telerik:RadComboBox>
+                                        </div>
+                                    </div>
+
+                                    <div class="row" style="margin-top: 10px;">
+                                        <div class="col-sm-4">
+                                            <label style="font-weight: bold;">Subjects</label>
+                                        </div>
+                                        <div class="col-sm-8">
+                                            <telerik:RadComboBox ID="rcbUserSubjects" runat="server" Width="100%" Culture="es-ES" EmptyMessage="Select subjects" DataSourceID="sqlSubjects" DataTextField="subject" DataValueField="subject_id" CheckBoxes="true" EnableCheckAllItemsCheckBox="true" Filter="Contains"></telerik:RadComboBox>
+                                        </div>
+                                    </div>
+
+                                    <div class="row" style="margin-top: 15px;">
+                                        <div class="col-sm-12">
+                                            <telerik:RadCheckBox ID="rchkStudentInquiry" runat="server" Text="Student inquiry recipient (for public upload and CPL landing page)" AutoPostBack="false" CausesValidation="false" />
+                                        </div>
+                                    </div>
+
+                                    <div class="row" style="margin-top: 10px;">
+                                        <div class="col-sm-12">
+                                            <telerik:RadCheckBox ID="rchkMAPInitiative" runat="server" Text="MAP initiative outreach contact" AutoPostBack="false" CausesValidation="false" />
+                                        </div>
+                                    </div>
+
+                                    <div class="row" style="margin-top: 10px;">
+                                        <div class="col-sm-12">
+                                            <telerik:RadCheckBox ID="rchkAutomaticNotification" AutoPostBack="false" runat="server" CausesValidation="false" Text="Allow articulation email notifications" />
+                                        </div>
+                                    </div>
+
+                                    <div class="row" style="margin-top: 10px;">
+                                        <div class="col-sm-12">
+                                            <telerik:RadCheckBox ID="rchkActive" AutoPostBack="false" runat="server" CausesValidation="false" Text="Active user" />
+                                        </div>
+                                    </div>
+
+                                    <!-- Hidden fields for backward compatibility -->
+                                    <div style="display: none;">
+                                        <telerik:RadTextBox ID="rtPassword" runat="server" Width="100%" MaxLength="15"></telerik:RadTextBox>
+                                        <telerik:RadCheckBox ID="rchkWelcome" AutoPostBack="false" runat="server" CausesValidation="false" Text="Show Self-Guided Training" />
+                                        <telerik:RadCheckBox ID="rchkSuperUser" Visible="false" AutoPostBack="false" runat="server" CausesValidation="false" Text="Super User" />
+                                        <telerik:RadCheckBox ID="rchkDistrictAdministrator" Visible="false" AutoPostBack="false" runat="server" CausesValidation="false" Text="District Administrator" />
+                                        <telerik:RadCheckBox ID="rchkEnable2FAForTesting" AutoPostBack="true" runat="server" CausesValidation="false" Text="Enable 2FA for Testing" />
+                                    </div>
+
+                                    <div class="row" style="margin-top: 20px;">
+                                        <div class="col-sm-6" style="text-align: center">
+                                            <telerik:RadButton ID="rbCancel" CssClass="btn btn-secondary" runat="server" Text="Cancel" OnClientClicking="closeUserModal"></telerik:RadButton>
+                                        </div>
+                                        <div class="col-sm-6" style="text-align: center">
+                                            <telerik:RadButton ID="rbSave" CssClass="btn btn-primary" runat="server" OnClick="rbSave_Click" Text="Save" ValidationGroup="UserData" Primary="true"></telerik:RadButton>
+                                            <telerik:RadButton ID="rbUpdate" CssClass="btn btn-primary" runat="server" OnClick="rbUpdate_Click" Text="Save" ValidationGroup="UserData"></telerik:RadButton>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Legacy panels for backward compatibility -->
+                                <asp:Panel ID="Panel1" runat="server" Visible="false" style="display: none;">
+                                    <telerik:RadGrid ID="RadGrid1" runat="server" AllowAutomaticDeletes="True" AllowAutomaticInserts="True" AllowSorting="True" AutoGenerateColumns="False" DataSourceID="sqlUserRoles" GroupPanelPosition="Top" MasterTableView-EditFormSettings-EditColumn-HeaderStyle-Width="50px" MasterTableView-NoMasterRecordsText="No additional roles" OnItemInserted="rgUserRoles_ItemInserted" OnItemDeleted="rgUserRoles_ItemDeleted" Visible="false">
+                                    </telerik:RadGrid>
+                                </asp:Panel>
+                                <asp:Panel ID="Panel2" runat="server" Visible="false" style="display: none;">
+                                    <telerik:RadGrid ID="RadGrid2" runat="server" AllowAutomaticDeletes="True" AllowAutomaticInserts="True" AllowAutomaticUpdates="True" AllowSorting="True" AutoGenerateColumns="False" AutoGenerateEditColumn="True" DataSourceID="sqlUserSubjects" GroupPanelPosition="Top" MasterTableView-EditFormSettings-EditColumn-HeaderStyle-Width="50px" MasterTableView-NoMasterRecordsText="No subjects" OnItemInserted="rgUserSubjects_ItemInserted" OnItemDeleted="rgUserSubjects_ItemDeleted" OnPreRender="rgUserSubjects_PreRender" Visible="false">
+                                    </telerik:RadGrid>
+                                </asp:Panel>
+
+                                <!-- Hidden legacy buttons -->
+                                <div style="display: none;">
+                                    <telerik:RadButton ID="rbResend" CssClass="btn btn-default" runat="server" OnClick="rbResend_Click" Text="Resend Credentials" ValidationGroup="UserData"></telerik:RadButton>
+                                    <telerik:RadButton ID="rbResetPassword" CssClass="btn btn-default" Font-Size="10px" Visible="false" runat="server" OnClick="rbResetPassword_Click" Text="Reset Password"></telerik:RadButton>
+                                </div>
+                            </asp:Panel>
+
+                            <asp:Panel ID="pnlUserRoles" runat="server" Visible="false">
+                                <h3 style="text-align: center">Additional Roles assigned to this user :</h3>
+                                <telerik:RadGrid ID="rgUserRoles" runat="server" AllowAutomaticDeletes="True" AllowAutomaticInserts="True" AllowSorting="True" AutoGenerateColumns="False" DataSourceID="sqlUserRoles" GroupPanelPosition="Top" MasterTableView-EditFormSettings-EditColumn-HeaderStyle-Width="50px" MasterTableView-NoMasterRecordsText="No additional roles" OnItemInserted="rgUserRoles_ItemInserted" OnItemDeleted="rgUserRoles_ItemDeleted">
+                                    <MasterTableView CommandItemDisplay="Top" DataKeyNames="RoleUserID" DataSourceID="sqlUserRoles" CommandItemSettings-ShowRefreshButton="false" CommandItemSettings-CancelChangesText="Cancel" CommandItemSettings-SaveChangesText="Save" CommandItemSettings-AddNewRecordText="Add">
+                                        <Columns>
+                                            <telerik:GridBoundColumn DataField="RoleUserID" UniqueName="RoleUserID" DataType="System.Int32" ReadOnly="true" Display="false">
+                                            </telerik:GridBoundColumn>
+                                    <telerik:GridDropDownColumn DataField="RoleID" DataSourceID="sqlAdditionalRoles" FilterControlAltText="Filter RoleID column" HeaderText="Role" UniqueName="RoleID" ListTextField="RoleName" ListValueField="RoleID" HeaderStyle-Font-Bold="true">
+                                            </telerik:GridDropDownColumn>
+                                            <telerik:GridCheckBoxColumn UniqueName="DefaultRole" DataField="DefaultRole" HeaderText="Default Role" Display="false" DefaultInsertValue="false" ReadOnly="true">
+                                            </telerik:GridCheckBoxColumn>
+                                            <telerik:GridButtonColumn CommandName="Delete" Text="Delete" ConfirmDialogType="RadWindow" ConfirmText="Are you sure want to delete this User Role ?" HeaderStyle-Width="50px" UniqueName="DeleteColumn"></telerik:GridButtonColumn>
+                                        </Columns>
+                                    </MasterTableView>
+                                </telerik:RadGrid>
+                                <br />
+                            </asp:Panel>
+                            <asp:Panel ID="pnlUserSubjects" runat="server" Visible="false">
+                                <h3 style="text-align: center">Assigned subjects for faculty users</h3>
+                                <telerik:RadGrid ID="rgUserSubjects" runat="server" AllowAutomaticDeletes="True" AllowAutomaticInserts="True" AllowAutomaticUpdates="True" AllowSorting="True" AutoGenerateColumns="False" AutoGenerateEditColumn="True" DataSourceID="sqlUserSubjects" GroupPanelPosition="Top" MasterTableView-EditFormSettings-EditColumn-HeaderStyle-Width="50px" MasterTableView-NoMasterRecordsText="No subjects" OnItemInserted="rgUserSubjects_ItemInserted" OnItemDeleted="rgUserSubjects_ItemDeleted" OnPreRender="rgUserSubjects_PreRender">
+                                    <MasterTableView CommandItemDisplay="Top" DataKeyNames="id" DataSourceID="sqlUserSubjects" EditMode="Batch" CommandItemSettings-ShowRefreshButton="false" CommandItemSettings-CancelChangesText="Cancel" CommandItemSettings-SaveChangesText="Save" CommandItemSettings-AddNewRecordText="Add">
+                                        <BatchEditingSettings EditType="Row" />
+                                        <Columns>
+                                            <telerik:GridBoundColumn DataField="ID" FilterControlAltText="Filter id column" HeaderText="id" SortExpression="id" UniqueName="id" DataType="System.Int32" ReadOnly="True" Display="false">
+                                            </telerik:GridBoundColumn>
+                                            <telerik:GridBoundColumn DataField="UserID" FilterControlAltText="Filter UserID column" HeaderText="UserID" SortExpression="UserID" UniqueName="UserID" DataType="System.Int32" ReadOnly="True" Display="false">
+                                            </telerik:GridBoundColumn>
+                                            <telerik:GridTemplateColumn HeaderText="Subject" UniqueName="SubjectID" DataField="SubjectID">
+                                                <ItemTemplate>
+                                                    <%# Eval("subject") %>
+                                                </ItemTemplate>
+                                                <EditItemTemplate>
+                                                    <telerik:RadDropDownList RenderMode="Lightweight" ID="SubjectIDDropDown" runat="server" DataTextField="subject" DataValueField="subject_id">
+                                                    </telerik:RadDropDownList>
+                                                </EditItemTemplate>
+                                            </telerik:GridTemplateColumn>
+                                            <telerik:GridButtonColumn CommandName="Delete" Text="Delete" ConfirmDialogType="RadWindow" ConfirmText="Are you sure want to delete this Subject ?" HeaderStyle-Width="50px" UniqueName="DeleteColumn"></telerik:GridButtonColumn>
+                                        </Columns>
+                                    </MasterTableView>
+                                </telerik:RadGrid>
+                            </asp:Panel>
+
+                        </telerik:RadPageView>
+                    </telerik:RadMultiPage>
+                </div>
+            </div>
+        </div>
     </telerik:RadAjaxPanel>
+    
     <telerik:RadAjaxLoadingPanel ID="RadAjaxLoadingPanel1" runat="server"></telerik:RadAjaxLoadingPanel>
 
 </asp:Content>
@@ -1760,6 +1856,33 @@
         }
 
         // Add search event listener when document is ready
+        function openUserModal(title) {
+            document.getElementById('modalTitle').textContent = title || 'User Information';
+            document.getElementById('userModal').style.display = 'block';
+            document.body.style.overflow = 'hidden'; // Prevent background scrolling
+        }
+
+        function closeUserModal() {
+            document.getElementById('userModal').style.display = 'none';
+            document.body.style.overflow = 'auto'; // Restore scrolling
+            return false; // Prevent postback for cancel button
+        }
+
+        // Close modal when clicking outside
+        document.addEventListener('click', function (event) {
+            var modal = document.getElementById('userModal');
+            if (event.target === modal) {
+                closeUserModal();
+            }
+        });
+
+        // Close modal with Escape key
+        document.addEventListener('keydown', function (event) {
+            if (event.key === 'Escape') {
+                closeUserModal();
+            }
+        });
+
         $(document).ready(function () {
             $(".alert").fadeOut(3000);
 

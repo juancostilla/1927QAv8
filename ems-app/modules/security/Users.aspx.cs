@@ -251,9 +251,7 @@ namespace ems_app.modules.security
             RadTabStrip1.Visible = true;
             RadMultiPage1.Visible = true;
 
-            string showFormScript = @"
-                document.querySelector('.col-12.col-md-3').classList.add('user-selected');
-            ";
+            string showFormScript = @"openUserModal('Edit User');";
             ScriptManager.RegisterStartupScript(this, this.GetType(), "showUserForm", showFormScript, true);
         }
 
@@ -647,6 +645,7 @@ namespace ems_app.modules.security
                     rtPassword.Text = getUserPassword(userPasswordValue);
 
                     RefreshContactLogData();
+                    ScriptManager.RegisterStartupScript(this, this.GetType(), "closeModal", "closeUserModal();", true);
                 }
                 else
                 {
@@ -1107,6 +1106,7 @@ namespace ems_app.modules.security
                         rgUsers.DataBind();
 
                         RefreshContactLogData();
+                        ScriptManager.RegisterStartupScript(this, this.GetType(), "closeModal", "closeUserModal();", true);
                     }
                     else
                     {
@@ -1215,9 +1215,7 @@ namespace ems_app.modules.security
             RadTabStrip1.Visible = true;
             RadMultiPage1.Visible = true;
 
-            string showFormScript = @"
-                document.querySelector('.col-12.col-md-3').classList.add('user-selected');
-            ";
+            string showFormScript = @"openUserModal('New User');";
             ScriptManager.RegisterStartupScript(this, this.GetType(), "showUserForm", showFormScript, true);
         }
 
