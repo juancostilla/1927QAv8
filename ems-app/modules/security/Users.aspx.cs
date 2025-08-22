@@ -150,11 +150,11 @@ namespace ems_app.modules.security
             rtPassword.Text = "";
             rtUserName.Text = "";
             rtbEmail.Text = "";
-            rtTitle.Text = ""; // Add this line
+            rtTitle.Text = ""; 
 
-            rcbCollegeRoles.ClearSelection(); // Add this line
-            rcbAdditionalRoles.ClearSelection(); // Add this line
-            rcbUserSubjects.ClearSelection(); // Add this line
+            rcbCollegeRoles.ClearSelection(); 
+            rcbAdditionalRoles.ClearSelection(); 
+            rcbUserSubjects.ClearSelection(); 
 
             rchkAutomaticNotification.Checked = true;
             rchkWelcome.Checked = true;
@@ -162,8 +162,8 @@ namespace ems_app.modules.security
             rchkDistrictAdministrator.Checked = false;
             rchkActive.Checked = true;
 
-            rchkStudentInquiry.Checked = false; // Add this line
-            rchkMAPInitiative.Checked = false; // Add this line
+            rchkStudentInquiry.Checked = false; 
+            rchkMAPInitiative.Checked = false; 
         }
 
         private void EditUser(GridDataItem item)
@@ -639,7 +639,6 @@ namespace ems_app.modules.security
 
                 if (updUser == 0)
                 {
-                    // Update additional fields that aren't handled by the User controller
                     UpdateAdditionalUserFields(Convert.ToInt32(hfUserID.Value));
 
                     SetActiveUser(Convert.ToInt32(hfUserID.Value), (bool)rchkActive.Checked);
@@ -750,7 +749,6 @@ namespace ems_app.modules.security
 
         private void UpdateUserAdditionalRoles(int userID, string additionalRoleIDs)
         {
-            // First, remove existing additional roles for this user
             using (SqlConnection connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
             {
                 string deleteQuery = @"DELETE FROM ROLES_USER 
@@ -762,7 +760,6 @@ namespace ems_app.modules.security
                 connection.Open();
                 deleteCmd.ExecuteNonQuery();
 
-                // Now insert the selected additional roles
                 if (!string.IsNullOrEmpty(additionalRoleIDs))
                 {
                     string[] roleIds = additionalRoleIDs.Split(',');
@@ -784,7 +781,6 @@ namespace ems_app.modules.security
 
         private void UpdateUserSubjects(int userID, string subjectIDs)
         {
-            // First, remove existing subjects for this user
             using (SqlConnection connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
             {
                 string deleteQuery = "DELETE FROM UserSubjects WHERE UserID = @UserID";
@@ -794,7 +790,6 @@ namespace ems_app.modules.security
                 connection.Open();
                 deleteCmd.ExecuteNonQuery();
 
-                // Now insert the selected subjects
                 if (!string.IsNullOrEmpty(subjectIDs))
                 {
                     string[] subjectIdArray = subjectIDs.Split(',');
@@ -1099,7 +1094,7 @@ namespace ems_app.modules.security
 
                     if (insertUser > 0)
                     {
-                        hfUserID.Value = insertUser.ToString(); // Set this BEFORE calling UpdateAdditionalUserFields
+                        hfUserID.Value = insertUser.ToString(); 
 
                         UpdateAdditionalUserFields(insertUser);
 
@@ -1178,7 +1173,6 @@ namespace ems_app.modules.security
                 sqlVeteransResourceContacts.DataBind();
                 sqlInstitutionContacts.DataBind();
 
-                // Bind all the repeaters
                 rptMAPAmbassadors.DataBind();
                 rptLeadInitiators.DataBind();
                 rptFacultyLeads.DataBind();
@@ -1233,7 +1227,6 @@ namespace ems_app.modules.security
             RadTabStrip1.Visible = false;
             RadMultiPage1.Visible = false;
 
-            // Remove CSS class to hide the form
             string hideFormScript = @"
                 document.querySelector('.col-12.col-md-3').classList.remove('user-selected');
             ";
@@ -1462,10 +1455,8 @@ namespace ems_app.modules.security
 
                 SetActiveUser(userID, isActive);
 
-                // Refresh the grid to show updated status
                 rgUsers.DataBind();
 
-                // Log the change
                 Logger.LogException(null,
                     $"User status changed to {(isActive ? "Active" : "Inactive")} for UserID: {userID}",
                     "",

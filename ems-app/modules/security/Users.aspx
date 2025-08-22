@@ -608,41 +608,20 @@
             color: white;
             text-decoration: none;
         }
-        /* Align user form with the table, not the toolbar */
-        /* More precise alignment calculation */
+
         .col-12.col-md-3 {
             display: none;
             align-self: flex-start;
-            /* Add top margin to push the form down to align with table */
-            margin-top: 76px; /* This should align with the table header */
+            margin-top: 76px; 
         }
 
         .col-12.col-md-3.user-selected {
             display: block;
             align-self: flex-start;
-            /* Add top margin to push the form down to align with table */
-            margin-top: 76px; /* This should align with the table header */
+            margin-top: 76px; 
         }
 
-        /* Remove any existing margin-top from panel elements */
-        /*.col-12.col-md-3 .panel-heading {
-            margin-top: 0;
-            padding-top: 0;
-        }
-
-        .col-12.col-md-3 .panel-body {
-            border: 1px solid #dee2e6;
-            border-radius: 8px;
-            padding: 20px;
-            background: white;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-            margin-top: 0;*/ /* Remove any top margin */
-        /*}*/
-
-        /* Ensure the tab strip starts at the proper level */
-        /*.col-12.col-md-3 .RadTabStrip {
-            margin-top: 0 !important;
-        }*/
+        
 
         .RadGrid_Material .rgRow > td > a, .RadGrid_Material .rgAltRow > td > a {
             color: #455A64 !important;
@@ -1551,7 +1530,7 @@
                             </asp:Repeater>
                         </div>
 
-                        <!-- VPSS - ADD THIS NEW SECTION -->
+                        <!-- VPSS  -->
                         <div class="institution-contact-item">
                             <div class="institution-role-title">VPSS:</div>
                             <asp:Repeater ID="rptVPSS" runat="server" DataSourceID="sqlVeteransResourceContacts">
@@ -1737,7 +1716,6 @@
         }
 
         function switchTab(tabName) {
-            // Hide all tab contents
             var tabContents = document.querySelectorAll('.tab-content');
             tabContents.forEach(function (content) {
                 content.classList.remove('active');
