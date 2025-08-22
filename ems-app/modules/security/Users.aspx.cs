@@ -144,26 +144,57 @@ namespace ems_app.modules.security
 
         public void ClearInputs()
         {
-            rcbRoles.ClearSelection();
-            rtFirstName.Text = "";
-            rtLastName.Text = "";
-            rtPassword.Text = "";
-            rtUserName.Text = "";
-            rtbEmail.Text = "";
-            rtTitle.Text = ""; 
+            try
+            {
+                // CLEAR ALL TEXT FIELDS
+                rtFirstName.Text = "";
+                rtLastName.Text = "";
+                rtPassword.Text = "";
+                rtUserName.Text = "";
+                rtbEmail.Text = "";
+                rtTitle.Text = "";
 
-            rcbCollegeRoles.ClearSelection(); 
-            rcbAdditionalRoles.ClearSelection(); 
-            rcbUserSubjects.ClearSelection(); 
+                // CLEAR ALL COMBO BOX SELECTIONS
+                rcbRoles.ClearSelection();
+                rcbCollegeRoles.ClearSelection();
+                rcbAdditionalRoles.ClearSelection();
+                rcbUserSubjects.ClearSelection();
 
-            rchkAutomaticNotification.Checked = true;
-            rchkWelcome.Checked = true;
-            rchkSuperUser.Checked = false;
-            rchkDistrictAdministrator.Checked = false;
-            rchkActive.Checked = true;
+                // RESET DROPDOWN TO FIRST ITEM (USUALLY EMPTY)
+                if (rcbRoles.Items.Count > 0)
+                {
+                    rcbRoles.SelectedIndex = 0;
+                    rcbRoles.Text = "";
+                }
 
-            rchkStudentInquiry.Checked = false; 
-            rchkMAPInitiative.Checked = false; 
+                // UNCHECK ALL ITEMS IN MULTI-SELECT COMBO BOXES
+                foreach (RadComboBoxItem item in rcbCollegeRoles.Items)
+                {
+                    item.Checked = false;
+                }
+                foreach (RadComboBoxItem item in rcbAdditionalRoles.Items)
+                {
+                    item.Checked = false;
+                }
+                foreach (RadComboBoxItem item in rcbUserSubjects.Items)
+                {
+                    item.Checked = false;
+                }
+
+                // SET DEFAULT CHECKBOX VALUES FOR NEW USER
+                rchkAutomaticNotification.Checked = true;
+                rchkWelcome.Checked = true;
+                rchkSuperUser.Checked = false;
+                rchkDistrictAdministrator.Checked = false;
+                rchkActive.Checked = true;
+                rchkStudentInquiry.Checked = false;
+                rchkMAPInitiative.Checked = false;
+                rchkEnable2FAForTesting.Checked = false;
+            }
+            catch (Exception ex)
+            {
+                Logger.LogException(ex, "Error clearing input fields", ex.Message, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
+            }
         }
 
         private void EditUser(GridDataItem item)
@@ -1229,11 +1260,21 @@ namespace ems_app.modules.security
 
         public void setNewUser()
         {
-            ClearInputs();
+            hfUserID.Value = "";
             sqlRoles.SelectParameters["HideImplementation"].DefaultValue = "true";
             sqlAdditionalRoles.SelectParameters["HideImplementation"].DefaultValue = "true";
+            sqlAdditionalRoles.DataBind();
+            sqlSubjects.DataBind();
             rcbRoles.DataBind();
+            rcbAdditionalRoles.DataBind();
+            rcbUserSubjects.DataBind();
+            rcbCollegeRoles.DataBind();
+            ClearInputs();
             rcbRoles.Focus();
+            rcbRoles.ClearSelection();
+            rcbAdditionalRoles.ClearSelection();
+            rcbUserSubjects.ClearSelection();
+            rcbCollegeRoles.ClearSelection();
             rbUpdate.Visible = false;
             rbResend.Visible = false;
             rbSave.Visible = true;
