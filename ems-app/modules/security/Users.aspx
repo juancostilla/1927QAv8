@@ -623,6 +623,21 @@
             display: block !important;
         }
 
+        .user-modal-content {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+            width: 90%;
+            max-width: 450px; /* Narrower default */
+            max-height: 90vh;
+            overflow-y: auto;
+            z-index: 1001;
+        }
+
         /*.col-12.col-md-3 {
             display: none;
             align-self: flex-start;
@@ -760,7 +775,7 @@
             border-radius: 8px;
             box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
             width: 90%;
-            max-width: 700px;
+            max-width: 550px;
             max-height: 90vh;
             overflow-y: auto;
             z-index: 1001;
