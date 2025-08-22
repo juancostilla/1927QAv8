@@ -12,6 +12,7 @@ using SendGrid.Helpers.Mail;
 using System.Net;
 using System.Web;
 using System.Web.UI;
+using System.Net.PeerToPeer;
 
 namespace ems_app.modules.military
 {
@@ -440,12 +441,14 @@ namespace ems_app.modules.military
                     Disposition = "attachment"
                 };
 
+                string valSubject = txtSubject.Value;
+
+                string plainText = txtMessage.Text;
+                string htmlMessage = $"<p>{plainText.Replace("\r\n", "</p><p>")}</p>";
+                htmlMessage = htmlMessage.Replace("<p></p>", "<p><br/></p>"); 
+
                 string userName = Session["userData"].ToString();
-                if (GlobalUtil.SendEmail2("Credit For Prior Learning Report", $@"<p>Hi,</p>
-                   <p>The credit for prior learning (CPL) report is now available for one of your students. It can be accessed through the attached document.</p>
-                   <p>If you have any questions about this plan, please reach out to me or the MAP support team (mapsupport@theinfotechpartners.com)</p>
-                   <p>Best,<br/>{userName}</p>
-                   <p style=""color: red;"">Disclaimer: This email contains Personally Identifiable Information (PII) and educational records. Recipients are responsible for ensuring compliance with the Family Educational Rights and Privacy Act (FERPA).</p>", "mapadmin@mappingarticulatedpathways.org", txtSendEmail.Text, "", true, att))
+                if (GlobalUtil.SendEmail2(valSubject, htmlMessage + "<p style=\"color: red;\">Disclaimer: This email contains Personally Identifiable Information (PII) and educational records. Recipients are responsible for ensuring compliance with the Family Educational Rights and Privacy Act (FERPA).</p>", "mapadmin@mappingarticulatedpathways.org", txtSendEmail.Text, "", true, att))
                 {
                     //rnMessages.Text = "Email sent successfully";
                     //rnMessages.Show();

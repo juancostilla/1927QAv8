@@ -46,8 +46,8 @@
 Show:
 <asp:RadioButton runat="server" ID="radCourseFilterAll" GroupName="radCourseFilter" Text="All Courses" AutoPostBack="true" OnCheckedChanged="radCourseFilter_CheckedChanged" Checked="true" CssClass="rbShowOptions" />
 <asp:RadioButton runat="server" ID="radCourseFilterOfficial" GroupName="radCourseFilter" Text="Official Courses" AutoPostBack="true" OnCheckedChanged="radCourseFilter_CheckedChanged" CssClass="rbShowOptions"/>
-<asp:RadioButton runat="server" ID="radCourseFilterElective" GroupName="radCourseFilter" Text="Elective Courses" AutoPostBack="true" OnCheckedChanged="radCourseFilter_CheckedChanged" CssClass="rbShowOptions" />
-<asp:RadioButton runat="server" ID="radCourseFilterAreaCredit" GroupName="radCourseFilter" Text="Area Credit" AutoPostBack="true" OnCheckedChanged="radCourseFilter_CheckedChanged" CssClass="rbShowOptions"/>
+<asp:RadioButton runat="server" ID="radCourseFilterElective" GroupName="radCourseFilter" Text="Elective Courses" AutoPostBack="true" OnCheckedChanged="radCourseFilter_CheckedChanged" CssClass="rbShowOptions" Visible="false" />
+<asp:RadioButton runat="server" ID="radCourseFilterAreaCredit" GroupName="radCourseFilter" Text="Area Credit" AutoPostBack="true" OnCheckedChanged="radCourseFilter_CheckedChanged" CssClass="rbShowOptions" Visible="false"/>
 <telerik:RadGrid ID="rgCourses" runat="server" CellSpacing="-1" DataSourceID="sqlCourses" Width="100%" PageSize="40" AllowSorting="true" MasterTableView-AllowMultiColumnSorting="true" AllowFilteringByColumn="false" AllowAutomaticUpdates="true" AllowAutomaticInserts="true" OnBatchEditCommand="rgCourses_BatchEditCommand" OnItemDataBound="rgCourses_ItemDataBound" >
     <GroupingSettings CaseSensitive="false" />
     <ExportSettings IgnorePaging="true" ExportOnlyData="true" FileName="MAPCourseExport">

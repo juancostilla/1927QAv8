@@ -2411,43 +2411,6 @@ namespace ems_app.modules.settings
         }
 
 
-        protected void rgSubjects_InsertCommand(object sender, GridCommandEventArgs e)
-        {
-            GridEditableItem item = (GridEditableItem)e.Item;
-
-            string subject = (item["subject"].Controls[0] as TextBox)?.Text.Trim();
-            string subjectName = (item["subjectname"].Controls[0] as TextBox)?.Text.Trim();
-            RadioButtonList rblType = item.FindControl("rblType") as RadioButtonList;
-
-            int isAreaCredit = rblType?.SelectedValue == "Area" ? 1 : 0;
-            int isElective = rblType?.SelectedValue == "Elective" ? 1 : 0;
-
-            // Validate inputs
-            if (string.IsNullOrWhiteSpace(subject) || subject.Length > 10 || !Regex.IsMatch(subject, @"^[A-Za-z0-9]+$"))
-            {
-                ShowNotification("Validation Error", "Invalid subject code.");
-                e.Canceled = true;
-                return;
-            }
-
-            if (string.IsNullOrWhiteSpace(subjectName) || subjectName.Length > 100)
-            {
-                ShowNotification("Validation Error", "Invalid subject name.");
-                e.Canceled = true;
-                return;
-            }
-
-            SqlDataSource sql = (SqlDataSource)this.FindControlRecursive("sqlSubjects");
-            sql.InsertParameters["subject"].DefaultValue = subject;
-            sql.InsertParameters["subjectname"].DefaultValue = subjectName;
-            sql.InsertParameters["secondary_key"].DefaultValue = subject;
-            sql.InsertParameters["isareacredit"].DefaultValue = isAreaCredit.ToString();
-            sql.InsertParameters["iselective"].DefaultValue = isElective.ToString();
-
-            sql.Insert();
-            e.Canceled = true; // Prevent Telerik from re-processing
-            rgSubjects.Rebind(); // Refresh the grid
-        }
 
         public static Control FindControlRecursive(Control root, string id)
         {
@@ -2467,76 +2430,7 @@ namespace ems_app.modules.settings
         }
 
 
-        protected void rgSubjects_UpdateCommand(object sender, GridCommandEventArgs e)
-        {
-            GridEditableItem item = (GridEditableItem)e.Item;
-
-            int subjectId = Convert.ToInt32(item.GetDataKeyValue("subject_id"));
-            string subject = (item["subject"].Controls[0] as TextBox)?.Text.Trim();
-            string subjectName = (item["subjectname"].Controls[0] as TextBox)?.Text.Trim();
-            RadioButtonList rblType = item.FindControl("rblType") as RadioButtonList;
-
-            int isAreaCredit = rblType?.SelectedValue == "Area" ? 1 : 0;
-            int isElective = rblType?.SelectedValue == "Elective" ? 1 : 0;
-
-            if (string.IsNullOrWhiteSpace(subject) || subject.Length > 10 || !Regex.IsMatch(subject, @"^[A-Za-z0-9]+$"))
-            {
-                ShowNotification("Validation Error", "Invalid subject code.");
-                e.Canceled = true;
-                return;
-            }
-
-            if (string.IsNullOrWhiteSpace(subjectName) || subjectName.Length > 100)
-            {
-                ShowNotification("Validation Error", "Invalid subject name.");
-                e.Canceled = true;
-                return;
-            }
-
-            SqlDataSource sql = (SqlDataSource)this.FindControlRecursive("sqlSubjects");
-            sql.UpdateParameters["subject"].DefaultValue = subject;
-            sql.UpdateParameters["subjectname"].DefaultValue = subjectName;
-            sql.UpdateParameters["isareacredit"].DefaultValue = isAreaCredit.ToString();
-            sql.UpdateParameters["iselective"].DefaultValue = isElective.ToString();
-            sql.UpdateParameters["subject_id"].DefaultValue = subjectId.ToString();
-
-            sql.Update();
-            e.Canceled = true;
-            rgSubjects.Rebind();
-        }
-
-        protected void rgSubjects_DeleteCommand(object sender, GridCommandEventArgs e)
-        {
-            GridDataItem item = (GridDataItem)e.Item;
-            int subjectId = Convert.ToInt32(item.GetDataKeyValue("subject_id"));
-            int collegeId = Convert.ToInt32(Session["CollegeID"]);
-
-            using (SqlConnection conn = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ToString()))
-            {
-                conn.Open();
-                using (SqlCommand cmd = new SqlCommand("SELECT dbo.fn_IsSubjectInUse(@subject_id, @college_id)", conn))
-                {
-                    cmd.Parameters.AddWithValue("@subject_id", subjectId);
-                    cmd.Parameters.AddWithValue("@college_id", collegeId);
-
-                    bool isInUse = Convert.ToBoolean(cmd.ExecuteScalar());
-
-                    if (isInUse)
-                    {
-                        ShowNotification("Area and Elective Subjects", "This subject is currently in use in an Area or Elective Course and cannot be deleted.");
-                        e.Canceled = true;
-                        return;
-                    }
-                }
-            }
-
-            // If it's safe to delete, execute the delete manually (since AutoDeletes is false)
-            SqlDataSource sql = (SqlDataSource)this.FindControlRecursive("sqlSubjects");
-            sql.DeleteParameters["subject_id"].DefaultValue = subjectId.ToString();
-            sql.Delete();
-            e.Canceled = true;
-            rgSubjects.Rebind();
-        }
+        
         protected void RadGrid1_DeleteCommand(object sender, GridCommandEventArgs e)
         {
             try
@@ -2605,5 +2499,567 @@ namespace ems_app.modules.settings
                 }
             }
         }
+
+        protected void rgCourses_ItemDataBound(object sender, GridItemEventArgs e)
+        {
+            // INSERT row
+            if (e.Item is GridDataInsertItem insertItem)
+            {
+                var ddlType = (RadComboBox)insertItem.FindControl("rcbType");
+                ddlType.SelectedValue = "Area"; // default
+                BindSubjectCombo(insertItem, "Area");
+                return;
+            }
+
+            // EDIT row
+            if (e.Item is GridEditableItem editItem && editItem.IsInEditMode)
+            {
+                var ddlType = (RadComboBox)editItem.FindControl("rcbType");
+                var data = e.Item.DataItem as DataRowView;
+
+                var isArea = (data != null && data["isareacredit"] != DBNull.Value) ? Convert.ToInt32(data["isareacredit"]) : 0;
+                ddlType.SelectedValue = (isArea == 1) ? "Area" : "Elective";
+
+                var subjId = Convert.ToString(data?["subject_id"]);
+                var subjText = Convert.ToString(data?["subject"]);
+
+                BindSubjectCombo(editItem, ddlType.SelectedValue, subjId, subjText);
+            }
+        }
+
+        protected void rcbType_SelectedIndexChanged(object sender, RadComboBoxSelectedIndexChangedEventArgs e)
+        {
+            var ddlType = (RadComboBox)sender;
+            var editItem = (GridEditableItem)ddlType.NamingContainer;
+            BindSubjectCombo(editItem, e.Value);
+        }
+
+
+        protected void rgCourses_InsertCommand(object sender, GridCommandEventArgs e)
+        {
+            var edit = (GridEditableItem)e.Item;
+
+            int collegeId = Convert.ToInt32(Session["CollegeID"] ?? 0);
+            int userId = Convert.ToInt32(Session["UserID"] ?? 0);
+
+            // Editors
+            var rcbType = (Telerik.Web.UI.RadComboBox)edit.FindControl("rcbType");
+            var rcbSubject = (Telerik.Web.UI.RadComboBox)edit.FindControl("rcbSubject");
+            var txtSubjectName = (TextBox)edit.FindControl("txtSubjectName");
+
+            string type = rcbType?.SelectedValue ?? "Area";   // "Area" or "Elective"
+            int courseType = (type == "Area") ? 2 : 1;        // Area=2, Elective=1
+
+            string subjectIdSelected = rcbSubject?.SelectedValue;
+            string subjectCodeTyped = rcbSubject?.Text?.Trim();
+            string subjectNameNew = txtSubjectName?.Text?.Trim();
+
+            // Values from bound columns
+            var values = new Hashtable();
+            edit.ExtractValues(values);
+            string title = (values["course_title"] as string)?.Trim();
+            string courseNumber = (values["course_number"] as string)?.Trim();
+
+            // ---- Validations (UI) ----
+            if (string.IsNullOrWhiteSpace(title))
+            {
+                ShowNotification("Validation Error", "Course Title is required.");
+                e.Canceled = true;
+                return;
+            }
+
+            bool noSubjectPickedOrTyped = string.IsNullOrWhiteSpace(subjectIdSelected) && string.IsNullOrWhiteSpace(subjectCodeTyped);
+            if (noSubjectPickedOrTyped)
+            {
+                ShowNotification("Validation Error", "Subject code is required.");
+                e.Canceled = true;
+                return;
+            }
+
+            // Elective → force "00"; Area → require a course number
+            if (courseType == 1) // Elective
+            {
+                courseNumber = "00";
+            }
+            else
+            {
+                if (string.IsNullOrWhiteSpace(courseNumber))
+                {
+                    ShowNotification("Validation Error", "Course Number is required for Area courses.");
+                    e.Canceled = true;
+                    return;
+                }
+            }
+
+            // limit Course Number to 10 chars (your earlier requirement)
+            if (!string.IsNullOrEmpty(courseNumber) && courseNumber.Length > 10)
+            {
+                ShowNotification("Validation Error", "Course Number must be at most 10 characters.");
+                e.Canceled = true;
+                return;
+            }
+
+            var cs = System.Configuration.ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString;
+
+            using (var cn = new SqlConnection(cs))
+            {
+                cn.Open();
+                using (var tx = cn.BeginTransaction())
+                using (var cmd = cn.CreateCommand())
+                {
+                    cmd.Transaction = tx;
+
+                    try
+                    {
+                        // 1) Resolve subject_id (create if typed)
+                        int subjectId;
+
+                        bool isNewSubject = string.IsNullOrEmpty(subjectIdSelected) && !string.IsNullOrWhiteSpace(subjectCodeTyped);
+                        if (isNewSubject)
+                        {
+                            if (string.IsNullOrWhiteSpace(subjectNameNew))
+                            {
+                                ShowNotification("Validation Error", "Subject Name is required when adding a new Subject code.");
+                                e.Canceled = true;
+                                tx.Rollback();
+                                return;
+                            }
+
+                            cmd.CommandType = CommandType.Text;
+                            cmd.CommandText = @"
+IF NOT EXISTS (SELECT 1 FROM dbo.tblSubjects WHERE subject=@subject AND college_id=@college_id)
+BEGIN
+  INSERT INTO dbo.tblSubjects (subject, subjectname, college_id, iselective, isareacredit, default_value, user_id)
+  VALUES (@subject, @subjectname, @college_id, @iselective, @isareacredit, 0, @user_id);
+END
+SELECT subject_id FROM dbo.tblSubjects WHERE subject=@subject AND college_id=@college_id;";
+                            cmd.Parameters.Clear();
+                            cmd.Parameters.AddWithValue("@subject", subjectCodeTyped);
+                            cmd.Parameters.AddWithValue("@subjectname", subjectNameNew);
+                            cmd.Parameters.AddWithValue("@college_id", collegeId);
+                            cmd.Parameters.AddWithValue("@iselective", courseType == 1 ? 1 : 0);
+                            cmd.Parameters.AddWithValue("@isareacredit", courseType == 2 ? 1 : 0);
+                            cmd.Parameters.AddWithValue("@user_id", userId);
+
+                            subjectId = Convert.ToInt32(cmd.ExecuteScalar());
+                        }
+                        else
+                        {
+                            subjectId = Convert.ToInt32(subjectIdSelected);
+
+                            // If user changed the subject name textbox, update it
+                            if (!string.IsNullOrWhiteSpace(subjectNameNew))
+                            {
+                                cmd.CommandType = CommandType.Text;
+                                cmd.CommandText = @"
+UPDATE dbo.tblSubjects
+SET subjectname = @subjectname
+WHERE subject_id = @subject_id AND college_id = @college_id;";
+                                cmd.Parameters.Clear();
+                                cmd.Parameters.AddWithValue("@subjectname", subjectNameNew);
+                                cmd.Parameters.AddWithValue("@subject_id", subjectId);
+                                cmd.Parameters.AddWithValue("@college_id", collegeId);
+                                cmd.ExecuteNonQuery();
+                            }
+                        }
+
+                        // 2) Pre-check duplicates for the group (unit_id = 4 anchor row)
+                        cmd.CommandType = CommandType.Text;
+                        cmd.CommandText = @"
+SELECT CASE WHEN EXISTS (
+    SELECT 1
+    FROM dbo.Course_IssuedForm
+    WHERE college_id = @college_id
+      AND subject_id  = @subject_id
+      AND unit_id     = 4
+      AND ( (course_number = @course_number)
+            OR (course_number IS NULL AND @course_number IS NULL) )
+) THEN 1 ELSE 0 END;";
+                        cmd.Parameters.Clear();
+                        cmd.Parameters.AddWithValue("@college_id", collegeId);
+                        cmd.Parameters.AddWithValue("@subject_id", subjectId);
+                        cmd.Parameters.AddWithValue("@course_number", (object)courseNumber ?? DBNull.Value);
+
+                        bool duplicate = Convert.ToInt32(cmd.ExecuteScalar()) == 1;
+                        if (duplicate)
+                        {
+                            // Get printable subject code for the message
+                            cmd.CommandText = "SELECT subject FROM dbo.tblSubjects WHERE subject_id=@sid AND college_id=@cid";
+                            cmd.Parameters.Clear();
+                            cmd.Parameters.AddWithValue("@sid", subjectId);
+                            cmd.Parameters.AddWithValue("@cid", collegeId);
+                            string subjectCode = Convert.ToString(cmd.ExecuteScalar()) ?? "(unknown)";
+
+                            ShowNotification("Validation Error",
+                                $"Subject \"{subjectCode}\" with Course Number \"{(string.IsNullOrEmpty(courseNumber) ? "(blank)" : courseNumber)}\" already exists for this college.");
+                            e.Canceled = true;
+                            tx.Rollback();
+                            return;
+                        }
+
+                        // 3) Insert the whole group (57 rows)
+                        cmd.Parameters.Clear();
+                        cmd.CommandType = CommandType.StoredProcedure;
+                        cmd.CommandText = "InsertCourseUnitGroup";
+
+                        cmd.Parameters.Add(new SqlParameter("subject_id", subjectId));
+                        cmd.Parameters.Add(new SqlParameter("course_number", (object)courseNumber ?? DBNull.Value));
+                        cmd.Parameters.Add(new SqlParameter("course_title", title));
+                        cmd.Parameters.Add(new SqlParameter("comments", DBNull.Value));
+                        cmd.Parameters.Add(new SqlParameter("college_id", collegeId));
+                        cmd.Parameters.Add(new SqlParameter("author_user_id", userId));
+                        cmd.Parameters.Add(new SqlParameter("CatalogDescription", DBNull.Value));
+                        cmd.Parameters.Add(new SqlParameter("topscode_id", DBNull.Value));
+                        cmd.Parameters.Add(new SqlParameter("course_type", courseType));
+
+                        try
+                        {
+                            cmd.ExecuteNonQuery();
+                            tx.Commit();
+                        }
+                        catch (SqlException ex)
+                        {
+                            tx.Rollback();
+
+                            // Friendly handling for DB-side duplicate guard (THROW 50001) or unique index (2601/2627)
+                            if (ex.Number == 50001 || ex.Number == 2601 || ex.Number == 2627)
+                            {
+                                ShowNotification("Validation Error", ex.Message);
+                                e.Canceled = true;
+                                edit.Edit = true;   // keep the insert form open
+                                return;
+                            }
+
+                            throw;
+                        }
+                    }
+                    catch
+                    {
+                        tx.Rollback();
+                        throw;
+                    }
+                }
+            }
+        }
+
+
+
+        protected void rgCourses_UpdateCommand(object sender, GridCommandEventArgs e)
+        {
+            var edit = (GridEditableItem)e.Item;
+
+            int outlineId = Convert.ToInt32(edit.GetDataKeyValue("outline_id"));
+            int collegeId = Convert.ToInt32(Session["CollegeID"] ?? 0);
+            int userId = Convert.ToInt32(Session["UserID"] ?? 0);
+
+            // Editors
+            var rcbType = (RadComboBox)edit.FindControl("rcbType");
+            var rcbSubject = (RadComboBox)edit.FindControl("rcbSubject");
+            var txtSubjectName = (TextBox)edit.FindControl("txtSubjectName");
+
+            string type = rcbType?.SelectedValue ?? "Area";      // "Area" or "Elective"
+            int courseType = (type == "Area") ? 2 : 1;           // Area=2, Elective=1
+
+            string subjectIdSelected = rcbSubject?.SelectedValue;
+            string subjectCodeTyped = rcbSubject?.Text?.Trim();
+            string subjectNameNew = txtSubjectName?.Text?.Trim();
+
+            // Values from bound columns
+            var values = new Hashtable();
+            edit.ExtractValues(values);
+            string title = (values["course_title"] as string)?.Trim();
+            string courseNumber = (values["course_number"] as string)?.Trim();
+
+            // ---- Validations (UI) ----
+            if (string.IsNullOrWhiteSpace(title))
+            { ShowNotification("Validation Error", "Course Title is required."); e.Canceled = true; return; }
+
+            bool noSubjectPickedOrTyped = string.IsNullOrWhiteSpace(subjectIdSelected) && string.IsNullOrWhiteSpace(subjectCodeTyped);
+            if (noSubjectPickedOrTyped)
+            { ShowNotification("Validation Error", "Subject code is required."); e.Canceled = true; return; }
+
+            // Area/Elective rule
+            if (courseType == 1) courseNumber = "00";                         // Elective
+            else
+            {
+                if (courseNumber == "00") courseNumber = null;             // Area
+                if (string.IsNullOrWhiteSpace(courseNumber))
+                { ShowNotification("Validation Error", "Course Number is required for Area courses."); e.Canceled = true; return; }
+            }
+
+            // Limit Course Number
+            if (!string.IsNullOrEmpty(courseNumber) && courseNumber.Length > 10)
+            { ShowNotification("Validation Error", "Course Number must be at most 10 characters."); e.Canceled = true; return; }
+
+            var cs = ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString;
+
+            using (var cn = new SqlConnection(cs))
+            {
+                cn.Open();
+                using (var tx = cn.BeginTransaction())
+                using (var cmd = cn.CreateCommand())
+                {
+                    cmd.Transaction = tx;
+
+                    try
+                    {
+                        // 1) Resolve subject_id (create subject if typed)
+                        int subjectId;
+                        bool isNewSubject = string.IsNullOrEmpty(subjectIdSelected) && !string.IsNullOrWhiteSpace(subjectCodeTyped);
+
+                        if (isNewSubject)
+                        {
+                            if (string.IsNullOrWhiteSpace(subjectNameNew))
+                            { ShowNotification("Validation Error", "Subject Name is required when adding a new Subject code."); e.Canceled = true; tx.Rollback(); return; }
+
+                            cmd.CommandType = CommandType.Text;
+                            cmd.CommandText = @"
+IF NOT EXISTS (SELECT 1 FROM dbo.tblSubjects WHERE subject=@subject AND college_id=@college_id)
+BEGIN
+  INSERT INTO dbo.tblSubjects (subject, subjectname, college_id, iselective, isareacredit, default_value, user_id)
+  VALUES (@subject, @subjectname, @college_id, @iselective, @isareacredit, 0, @user_id);
+END
+SELECT subject_id FROM dbo.tblSubjects WHERE subject=@subject AND college_id=@college_id;";
+                            cmd.Parameters.Clear();
+                            cmd.Parameters.AddWithValue("@subject", subjectCodeTyped);
+                            cmd.Parameters.AddWithValue("@subjectname", subjectNameNew);
+                            cmd.Parameters.AddWithValue("@college_id", collegeId);
+                            cmd.Parameters.AddWithValue("@iselective", courseType == 1 ? 1 : 0);
+                            cmd.Parameters.AddWithValue("@isareacredit", courseType == 2 ? 1 : 0);
+                            cmd.Parameters.AddWithValue("@user_id", userId);
+
+                            subjectId = Convert.ToInt32(cmd.ExecuteScalar());
+                        }
+                        else
+                        {
+                            subjectId = Convert.ToInt32(subjectIdSelected);
+
+                            if (!string.IsNullOrWhiteSpace(subjectNameNew))
+                            {
+                                cmd.CommandType = CommandType.Text;
+                                cmd.CommandText = @"
+UPDATE dbo.tblSubjects
+SET subjectname = @subjectname
+WHERE subject_id = @subject_id AND college_id = @college_id;";
+                                cmd.Parameters.Clear();
+                                cmd.Parameters.AddWithValue("@subjectname", subjectNameNew);
+                                cmd.Parameters.AddWithValue("@subject_id", subjectId);
+                                cmd.Parameters.AddWithValue("@college_id", collegeId);
+                                cmd.ExecuteNonQuery();
+                            }
+                        }
+
+                        // 2) Find the *anchor* row for this group: outline_id of unit_id = 4
+                        cmd.CommandType = CommandType.Text;
+                        cmd.CommandText = @"
+SELECT ci2.outline_id
+FROM   dbo.Course_IssuedForm ci
+JOIN   dbo.Course_IssuedForm ci2
+       ON ci2.college_id = ci.college_id
+      AND ci2.subject_id = ci.subject_id
+      AND ( (ci2.course_number = ci.course_number)
+            OR (ci2.course_number IS NULL AND ci.course_number IS NULL) )
+WHERE  ci.outline_id = @outline_id
+  AND  ci2.unit_id    = 4;";
+                        cmd.Parameters.Clear();
+                        cmd.Parameters.AddWithValue("@outline_id", outlineId);
+
+                        object outlineIdUnit4Obj = cmd.ExecuteScalar();
+                        if (outlineIdUnit4Obj == null)
+                        { tx.Rollback(); ShowNotification("Error", "Could not find the unit_id = 4 row for this course group."); e.Canceled = true; return; }
+                        int outlineIdUnit4 = Convert.ToInt32(outlineIdUnit4Obj);
+
+                        // 2b) Get this group's IssuedFormID (use it as the real group key)
+                        cmd.CommandText = "SELECT IssuedFormID FROM dbo.Course_IssuedForm WHERE outline_id=@oid AND unit_id=4;";
+                        cmd.Parameters.Clear();
+                        cmd.Parameters.AddWithValue("@oid", outlineIdUnit4);
+                        object ifidObj = cmd.ExecuteScalar();
+                        if (ifidObj == null)
+                        { tx.Rollback(); ShowNotification("Error", "Anchor IssuedFormID not found."); e.Canceled = true; return; }
+                        int anchorIFID = Convert.ToInt32(ifidObj);
+
+                        // 3) Pre-check duplicate against *other* groups (exclude this IssuedFormID)
+                        cmd.CommandType = CommandType.Text;
+                        cmd.CommandText = @"
+SELECT CASE WHEN EXISTS (
+  SELECT 1
+  FROM dbo.Course_IssuedForm
+  WHERE college_id = @college_id
+    AND unit_id    = 4
+    AND subject_id = @subject_id
+    AND ( (course_number = @course_number)
+          OR (course_number IS NULL AND @course_number IS NULL) )
+    AND IssuedFormID <> @anchor_ifid
+) THEN 1 ELSE 0 END;";
+                        cmd.Parameters.Clear();
+                        cmd.Parameters.AddWithValue("@college_id", collegeId);
+                        cmd.Parameters.AddWithValue("@subject_id", subjectId);
+                        cmd.Parameters.AddWithValue("@course_number", (object)courseNumber ?? DBNull.Value);
+                        cmd.Parameters.AddWithValue("@anchor_ifid", anchorIFID);
+
+                        bool duplicate = Convert.ToInt32(cmd.ExecuteScalar()) == 1;
+                        if (duplicate)
+                        {
+                            cmd.CommandText = "SELECT subject FROM dbo.tblSubjects WHERE subject_id=@sid AND college_id=@cid;";
+                            cmd.Parameters.Clear();
+                            cmd.Parameters.AddWithValue("@sid", subjectId);
+                            cmd.Parameters.AddWithValue("@cid", collegeId);
+                            string subjectCode = Convert.ToString(cmd.ExecuteScalar()) ?? "(unknown)";
+
+                            ShowNotification("Validation Error",
+                                $"Subject \"{subjectCode}\" with Course Number \"{(string.IsNullOrEmpty(courseNumber) ? "(blank)" : courseNumber)}\" already exists for this college.");
+                            e.Canceled = true;
+                            tx.Rollback();
+                            edit.Edit = true;
+                            return;
+                        }
+
+                        // 4) Update the whole group (SP anchored on unit_id=4; SP updates by IssuedFormID internally)
+                        try
+                        {
+                            cmd.CommandType = CommandType.StoredProcedure;
+                            cmd.CommandText = "dbo.UpdateCourseUnitGroup";
+                            cmd.Parameters.Clear();
+                            cmd.Parameters.AddWithValue("@outline_id_unit4", outlineIdUnit4);
+                            cmd.Parameters.AddWithValue("@subject_id", subjectId);
+                            cmd.Parameters.AddWithValue("@course_number", (object)courseNumber ?? DBNull.Value);
+                            cmd.Parameters.AddWithValue("@course_title", title);
+                            cmd.Parameters.AddWithValue("@comments", DBNull.Value);
+                            cmd.Parameters.AddWithValue("@CatalogDescription", DBNull.Value);
+                            cmd.Parameters.AddWithValue("@topscode_id", DBNull.Value);
+                            cmd.Parameters.AddWithValue("@course_type", courseType);
+
+                            cmd.ExecuteNonQuery();
+                            tx.Commit();
+                        }
+                        catch (SqlException ex)
+                        {
+                            tx.Rollback();
+                            if (ex.Number == 50001 || ex.Number == 2601 || ex.Number == 2627)
+                            { ShowNotification("Validation Error", ex.Message); e.Canceled = true; edit.Edit = true; return; }
+                            throw;
+                        }
+                    }
+                    catch
+                    {
+                        tx.Rollback();
+                        throw;
+                    }
+                }
+            }
+        }
+
+
+
+        protected void rgCourses_DeleteCommand(object sender, GridCommandEventArgs e)
+        {
+            var item = (GridDataItem)e.Item;
+
+            int outlineId = Convert.ToInt32(item.GetDataKeyValue("outline_id"));
+            int collegeId = Convert.ToInt32(Session["CollegeID"] ?? 0);
+
+            var cs = ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString;
+
+            try
+            {
+                using (var cn = new SqlConnection(cs))
+                {
+                    cn.Open();
+                    using (var tx = cn.BeginTransaction())
+                    using (var cmd = cn.CreateCommand())
+                    {
+                        cmd.Transaction = tx;
+
+                        // 1) Find outline_id of the unit_id = 4 row in the same group as the clicked row
+                        cmd.CommandType = CommandType.Text;
+                        cmd.CommandText = @"
+SELECT ci2.outline_id
+FROM   dbo.Course_IssuedForm ci
+JOIN   dbo.Course_IssuedForm ci2
+       ON ci2.college_id = ci.college_id
+      AND ci2.subject_id = ci.subject_id
+      AND ((ci2.course_number = ci.course_number)
+           OR (ci2.course_number IS NULL AND ci.course_number IS NULL))
+WHERE  ci.outline_id = @outline_id
+  AND  ci2.unit_id = 4;";
+
+                        cmd.Parameters.Clear();
+                        cmd.Parameters.AddWithValue("@outline_id", outlineId);
+
+                        var outlineIdUnit4Obj = cmd.ExecuteScalar();
+                        if (outlineIdUnit4Obj == null)
+                        {
+                            tx.Rollback();
+                            throw new ApplicationException("Could not find the unit_id = 4 row for this course group.");
+                        }
+                        int outlineIdUnit4 = Convert.ToInt32(outlineIdUnit4Obj);
+
+                        // 2) Delete the entire group (properties, courses, maybe subject)
+                        cmd.CommandType = CommandType.StoredProcedure;
+                        cmd.CommandText = "dbo.DeleteCourseUnitGroup";
+                        cmd.Parameters.Clear();
+                        cmd.Parameters.Add(new SqlParameter("@outline_id_unit4", outlineIdUnit4));
+
+                        cmd.ExecuteNonQuery();
+
+                        tx.Commit();
+                    }
+                }
+            }
+            catch (SqlException)
+            {
+                e.Canceled = true;
+            }
+
+            rgCourses.Rebind();
+        }
+
+        private DataTable GetSubjectsByType(string type)
+        {
+            var dt = new DataTable();
+            using (var cn = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+            using (var cmd = new SqlCommand(@"
+        SELECT subject_id, subject
+        FROM dbo.tblSubjects
+        WHERE college_id = @CollegeID
+          AND (
+                (@Type = 'Area'     AND ISNULL(IsAreaCredit,0) = 1)
+             OR (@Type = 'Elective' AND ISNULL(IsElective,0)  = 1)
+          )
+        ORDER BY subject;", cn))
+            {
+                cmd.Parameters.AddWithValue("@CollegeID", (int)Session["CollegeID"]);
+                cmd.Parameters.AddWithValue("@Type", type ?? "Area");
+                new SqlDataAdapter(cmd).Fill(dt);
+            }
+            return dt;
+        }
+
+        private void BindSubjectCombo(GridEditableItem editItem, string type, string selectedSubjectId = null, string selectedSubjectText = null)
+        {
+            var rcbSub = (RadComboBox)editItem.FindControl("rcbSubject");
+            rcbSub.DataSource = GetSubjectsByType(type);
+            rcbSub.DataBind();
+
+            if (!string.IsNullOrEmpty(selectedSubjectId))
+            {
+                rcbSub.SelectedValue = selectedSubjectId;
+                if (!string.IsNullOrEmpty(selectedSubjectText))
+                    rcbSub.Text = selectedSubjectText;
+            }
+            else
+            {
+                // clear any previous selection if type changed
+                rcbSub.ClearSelection();
+                rcbSub.Text = string.Empty;
+            }
+        }
+
+
+
+
+
+
+
     }
 }
