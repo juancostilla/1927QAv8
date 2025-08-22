@@ -708,16 +708,16 @@ namespace ems_app.modules.security
         {
             try
             {
-                // Refresh the main users grid
                 sqlUsers.DataBind();
                 rgUsers.DataBind();
                 rgUsers.Rebind();
 
-                // Refresh contact log data
                 RefreshContactLogData();
 
-                // Clear any selected user
-                hfUserID.Value = "";
+                if (rbSave.Visible) // If Save button is visible, we're adding a new user
+                {
+                    hfUserID.Value = "";
+                }
 
                 // Clear any messages after a delay
                 ScriptManager.RegisterStartupScript(this, this.GetType(), "clearMessage",
@@ -1639,20 +1639,33 @@ namespace ems_app.modules.security
 
         protected void rgUserSubjects_PreRender(object sender, EventArgs e)
         {
-            GridTableView masterTable = (sender as RadGrid).MasterTableView;
-            GridTemplateColumnEditor categoryEditor = masterTable.GetBatchColumnEditor("SubjectID") as GridTemplateColumnEditor;
-
-            if (categoryEditor != null)
+            try
             {
-                RadDropDownList ddlCategory = categoryEditor.ContainerControl.FindControl("SubjectIDDropDown") as RadDropDownList;
-
-                if (ddlCategory != null)
+                // Only setup batch editing controls if we have a valid user ID
+                if (string.IsNullOrEmpty(hfUserID.Value) || hfUserID.Value == "0")
                 {
-                    ddlCategory.DataSourceID = sqlSubjects.ID;
-                    ddlCategory.DataTextField = "subject";
-                    ddlCategory.DataValueField = "subject_id";
-                    ddlCategory.DataBind();
+                    return;
                 }
+
+                GridTableView masterTable = (sender as RadGrid).MasterTableView;
+                GridTemplateColumnEditor categoryEditor = masterTable.GetBatchColumnEditor("SubjectID") as GridTemplateColumnEditor;
+
+                if (categoryEditor != null && categoryEditor.ContainerControl != null)
+                {
+                    RadDropDownList ddlCategory = categoryEditor.ContainerControl.FindControl("SubjectIDDropDown") as RadDropDownList;
+
+                    if (ddlCategory != null)
+                    {
+                        ddlCategory.DataSourceID = sqlSubjects.ID;
+                        ddlCategory.DataTextField = "subject";
+                        ddlCategory.DataValueField = "subject_id";
+                        ddlCategory.DataBind();
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                Logger.LogException(ex, "Error in rgUserSubjects_PreRender", ex.Message, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
             }
         }
 
