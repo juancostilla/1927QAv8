@@ -447,6 +447,7 @@ namespace ems_app.modules.security
         {
             try { 
                 updateUserData();
+                RefreshUsersGrid();
             }
             catch (Exception ex)
             {
@@ -672,6 +673,30 @@ namespace ems_app.modules.security
             }
         }
 
+        private void RefreshUsersGrid()
+        {
+            try
+            {
+                // Refresh the main users grid
+                sqlUsers.DataBind();
+                rgUsers.DataBind();
+                rgUsers.Rebind();
+
+                // Refresh contact log data
+                RefreshContactLogData();
+
+                // Clear any selected user
+                hfUserID.Value = "";
+
+                // Clear any messages after a delay
+                ScriptManager.RegisterStartupScript(this, this.GetType(), "clearMessage",
+                    "setTimeout(function() { document.querySelector('#lblUserMessage').innerHTML = ''; }, 3000);", true);
+            }
+            catch (Exception ex)
+            {
+                Logger.LogException(ex, "Error refreshing users grid", ex.Message, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
+            }
+        }
         private void UpdateAdditionalUserFields(int userID)
         {
             try
@@ -1103,10 +1128,19 @@ namespace ems_app.modules.security
                         lblUserMessage.Text = Resources.Messages.UserInserted;
                         ClearInputs();
                         rtPassword.Text = autoGeneratePassword();
-                        rgUsers.DataBind();
 
+                        RefreshUsersGrid();
                         RefreshContactLogData();
-                        ScriptManager.RegisterStartupScript(this, this.GetType(), "closeModal", "closeUserModal();", true);
+                        ScriptManager.RegisterStartupScript(this, this.GetType(), "saveCompleteAndRefresh",
+                            @"setTimeout(function() { 
+                                closeUserModal(); 
+                                // Force grid refresh from client side
+                                var grid = $find('" + rgUsers.ClientID + @"');
+                                if (grid) {
+                                    grid.get_masterTableView().rebind();
+                                }
+                                console.log('User saved and grid force refreshed');
+                            }, 200);", true);
                     }
                     else
                     {
@@ -1452,6 +1486,7 @@ namespace ems_app.modules.security
                 bool isActive = ddlStatus.SelectedValue == "1";
 
                 SetActiveUser(userID, isActive);
+                RefreshUsersGrid();
 
                 rgUsers.DataBind();
 
@@ -1517,7 +1552,8 @@ namespace ems_app.modules.security
                     rgUserSubjects.Rebind();
                     bool isFaculty = rcbRoles.Text.Trim() == "Faculty" ? true : false;
                     toggleUserRoles(Convert.ToInt32(hfUserID.Value), isFaculty);
-                    rgUsers.Rebind();
+                    RefreshUsersGrid();
+
                 }
             }
             catch (Exception ex)
@@ -1535,7 +1571,7 @@ namespace ems_app.modules.security
                     DeleteFacultySubjectsForNotFaculties(Convert.ToInt32(hfUserID.Value),isFaculty);
                     rgUserSubjects.Rebind();
                     toggleUserRoles(Convert.ToInt32(hfUserID.Value), isFaculty);
-                    rgUsers.Rebind();
+                    RefreshUsersGrid();
                 }
             }
             catch (Exception ex)
@@ -1548,7 +1584,7 @@ namespace ems_app.modules.security
         {
             if (e.Exception == null)
             {
-                rgUsers.Rebind();
+                RefreshUsersGrid();
             }
         }
 
@@ -1556,7 +1592,7 @@ namespace ems_app.modules.security
         {
             if (e.Exception == null)
             {
-                rgUsers.Rebind();
+                RefreshUsersGrid();
             }
         }
 

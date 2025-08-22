@@ -609,6 +609,20 @@
             text-decoration: none;
         }
 
+        /* Hide the tab strip in the modal */
+        .user-modal-body .RadTabStrip {
+            display: none !important;
+        }
+
+        /* Make sure the multipage content is visible */
+        .user-modal-body .RadMultiPage {
+            margin-bottom: 0;
+        }
+
+        .user-modal-body .RadPageView {
+            display: block !important;
+        }
+
         /*.col-12.col-md-3 {
             display: none;
             align-self: flex-start;
@@ -1864,11 +1878,19 @@
 
         function closeUserModal() {
             document.getElementById('userModal').style.display = 'none';
-            document.body.style.overflow = 'auto'; // Restore scrolling
-            return false; // Prevent postback for cancel button
+            document.body.style.overflow = 'auto'; 
+
+            setTimeout(function () {
+                var grid = $find('<%= rgUsers.ClientID %>');
+                if (grid) {
+                    console.log('Forcing grid refresh after modal close...');
+                    grid.get_masterTableView().rebind();
+                }
+            }, 300);
+            return false; 
         }
 
-        // Close modal when clicking outside
+        
         document.addEventListener('click', function (event) {
             var modal = document.getElementById('userModal');
             if (event.target === modal) {
@@ -1876,7 +1898,7 @@
             }
         });
 
-        // Close modal with Escape key
+        
         document.addEventListener('keydown', function (event) {
             if (event.key === 'Escape') {
                 closeUserModal();
@@ -1886,7 +1908,7 @@
         $(document).ready(function () {
             $(".alert").fadeOut(3000);
 
-            // Add search functionality
+            
             $('#searchUsers').on('input', filterContacts);
         });
     </script>
