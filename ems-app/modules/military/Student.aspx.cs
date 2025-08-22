@@ -1661,7 +1661,7 @@ namespace ems_app.modules.military
                                     GetStatusStudent();
                                     rnStudent.Show();
                                 }
-
+                                GetStudent(hfVeteranID.Value);
                                 GetStatusStudent();
                                 rnStudent.Show();
                             }
