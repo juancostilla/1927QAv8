@@ -419,6 +419,7 @@
     </Content>
     <Content Include="Common\css\SiteHeader.css" />
     <Content Include="Common\css\Grid.CustomSkin.css" />
+    <Content Include="Common\documents\role-descriptions.png" />
     <Content Include="Common\fonts\Roboto.css">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>
