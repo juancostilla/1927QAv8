@@ -199,6 +199,7 @@ namespace ems_app.modules.security
 
         private void EditUser(GridDataItem item)
         {
+            ClearInputs();
             sqlAdditionalRoles.SelectParameters["HideImplementation"].DefaultValue = "false";
             Int32 userID = Convert.ToInt32(item["UserID"].Text);
             UserData p = Controllers.User.GetUserDataById(userID);
@@ -219,7 +220,8 @@ namespace ems_app.modules.security
 
             rtPassword.Text = getUserPassword(GlobalUtil.Decrypt(p.Password));
 
-            rcbRoles.SelectedValue = item["RoleID"].Text == "&nbsp;" ? "0" : p.RoleID.ToString();
+            string userRoleID = item["RoleID"].Text == "&nbsp;" ? "0" : p.RoleID.ToString();
+            rcbRoles.SelectedValue = userRoleID;
 
             sqlAdditionalRoles.DataBind();
             sqlUserSubjects.DataBind();
@@ -251,7 +253,7 @@ namespace ems_app.modules.security
                 rcbRoles.DataBind();
                 rcbAdditionalRoles.DataBind();
 
-                rcbRoles.SelectedValue = item["RoleID"].Text == "&nbsp;" ? "0" : p.RoleID.ToString();
+                rcbRoles.SelectedValue = userRoleID;
                 PopulateAdditionalRoles(userID);
             }
             rchkEnable2FAForTesting.Checked = p.Enable2FAForTesting;
@@ -284,6 +286,13 @@ namespace ems_app.modules.security
 
             string showFormScript = @"openUserModal('Edit User');";
             ScriptManager.RegisterStartupScript(this, this.GetType(), "showUserForm", showFormScript, true);
+
+            string initializeScript = @"
+                setTimeout(function() {
+                    initializeSubjectsDropdown();
+                }, 300);";
+            ScriptManager.RegisterStartupScript(this, this.GetType(), "initSubjectsAfterLoad", initializeScript, true);
+
         }
 
         private void PopulateCollegeRolesFromDatabase(int userID)
@@ -934,6 +943,8 @@ namespace ems_app.modules.security
             return string.Join("", bubbles);
         }
 
+
+
         
         protected void SubjectsFilter_TextChanged(object sender, EventArgs e)
         {
@@ -1292,6 +1303,13 @@ namespace ems_app.modules.security
 
             string showFormScript = @"openUserModal('New User');";
             ScriptManager.RegisterStartupScript(this, this.GetType(), "showUserForm", showFormScript, true);
+
+            string initializeScript = @"
+                setTimeout(function() {
+                    initializeSubjectsDropdown();
+                }, 300);";
+            ScriptManager.RegisterStartupScript(this, this.GetType(), "initSubjectsAfterLoad", initializeScript, true);
+
         }
 
         private void HideUserForm()

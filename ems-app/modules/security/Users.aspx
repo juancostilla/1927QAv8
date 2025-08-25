@@ -1667,8 +1667,14 @@
                                             <label style="font-weight: bold;">Primary Role *</label>
                                         </div>
                                         <div class="col-sm-8">
-                                            <telerik:RadComboBox ID="rcbRoles" runat="server" Width="100%" Culture="es-ES" EmptyMessage="Select primary role" DataSourceID="sqlRoles" DataTextField="RoleName" DataValueField="RoleID"></telerik:RadComboBox>
-                                            <asp:RequiredFieldValidator ID="rfvPrimaryRole" runat="server" ControlToValidate="rcbRoles" ErrorMessage="* Required Field" ValidationGroup="UserData" CssClass="text-danger" Display="Dynamic" InitialValue="" />
+                                            <telerik:RadComboBox ID="rcbRoles" runat="server" Width="100%" Culture="es-ES" 
+                                                EmptyMessage="Select primary role" DataSourceID="sqlRoles" 
+                                                DataTextField="RoleName" DataValueField="RoleID" 
+                                                OnClientSelectedIndexChanged="onPrimaryRoleChanged">
+                                            </telerik:RadComboBox>
+                                            <asp:RequiredFieldValidator ID="rfvPrimaryRole" runat="server" 
+                                                ControlToValidate="rcbRoles" ErrorMessage="* Required Field" 
+                                                ValidationGroup="UserData" CssClass="text-danger" Display="Dynamic" InitialValue="" />
                                         </div>
                                     </div>
 
@@ -1889,6 +1895,7 @@
             document.getElementById('modalTitle').textContent = title || 'User Information';
             document.getElementById('userModal').style.display = 'block';
             document.body.style.overflow = 'hidden'; // Prevent background scrolling
+
         }
 
         function closeUserModal() {
@@ -1903,6 +1910,43 @@
                 }
             }, 300);
             return false; 
+        }
+
+        function onPrimaryRoleChanged(sender, args) {
+            var selectedItem = args.get_item();
+            var selectedText = selectedItem ? selectedItem.get_text() : '';
+            var subjectsCombo = $find('<%= rcbUserSubjects.ClientID %>');
+
+            if (subjectsCombo) {
+                if (selectedText === 'Faculty') {
+                    // Enable subjects dropdown for Faculty role
+                    subjectsCombo.set_enabled(true);
+                    subjectsCombo.get_element().style.opacity = '1';
+                } else {
+                    // Disable and clear subjects dropdown for non-Faculty roles
+                    subjectsCombo.set_enabled(false);
+                    subjectsCombo.get_element().style.opacity = '0.5';
+                    subjectsCombo.clearSelection();
+                }
+            }
+        }
+
+        function initializeSubjectsDropdown() {
+            var primaryRoleCombo = $find('<%= rcbRoles.ClientID %>');
+            var subjectsCombo = $find('<%= rcbUserSubjects.ClientID %>');
+
+            if (primaryRoleCombo && subjectsCombo) {
+                var selectedText = primaryRoleCombo.get_text();
+
+                if (selectedText === 'Faculty') {
+                    subjectsCombo.set_enabled(true);
+                    subjectsCombo.get_element().style.opacity = '1';
+                } else {
+                    subjectsCombo.set_enabled(false);
+                    subjectsCombo.get_element().style.opacity = '0.5';
+                    subjectsCombo.clearSelection();
+                }
+            }
         }
 
         
