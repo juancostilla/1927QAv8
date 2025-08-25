@@ -1219,5 +1219,23 @@ namespace ems_app.modules.settings
         /// Para modificarlo, mueva la declaración del campo del archivo del diseñador al archivo de código subyacente.
         /// </remarks>
         protected global::Telerik.Web.UI.RadWindow modalVeteranExists;
+
+        /// <summary>
+        /// Control RadWindowManager3.
+        /// </summary>
+        /// <remarks>
+        /// Campo generado automáticamente.
+        /// Para modificarlo, mueva la declaración del campo del archivo del diseñador al archivo de código subyacente.
+        /// </remarks>
+        protected global::Telerik.Web.UI.RadWindowManager RadWindowManager3;
+
+        /// <summary>
+        /// Control modalTranscriptVeterans.
+        /// </summary>
+        /// <remarks>
+        /// Campo generado automáticamente.
+        /// Para modificarlo, mueva la declaración del campo del archivo del diseñador al archivo de código subyacente.
+        /// </remarks>
+        protected global::Telerik.Web.UI.RadWindow modalTranscriptVeterans;
     }
 }
