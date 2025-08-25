@@ -45,45 +45,40 @@ namespace ems_app.modules.security
                 rgUsers.DataBind();
                 toggleUserRoles(Convert.ToInt32(Session["UserID"]));
 
-                
-                    if (Session["CollegeID"].ToString() != "1")
+
+                if (Session["CollegeID"].ToString() != "1")
+                {
+                    rchkSuperUser.Visible = false;
+                    rchkDistrictAdministrator.Visible = false;
+                }
+                else
+                {
+                    if ((bool)Session["SuperUser"])
                     {
-                        rchkSuperUser.Visible = false;
-                        rchkDistrictAdministrator.Visible = false;
+                        rchkSuperUser.Visible = true;
+                        rchkDistrictAdministrator.Visible = true;
+                        rtPassword.Enabled = true;
                     }
                     else
                     {
-                        if ((bool)Session["SuperUser"])
-                        {
-                            rchkSuperUser.Visible = true;
-                            rchkDistrictAdministrator.Visible = true;
-                            rtPassword.Enabled = true;
-                        }
-                        else
-                        {
-                            rtPassword.Enabled = false;
-                        }
-                        if ((bool)Session["DistrictAdministrator"])
-                        {
-                            rchkDistrictAdministrator.Visible = true;
-                        }
+                        rtPassword.Enabled = false;
                     }
-
-                    // only show the "enable 2fa for testing" checkbox if the setting is enabled in the web.config
-                    rchkEnable2FAForTesting.Visible = GlobalUtil.ReadSetting("Enable2FATestingMode") == "true";
-
-                    Logger.LogException(null,
-                           "Access detected",
-                           "",
-                           4,
-                           _MenuID,
-                           Int32.Parse(Session["UserID"].ToString()),
-                           null);
+                    if ((bool)Session["DistrictAdministrator"])
+                    {
+                        rchkDistrictAdministrator.Visible = true;
+                    }
                 }
-            }
-            catch (Exception ex)
-            {
-                Logger.LogException_Page(ex, "loading User Page", Logger.GetStandardErrorMessageEnding().ToString(), Response, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
+
+                // only show the "enable 2fa for testing" checkbox if the setting is enabled in the web.config
+                rchkEnable2FAForTesting.Visible = GlobalUtil.ReadSetting("Enable2FATestingMode") == "true";
+
+                Logger.LogException(null,
+                       "Access detected",
+                       "",
+                       4,
+                       _MenuID,
+                       Int32.Parse(Session["UserID"].ToString()),
+                       null);
             }
         }
 
@@ -220,8 +215,6 @@ namespace ems_app.modules.security
             }
             catch (Exception ex)
             {
-                Logger.LogException_Page(ex, "Resend Email button", Logger.GetStandardErrorMessageEnding().ToString(), Response, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
-
                 lblUserMessage.CssClass = "alert alert-warning";
                 lblUserMessage.Text = "Error Message: " + ex.Message;
             }
@@ -450,8 +443,6 @@ namespace ems_app.modules.security
             }
             catch (Exception ex)
             {
-                Logger.LogException_Page(ex, "Save new student button", Logger.GetStandardErrorMessageEnding().ToString(), Response, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
-
                 lblUserMessage.CssClass = "alert alert-warning";
                 lblUserMessage.Text = "Error Message: " + ex.Message;
             }
