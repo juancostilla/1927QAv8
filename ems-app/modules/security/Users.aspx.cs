@@ -103,6 +103,8 @@ namespace ems_app.modules.security
                 sqlStudentInquiryContacts.DataBind();
                 rptMAPInitiativeContacts.DataBind();
                 rptStudentInquiryContacts.DataBind();
+
+                BindMAPCohortContactData();
             }
             catch (Exception ex)
             {
@@ -110,6 +112,108 @@ namespace ems_app.modules.security
             }
         }
 
+        private void BindMAPCohortContactData()
+        {
+            try
+            {
+                DataTable dtMAPCohortContacts = GetMAPCohortContactData();
+
+                if (dtMAPCohortContacts != null && dtMAPCohortContacts.Rows.Count > 0)
+                {
+                    // Bind to all the new repeaters with MAPCohort data
+                    rptMAPAmbassador.DataSource = dtMAPCohortContacts;
+                    rptMAPAmbassador.DataBind();
+
+                    rptLeadInitiator.DataSource = dtMAPCohortContacts;
+                    rptLeadInitiator.DataBind();
+
+                    rptFacultyLead.DataSource = dtMAPCohortContacts;
+                    rptFacultyLead.DataBind();
+
+                    rptArticulationOfficer.DataSource = dtMAPCohortContacts;
+                    rptArticulationOfficer.DataBind();
+
+                    rptSchoolCertifyingOfficial.DataSource = dtMAPCohortContacts;
+                    rptSchoolCertifyingOfficial.DataBind();
+
+                    rptVeteranRepCounselor.DataSource = dtMAPCohortContacts;
+                    rptVeteranRepCounselor.DataBind();
+
+                    rptVPAAContact.DataSource = dtMAPCohortContacts;
+                    rptVPAAContact.DataBind();
+
+                    rptPrimaryContactMAPCohort.DataSource = dtMAPCohortContacts;
+                    rptPrimaryContactMAPCohort.DataBind();
+
+                    rptCPLCounselorContact.DataSource = dtMAPCohortContacts;
+                    rptCPLCounselorContact.DataBind();
+
+                    rptCPLCoordinatorContact.DataSource = dtMAPCohortContacts;
+                    rptCPLCoordinatorContact.DataBind();
+
+                    rptAcademicSenatePresident.DataSource = dtMAPCohortContacts;
+                    rptAcademicSenatePresident.DataBind();
+
+                    rptCollegePresident.DataSource = dtMAPCohortContacts;
+                    rptCollegePresident.DataBind();
+
+                    rptCurriculumSpecialist.DataSource = dtMAPCohortContacts;
+                    rptCurriculumSpecialist.DataBind();
+
+                    rptVPSSContact.DataSource = dtMAPCohortContacts;
+                    rptVPSSContact.DataBind();
+                }
+            }
+            catch (Exception ex)
+            {
+                Logger.LogException(ex, "Error binding MAPCohort contact data", ex.Message, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
+            }
+        }
+
+        private DataTable GetMAPCohortContactData()
+        {
+            try
+            {
+                return GlobalUtil.GetAdditionalInformation(Session["College"].ToString());
+            }
+            catch (Exception ex)
+            {
+                Logger.LogException(ex, "Error getting MAPCohort contact data", ex.Message, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
+                return null;
+            }
+        }
+
+        protected string FormatContactDisplay(object name, object email)
+        {
+            string nameStr = name as string;
+            string emailStr = email as string;
+
+            // Check if both name and email are null/empty
+            if (string.IsNullOrEmpty(nameStr) && string.IsNullOrEmpty(emailStr))
+            {
+                return "<span class=\"institution-not-assigned\">Not assigned</span>";
+            }
+
+            // If both name and email exist
+            if (!string.IsNullOrEmpty(nameStr) && !string.IsNullOrEmpty(emailStr))
+            {
+                return $"<a href=\"mailto:{emailStr}\" class=\"institution-contact-person\">{nameStr} | {emailStr}</a>";
+            }
+            // If only name exists
+            else if (!string.IsNullOrEmpty(nameStr))
+            {
+                return $"<span class=\"institution-contact-person\">{nameStr}</span>";
+            }
+            // If only email exists
+            else if (!string.IsNullOrEmpty(emailStr))
+            {
+                return $"<a href=\"mailto:{emailStr}\" class=\"institution-contact-person\">{emailStr}</a>";
+            }
+
+            return "<span class=\"institution-not-assigned\">Not assigned</span>";
+        }
+
+        // Update the RefreshContactLogData method
         private void RefreshContactLogData()
         {
             BindContactLogData();
@@ -1245,23 +1349,23 @@ namespace ems_app.modules.security
         {
             try
             {
-                sqlMAPWorkflowContacts.DataBind();
-                sqlVeteransResourceContacts.DataBind();
-                sqlInstitutionContacts.DataBind();
+                ////sqlMAPWorkflowContacts.DataBind();
+                ////sqlVeteransResourceContacts.DataBind();
+                ////sqlInstitutionContacts.DataBind();
 
-                rptMAPAmbassadors.DataBind();
-                rptLeadInitiators.DataBind();
-                rptFacultyLeads.DataBind();
-                rptArticulationOfficers.DataBind();
-                rptVPAA.DataBind();
-                rptVPSS.DataBind();
-                rptSCO.DataBind();
-                rptVeteranCounselors.DataBind();
-                rptPrimaryContacts.DataBind();
-                rptCPLCounselors.DataBind();
-                rptCPLCoordinators.DataBind();
-                rptSenatePresidents.DataBind();
-                rptCollegePresidents.DataBind();
+                //rptMAPAmbassadors.DataBind();
+                //rptLeadInitiators.DataBind();
+                //rptFacultyLeads.DataBind();
+                //rptArticulationOfficers.DataBind();
+                //rptVPAA.DataBind();
+                //rptVPSS.DataBind();
+                //rptSCO.DataBind();
+                //rptVeteranCounselors.DataBind();
+                //rptPrimaryContacts.DataBind();
+                //rptCPLCounselors.DataBind();
+                //rptCPLCoordinators.DataBind();
+                //rptSenatePresidents.DataBind();
+                //rptCollegePresidents.DataBind();
             }
             catch (Exception ex)
             {

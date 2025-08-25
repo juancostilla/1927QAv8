@@ -78,6 +78,15 @@ namespace ems_app.modules.security
         protected global::System.Web.UI.WebControls.SqlDataSource sqlSubjects;
 
         /// <summary>
+        /// sqlMAPCohortContacts control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.SqlDataSource sqlMAPCohortContacts;
+
+        /// <summary>
         /// sqlMAPInitiativeContacts control.
         /// </summary>
         /// <remarks>
@@ -94,33 +103,6 @@ namespace ems_app.modules.security
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
         protected global::System.Web.UI.WebControls.SqlDataSource sqlStudentInquiryContacts;
-
-        /// <summary>
-        /// sqlMAPWorkflowContacts control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.WebControls.SqlDataSource sqlMAPWorkflowContacts;
-
-        /// <summary>
-        /// sqlVeteransResourceContacts control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.WebControls.SqlDataSource sqlVeteransResourceContacts;
-
-        /// <summary>
-        /// sqlInstitutionContacts control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.WebControls.SqlDataSource sqlInstitutionContacts;
 
         /// <summary>
         /// RadAjaxPanel1 control.
@@ -231,121 +213,130 @@ namespace ems_app.modules.security
         protected global::System.Web.UI.WebControls.Repeater rptStudentInquiryContacts;
 
         /// <summary>
-        /// rptMAPAmbassadors control.
+        /// rptMAPAmbassador control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::System.Web.UI.WebControls.Repeater rptMAPAmbassadors;
+        protected global::System.Web.UI.WebControls.Repeater rptMAPAmbassador;
 
         /// <summary>
-        /// rptLeadInitiators control.
+        /// rptLeadInitiator control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::System.Web.UI.WebControls.Repeater rptLeadInitiators;
+        protected global::System.Web.UI.WebControls.Repeater rptLeadInitiator;
 
         /// <summary>
-        /// rptFacultyLeads control.
+        /// rptFacultyLead control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::System.Web.UI.WebControls.Repeater rptFacultyLeads;
+        protected global::System.Web.UI.WebControls.Repeater rptFacultyLead;
 
         /// <summary>
-        /// rptArticulationOfficers control.
+        /// rptArticulationOfficer control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::System.Web.UI.WebControls.Repeater rptArticulationOfficers;
+        protected global::System.Web.UI.WebControls.Repeater rptArticulationOfficer;
 
         /// <summary>
-        /// rptSCO control.
+        /// rptSchoolCertifyingOfficial control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::System.Web.UI.WebControls.Repeater rptSCO;
+        protected global::System.Web.UI.WebControls.Repeater rptSchoolCertifyingOfficial;
 
         /// <summary>
-        /// rptVeteranCounselors control.
+        /// rptVeteranRepCounselor control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::System.Web.UI.WebControls.Repeater rptVeteranCounselors;
+        protected global::System.Web.UI.WebControls.Repeater rptVeteranRepCounselor;
 
         /// <summary>
-        /// rptPrimaryContacts control.
+        /// rptPrimaryContactMAPCohort control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::System.Web.UI.WebControls.Repeater rptPrimaryContacts;
+        protected global::System.Web.UI.WebControls.Repeater rptPrimaryContactMAPCohort;
 
         /// <summary>
-        /// rptCPLCounselors control.
+        /// rptCPLCounselorContact control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::System.Web.UI.WebControls.Repeater rptCPLCounselors;
+        protected global::System.Web.UI.WebControls.Repeater rptCPLCounselorContact;
 
         /// <summary>
-        /// rptCPLCoordinators control.
+        /// rptCPLCoordinatorContact control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::System.Web.UI.WebControls.Repeater rptCPLCoordinators;
+        protected global::System.Web.UI.WebControls.Repeater rptCPLCoordinatorContact;
 
         /// <summary>
-        /// rptSenatePresidents control.
+        /// rptAcademicSenatePresident control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::System.Web.UI.WebControls.Repeater rptSenatePresidents;
+        protected global::System.Web.UI.WebControls.Repeater rptAcademicSenatePresident;
 
         /// <summary>
-        /// rptCollegePresidents control.
+        /// rptCollegePresident control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::System.Web.UI.WebControls.Repeater rptCollegePresidents;
+        protected global::System.Web.UI.WebControls.Repeater rptCollegePresident;
 
         /// <summary>
-        /// rptVPAA control.
+        /// rptCurriculumSpecialist control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::System.Web.UI.WebControls.Repeater rptVPAA;
+        protected global::System.Web.UI.WebControls.Repeater rptCurriculumSpecialist;
 
         /// <summary>
-        /// rptVPSS control.
+        /// rptVPAAContact control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::System.Web.UI.WebControls.Repeater rptVPSS;
+        protected global::System.Web.UI.WebControls.Repeater rptVPAAContact;
+
+        /// <summary>
+        /// rptVPSSContact control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Repeater rptVPSSContact;
 
         /// <summary>
         /// RadTabStrip1 control.
