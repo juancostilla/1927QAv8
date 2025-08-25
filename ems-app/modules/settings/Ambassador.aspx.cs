@@ -1736,13 +1736,29 @@ namespace ems_app.modules.settings
                                     RadComboBox ddCPLPlanYear = editedItem.FindControl("rcbCPLPlanYear") as RadComboBox;
                                     if (ddCPLPlanYear != null)
                                     {
+                                        int itemCount = 0;
+
+                                        List<PreviousCatalogYear> previousCatalogYear = new List<PreviousCatalogYear>();
                                         foreach (RadComboBoxItem item in ddCPLPlanYear.Items)
                                         {
                                             if (dt.AsEnumerable().Any(x => x.Field<Int32>("CatalogYearID").ToString() == item.Value))
                                             {
                                                 item.Checked = true;
+                                                itemCount++;
+                                                previousCatalogYear.Add(new PreviousCatalogYear { ID = Int32.Parse(item.Value), selected = true });
+                                            }
+                                            else
+                                            {
+                                                previousCatalogYear.Add(new PreviousCatalogYear { ID = Int32.Parse(item.Value), selected = false });
                                             }
                                         }
+                                        Session["PreviousCatalogYear"] = previousCatalogYear;
+
+                                        if (itemCount == ddCPLPlanYear.Items.Count - 1)
+                                        {
+                                            ddCPLPlanYear.Items[0].Checked = true;
+                                        }
+
                                     }
                                 }
                             }
@@ -1754,6 +1770,7 @@ namespace ems_app.modules.settings
             {
                 Logger.LogException_Page(ex, "Loading Dropdowns in College Data Grids", Logger.GetStandardErrorMessageEnding().ToString(), Response, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
             }
+
         }
 
         protected void RadGrid1_UpdateCommand(object source, GridCommandEventArgs e)
@@ -1776,8 +1793,23 @@ namespace ems_app.modules.settings
                     e.Canceled = true;
                     return;
                 }
-
                 string ID = editedItem.OwnerTableView.DataKeyValues[editedItem.ItemIndex]["ID"].ToString();
+
+
+
+                //VALIDATE IF THERE ARE STUDENT WITH TRANSCRIPT ON BEFAURE UPDATING
+                //=========================================================================================
+                int transcriptVeterans = getVeteransInDefaultAreaCreditTranscript(Int32.Parse(ID));
+
+                if (transcriptVeterans > 0)
+                {
+                    string script = "function f(){$find(\"" + modalTranscriptVeterans.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
+                    ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
+                    e.Canceled = true;
+                    return;
+                }
+                //=========================================================================================
+
                 string area_credit = ((RadComboBox)(editedItem["AreaCreditType"].FindControl("rcbAreaCreditType"))).SelectedValue;
                 string outline_id = ((RadComboBox)(editedItem["CourseName"].FindControl("rcbCourses"))).SelectedValue;
                 string min_unit = "0";
@@ -1792,18 +1824,92 @@ namespace ems_app.modules.settings
                 sqlDefaultAreaEGlobalCredit.UpdateCommand = query;
                 sqlDefaultAreaEGlobalCredit.Update();
 
+
+                //Validating Veterans in CatalogYears unchecked
+                //=============================================================================================================
+                bool validatingCatalogyearVeterans = false;
+                List<PreviousCatalogYear> previousCatalogYear = new List<PreviousCatalogYear>();
+                List<int> listCatalogYearID = new List<int>();
+
+                previousCatalogYear = (List<PreviousCatalogYear>)Session["PreviousCatalogYear"];
+
+                foreach (RadComboBoxItem item in ((RadComboBox)(editedItem["CPLPlanYear"].FindControl("rcbCPLPlanYear"))).Items)
+                {
+                    PreviousCatalogYear compareCatalogYear = previousCatalogYear.FirstOrDefault(x => x.ID == Int32.Parse(item.Value));
+
+                    if (item.Checked == false && compareCatalogYear.selected == true) //uncheck catalog year item previous checked
+                    {
+                        if (getVeteransInDefaultAreaCreditCatalogYear(Int32.Parse(ID), Int32.Parse(item.Value)) > 0)
+                        {
+                            listCatalogYearID.Add(Int32.Parse(item.Value));
+                            item.Checked = true;
+                            validatingCatalogyearVeterans = true;
+                        }
+                    }
+                    if (item.Checked == true && compareCatalogYear.selected == false)//check catalog year item previous unchecked
+                    {
+                        //Adding EliglibleCredits for new CatalogYears seleted
+                        //==========================================================
+                        using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+                        {
+                            const string spStatement = "ApplyDefaultAreaECreditToCPLTypeMilCatalogYear";
+
+                            using (var cmd = new SqlCommand() { Connection = connection, CommandType = CommandType.StoredProcedure, CommandText = spStatement })
+                            {
+                                cmd.Parameters.AddWithValue("@UserID", System.Convert.ToInt32(Session["UserID"].ToString()));
+                                cmd.Parameters.AddWithValue("@CollegeID", System.Convert.ToInt32(Session["CollegeID"].ToString()));
+                                cmd.Parameters.AddWithValue("@DefaultAreaEGlobalCreditID", Int32.Parse(ID));
+                                cmd.Parameters.AddWithValue("@CatalogYearID", Int32.Parse(item.Value));
+
+                                try
+                                {
+                                    connection.Open();
+                                    cmd.ExecuteNonQuery();
+                                }
+                                catch (Exception ex)
+                                {
+                                    throw;
+                                }
+                            }
+                        }
+                        //===========================================================
+                    }
+                }
+                if (validatingCatalogyearVeterans)
+                {
+                    string script = "function f(){$find(\"" + modalVeteranExists.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
+                    ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
+                    e.Canceled = true;
+                    return;
+                }
+                else
+                {
+                    if (listCatalogYearID.Count() > 0)
+                    {
+                        deleteDefaultAreaCreditsInEligibleCredits(Int32.Parse(ID), listCatalogYearID);
+                    }
+                }
+                //===========================================================================================================
+
+
                 //updating catalog year list
+                //====================================================
                 deleteDefaultAreaCreditCatalogYear(Int32.Parse(ID));
-                //Adding CatalogYears
                 foreach (RadComboBoxItem item in ((RadComboBox)(editedItem["CPLPlanYear"].FindControl("rcbCPLPlanYear"))).CheckedItems)
                 {
-                    addCatalogYearListToDefaultAreaCredit(Int32.Parse(ID), Int32.Parse(item.Value));
+                    if (Int32.Parse(item.Value) != 0)
+                    {
+                        addCatalogYearListToDefaultAreaCredit(Int32.Parse(ID), Int32.Parse(item.Value));
+                    }
                 }
+                //======================================================
             }
+
             catch (Exception ex)
             {
                 Logger.LogException_Page(ex, "Updating Default Arrea EG Global Credits in College Data Grids", Logger.GetStandardErrorMessageEnding().ToString(), Response, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
             }
+
         }
         protected void RadGrid1_InsertCommand(object source, GridCommandEventArgs e)
         {
@@ -3056,10 +3162,118 @@ WHERE  ci.outline_id = @outline_id
         }
 
 
+        protected void rcbCPLPlanYear_DataBound(object sender, EventArgs e)
+        {
+            var combo = (Telerik.Web.UI.RadComboBox)sender;
+
+            // Evitar que se duplique al hacer postback
+            if (combo.FindItemByValue("0") == null)
+            {
+                var selectAllItem = new Telerik.Web.UI.RadComboBoxItem("Select All Years", "0");
+                combo.Items.Insert(0, selectAllItem);
+            }
+        }
+
+        private int getVeteransInDefaultAreaCreditCatalogYear(int DefaultAreaCreditID, int CatalogYearID)
+        {
+            int result = 0;
+            using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+            {
+                const string statement = "select COUNT(*) from Veteran A INNER JOIN ElegibleCredits B ON B.VeteranID=A.id where  A.serviceid=1 and B.DefaultAreaEGlobalCreditID=@DefaultAreaCreditID and A.CATALOGYEAR=@CatalogYearID";
 
 
+                using (SqlCommand command = new SqlCommand(statement, connection))
+                {
+                    SqlDataAdapter adapter = new SqlDataAdapter();
+                    adapter.SelectCommand = command;
+                    command.Parameters.AddWithValue("@DefaultAreaCreditID", DefaultAreaCreditID);
+                    command.Parameters.AddWithValue("@CatalogYearID", CatalogYearID);
+                    try
+                    {
+                        System.Data.DataTable dt = new System.Data.DataTable();
+                        adapter.Fill(dt);
+                        if (dt.Rows.Count > 0)
+                        {
+                            result = Int32.Parse(dt.Rows[0].ItemArray[0].ToString());
+                        }
+                    }
+                    catch (Exception ex)
+                    {
+                        throw;
+                    }
+                }
+            }
+            return result;
+        }
+
+        private bool deleteDefaultAreaCreditsInEligibleCredits(int defaultAreaEGlobalCreditID, List<int> listCatalogYearID)
+        {
+            string listCatalogYearIDToDelete = "";
+            foreach (var item in listCatalogYearID)
+            {
+                listCatalogYearIDToDelete += item.ToString() + ",";
+            }
+
+            listCatalogYearIDToDelete = listCatalogYearIDToDelete.TrimEnd(',');
+
+            using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+            {
+                const string statement = "DELETE a FROM ElegibleCredits a INNER JOIN Veteran b ON b.id = a.VeteranID WHERE a.DefaultAreaEGlobalCreditID = @defaultAreaEGlobalCreditID AND a.CatalogYearID IN (@listCatalogYearID) AND b.ServiceID = 1 and isnull(transcr_credit,0)=0;";
+
+                using (var cmd = new SqlCommand() { Connection = connection, CommandText = statement })
+                {
+                    cmd.Parameters.AddWithValue("@DefaultAreaCreditID", defaultAreaEGlobalCreditID);
+                    cmd.Parameters.AddWithValue("@listCatalogYearID", listCatalogYearIDToDelete);
+                    try
+                    {
+                        connection.Open();
+                        cmd.ExecuteScalar();
+                        return true;
+                    }
+                    catch (Exception ex)
+                    {
+                        throw;
+                    }
+                }
+            }
+        }
+
+        private int getVeteransInDefaultAreaCreditTranscript(int DefaultAreaCreditID)
+        {
+            int result = 0;
+            using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+            {
+                const string statement = "select COUNT(*) from Veteran A INNER JOIN ElegibleCredits B ON B.VeteranID=A.id where  A.serviceid=1 and B.DefaultAreaEGlobalCreditID=@DefaultAreaCreditID and transcr_credit=1";
 
 
+                using (SqlCommand command = new SqlCommand(statement, connection))
+                {
+                    SqlDataAdapter adapter = new SqlDataAdapter();
+                    adapter.SelectCommand = command;
+                    command.Parameters.AddWithValue("@DefaultAreaCreditID", DefaultAreaCreditID);
+                    try
+                    {
+                        System.Data.DataTable dt = new System.Data.DataTable();
+                        adapter.Fill(dt);
+                        if (dt.Rows.Count > 0)
+                        {
+                            result = Int32.Parse(dt.Rows[0].ItemArray[0].ToString());
+                        }
+                    }
+                    catch (Exception ex)
+                    {
+                        throw;
+                    }
+                }
+            }
+            return result;
+        }
+
+        private class PreviousCatalogYear
+        {
+            public int ID { get; set; }
+            public bool selected { get; set; }
+        };
 
     }
 }
