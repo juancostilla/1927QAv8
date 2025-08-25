@@ -4467,5 +4467,19 @@ namespace ems_app.modules.military
             // Return true if user is either a superuser or ambassador
             return isSuperUser || isAmbassador;
         }
+
+        private bool HasEnhancedAccess()
+        {
+            // Check for explicit superuser/administrator flags
+            bool isSuperUser = (Session["isSuperUser"] != null && Convert.ToBoolean(Session["isSuperUser"])) ||
+                              (Session["isAdministrator"] != null && Convert.ToBoolean(Session["isAdministrator"])) ||
+                              (Session["SuperUser"] != null && Convert.ToBoolean(Session["SuperUser"]));
+
+            // Check if user is an ambassador - ambassadors should always have enhanced access
+            bool isAmbassador = Session["RoleName"] != null && Session["RoleName"].ToString() == "Ambassador";
+
+            // Return true if user is either a superuser or ambassador
+            return isSuperUser || isAmbassador;
+        }
     }
 }
