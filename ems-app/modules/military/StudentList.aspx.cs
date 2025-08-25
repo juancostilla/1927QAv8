@@ -104,13 +104,15 @@ namespace ems_app.modules.military
                                  (Session["RoleName"].ToString() == "Faculty" ||
                                   Session["RoleName"].ToString() == "Articulation Officer") &&
                                  !hasEnhancedAccess;
-                
+
                 if (isReadOnly)
                 {
-                    Response.Redirect("~/AccessDenied.aspx");
-                    return;
+                    Response.Redirect("~/modules/dashboard/default.aspx", false);
+                    //Response.Redirect("~/AccessDenied.aspx", false);
+                    Context.ApplicationInstance.CompleteRequest();
+                    //return;
                 }
-                
+
                 if (!IsPostBack)
                 {
                     Session["CPLSearchUpload"] = 0;
