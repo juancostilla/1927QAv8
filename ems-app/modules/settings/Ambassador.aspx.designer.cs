@@ -294,15 +294,6 @@ namespace ems_app.modules.settings
         protected global::Telerik.Web.UI.RadPanelBar rpbSubjects;
 
         /// <summary>
-        /// rgSubjects control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::Telerik.Web.UI.RadGrid rgSubjects;
-
-        /// <summary>
         /// sqlSubjects control.
         /// </summary>
         /// <remarks>
@@ -310,6 +301,24 @@ namespace ems_app.modules.settings
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
         protected global::System.Web.UI.WebControls.SqlDataSource sqlSubjects;
+
+        /// <summary>
+        /// rgCourses control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::Telerik.Web.UI.RadGrid rgCourses;
+
+        /// <summary>
+        /// sqlCourses1 control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.SqlDataSource sqlCourses1;
 
         /// <summary>
         /// rpbSLOs control.
@@ -616,5 +625,23 @@ namespace ems_app.modules.settings
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
         protected global::Telerik.Web.UI.RadWindow modalVeteranExists;
+
+        /// <summary>
+        /// Control RadWindowManager3.
+        /// </summary>
+        /// <remarks>
+        /// Campo generado automáticamente.
+        /// Para modificarlo, mueva la declaración del campo del archivo del diseñador al archivo de código subyacente.
+        /// </remarks>
+        protected global::Telerik.Web.UI.RadWindowManager RadWindowManager3;
+
+        /// <summary>
+        /// Control modalTranscriptVeterans.
+        /// </summary>
+        /// <remarks>
+        /// Campo generado automáticamente.
+        /// Para modificarlo, mueva la declaración del campo del archivo del diseñador al archivo de código subyacente.
+        /// </remarks>
+        protected global::Telerik.Web.UI.RadWindow modalTranscriptVeterans;
     }
 }
