@@ -51,6 +51,7 @@ namespace ems_app.modules.security
                     sqlUsers.DataBind();
                     rgUsers.DataBind();
                     BindContactLogData();
+                    LoadContactDataSilently();
                     toggleUserRoles(Convert.ToInt32(Session["UserID"]));
 
                 
@@ -95,6 +96,57 @@ namespace ems_app.modules.security
             }
         }
 
+        private void LoadContactDataSilently()
+        {
+            try
+            {
+                DataTable dtMAPCohortContacts = GetMAPCohortContactData();
+
+                if (dtMAPCohortContacts != null && dtMAPCohortContacts.Rows.Count > 0)
+                {
+                    DataRow dr = dtMAPCohortContacts.Rows[0];
+
+                    // Load MAP Workflow contacts
+                    rtbEditLeadManager.Text = dr["LEAD_MANAGER"]?.ToString() ?? "";
+                    rtbEditLeadManagerEmail.Text = dr["LEAD_MANAGER_EMAIL"]?.ToString() ?? "";
+                    rtbEditLeadInitiator.Text = dr["LEAD_INITIATOR"]?.ToString() ?? "";
+                    rtbEditLeadInitiatorEmail.Text = dr["LEAD_INITIATOR_EMAIL"]?.ToString() ?? "";
+                    rtbEditFacultyLead.Text = dr["FACULTY_LEAD"]?.ToString() ?? "";
+                    rtbEditFacultyLeadEmail.Text = dr["FACULTY_LEAD_EMAIL"]?.ToString() ?? "";
+                    rtbEditArticulationOfficer.Text = dr["ARTICULATION_OFFICER"]?.ToString() ?? "";
+                    rtbEditArticulationOfficerEmail.Text = dr["ARTICULATION_OFFICER_EMAIL"]?.ToString() ?? "";
+
+                    // Load Veterans Resource contacts
+                    rtbEditSchoolCertifyingOfficial.Text = dr["SCHOOL_CERTIFYING_OFFICIAL"]?.ToString() ?? "";
+                    rtbEditSchoolCertifyingOfficialEmail.Text = dr["VETERAN_SCHOOL_CERTIFYING_OFFICIAL_EMAIL"]?.ToString() ?? "";
+                    rtbEditVeteranRepCounselor.Text = dr["VRC_OFFICIAL_FROM_MAP_COHOERT_APPLICATION"]?.ToString() ?? "";
+                    rtbEditVeteranRepCounselorEmail.Text = dr["VRC_OFFICIAL_FROM_MAP_COHOERT_APPLICATION_EMAIL"]?.ToString() ?? "";
+
+                    // Load Institution contacts
+                    rtbEditPrimaryContact.Text = dr["PRIMARY_CONTACT"]?.ToString() ?? "";
+                    rtbEditPrimaryContactEmail.Text = dr["PRIMARY_CONTACT_EMAIL"]?.ToString() ?? "";
+                    rtbEditCPLCounselorContact.Text = dr["CPL_COUNCELOR_CONTACT"]?.ToString() ?? "";
+                    rtbEditCPLCounselorContactEmail.Text = dr["CPL_COUNCELOR_CONTACT_EMAIL"]?.ToString() ?? "";
+                    rtbEditCPLCoordinator.Text = dr["CPL_COORDINATOR"]?.ToString() ?? "";
+                    rtbEditCPLCoordinatorEmail.Text = dr["CPL_COORDINATOR_EMAIL"]?.ToString() ?? "";
+                    rtbEditAcademicSenatePresident.Text = dr["ACADEMIC_SENATE_PRESIDENT"]?.ToString() ?? "";
+                    rtbEditAcademicSenatePrezEmail.Text = dr["ACADEMIC_SENATE_PRESIDENT_EMAIL"]?.ToString() ?? "";
+                    rtbEditCollegePresident.Text = dr["CEO"]?.ToString() ?? "";
+                    rtbEditCollegePrezEmail.Text = dr["CEO_EMAIL"]?.ToString() ?? "";
+                    rtbEditCurriculumSpecialist.Text = dr["IT_CONTACT"]?.ToString() ?? "";
+                    rtbEditCurriculumSpecialistEmail.Text = dr["IT_CONTACT_EMAIL"]?.ToString() ?? "";
+                    rtbEditVPAA.Text = dr["VPAA"]?.ToString() ?? "";
+                    rtbEditVPAAEmail.Text = dr["VPAA_EMAIL"]?.ToString() ?? "";
+                    rtbEditVPSS.Text = dr["VPSS"]?.ToString() ?? "";
+                    rtbEditVPSSEmail.Text = dr["VPSS_EMAIL"]?.ToString() ?? "";
+                }
+            }
+            catch (Exception ex)
+            {
+                // Log error but don't show to user during page load
+                Logger.LogException(ex, "Error pre-loading contact data", ex.Message, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
+            }
+        }
         private void BindContactLogData()
         {
             try
@@ -243,6 +295,144 @@ namespace ems_app.modules.security
             else
             {
                 return string.Empty;
+            }
+        }
+
+        protected void btnSaveContacts_Click(object sender, EventArgs e)
+        {
+            try
+            {
+
+                // Save the contact information
+                UpdateAllContactFields();
+
+                // Refresh the contact displays
+                RefreshContactLogData();
+
+                // Show success message
+                lblUserMessage.CssClass = "alert alert-success";
+                lblUserMessage.Text = "Institution contacts updated successfully.";
+
+                // Close the modal
+                ScriptManager.RegisterStartupScript(this, this.GetType(), "closeContactModal", "closeContactEditModal();", true);
+            }
+            catch (Exception ex)
+            {
+                lblUserMessage.CssClass = "alert alert-danger";
+                lblUserMessage.Text = "Error updating contacts: " + ex.Message;
+            }
+        }
+
+        private void LoadContactData()
+        {
+            try
+            {
+                DataTable dtMAPCohortContacts = GetMAPCohortContactData();
+        
+                if (dtMAPCohortContacts != null && dtMAPCohortContacts.Rows.Count > 0)
+                {
+                    DataRow dr = dtMAPCohortContacts.Rows[0];
+            
+                    // Load MAP Workflow contacts
+                    rtbEditLeadManager.Text = dr["LEAD_MANAGER"]?.ToString() ?? "";
+                    rtbEditLeadManagerEmail.Text = dr["LEAD_MANAGER_EMAIL"]?.ToString() ?? "";
+                    rtbEditLeadInitiator.Text = dr["LEAD_INITIATOR"]?.ToString() ?? "";
+                    rtbEditLeadInitiatorEmail.Text = dr["LEAD_INITIATOR_EMAIL"]?.ToString() ?? "";
+                    rtbEditFacultyLead.Text = dr["FACULTY_LEAD"]?.ToString() ?? "";
+                    rtbEditFacultyLeadEmail.Text = dr["FACULTY_LEAD_EMAIL"]?.ToString() ?? "";
+                    rtbEditArticulationOfficer.Text = dr["ARTICULATION_OFFICER"]?.ToString() ?? "";
+                    rtbEditArticulationOfficerEmail.Text = dr["ARTICULATION_OFFICER_EMAIL"]?.ToString() ?? "";
+            
+                    // Load Veterans Resource contacts
+                    rtbEditSchoolCertifyingOfficial.Text = dr["SCHOOL_CERTIFYING_OFFICIAL"]?.ToString() ?? "";
+                    rtbEditSchoolCertifyingOfficialEmail.Text = dr["VETERAN_SCHOOL_CERTIFYING_OFFICIAL_EMAIL"]?.ToString() ?? "";
+                    rtbEditVeteranRepCounselor.Text = dr["VRC_OFFICIAL_FROM_MAP_COHOERT_APPLICATION"]?.ToString() ?? "";
+                    rtbEditVeteranRepCounselorEmail.Text = dr["VRC_OFFICIAL_FROM_MAP_COHOERT_APPLICATION_EMAIL"]?.ToString() ?? "";
+            
+                    // Load Institution contacts
+                    rtbEditPrimaryContact.Text = dr["PRIMARY_CONTACT"]?.ToString() ?? "";
+                    rtbEditPrimaryContactEmail.Text = dr["PRIMARY_CONTACT_EMAIL"]?.ToString() ?? "";
+                    rtbEditCPLCounselorContact.Text = dr["CPL_COUNCELOR_CONTACT"]?.ToString() ?? "";
+                    rtbEditCPLCounselorContactEmail.Text = dr["CPL_COUNCELOR_CONTACT_EMAIL"]?.ToString() ?? "";
+                    rtbEditCPLCoordinator.Text = dr["CPL_COORDINATOR"]?.ToString() ?? "";
+                    rtbEditCPLCoordinatorEmail.Text = dr["CPL_COORDINATOR_EMAIL"]?.ToString() ?? "";
+                    rtbEditAcademicSenatePresident.Text = dr["ACADEMIC_SENATE_PRESIDENT"]?.ToString() ?? "";
+                    rtbEditAcademicSenatePrezEmail.Text = dr["ACADEMIC_SENATE_PRESIDENT_EMAIL"]?.ToString() ?? "";
+                    rtbEditCollegePresident.Text = dr["CEO"]?.ToString() ?? "";
+                    rtbEditCollegePrezEmail.Text = dr["CEO_EMAIL"]?.ToString() ?? "";
+                    rtbEditCurriculumSpecialist.Text = dr["IT_CONTACT"]?.ToString() ?? "";
+                    rtbEditCurriculumSpecialistEmail.Text = dr["IT_CONTACT_EMAIL"]?.ToString() ?? "";
+                    rtbEditVPAA.Text = dr["VPAA"]?.ToString() ?? "";
+                    rtbEditVPAAEmail.Text = dr["VPAA_EMAIL"]?.ToString() ?? "";
+                    rtbEditVPSS.Text = dr["VPSS"]?.ToString() ?? "";
+                    rtbEditVPSSEmail.Text = dr["VPSS_EMAIL"]?.ToString() ?? "";
+                }
+
+                ScriptManager.RegisterStartupScript(this, this.GetType(), "ensureModalVisible",
+                    @"
+                    if (document.getElementById('contactEditModal').style.display !== 'block') {
+                        document.getElementById('contactEditModal').style.display = 'block';
+                        document.body.style.overflow = 'hidden';
+                    }
+                    ", true);
+            }
+            catch (Exception ex)
+            {
+                lblUserMessage.CssClass = "alert alert-danger";
+                lblUserMessage.Text = "Error loading contact data: " + ex.Message;
+            }
+        }
+
+
+        private void UpdateAllContactFields()
+        {
+            // Update MAP Workflow fields
+            UpdateMAPCohortByField("LEAD_MANAGER", rtbEditLeadManager.Text);
+            UpdateMAPCohortByField("LEAD_MANAGER_EMAIL", rtbEditLeadManagerEmail.Text);
+            UpdateMAPCohortByField("LEAD_INITIATOR", rtbEditLeadInitiator.Text);
+            UpdateMAPCohortByField("LEAD_INITIATOR_EMAIL", rtbEditLeadInitiatorEmail.Text);
+            UpdateMAPCohortByField("FACULTY_LEAD", rtbEditFacultyLead.Text);
+            UpdateMAPCohortByField("FACULTY_LEAD_EMAIL", rtbEditFacultyLeadEmail.Text);
+            UpdateMAPCohortByField("ARTICULATION_OFFICER", rtbEditArticulationOfficer.Text);
+            UpdateMAPCohortByField("ARTICULATION_OFFICER_EMAIL", rtbEditArticulationOfficerEmail.Text);
+
+            // Update Veterans Resource fields
+            UpdateMAPCohortByField("SCHOOL_CERTIFYING_OFFICIAL", rtbEditSchoolCertifyingOfficial.Text);
+            UpdateMAPCohortByField("VETERAN_SCHOOL_CERTIFYING_OFFICIAL_EMAIL", rtbEditSchoolCertifyingOfficialEmail.Text);
+            UpdateMAPCohortByField("VRC_OFFICIAL_FROM_MAP_COHOERT_APPLICATION", rtbEditVeteranRepCounselor.Text);
+            UpdateMAPCohortByField("VRC_OFFICIAL_FROM_MAP_COHOERT_APPLICATION_EMAIL", rtbEditVeteranRepCounselorEmail.Text);
+
+            // Update Institution Contact fields
+            UpdateMAPCohortByField("PRIMARY_CONTACT", rtbEditPrimaryContact.Text);
+            UpdateMAPCohortByField("PRIMARY_CONTACT_EMAIL", rtbEditPrimaryContactEmail.Text);
+            UpdateMAPCohortByField("CPL_COUNCELOR_CONTACT", rtbEditCPLCounselorContact.Text);
+            UpdateMAPCohortByField("CPL_COUNCELOR_CONTACT_EMAIL", rtbEditCPLCounselorContactEmail.Text);
+            UpdateMAPCohortByField("CPL_COORDINATOR", rtbEditCPLCoordinator.Text);
+            UpdateMAPCohortByField("CPL_COORDINATOR_EMAIL", rtbEditCPLCoordinatorEmail.Text);
+            UpdateMAPCohortByField("ACADEMIC_SENATE_PRESIDENT", rtbEditAcademicSenatePresident.Text);
+            UpdateMAPCohortByField("ACADEMIC_SENATE_PRESIDENT_EMAIL", rtbEditAcademicSenatePrezEmail.Text);
+            UpdateMAPCohortByField("CEO", rtbEditCollegePresident.Text);
+            UpdateMAPCohortByField("CEO_EMAIL", rtbEditCollegePrezEmail.Text);
+            UpdateMAPCohortByField("IT_CONTACT", rtbEditCurriculumSpecialist.Text);
+            UpdateMAPCohortByField("IT_CONTACT_EMAIL", rtbEditCurriculumSpecialistEmail.Text);
+            UpdateMAPCohortByField("VPAA", rtbEditVPAA.Text);
+            UpdateMAPCohortByField("VPAA_EMAIL", rtbEditVPAAEmail.Text);
+            UpdateMAPCohortByField("VPSS", rtbEditVPSS.Text);
+            UpdateMAPCohortByField("VPSS_EMAIL", rtbEditVPSSEmail.Text);
+        }
+
+        private void UpdateMAPCohortByField(string tableField, string valueToChange)
+        {
+            using (SqlConnection conn = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+            {
+                conn.Open();
+                SqlCommand cmd = new SqlCommand("UpdateMAPCohortByField", conn);
+                cmd.CommandType = CommandType.StoredProcedure;
+                cmd.Parameters.AddWithValue("CollegeName", Session["College"].ToString());
+                cmd.Parameters.AddWithValue("TableField", tableField);
+                cmd.Parameters.AddWithValue("NewTexttoChange", valueToChange);
+                cmd.ExecuteNonQuery();
+                conn.Close();
             }
         }
 
