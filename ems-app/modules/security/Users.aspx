@@ -1782,11 +1782,11 @@
 
                                     <div class="row" style="margin-top: 10px;">
                                         <div class="col-sm-4">
-                                            <label style="font-weight: bold;">Title *</label>
+                                            <label style="font-weight: bold;">Title</label>
                                         </div>
                                         <div class="col-sm-8">
                                             <telerik:RadTextBox ID="rtTitle" runat="server" Width="100%"></telerik:RadTextBox>
-                                            <asp:RequiredFieldValidator ID="rfvTitle" runat="server" ControlToValidate="rtTitle" ErrorMessage="* Required Field" ValidationGroup="UserData" CssClass="text-danger" Display="Dynamic" />
+                                            <%--<asp:RequiredFieldValidator ID="rfvTitle" runat="server" ControlToValidate="rtTitle" ErrorMessage="* Required Field" ValidationGroup="UserData" CssClass="text-danger" Display="Dynamic" />--%>
                                         </div>
                                     </div>
 
