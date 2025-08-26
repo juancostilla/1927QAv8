@@ -192,6 +192,162 @@
             font-weight: normal;
         }
 
+        .institution-contact-card {
+            position: relative;
+        }
+
+        .institution-contact-card h4 {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .btn-edit-contacts {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 3px;
+        }
+
+        .btn-edit-contacts:hover {
+            background: #0056b3;
+            color: white;
+            text-decoration: none;
+        }
+
+        .contact-edit-modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            display: none;
+        }
+
+        .contact-edit-modal-content {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+            width: 90%;
+            max-width: 600px;
+            max-height: 90vh;
+            overflow-y: auto;
+            z-index: 1001;
+        }
+
+        .contact-edit-modal-header {
+            padding: 20px 20px 10px 20px;
+            border-bottom: 1px solid #dee2e6;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #f8f9fa;
+            border-radius: 8px 8px 0 0;
+        }
+
+        .contact-edit-modal-header h4 {
+            margin: 0;
+            color: #203864;
+            font-weight: 600;
+        }
+
+        .contact-edit-modal-close {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: #666;
+            padding: 0;
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .contact-edit-modal-close:hover {
+            color: #000;
+        }
+
+        .contact-edit-modal-body {
+            padding: 20px;
+        }
+
+        .contact-form-group {
+            margin-bottom: 15px;
+        }
+
+        .contact-form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: #495057;
+        }
+
+        .contact-form-group input {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1px solid #ced4da;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+
+        .contact-form-group input:focus {
+            border-color: #007bff;
+            box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+            outline: none;
+        }
+
+        .contact-form-buttons {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 20px;
+            padding-top: 15px;
+            border-top: 1px solid #dee2e6;
+        }
+
+        .btn-contact-save {
+            background: #28a745;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 4px;
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        .btn-contact-save:hover {
+            background: #218838;
+        }
+
+        .btn-contact-cancel {
+            background: #6c757d;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 4px;
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        .btn-contact-cancel:hover {
+            background: #5a6268;
+        }
+
         /* Institution Contacts Card Styles - matching MAP Initiative cards */
         .institution-contact-cards {
             display: grid;
@@ -1006,6 +1162,13 @@
             <asp:SessionParameter Name="CollegeID" SessionField="CollegeID" Type="Int32" />
         </SelectParameters>
     </asp:SqlDataSource>
+    <asp:SqlDataSource ID="sqlMAPCohortContacts" runat="server" 
+        ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" 
+        SelectCommand="SELECT * FROM MAPCohort WHERE CollegeID = @CollegeID">
+        <SelectParameters>
+            <asp:SessionParameter Name="CollegeID" SessionField="CollegeID" Type="Int32" />
+        </SelectParameters>
+    </asp:SqlDataSource>
     <asp:SqlDataSource ID="sqlMAPInitiativeContacts" runat="server" 
     ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" 
     SelectCommand="SELECT UserID, FirstName + ' ' + LastName AS FullName, Title, Email, CreatedDate 
@@ -1027,7 +1190,7 @@
             <asp:SessionParameter Name="CollegeID" SessionField="CollegeID" Type="Int32" />
         </SelectParameters>
     </asp:SqlDataSource>
-    <asp:SqlDataSource ID="sqlMAPWorkflowContacts" runat="server" 
+   <%-- <asp:SqlDataSource ID="sqlMAPWorkflowContacts" runat="server" 
         ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" 
         SelectCommand="SELECT UserID, FirstName + ' ' + LastName AS FullName, Title, Email, CreatedDate, CollegeRoles 
                        FROM TBLUSERS 
@@ -1061,7 +1224,7 @@
         <SelectParameters>
             <asp:SessionParameter Name="CollegeID" SessionField="CollegeID" Type="Int32" />
         </SelectParameters>
-    </asp:SqlDataSource>
+    </asp:SqlDataSource>--%>
     <telerik:RadAjaxPanel ID="RadAjaxPanel1" runat="server" Width="100%" LoadingPanelID="RadAjaxLoadingPanel1">
         <asp:HiddenField runat="server" ID="hfUserID" />
         <asp:HiddenField runat="server" ID="hvFilterByFacultySubject" />
@@ -1076,7 +1239,6 @@
         <div id="users-tab" class="tab-content active">
             <div class="row">
                 <div class="col-12 users-main-content">
-                    <%--paste code here--%>
                     <!-- Users Toolbar -->
                     <div class="users-toolbar">
                         <div class="users-toolbar-left">
@@ -1321,19 +1483,22 @@
                 <div class="institution-contact-cards">
                     <!-- MAP Workflow Card -->
                     <div class="institution-contact-card">
-                        <h4>MAP Workflow</h4>
-            
+                        <h4>
+                            MAP Workflow
+                            <button type="button" class="btn-edit-contacts" onclick="openContactEditModal(); return false;">
+                                <i class="fa fa-edit"></i> Edit
+                            </button>
+                        </h4>
+
                         <!-- MAP Ambassador -->
                         <div class="institution-contact-item">
                             <div class="institution-role-title">MAP Ambassador:</div>
-                            <asp:Repeater ID="rptMAPAmbassadors" runat="server" DataSourceID="sqlMAPWorkflowContacts">
+                            <asp:Repeater ID="rptMAPAmbassador" runat="server">
                                 <ItemTemplate>
-                                    <%# IsInRole(Eval("CollegeRoles"), "AMBASSADOR") ? 
-                                        "<a href=\"mailto:" + Eval("Email") + "\" class=\"institution-contact-person\">" + 
-                                        Eval("FullName") + " | " + Eval("Email") + "</a>" : "" %>
+                                    <%# FormatContactDisplay(Eval("LEAD_MANAGER"), Eval("LEAD_MANAGER_EMAIL")) %>
                                 </ItemTemplate>
                                 <FooterTemplate>
-                                    <asp:PlaceHolder runat="server" Visible='<%# !HasRoleInData(Container.NamingContainer, "AMBASSADOR") %>'>
+                                    <asp:PlaceHolder runat="server" Visible='<%# ((Repeater)Container.NamingContainer).Items.Count == 0 %>'>
                                         <span class="institution-not-assigned">Not assigned</span>
                                     </asp:PlaceHolder>
                                 </FooterTemplate>
@@ -1343,14 +1508,12 @@
                         <!-- Lead Initiator -->
                         <div class="institution-contact-item">
                             <div class="institution-role-title">Lead Initiator:</div>
-                            <asp:Repeater ID="rptLeadInitiators" runat="server" DataSourceID="sqlMAPWorkflowContacts">
+                            <asp:Repeater ID="rptLeadInitiator" runat="server">
                                 <ItemTemplate>
-                                    <%# IsInRole(Eval("CollegeRoles"), "INITIATOR") ? 
-                                        "<a href=\"mailto:" + Eval("Email") + "\" class=\"institution-contact-person\">" + 
-                                        Eval("FullName") + " | " + Eval("Email") + "</a>" : "" %>
+                                    <%# FormatContactDisplay(Eval("LEAD_INITIATOR"), Eval("LEAD_INITIATOR_EMAIL")) %>
                                 </ItemTemplate>
                                 <FooterTemplate>
-                                    <asp:PlaceHolder runat="server" Visible='<%# !HasRoleInData(Container.NamingContainer, "INITIATOR") %>'>
+                                    <asp:PlaceHolder runat="server" Visible='<%# ((Repeater)Container.NamingContainer).Items.Count == 0 %>'>
                                         <span class="institution-not-assigned">Not assigned</span>
                                     </asp:PlaceHolder>
                                 </FooterTemplate>
@@ -1360,14 +1523,12 @@
                         <!-- Faculty Lead -->
                         <div class="institution-contact-item">
                             <div class="institution-role-title">Faculty Lead:</div>
-                            <asp:Repeater ID="rptFacultyLeads" runat="server" DataSourceID="sqlMAPWorkflowContacts">
+                            <asp:Repeater ID="rptFacultyLead" runat="server">
                                 <ItemTemplate>
-                                    <%# IsInRole(Eval("CollegeRoles"), "FACULTY") ? 
-                                        "<a href=\"mailto:" + Eval("Email") + "\" class=\"institution-contact-person\">" + 
-                                        Eval("FullName") + " | " + Eval("Email") + "</a>" : "" %>
+                                    <%# FormatContactDisplay(Eval("FACULTY_LEAD"), Eval("FACULTY_LEAD_EMAIL")) %>
                                 </ItemTemplate>
                                 <FooterTemplate>
-                                    <asp:PlaceHolder runat="server" Visible='<%# !HasRoleInData(Container.NamingContainer, "FACULTY") %>'>
+                                    <asp:PlaceHolder runat="server" Visible='<%# ((Repeater)Container.NamingContainer).Items.Count == 0 %>'>
                                         <span class="institution-not-assigned">Not assigned</span>
                                     </asp:PlaceHolder>
                                 </FooterTemplate>
@@ -1377,14 +1538,12 @@
                         <!-- Articulation Officer -->
                         <div class="institution-contact-item">
                             <div class="institution-role-title">Articulation Officer:</div>
-                            <asp:Repeater ID="rptArticulationOfficers" runat="server" DataSourceID="sqlMAPWorkflowContacts">
+                            <asp:Repeater ID="rptArticulationOfficer" runat="server">
                                 <ItemTemplate>
-                                    <%# IsInRole(Eval("CollegeRoles"), "ARTICULATION") ? 
-                                        "<a href=\"mailto:" + Eval("Email") + "\" class=\"institution-contact-person\">" + 
-                                        Eval("FullName") + " | " + Eval("Email") + "</a>" : "" %>
+                                    <%# FormatContactDisplay(Eval("ARTICULATION_OFFICER"), Eval("ARTICULATION_OFFICER_EMAIL")) %>
                                 </ItemTemplate>
                                 <FooterTemplate>
-                                    <asp:PlaceHolder runat="server" Visible='<%# !HasRoleInData(Container.NamingContainer, "ARTICULATION") %>'>
+                                    <asp:PlaceHolder runat="server" Visible='<%# ((Repeater)Container.NamingContainer).Items.Count == 0 %>'>
                                         <span class="institution-not-assigned">Not assigned</span>
                                     </asp:PlaceHolder>
                                 </FooterTemplate>
@@ -1394,53 +1553,22 @@
 
                     <!-- Veterans Resource Card -->
                     <div class="institution-contact-card">
-                        <h4>Veterans Resource</h4>
-            
-                        <!-- VPAA -->
-                        <div class="institution-contact-item">
-                            <div class="institution-role-title">VPAA:</div>
-                            <asp:Repeater ID="rptVPAA" runat="server" DataSourceID="sqlVeteransResourceContacts">
-                                <ItemTemplate>
-                                    <%# IsInRole(Eval("CollegeRoles"), "VPAA") ? 
-                                        "<a href=\"mailto:" + Eval("Email") + "\" class=\"institution-contact-person\">" + 
-                                        Eval("FullName") + " | " + Eval("Email") + "</a>" : "" %>
-                                </ItemTemplate>
-                                <FooterTemplate>
-                                    <asp:PlaceHolder runat="server" Visible='<%# !HasRoleInData(Container.NamingContainer, "VPAA") %>'>
-                                        <span class="institution-not-assigned">Not assigned</span>
-                                    </asp:PlaceHolder>
-                                </FooterTemplate>
-                            </asp:Repeater>
-                        </div>
-
-                        <!-- VPSS  -->
-                        <div class="institution-contact-item">
-                            <div class="institution-role-title">VPSS:</div>
-                            <asp:Repeater ID="rptVPSS" runat="server" DataSourceID="sqlVeteransResourceContacts">
-                                <ItemTemplate>
-                                    <%# IsInRole(Eval("CollegeRoles"), "VPSS") ? 
-                                        "<a href=\"mailto:" + Eval("Email") + "\" class=\"institution-contact-person\">" + 
-                                        Eval("FullName") + " | " + Eval("Email") + "</a>" : "" %>
-                                </ItemTemplate>
-                                <FooterTemplate>
-                                    <asp:PlaceHolder runat="server" Visible='<%# !HasRoleInData(Container.NamingContainer, "VPSS") %>'>
-                                        <span class="institution-not-assigned">Not assigned</span>
-                                    </asp:PlaceHolder>
-                                </FooterTemplate>
-                            </asp:Repeater>
-                        </div>
+                        <h4>
+                            Veterans Resource
+                            <button type="button" class="btn-edit-contacts" onclick="openContactEditModal(); return false;">
+                                <i class="fa fa-edit"></i> Edit
+                            </button>
+                        </h4>
 
                         <!-- School Certifying Official -->
                         <div class="institution-contact-item">
                             <div class="institution-role-title">School Certifying Official:</div>
-                            <asp:Repeater ID="rptSCO" runat="server" DataSourceID="sqlVeteransResourceContacts">
+                            <asp:Repeater ID="rptSchoolCertifyingOfficial" runat="server">
                                 <ItemTemplate>
-                                    <%# IsInRole(Eval("CollegeRoles"), "SCO") ? 
-                                        "<a href=\"mailto:" + Eval("Email") + "\" class=\"institution-contact-person\">" + 
-                                        Eval("FullName") + " | " + Eval("Email") + "</a>" : "" %>
+                                    <%# FormatContactDisplay(Eval("SCHOOL_CERTIFYING_OFFICIAL"), Eval("VETERAN_SCHOOL_CERTIFYING_OFFICIAL_EMAIL")) %>
                                 </ItemTemplate>
                                 <FooterTemplate>
-                                    <asp:PlaceHolder runat="server" Visible='<%# !HasRoleInData(Container.NamingContainer, "SCO") %>'>
+                                    <asp:PlaceHolder runat="server" Visible='<%# ((Repeater)Container.NamingContainer).Items.Count == 0 %>'>
                                         <span class="institution-not-assigned">Not assigned</span>
                                     </asp:PlaceHolder>
                                 </FooterTemplate>
@@ -1450,14 +1578,12 @@
                         <!-- Veteran Rep/Counselor -->
                         <div class="institution-contact-item">
                             <div class="institution-role-title">Veteran Rep/Counselor:</div>
-                            <asp:Repeater ID="rptVeteranCounselors" runat="server" DataSourceID="sqlVeteransResourceContacts">
+                            <asp:Repeater ID="rptVeteranRepCounselor" runat="server">
                                 <ItemTemplate>
-                                    <%# IsInRole(Eval("CollegeRoles"), "VETERAN_COUNSELOR") ? 
-                                        "<a href=\"mailto:" + Eval("Email") + "\" class=\"institution-contact-person\">" + 
-                                        Eval("FullName") + " | " + Eval("Email") + "</a>" : "" %>
+                                    <%# FormatContactDisplay(Eval("VRC_OFFICIAL_FROM_MAP_COHOERT_APPLICATION"), Eval("VRC_OFFICIAL_FROM_MAP_COHOERT_APPLICATION_EMAIL")) %>
                                 </ItemTemplate>
                                 <FooterTemplate>
-                                    <asp:PlaceHolder runat="server" Visible='<%# !HasRoleInData(Container.NamingContainer, "VETERAN_COUNSELOR") %>'>
+                                    <asp:PlaceHolder runat="server" Visible='<%# ((Repeater)Container.NamingContainer).Items.Count == 0 %>'>
                                         <span class="institution-not-assigned">Not assigned</span>
                                     </asp:PlaceHolder>
                                 </FooterTemplate>
@@ -1467,19 +1593,22 @@
 
                     <!-- Institution Contacts Card -->
                     <div class="institution-contact-card">
-                        <h4>Institution Contacts</h4>
-            
+                        <h4>
+                            Institution Contacts
+                            <button type="button" class="btn-edit-contacts" onclick="openContactEditModal(); return false;">
+                                <i class="fa fa-edit"></i> Edit
+                            </button>
+                        </h4>
+
                         <!-- Primary Contact -->
                         <div class="institution-contact-item">
                             <div class="institution-role-title">Primary Contact:</div>
-                            <asp:Repeater ID="rptPrimaryContacts" runat="server" DataSourceID="sqlInstitutionContacts">
+                            <asp:Repeater ID="rptPrimaryContactMAPCohort" runat="server">
                                 <ItemTemplate>
-                                    <%# IsInRole(Eval("CollegeRoles"), "CONTACT") ? 
-                                        "<a href=\"mailto:" + Eval("Email") + "\" class=\"institution-contact-person\">" + 
-                                        Eval("FullName") + " | " + Eval("Email") + "</a>" : "" %>
+                                    <%# FormatContactDisplay(Eval("PRIMARY_CONTACT"), Eval("PRIMARY_CONTACT_EMAIL")) %>
                                 </ItemTemplate>
                                 <FooterTemplate>
-                                    <asp:PlaceHolder runat="server" Visible='<%# !HasRoleInData(Container.NamingContainer, "CONTACT") %>'>
+                                    <asp:PlaceHolder runat="server" Visible='<%# ((Repeater)Container.NamingContainer).Items.Count == 0 %>'>
                                         <span class="institution-not-assigned">Not assigned</span>
                                     </asp:PlaceHolder>
                                 </FooterTemplate>
@@ -1489,14 +1618,12 @@
                         <!-- CPL Counselor Contact -->
                         <div class="institution-contact-item">
                             <div class="institution-role-title">CPL Counselor Contact:</div>
-                            <asp:Repeater ID="rptCPLCounselors" runat="server" DataSourceID="sqlInstitutionContacts">
+                            <asp:Repeater ID="rptCPLCounselorContact" runat="server">
                                 <ItemTemplate>
-                                    <%# IsInRole(Eval("CollegeRoles"), "CPL_COUNSELOR") ? 
-                                        "<a href=\"mailto:" + Eval("Email") + "\" class=\"institution-contact-person\">" + 
-                                        Eval("FullName") + " | " + Eval("Email") + "</a>" : "" %>
+                                    <%# FormatContactDisplay(Eval("CPL_COUNCELOR_CONTACT"), Eval("CPL_COUNCELOR_CONTACT_EMAIL")) %>
                                 </ItemTemplate>
                                 <FooterTemplate>
-                                    <asp:PlaceHolder runat="server" Visible='<%# !HasRoleInData(Container.NamingContainer, "CPL_COUNSELOR") %>'>
+                                    <asp:PlaceHolder runat="server" Visible='<%# ((Repeater)Container.NamingContainer).Items.Count == 0 %>'>
                                         <span class="institution-not-assigned">Not assigned</span>
                                     </asp:PlaceHolder>
                                 </FooterTemplate>
@@ -1506,14 +1633,12 @@
                         <!-- CPL Coordinator -->
                         <div class="institution-contact-item">
                             <div class="institution-role-title">CPL Coordinator:</div>
-                            <asp:Repeater ID="rptCPLCoordinators" runat="server" DataSourceID="sqlInstitutionContacts">
+                            <asp:Repeater ID="rptCPLCoordinatorContact" runat="server">
                                 <ItemTemplate>
-                                    <%# IsInRole(Eval("CollegeRoles"), "CPL_COORDINATOR") ? 
-                                        "<a href=\"mailto:" + Eval("Email") + "\" class=\"institution-contact-person\">" + 
-                                        Eval("FullName") + " | " + Eval("Email") + "</a>" : "" %>
+                                    <%# FormatContactDisplay(Eval("CPL_COORDINATOR"), Eval("CPL_COORDINATOR_EMAIL")) %>
                                 </ItemTemplate>
                                 <FooterTemplate>
-                                    <asp:PlaceHolder runat="server" Visible='<%# !HasRoleInData(Container.NamingContainer, "CPL_COORDINATOR") %>'>
+                                    <asp:PlaceHolder runat="server" Visible='<%# ((Repeater)Container.NamingContainer).Items.Count == 0 %>'>
                                         <span class="institution-not-assigned">Not assigned</span>
                                     </asp:PlaceHolder>
                                 </FooterTemplate>
@@ -1523,14 +1648,12 @@
                         <!-- Academic Senate President -->
                         <div class="institution-contact-item">
                             <div class="institution-role-title">Academic Senate President:</div>
-                            <asp:Repeater ID="rptSenatePresidents" runat="server" DataSourceID="sqlInstitutionContacts">
+                            <asp:Repeater ID="rptAcademicSenatePresident" runat="server">
                                 <ItemTemplate>
-                                    <%# IsInRole(Eval("CollegeRoles"), "SENATE") ? 
-                                        "<a href=\"mailto:" + Eval("Email") + "\" class=\"institution-contact-person\">" + 
-                                        Eval("FullName") + " | " + Eval("Email") + "</a>" : "" %>
+                                    <%# FormatContactDisplay(Eval("ACADEMIC_SENATE_PRESIDENT"), Eval("ACADEMIC_SENATE_PRESIDENT_EMAIL")) %>
                                 </ItemTemplate>
                                 <FooterTemplate>
-                                    <asp:PlaceHolder runat="server" Visible='<%# !HasRoleInData(Container.NamingContainer, "SENATE") %>'>
+                                    <asp:PlaceHolder runat="server" Visible='<%# ((Repeater)Container.NamingContainer).Items.Count == 0 %>'>
                                         <span class="institution-not-assigned">Not assigned</span>
                                     </asp:PlaceHolder>
                                 </FooterTemplate>
@@ -1540,14 +1663,57 @@
                         <!-- College President -->
                         <div class="institution-contact-item">
                             <div class="institution-role-title">College President:</div>
-                            <asp:Repeater ID="rptCollegePresidents" runat="server" DataSourceID="sqlInstitutionContacts">
+                            <asp:Repeater ID="rptCollegePresident" runat="server">
                                 <ItemTemplate>
-                                    <%# IsInRole(Eval("CollegeRoles"), "COLLEGE_PRESIDENT") ? 
-                                        "<a href=\"mailto:" + Eval("Email") + "\" class=\"institution-contact-person\">" + 
-                                        Eval("FullName") + " | " + Eval("Email") + "</a>" : "" %>
+                                    <%# FormatContactDisplay(Eval("CEO"), Eval("CEO_EMAIL")) %>
                                 </ItemTemplate>
                                 <FooterTemplate>
-                                    <asp:PlaceHolder runat="server" Visible='<%# !HasRoleInData(Container.NamingContainer, "COLLEGE_PRESIDENT") %>'>
+                                    <asp:PlaceHolder runat="server" Visible='<%# ((Repeater)Container.NamingContainer).Items.Count == 0 %>'>
+                                        <span class="institution-not-assigned">Not assigned</span>
+                                    </asp:PlaceHolder>
+                                </FooterTemplate>
+                            </asp:Repeater>
+                        </div>
+
+                        <!-- Curriculum Specialist -->
+                        <div class="institution-contact-item">
+                            <div class="institution-role-title">Curriculum Specialist:</div>
+                            <asp:Repeater ID="rptCurriculumSpecialist" runat="server">
+                                <ItemTemplate>
+                                    <%# FormatContactDisplay(Eval("IT_CONTACT"), Eval("IT_CONTACT_EMAIL")) %>
+                                </ItemTemplate>
+                                <FooterTemplate>
+                                    <asp:PlaceHolder runat="server" Visible='<%# ((Repeater)Container.NamingContainer).Items.Count == 0 %>'>
+                                        <span class="institution-not-assigned">Not assigned</span>
+                                    </asp:PlaceHolder>
+                                </FooterTemplate>
+                            </asp:Repeater>
+                        </div>
+
+                        <!-- VPAA -->
+                        <div class="institution-contact-item">
+                            <div class="institution-role-title">VPAA:</div>
+                            <asp:Repeater ID="rptVPAAContact" runat="server">
+                                <ItemTemplate>
+                                    <%# FormatContactDisplay(Eval("VPAA"), Eval("VPAA_EMAIL")) %>
+                                </ItemTemplate>
+                                <FooterTemplate>
+                                    <asp:PlaceHolder runat="server" Visible='<%# ((Repeater)Container.NamingContainer).Items.Count == 0 %>'>
+                                        <span class="institution-not-assigned">Not assigned</span>
+                                    </asp:PlaceHolder>
+                                </FooterTemplate>
+                            </asp:Repeater>
+                        </div>
+
+                        <!-- VPSS -->
+                        <div class="institution-contact-item">
+                            <div class="institution-role-title">VPSS:</div>
+                            <asp:Repeater ID="rptVPSSContact" runat="server">
+                                <ItemTemplate>
+                                    <%# FormatContactDisplay(Eval("VPSS"), Eval("VPSS_EMAIL")) %>
+                                </ItemTemplate>
+                                <FooterTemplate>
+                                    <asp:PlaceHolder runat="server" Visible='<%# ((Repeater)Container.NamingContainer).Items.Count == 0 %>'>
                                         <span class="institution-not-assigned">Not assigned</span>
                                     </asp:PlaceHolder>
                                 </FooterTemplate>
@@ -1616,11 +1782,11 @@
 
                                     <div class="row" style="margin-top: 10px;">
                                         <div class="col-sm-4">
-                                            <label style="font-weight: bold;">Title *</label>
+                                            <label style="font-weight: bold;">Title</label>
                                         </div>
                                         <div class="col-sm-8">
                                             <telerik:RadTextBox ID="rtTitle" runat="server" Width="100%"></telerik:RadTextBox>
-                                            <asp:RequiredFieldValidator ID="rfvTitle" runat="server" ControlToValidate="rtTitle" ErrorMessage="* Required Field" ValidationGroup="UserData" CssClass="text-danger" Display="Dynamic" />
+                                            <%--<asp:RequiredFieldValidator ID="rfvTitle" runat="server" ControlToValidate="rtTitle" ErrorMessage="* Required Field" ValidationGroup="UserData" CssClass="text-danger" Display="Dynamic" />--%>
                                         </div>
                                     </div>
 
@@ -1667,8 +1833,14 @@
                                             <label style="font-weight: bold;">Primary Role *</label>
                                         </div>
                                         <div class="col-sm-8">
-                                            <telerik:RadComboBox ID="rcbRoles" runat="server" Width="100%" Culture="es-ES" EmptyMessage="Select primary role" DataSourceID="sqlRoles" DataTextField="RoleName" DataValueField="RoleID"></telerik:RadComboBox>
-                                            <asp:RequiredFieldValidator ID="rfvPrimaryRole" runat="server" ControlToValidate="rcbRoles" ErrorMessage="* Required Field" ValidationGroup="UserData" CssClass="text-danger" Display="Dynamic" InitialValue="" />
+                                            <telerik:RadComboBox ID="rcbRoles" runat="server" Width="100%" Culture="es-ES" 
+                                                EmptyMessage="Select primary role" DataSourceID="sqlRoles" 
+                                                DataTextField="RoleName" DataValueField="RoleID" 
+                                                OnClientSelectedIndexChanged="onPrimaryRoleChanged">
+                                            </telerik:RadComboBox>
+                                            <asp:RequiredFieldValidator ID="rfvPrimaryRole" runat="server" 
+                                                ControlToValidate="rcbRoles" ErrorMessage="* Required Field" 
+                                                ValidationGroup="UserData" CssClass="text-danger" Display="Dynamic" InitialValue="" />
                                         </div>
                                     </div>
 
@@ -1798,6 +1970,174 @@
                 </div>
             </div>
         </div>
+        <!-- Contact Edit Modal -->
+        <div id="contactEditModal" class="contact-edit-modal-overlay">
+            <div class="contact-edit-modal-content">
+                <div class="contact-edit-modal-header">
+                    <h4 id="contactModalTitle">Edit Institution Contacts</h4>
+                    <button type="button" class="contact-edit-modal-close" onclick="closeContactEditModal()">&times;</button>
+                </div>
+                <div class="contact-edit-modal-body">
+                    <asp:Panel ID="pnlContactEdit" runat="server" DefaultButton="btnSaveContacts">
+                        <!-- MAP Workflow Contacts -->
+                        <h5 style="color: #007bff; margin-bottom: 15px;">MAP Workflow</h5>
+                
+                        <div class="contact-form-group">
+                            <label>MAP Ambassador</label>
+                            <telerik:RadTextBox ID="rtbEditLeadManager" runat="server" Width="100%"></telerik:RadTextBox>
+                        </div>
+                
+                        <div class="contact-form-group">
+                            <label>MAP Ambassador Email</label>
+                            <telerik:RadTextBox ID="rtbEditLeadManagerEmail" runat="server" Width="100%"></telerik:RadTextBox>
+                        </div>
+                
+                        <div class="contact-form-group">
+                            <label>Lead Initiator</label>
+                            <telerik:RadTextBox ID="rtbEditLeadInitiator" runat="server" Width="100%"></telerik:RadTextBox>
+                        </div>
+                
+                        <div class="contact-form-group">
+                            <label>Lead Initiator Email</label>
+                            <telerik:RadTextBox ID="rtbEditLeadInitiatorEmail" runat="server" Width="100%"></telerik:RadTextBox>
+                        </div>
+                
+                        <div class="contact-form-group">
+                            <label>Faculty Lead</label>
+                            <telerik:RadTextBox ID="rtbEditFacultyLead" runat="server" Width="100%"></telerik:RadTextBox>
+                        </div>
+                
+                        <div class="contact-form-group">
+                            <label>Faculty Lead Email</label>
+                            <telerik:RadTextBox ID="rtbEditFacultyLeadEmail" runat="server" Width="100%"></telerik:RadTextBox>
+                        </div>
+                
+                        <div class="contact-form-group">
+                            <label>Articulation Officer</label>
+                            <telerik:RadTextBox ID="rtbEditArticulationOfficer" runat="server" Width="100%"></telerik:RadTextBox>
+                        </div>
+                
+                        <div class="contact-form-group">
+                            <label>Articulation Officer Email</label>
+                            <telerik:RadTextBox ID="rtbEditArticulationOfficerEmail" runat="server" Width="100%"></telerik:RadTextBox>
+                        </div>
+
+                        <!-- Veterans Resource Contacts -->
+                        <h5 style="color: #007bff; margin-bottom: 15px; margin-top: 25px;">Veterans Resource</h5>
+                
+                        <div class="contact-form-group">
+                            <label>School Certifying Official</label>
+                            <telerik:RadTextBox ID="rtbEditSchoolCertifyingOfficial" runat="server" Width="100%"></telerik:RadTextBox>
+                        </div>
+                
+                        <div class="contact-form-group">
+                            <label>School Certifying Official Email</label>
+                            <telerik:RadTextBox ID="rtbEditSchoolCertifyingOfficialEmail" runat="server" Width="100%"></telerik:RadTextBox>
+                        </div>
+                
+                        <div class="contact-form-group">
+                            <label>Veteran Rep/Counselor</label>
+                            <telerik:RadTextBox ID="rtbEditVeteranRepCounselor" runat="server" Width="100%"></telerik:RadTextBox>
+                        </div>
+                
+                        <div class="contact-form-group">
+                            <label>Veteran Rep/Counselor Email</label>
+                            <telerik:RadTextBox ID="rtbEditVeteranRepCounselorEmail" runat="server" Width="100%"></telerik:RadTextBox>
+                        </div>
+
+                        <!-- Institution Contacts -->
+                        <h5 style="color: #007bff; margin-bottom: 15px; margin-top: 25px;">Institution Contacts</h5>
+                
+                        <div class="contact-form-group">
+                            <label>Primary Contact</label>
+                            <telerik:RadTextBox ID="rtbEditPrimaryContact" runat="server" Width="100%"></telerik:RadTextBox>
+                        </div>
+                
+                        <div class="contact-form-group">
+                            <label>Primary Contact Email</label>
+                            <telerik:RadTextBox ID="rtbEditPrimaryContactEmail" runat="server" Width="100%"></telerik:RadTextBox>
+                        </div>
+                
+                        <div class="contact-form-group">
+                            <label>CPL Counselor Contact</label>
+                            <telerik:RadTextBox ID="rtbEditCPLCounselorContact" runat="server" Width="100%"></telerik:RadTextBox>
+                        </div>
+                
+                        <div class="contact-form-group">
+                            <label>CPL Counselor Contact Email</label>
+                            <telerik:RadTextBox ID="rtbEditCPLCounselorContactEmail" runat="server" Width="100%"></telerik:RadTextBox>
+                        </div>
+                
+                        <div class="contact-form-group">
+                            <label>CPL Coordinator</label>
+                            <telerik:RadTextBox ID="rtbEditCPLCoordinator" runat="server" Width="100%"></telerik:RadTextBox>
+                        </div>
+                
+                        <div class="contact-form-group">
+                            <label>CPL Coordinator Email</label>
+                            <telerik:RadTextBox ID="rtbEditCPLCoordinatorEmail" runat="server" Width="100%"></telerik:RadTextBox>
+                        </div>
+                
+                        <div class="contact-form-group">
+                            <label>Academic Senate President</label>
+                            <telerik:RadTextBox ID="rtbEditAcademicSenatePresident" runat="server" Width="100%"></telerik:RadTextBox>
+                        </div>
+                
+                        <div class="contact-form-group">
+                            <label>Academic Senate President Email</label>
+                            <telerik:RadTextBox ID="rtbEditAcademicSenatePrezEmail" runat="server" Width="100%"></telerik:RadTextBox>
+                        </div>
+                
+                        <div class="contact-form-group">
+                            <label>College President</label>
+                            <telerik:RadTextBox ID="rtbEditCollegePresident" runat="server" Width="100%"></telerik:RadTextBox>
+                        </div>
+                
+                        <div class="contact-form-group">
+                            <label>College President Email</label>
+                            <telerik:RadTextBox ID="rtbEditCollegePrezEmail" runat="server" Width="100%"></telerik:RadTextBox>
+                        </div>
+                
+                        <div class="contact-form-group">
+                            <label>Curriculum Specialist</label>
+                            <telerik:RadTextBox ID="rtbEditCurriculumSpecialist" runat="server" Width="100%"></telerik:RadTextBox>
+                        </div>
+                
+                        <div class="contact-form-group">
+                            <label>Curriculum Specialist Email</label>
+                            <telerik:RadTextBox ID="rtbEditCurriculumSpecialistEmail" runat="server" Width="100%"></telerik:RadTextBox>
+                        </div>
+                
+                        <div class="contact-form-group">
+                            <label>VPAA</label>
+                            <telerik:RadTextBox ID="rtbEditVPAA" runat="server" Width="100%"></telerik:RadTextBox>
+                        </div>
+                
+                        <div class="contact-form-group">
+                            <label>VPAA Email</label>
+                            <telerik:RadTextBox ID="rtbEditVPAAEmail" runat="server" Width="100%"></telerik:RadTextBox>
+                        </div>
+                
+                        <div class="contact-form-group">
+                            <label>VPSS</label>
+                            <telerik:RadTextBox ID="rtbEditVPSS" runat="server" Width="100%"></telerik:RadTextBox>
+                        </div>
+                
+                        <div class="contact-form-group">
+                            <label>VPSS Email</label>
+                            <telerik:RadTextBox ID="rtbEditVPSSEmail" runat="server" Width="100%"></telerik:RadTextBox>
+                        </div>
+
+                        <div class="contact-form-buttons">
+                            <button type="button" class="btn-contact-cancel" onclick="closeContactEditModal()">Cancel</button>
+                            <telerik:RadButton ID="btnSaveContacts" CssClass="btn-contact-save" runat="server" 
+                                OnClick="btnSaveContacts_Click" Text="Save Changes" ValidationGroup="ContactData" Primary="true">
+                            </telerik:RadButton>
+                        </div>
+                    </asp:Panel>
+                </div>
+            </div>
+        </div>
     </telerik:RadAjaxPanel>
     
     <telerik:RadAjaxLoadingPanel ID="RadAjaxLoadingPanel1" runat="server"></telerik:RadAjaxLoadingPanel>
@@ -1840,27 +2180,6 @@
             passwordChangedIndicator = true;
         }
 
-        function switchTab(tabName) {
-            var tabContents = document.querySelectorAll('.tab-content');
-            tabContents.forEach(function (content) {
-                content.classList.remove('active');
-            });
-
-            // Remove active class from all tab buttons
-            var tabButtons = document.querySelectorAll('.tab-button');
-            tabButtons.forEach(function (button) {
-                button.classList.remove('active');
-            });
-
-            // Show selected tab content
-            var selectedTab = document.getElementById(tabName + '-tab');
-            if (selectedTab) {
-                selectedTab.classList.add('active');
-            }
-
-            // Add active class to clicked button
-            event.target.classList.add('active');
-        }
 
         // Search functionality for contact log
         function filterContacts() {
@@ -1889,6 +2208,7 @@
             document.getElementById('modalTitle').textContent = title || 'User Information';
             document.getElementById('userModal').style.display = 'block';
             document.body.style.overflow = 'hidden'; // Prevent background scrolling
+
         }
 
         function closeUserModal() {
@@ -1903,6 +2223,124 @@
                 }
             }, 300);
             return false; 
+        }
+
+        function openContactEditModal() {
+            document.getElementById('contactEditModal').style.display = 'block';
+            document.body.style.overflow = 'hidden';
+            return false;
+        }
+
+        function closeContactEditModal() {
+            document.getElementById('contactEditModal').style.display = 'none';
+            document.body.style.overflow = 'auto';
+            return false;
+        }
+
+        function switchTab(tabName) {
+            var tabContents = document.querySelectorAll('.tab-content');
+            tabContents.forEach(function (content) {
+                content.classList.remove('active');
+            });
+
+            var tabButtons = document.querySelectorAll('.tab-button');
+            tabButtons.forEach(function (button) {
+                button.classList.remove('active');
+            });
+
+            var selectedTab = document.getElementById(tabName + '-tab');
+            if (selectedTab) {
+                selectedTab.classList.add('active');
+            }
+
+            event.target.classList.add('active');
+    
+            // Store the active tab
+            sessionStorage.setItem('activeTab', tabName);
+        }
+
+        function switchToContactLogTab() {
+            // Hide users tab content and show contact log
+            document.getElementById('users-tab').classList.remove('active');
+            document.getElementById('contactlog-tab').classList.add('active');
+    
+            // Update tab buttons
+            var tabButtons = document.querySelectorAll('.tab-button');
+            tabButtons.forEach(function (button) {
+                button.classList.remove('active');
+            });
+    
+            // Find and activate the Contact Log tab button
+            var contactLogButton = document.querySelector('.tab-button[onclick*="contactlog"]');
+            if (contactLogButton) {
+                contactLogButton.classList.add('active');
+            }
+        }
+
+        $(document).ready(function () {
+            $(".alert").fadeOut(3000);
+            $('#searchUsers').on('input', filterContacts);
+    
+            // Restore active tab after postback
+            var activeTab = sessionStorage.getItem('activeTab');
+            if (activeTab && activeTab === 'contactlog') {
+                switchToContactLogTab();
+            }
+        });
+
+        // Close modal when clicking outside
+        document.addEventListener('click', function (event) {
+            var modal = document.getElementById('contactEditModal');
+            if (event.target === modal) {
+                closeContactEditModal();
+            }
+        });
+
+        // Close modal with Escape key
+        document.addEventListener('keydown', function (event) {
+            if (event.key === 'Escape') {
+                var modal = document.getElementById('contactEditModal');
+                if (modal.style.display === 'block') {
+                    closeContactEditModal();
+                }
+            }
+        });
+
+        function onPrimaryRoleChanged(sender, args) {
+            var selectedItem = args.get_item();
+            var selectedText = selectedItem ? selectedItem.get_text() : '';
+            var subjectsCombo = $find('<%= rcbUserSubjects.ClientID %>');
+
+            if (subjectsCombo) {
+                if (selectedText === 'Faculty') {
+                    // Enable subjects dropdown for Faculty role
+                    subjectsCombo.set_enabled(true);
+                    subjectsCombo.get_element().style.opacity = '1';
+                } else {
+                    // Disable and clear subjects dropdown for non-Faculty roles
+                    subjectsCombo.set_enabled(false);
+                    subjectsCombo.get_element().style.opacity = '0.5';
+                    subjectsCombo.clearSelection();
+                }
+            }
+        }
+
+        function initializeSubjectsDropdown() {
+            var primaryRoleCombo = $find('<%= rcbRoles.ClientID %>');
+            var subjectsCombo = $find('<%= rcbUserSubjects.ClientID %>');
+
+            if (primaryRoleCombo && subjectsCombo) {
+                var selectedText = primaryRoleCombo.get_text();
+
+                if (selectedText === 'Faculty') {
+                    subjectsCombo.set_enabled(true);
+                    subjectsCombo.get_element().style.opacity = '1';
+                } else {
+                    subjectsCombo.set_enabled(false);
+                    subjectsCombo.get_element().style.opacity = '0.5';
+                    subjectsCombo.clearSelection();
+                }
+            }
         }
 
         
@@ -1920,11 +2358,18 @@
             }
         });
 
+        
+
         $(document).ready(function () {
             $(".alert").fadeOut(3000);
-
-            
             $('#searchUsers').on('input', filterContacts);
+    
+            // Restore active tab after postback
+            var activeTab = sessionStorage.getItem('activeTab');
+            if (activeTab && activeTab === 'contactlog') {
+                console.log('Restoring contact log tab...');
+                switchToContactLogTab();
+            }
         });
     </script>
 </asp:Content>
