@@ -1393,6 +1393,18 @@ namespace ems_app.modules.military
                                             rnStudent.Text += $"<br/>Please manually adjust credit recommendations if needed.";
                                         }
 
+                                        if (response.VeteranJstResult.DuplicateDLPTScores)
+                                        {
+                                            rnStudent.Text += $"<br/><br/><strong>The JST file had duplicate DLPT scores.</strong>";
+                                            rnStudent.Text += $"<br/>One or more DLPT scores were not stored to prevent duplicates for the veteran.";
+                                        }
+
+                                        if (response.VeteranJstResult.DuplicateDSSTScores)
+                                        {
+                                            rnStudent.Text += $"<br/><br/><strong>The JST file had duplicate DSST scores.</strong>";
+                                            rnStudent.Text += $"<br/>One or more DSST scores were not stored to prevent duplicates for the veteran.";
+                                        }
+
                                         if (response.MultipleVeterans)
                                         {
                                             rnStudent.Text += $" <br/><br/><span style='font-weight:bold; color:red;'>Warning: </span>Multiple JST files were identified in PDF.<br/>";

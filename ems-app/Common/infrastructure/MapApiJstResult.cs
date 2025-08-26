@@ -23,12 +23,6 @@ namespace ems_app.Common.infrastructure
             [JsonProperty("foundOnJst")]
             public bool FoundOnJst { get; set; }
 
-            [JsonProperty("dlptScores")]
-            public bool DlptScores { get; set; }
-
-            [JsonProperty("dsstScores")]
-            public bool DsstScores { get; set; }
-
             [JsonProperty("veteranJstResult")]
             public VeteranJstResult VeteranJstResult { get; set; }
 
@@ -46,12 +40,6 @@ namespace ems_app.Common.infrastructure
 
             [JsonProperty("multipleVeterans")]
             public bool MultipleVeterans { get; set; }
-
-            [JsonProperty("dlptScores")]
-            public bool DlptScores { get; set; }
-
-            [JsonProperty("dsstScores")]
-            public bool DsstScores { get; set; }
 
             [JsonProperty("veteranJstResult")]
             public List<VeteranJstResult> VeteranJstResult { get; set; }
@@ -76,6 +64,12 @@ namespace ems_app.Common.infrastructure
 
             [JsonProperty("crSetToNa")]
             public bool CrSetToNa { get; set; }
+
+            [JsonProperty("duplicateDLPTScores")]
+            public bool DuplicateDLPTScores { get; set; }
+
+            [JsonProperty("duplicateDSSTScores")]
+            public bool DuplicateDSSTScores { get; set; }
 
             [JsonProperty("noticeMessage")]
             public string NoticeMessage { get; set; }
