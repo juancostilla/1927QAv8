@@ -323,10 +323,10 @@
             </telerik:RadWindow>
             <telerik:RadWindow RenderMode="Lightweight" ID="modalExhibitACE" runat="server" Title="Add/Remove ACE Credit Recommendation" Width="1080px" Height="600px" Modal="true" VisibleStatusbar="false" OnClientClose="OnClientCloseExclude">
                 <ContentTemplate>
-                    <h3>Add ACE Credit Recommendation</h3>
+                    <h3>Note: Highlighted fields in the search are articulated at your institution</h3>
                     <div class="row">
                         <div class="col-9">
-                            <telerik:RadAutoCompleteBox ID="racbAceExhibitACE" runat="server" Width="100%" Filter="Contains" TextSettings-SelectionMode="Multiple" MinFilterLength="5" MaxResultCount="1000" DropDownHeight="200" DataSourceID="sqlAdvancedSearchACE"  DataTextField="FullCriteria" EmptyMessage="Search by Exhibit ID(s) or keyword(s)" DataValueField="CriteriaID" ClientIDMode="Static" AllowCustomEntry="false" HighlightFirstMatch="true" Delimiter="," AutoPostBack="false" ToolTip="" CssClass="acbCriteria"  BackColor="#ffffe0" DropDownWidth="1000px" OnClientEntryAdded="onEntryAdded" ></telerik:RadAutoCompleteBox>
+                            <telerik:RadAutoCompleteBox ID="racbAceExhibitACE" runat="server" Width="100%" Filter="Contains" TextSettings-SelectionMode="Multiple" MinFilterLength="5" MaxResultCount="1000" DropDownHeight="200" DataSourceID="sqlAdvancedSearchACE"  DataTextField="FullCriteria" EmptyMessage="Search by Exhibit ID(s) or keyword(s)" DataValueField="CriteriaID" ClientIDMode="Static" AllowCustomEntry="false" HighlightFirstMatch="true" Delimiter="," AutoPostBack="false" ToolTip="" CssClass="acbCriteria"  BackColor="#ffffe0" DropDownWidth="1000px" OnClientEntryAdded="onEntryAdded" OnClientDropDownItemDataBound="AddRemoveExhibitClientDataBound"></telerik:RadAutoCompleteBox>
                             <asp:RequiredFieldValidator ID="rfvAceExhibitACE" runat="server" Display="Dynamic" ControlToValidate="racbAceExhibitACE" ValidationGroup="AddAceExhibit" ErrorMessage="* Required" ForeColor="Red" Font-Size="X-Small"></asp:RequiredFieldValidator>
                             <asp:SqlDataSource runat="server" ID="sqlAdvancedSearchACE" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" ProviderName="System.Data.SqlClient" 
                                 SelectCommand="GetStudentAddAceCreditRecommendationList" 
@@ -392,21 +392,31 @@
             </telerik:RadWindow>
             <telerik:RadWindow RenderMode="Lightweight" ID="modalExhibit" runat="server" Title="Add/Remove MAP Exhibit" Width="1080px" Height="600px" Modal="true" VisibleStatusbar="false" OnClientClose="OnClientCloseExclude">
                 <ContentTemplate>
-                    <h3>Add/Remove MAP Exhibit</h3>
+                    <h3>Note: Highlighted fields in the search are articulated at your institution</h3>
                     <div class="row">
                         <div class="col-10">
-                            <telerik:RadAutoCompleteBox ID="racbAceExhibit" runat="server" Width="100%" Filter="Contains" TextSettings-SelectionMode="Multiple" MinFilterLength="3" MaxResultCount="200" DropDownHeight="200" DataSourceID="sqlAdvancedSearch" DataTextField="MAPAutoCompleteSearch" EmptyMessage="Search by Exhibit or keyword(s)" DataValueField="MAPAutoCompleteSearchID" ClientIDMode="Static" AllowCustomEntry="false" HighlightFirstMatch="true" Delimiter="," AutoPostBack="true" ToolTip="" CssClass="acbCriteria" BackColor="#ffffe0" DropDownWidth="1000px"></telerik:RadAutoCompleteBox>
+                            <telerik:RadAutoCompleteBox ID="racbAceExhibit" runat="server" Width="100%" Filter="Contains" TextSettings-SelectionMode="Multiple" MinFilterLength="3" MaxResultCount="200" DropDownHeight="200" DataSourceID="sqlAdvancedSearch" DataTextField="MAPAutoCompleteSearch" EmptyMessage="Search by Exhibit or keyword(s)" DataValueField="MAPAutoCompleteSearchID" ClientIDMode="Static" AllowCustomEntry="false" HighlightFirstMatch="true" Delimiter="," AutoPostBack="true" ToolTip="" CssClass="acbCriteria" BackColor="#ffffe0" DropDownWidth="1000px" OnClientDropDownItemDataBound="AddRemoveExhibitClientDataBound" OnClientEntryAdded="onEntryAdded"></telerik:RadAutoCompleteBox>
                             <asp:RequiredFieldValidator ID="rfvAceExhibit" runat="server" Display="Dynamic" ControlToValidate="racbAceExhibit" ValidationGroup="AddExhibit" ErrorMessage="* Required" ForeColor="Red" Font-Size="X-Small"></asp:RequiredFieldValidator>
                             <asp:SqlDataSource runat="server" ID="sqlAdvancedSearch" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" ProviderName="System.Data.SqlClient" 
-                                SelectCommand="SELECT ae.ID MAPAutoCompleteSearchID, 
-                                                      CONCAT(CONCAT(CONCAT(CONCAT(c.college,' / '), ae.AceID), ' '), ae.Title) MAPAutoCompleteSearch
-                                                FROM dbo.AceExhibit ae
-                                                    INNER JOIN LookupColleges c ON c.collegeid = ae.collegeid
-                                                WHERE ae.SourceID = 4 
-                                                    AND ae.Status = 0 
-                                                    AND (@isTestCollege = 1 OR (@isTestCollege = 0 AND c.TestCollege = 0))
-                                                    AND ae.ID NOT IN (SELECT ExhibitID FROM VeteranAceCourse WHERE VeteranID = @VeteranID)
-                                                ORDER BY ae.AceID"
+                                SelectCommand="WITH CTE_MAPExhibit AS (
+	                                                SELECT ae.ID,
+		                                                IsArticulated = CAST(CASE WHEN EXISTS (SELECT 1 FROM VeteranAceCourse WHERE ExhibitID = ae.ID AND CollegeID = (SELECT CollegeId FROM Veteran v WHERE v.id = @VeteranId)) THEN 1 ELSE 0 END AS BIT),
+		                                                IsStatewide = CAST(CASE WHEN (SELECT CollaborativeID from CPLExhibitCollaborative WHERE ExhibitID = ae.ID) = 1 THEN 1 ELSE 0 END AS BIT),
+		                                                TempAutoCompleteSearch = CONCAT(CONCAT(CONCAT(CONCAT(c.college,' / '), ae.AceID), ' '), ae.Title),
+		                                                StateWide = CASE WHEN (SELECT CollaborativeID from CPLExhibitCollaborative WHERE ExhibitID = ae.ID) = 1 THEN ' (Statewide)' ELSE '' END,
+		                                                Adopted = CASE WHEN ((SELECT CollaborativeID from CPLExhibitCollaborative WHERE ExhibitID = ae.ID) = 1 AND (SELECT Count(distinct CollegeId) FROM VeteranACECourse WHERE ExhibitID = ae.ID) = 1) THEN CONCAT(' adopted at ', (SELECT Count(distinct CollegeId) FROM VeteranACECourse WHERE ExhibitID = ae.ID), ' college') WHEN ((SELECT CollaborativeID from CPLExhibitCollaborative WHERE ExhibitID = ae.ID) = 1 AND (SELECT Count(distinct CollegeId) FROM VeteranACECourse WHERE ExhibitID = ae.ID) > 1) THEN CONCAT(' adopted at ', (SELECT Count(distinct CollegeId) FROM VeteranACECourse WHERE ExhibitID = ae.ID), ' colleges') ELSE '' END
+	                                                FROM dbo.ACEExhibit ae
+		                                                INNER JOIN LookupColleges c ON c.collegeid = ae.collegeid
+	                                                WHERE ae.SourceID = 4 
+		                                                AND ae.Status = 0 
+		                                                AND (@isTestCollege = 1 OR (@isTestCollege = 0 AND c.TestCollege = 0))
+		                                                AND ae.ID NOT IN (SELECT ExhibitID FROM VeteranAceCourse WHERE VeteranID = @VeteranId)
+                                                )
+                                                SELECT
+	                                                cte.ID MAPAutoCompleteSearchID,
+	                                                MAPAutoCompleteSearch = CASE WHEN cte.IsArticulated = 1 THEN CONCAT('<div title=''Credit recommendation has been articulated.'' style=''display:inline-block;'' class=''articulated''></div> ', TempAutoCompleteSearch, StateWide, Adopted) ELSE CONCAT('<div style=''display:inline-block;''></div> ' , TempAutoCompleteSearch, StateWide, Adopted) END
+                                                FROM CTE_MAPExhibit cte
+                                                ORDER BY cte.ID"
                                 SelectCommandType="Text">
                                 <SelectParameters>
                                     <asp:SessionParameter Name="isTestCollege" SessionField="isTestCollege" Type="Boolean" />
@@ -2438,6 +2448,17 @@
              hidden.value = current.toFixed(2);
          }
 
+         function AddRemoveExhibitClientDataBound(sender, args) {
+             var item = args.get_item();
+             var text = item.get_text();
+
+             // Timeout needed for some reason. If there is no timeout, item.get_element is null
+             if (text.includes("Credit recommendation has been articulated.")) {
+                setTimeout(function () {
+                    item.get_element().style.backgroundColor = "LightCyan";
+                }, 10);
+             }
+         }
      </script>
 
 </asp:Content>
