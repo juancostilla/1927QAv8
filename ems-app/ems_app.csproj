@@ -4469,6 +4469,7 @@
     </Compile>
     <Compile Include="Common\infrastructure\Database.cs" />
     <Compile Include="Common\infrastructure\HttpClientFactoryProvider.cs" />
+    <Compile Include="Common\infrastructure\MapApiJstResult.cs" />
     <Compile Include="Common\infrastructure\Logger.cs" />
     <Compile Include="Common\infrastructure\MapApi.cs" />
     <Compile Include="Common\infrastructure\Parser.cs" />
