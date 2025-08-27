@@ -436,7 +436,7 @@
                                               <asp:SqlDataSource ID="sqlSubjects" runat="server"
                                                 ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>"
                                                 SelectCommand="
-                                                  SELECT subject_id, subject
+                                                  SELECT subject_id, subject, ISNULL(subjectname,'') AS subjectname      
                                                   FROM dbo.tblSubjects
                                                   WHERE college_id = @CollegeID
                                                     AND (iselective = 1 OR isareacredit = 1)
@@ -484,10 +484,11 @@
                                                  
                                                     <telerik:GridTemplateColumn HeaderText="Subject" UniqueName="Subject" AllowSorting="true" SortExpression="subject">
                                                     <EditItemTemplate>
-                                                    <telerik:RadComboBox ID="rcbSubject" runat="server"
+                                                    <telerik:RadComboBox ID="rcbSubject" runat="server" MaxLength="10"
                                                         DataTextField="subject" DataValueField="subject_id"
                                                         AllowCustomText="true" Filter="Contains" Width="220px"
                                                         EmptyMessage="Type to create a new subject"
+                                                        OnItemDataBound="rcbSubject_ItemDataBound"
                                                         OnClientLoad="toggleSubjectName"
                                                         OnClientKeyPressing="toggleSubjectName"
                                                         OnClientBlur="toggleSubjectName"
@@ -501,20 +502,27 @@
                                                     <telerik:GridTemplateColumn HeaderText="Subject Name" UniqueName="SubjectName" AllowSorting="true" SortExpression="subjectname">
                                                       <EditItemTemplate>
                                                         <asp:TextBox ID="txtSubjectName" runat="server"
-                                                            Width="220px" Placeholder="Subject Name (for new)" Style="display:none;"/>
+                                                            Width="220px" Placeholder="Enter subject name" />
                                                       </EditItemTemplate>
                                                       <ItemTemplate><%# Eval("subjectname") %></ItemTemplate>
                                                     </telerik:GridTemplateColumn>
 
                                                     <telerik:GridBoundColumn DataField="course_number"
-                                                        HeaderText="Course Number" UniqueName="course_number" AllowSorting="true" MaxLength="10">
+                                                        HeaderText="Subject Number" UniqueName="course_number" AllowSorting="true" MaxLength="10">
                                                       <ItemStyle CssClass="reqCell" />
                                                     </telerik:GridBoundColumn>
 
                                                    <telerik:GridBoundColumn DataField="course_title"
-                                                    HeaderText="Course Title" UniqueName="course_title" AllowSorting="true">
-                                                  <ItemStyle CssClass="reqCell" />
-                                                </telerik:GridBoundColumn>
+                                                    HeaderText="Title" UniqueName="course_title" AllowSorting="true">
+                                                   <ItemStyle CssClass="reqCell" />
+                                                   </telerik:GridBoundColumn>
+
+                                                    <telerik:GridBoundColumn DataField="catalogdescription"
+                                                        HeaderText="Description" UniqueName="catalogdescription" AllowSorting="true">
+                                                      
+                                                    </telerik:GridBoundColumn>
+
+
                                                     <telerik:GridButtonColumn UniqueName="DeleteColumn"
                                                         HeaderText="Delete"
                                                         ButtonType="FontIconButton"
@@ -548,7 +556,8 @@
                             s.subjectname,
                             s.isareacredit,
                             s.iselective,
-                            s.college_id
+                            s.college_id,
+                            c.catalogdescription 
                           FROM dbo.course_issuedform c
                           LEFT JOIN dbo.tblSubjects s
                             ON s.subject_id = c.subject_id
@@ -1312,6 +1321,29 @@
                 tb.readOnly = false;
             }
         }
+
+        function toggleSubjectName(sender) {
+            var combo = sender; // RadComboBox
+            var $row = $telerik.$(combo.get_element()).closest("tr");
+            var tb = $row.find("input[id$='txtSubjectName']")[0];
+            if (!tb) return;
+
+            var item = combo.get_selectedItem();
+
+            if (item) {
+                // existing subject: fill name and make read-only
+                var name = item.get_attributes().getAttribute("subjectname") || "";
+                tb.value = name;
+                tb.readOnly = true;
+                tb.classList.add("readonly");
+            } else {
+                // new subject being typed: clear and allow editing
+                tb.value = "";
+                tb.readOnly = false;
+                tb.classList.remove("readonly");
+            }
+        }
+
 
        
 
