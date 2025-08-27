@@ -2639,13 +2639,6 @@ namespace ems_app.modules.settings
             var editItem = (GridEditableItem)ddlType.NamingContainer;
             BindSubjectCombo(editItem, e.Value);
         }
-        protected void rcbType_SelectedIndexChanged(object sender, RadComboBoxSelectedIndexChangedEventArgs e)
-        {
-            var ddlType = (RadComboBox)sender;
-            var editItem = (GridEditableItem)ddlType.NamingContainer;
-            BindSubjectCombo(editItem, e.Value);
-        }
-
 
         protected void rgCourses_InsertCommand(object sender, GridCommandEventArgs e)
         {
@@ -3124,47 +3117,6 @@ WHERE  ci.outline_id = @outline_id
             }
 
             rgCourses.Rebind();
-        }
-
-        private DataTable GetSubjectsByType(string type)
-        {
-            var dt = new DataTable();
-            using (var cn = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
-            using (var cmd = new SqlCommand(@"
-        SELECT subject_id, subject
-        FROM dbo.tblSubjects
-        WHERE college_id = @CollegeID
-          AND (
-                (@Type = 'Area'     AND ISNULL(IsAreaCredit,0) = 1)
-             OR (@Type = 'Elective' AND ISNULL(IsElective,0)  = 1)
-          )
-        ORDER BY subject;", cn))
-            {
-                cmd.Parameters.AddWithValue("@CollegeID", (int)Session["CollegeID"]);
-                cmd.Parameters.AddWithValue("@Type", type ?? "Area");
-                new SqlDataAdapter(cmd).Fill(dt);
-            }
-            return dt;
-        }
-
-        private void BindSubjectCombo(GridEditableItem editItem, string type, string selectedSubjectId = null, string selectedSubjectText = null)
-        {
-            var rcbSub = (RadComboBox)editItem.FindControl("rcbSubject");
-            rcbSub.DataSource = GetSubjectsByType(type);
-            rcbSub.DataBind();
-
-            if (!string.IsNullOrEmpty(selectedSubjectId))
-            {
-                rcbSub.SelectedValue = selectedSubjectId;
-                if (!string.IsNullOrEmpty(selectedSubjectText))
-                    rcbSub.Text = selectedSubjectText;
-            }
-            else
-            {
-                // clear any previous selection if type changed
-                rcbSub.ClearSelection();
-                rcbSub.Text = string.Empty;
-            }
         }
 
 
