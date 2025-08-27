@@ -404,7 +404,8 @@
 		                                                IsStatewide = CAST(CASE WHEN (SELECT CollaborativeID from CPLExhibitCollaborative WHERE ExhibitID = ae.ID) = 1 THEN 1 ELSE 0 END AS BIT),
 		                                                TempAutoCompleteSearch = CONCAT(CONCAT(CONCAT(CONCAT(c.college,' / '), ae.AceID), ' '), ae.Title),
 		                                                StateWide = CASE WHEN (SELECT CollaborativeID from CPLExhibitCollaborative WHERE ExhibitID = ae.ID) = 1 THEN ' (Statewide)' ELSE '' END,
-		                                                Adopted = CASE WHEN ((SELECT CollaborativeID from CPLExhibitCollaborative WHERE ExhibitID = ae.ID) = 1 AND (SELECT Count(distinct CollegeId) FROM VeteranACECourse WHERE ExhibitID = ae.ID) = 1) THEN CONCAT(' adopted at ', (SELECT Count(distinct CollegeId) FROM VeteranACECourse WHERE ExhibitID = ae.ID), ' college') WHEN ((SELECT CollaborativeID from CPLExhibitCollaborative WHERE ExhibitID = ae.ID) = 1 AND (SELECT Count(distinct CollegeId) FROM VeteranACECourse WHERE ExhibitID = ae.ID) > 1) THEN CONCAT(' adopted at ', (SELECT Count(distinct CollegeId) FROM VeteranACECourse WHERE ExhibitID = ae.ID), ' colleges') ELSE '' END
+		                                                Adopted = CASE WHEN ((SELECT CollaborativeID from CPLExhibitCollaborative WHERE ExhibitID = ae.ID) = 1 AND (SELECT Count(distinct CollegeId) FROM VeteranACECourse WHERE ExhibitID = ae.ID) = 1) THEN CONCAT(' adopted at ', (SELECT Count(distinct CollegeId) FROM VeteranACECourse WHERE ExhibitID = ae.ID), ' college') WHEN ((SELECT CollaborativeID from CPLExhibitCollaborative WHERE ExhibitID = ae.ID) = 1 AND (SELECT Count(distinct CollegeId) FROM VeteranACECourse WHERE ExhibitID = ae.ID) > 1) THEN CONCAT(' adopted at ', (SELECT Count(distinct CollegeId) FROM VeteranACECourse WHERE ExhibitID = ae.ID), ' colleges') ELSE '' END,
+                                                        AdoptedAt = SELECT Count(distinct CollegeId) FROM VeteranACECourse WHERE ExhibitID = ae.ID
 	                                                FROM dbo.ACEExhibit ae
 		                                                INNER JOIN LookupColleges c ON c.collegeid = ae.collegeid
 	                                                WHERE ae.SourceID = 4 
@@ -414,9 +415,12 @@
                                                 )
                                                 SELECT
 	                                                cte.ID MAPAutoCompleteSearchID,
+                                                    cte.IsStatewide,
+                                                    cte.IsArticulated,
+                                                    cte.AdoptedAt,
 	                                                MAPAutoCompleteSearch = CASE WHEN cte.IsArticulated = 1 THEN CONCAT('<div title=''Credit recommendation has been articulated.'' style=''display:inline-block;'' class=''articulated''></div> ', TempAutoCompleteSearch, StateWide, Adopted) ELSE CONCAT('<div style=''display:inline-block;''></div> ' , TempAutoCompleteSearch, StateWide, Adopted) END
                                                 FROM CTE_MAPExhibit cte
-                                                ORDER BY cte.ID"
+                                                ORDER BY cte.IsArticulated desc, cte.IsStatewide desc, cte.AdoptedAt desc, cte.ID"
                                 SelectCommandType="Text">
                                 <SelectParameters>
                                     <asp:SessionParameter Name="isTestCollege" SessionField="isTestCollege" Type="Boolean" />
