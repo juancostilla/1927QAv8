@@ -756,7 +756,10 @@
                                                   <EditItemTemplate>
                                                     <telerik:RadComboBox ID="rcbType" runat="server"
                                                         RenderMode="Lightweight" Width="180px"
-                                                        EmptyMessage="Select type" OnClientSelectedIndexChanged="onTypeChanged" OnClientLoad="onTypeChanged">
+                                                        EmptyMessage="Select type"
+                                                        AutoPostBack="true"
+                                                        OnSelectedIndexChanged="rcbType_SelectedIndexChanged"
+                                                        OnClientSelectedIndexChanged="onTypeChanged" OnClientLoad="onTypeChanged">
                                                       <Items>
                                                         <telerik:RadComboBoxItem Text="Area"     Value="Area" />
                                                         <telerik:RadComboBoxItem Text="Elective" Value="Elective" />
@@ -770,26 +773,21 @@
 
 
                                                  
-                                                  <telerik:GridTemplateColumn HeaderText="Subject" UniqueName="Subject" AllowSorting="true" SortExpression="subject">
-                                                      <EditItemTemplate>
-                                                        <telerik:RadComboBox ID="rcbSubject" runat="server" DataSourceID="sqlSubjects" MaxLength="10"
-                                                            DataTextField="subject" DataValueField="subject_id"
-                                                            AllowCustomText="true" Filter="Contains" Width="220px"
-                                                            EmptyMessage="Type or pick a subject"
-                                                            OnClientLoad="toggleSubjectName"
-                                                            OnClientKeyPressing="toggleSubjectName"
-                                                            OnClientBlur="toggleSubjectName"
-                                                            OnClientSelectedIndexChanged="toggleSubjectName"
-                                                            OnClientDropDownClosed="toggleSubjectName" />
-                                                      </EditItemTemplate>
-                                                      <ItemTemplate><%# Eval("subject") %></ItemTemplate>
-                                                      <ItemStyle CssClass="reqCell" />
+                                                    <telerik:GridTemplateColumn HeaderText="Subject" UniqueName="Subject" AllowSorting="true" SortExpression="subject">
+                                                    <EditItemTemplate>
+                                                    <telerik:RadComboBox ID="rcbSubject" runat="server"
+                                                        DataTextField="subject" DataValueField="subject_id"
+                                                        AllowCustomText="true" Filter="Contains" Width="220px"
+                                                        EmptyMessage="Type to create a new subject"
+                                                        OnClientLoad="toggleSubjectName"
+                                                        OnClientKeyPressing="toggleSubjectName"
+                                                        OnClientBlur="toggleSubjectName"
+                                                        OnClientSelectedIndexChanged="toggleSubjectName"
+                                                        OnClientDropDownClosed="toggleSubjectName" />
+                                                    </EditItemTemplate>
+                                                    <ItemTemplate><%# Eval("subject") %></ItemTemplate>
+                                                    <ItemStyle CssClass="reqCell" />
                                                     </telerik:GridTemplateColumn>
-
-                                                    <telerik:GridBoundColumn DataField="course_number"
-                                                        HeaderText="Course Number" UniqueName="course_number" AllowSorting="true" MaxLength="10">
-                                                      <ItemStyle CssClass="reqCell" />
-                                                    </telerik:GridBoundColumn>
 
                                                     <telerik:GridTemplateColumn HeaderText="Subject Name" UniqueName="SubjectName" AllowSorting="true" SortExpression="subjectname">
                                                       <EditItemTemplate>
@@ -798,6 +796,11 @@
                                                       </EditItemTemplate>
                                                       <ItemTemplate><%# Eval("subjectname") %></ItemTemplate>
                                                     </telerik:GridTemplateColumn>
+
+                                                    <telerik:GridBoundColumn DataField="course_number"
+                                                        HeaderText="Course Number" UniqueName="course_number" AllowSorting="true" MaxLength="10">
+                                                      <ItemStyle CssClass="reqCell" />
+                                                    </telerik:GridBoundColumn>
 
                                                    <telerik:GridBoundColumn DataField="course_title"
                                                     HeaderText="Course Title" UniqueName="course_title" AllowSorting="true">
@@ -1136,6 +1139,7 @@
                                                                   AutoClose="false" 
                                                                   OnClientItemChecked="onClientItemChecked"
                                                                   AutoPostBack="false"
+                                                                  OnDataBound="rcbCPLPlanYear_DataBound"
                                                                   >
                                                                </telerik:RadComboBox> 
                                                          </EditItemTemplate>
@@ -1443,8 +1447,8 @@
                   <div class="row">
                       <div class="col" style="text-align: center">
                           <p>
-                              <h5>It is not possible to uncheck this catalog year due to </h5>
-                              <h5>there are veterans with this default area credits in the same range of years.</h5>
+                              <h5>there are veterans with this default area credits in</h5>
+                              <h5>the same range of years you are trying to uncheck.</h5>
                           </p>
                       </div>
                   </div>
@@ -1452,6 +1456,24 @@
           </telerik:RadWindow>
          </Windows>
     </telerik:RadWindowManager>
+
+   <telerik:RadWindowManager ID="RadWindowManager3" runat="server">
+     <Windows>
+       <telerik:RadWindow RenderMode="Lightweight" ID="modalTranscriptVeterans" runat="server" Title="Notice" Width="550px" Height="230px" Behaviors="Close" Modal="true" VisibleStatusbar="false">
+           <ContentTemplate>
+               <div class="row">
+                   <div class="col" style="text-align: center">
+                       <p>
+                           <h5>there are transcribed veterans with</h5>
+                           <h5>this default area credits.</h5>
+                           <h5>It is not possible to change values.</h5>
+                       </p>
+                   </div>
+               </div>
+           </ContentTemplate>
+       </telerik:RadWindow>
+      </Windows>
+  </telerik:RadWindowManager>
 
 </asp:Content>
 <asp:Content ID="Content4" ContentPlaceHolderID="cphScripts" runat="server">
@@ -1462,17 +1484,15 @@
         function onClientItemChecked(sender, eventArgs) {
             var item = eventArgs.get_item();
             var checked = item.get_checked();
+            var items = sender.get_items();
 
-            if (!checked) {
-                __doPostBack(sender.get_id(), 'OnItemChecked');
-            }
-        }
-
-
-        function openModalVeteransExists() {
-            var win = $find("modalVeteranExists");
-            if (win) {
-                win.show();
+            if (item.get_value() === "0") {
+                for (var i = 0; i < items.get_count(); i++) {
+                    var currentItem = items.getItem(i);
+                    if (currentItem.get_value() !== "0") {
+                        currentItem.set_checked(checked);
+                    }
+                }
             }
         }
 

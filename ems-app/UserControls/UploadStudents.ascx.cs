@@ -32,8 +32,8 @@ namespace ems_app.UserControls
         // valid values for columns
         private string[] _cplTypeAllowed = new string[] { "m", "ic", "pr", "we", "sa", "cx", "hsa", "nctc", "o" };
         private string[] _learningModeAllowed = new string[] { "m", "i", "a", "h", "n", "p", "g", "s", "v", "j", "o" };
-        private string[] _programGoalsAllowed = new string[] { "", "local aa/as", "adt", "csu", "uc", "certificate", "private", "career advancement", "other" };
-        private string[] _militaryBranchAllowed = new string[] { "", "army", "navy", "air force", "coast guard", "marine corps", "space force", "non-military" };
+        private string[] _programGoalsAllowed = new string[] { "", "&nbsp;", "local aa/as", "adt", "csu", "uc", "certificate", "private", "career advancement", "other" };
+        private string[] _militaryBranchAllowed = new string[] { "", "&nbsp;", "army", "navy", "air force", "coast guard", "marine corps", "space force", "non-military" };
         private string[] _cplYearAllowed = new string[] { "2015-2016", "2016-2017", "2017-2018", "2018-2019", "2019-2020", "2020-2021", "2021-2022", "2022-2023", "2023-2024", "2024-2025", "2025-2026" };
 
         protected void Page_Load(object sender, EventArgs e)
@@ -320,6 +320,18 @@ namespace ems_app.UserControls
 
                 GridDataItem dataBoundItem = e.Item as GridDataItem;
 
+                // List of columns to clean
+                string[] columnsToClean = { "CPLType", "LearningMode", "MilitaryBranch", "ProgramOfStudy", "ProgramGoals", "MAPExhibitID" };
+
+                foreach (var col in columnsToClean)
+                {
+                    string value = dataBoundItem[col].Text;
+                    if (!string.IsNullOrEmpty(value) && value.EndsWith(";"))
+                    {
+                        dataBoundItem[col].Text = value.Substring(0, value.Length - 1);
+                    }
+                }
+
                 if (string.IsNullOrEmpty(dataBoundItem["LastName"].Text) || dataBoundItem["LastName"].Text == "&nbsp;")
                 {
                     var test = dataBoundItem["LastName"].Text;
@@ -358,7 +370,7 @@ namespace ems_app.UserControls
                     errorInRow = true;
                 }
 
-                if (!dataBoundItem["MilitaryBranch"].Text.Split(';').All(element => _militaryBranchAllowed.Contains(element.Trim().ToLower())) && !string.IsNullOrEmpty(dataBoundItem["MilitaryBranch"].Text) && dataBoundItem["MilitaryBranch"].Text != "&nbsp;")
+                if (!dataBoundItem["MilitaryBranch"].Text.Contains("nbsp") && !dataBoundItem["MilitaryBranch"].Text.Split(';').All(element => _militaryBranchAllowed.Contains(element.Trim().ToLower())))
                 {
                     dataBoundItem["MilitaryBranch"].ForeColor = System.Drawing.Color.Red;
                     dataBoundItem["MilitaryBranch"].BackColor = System.Drawing.Color.LightSalmon;
@@ -370,7 +382,7 @@ namespace ems_app.UserControls
                     dataBoundItem["ProgramGoals"].BackColor = System.Drawing.Color.LightSalmon;
                     errorInRow = true;
                 }
-                if (!dataBoundItem["MAPExhibitID"].Text.Split(';').All(element => element.Trim().Substring(0, 3).ToLower().Contains("map") || element.Trim().Substring(0, 3).ToLower().Contains("cpl")) && !string.IsNullOrEmpty(dataBoundItem["MAPExhibitID"].Text) && dataBoundItem["MAPExhibitID"].Text != "&nbsp;") // check if each element contains "map"
+                if (!dataBoundItem["MAPExhibitID"].Text.Split(';').All(element => element.Trim().Substring(0, 3).ToLower().Contains("map") || element.Trim().Substring(0, 3).ToLower().Contains("cpl")) && !string.IsNullOrEmpty(dataBoundItem["MAPExhibitID"].Text) && !dataBoundItem["MAPExhibitID"].Text.Contains("nbsp")) // check if each element contains "map"
                 {
                     dataBoundItem["MAPExhibitID"].ForeColor = System.Drawing.Color.Red;
                     dataBoundItem["MAPExhibitID"].BackColor = System.Drawing.Color.LightSalmon;
