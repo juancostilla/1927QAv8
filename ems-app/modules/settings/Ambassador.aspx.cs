@@ -2852,15 +2852,15 @@ WHERE subject_id = @subject_id AND college_id = @college_id;";
                         // 2) Find the *anchor* row for this group: outline_id of unit_id = 4
                         cmd.CommandType = CommandType.Text;
                         cmd.CommandText = @"
-SELECT ci2.outline_id
-FROM   dbo.Course_IssuedForm ci
-JOIN   dbo.Course_IssuedForm ci2
-       ON ci2.college_id = ci.college_id
-      AND ci2.subject_id = ci.subject_id
-      AND ( (ci2.course_number = ci.course_number)
-            OR (ci2.course_number IS NULL AND ci.course_number IS NULL) )
-WHERE  ci.outline_id = @outline_id
-  AND  ci2.unit_id    = 4;";
+                            SELECT ci2.outline_id
+                            FROM   dbo.Course_IssuedForm ci
+                            JOIN   dbo.Course_IssuedForm ci2
+                                   ON ci2.college_id = ci.college_id
+                                  AND ci2.subject_id = ci.subject_id
+                                  AND ( (ci2.course_number = ci.course_number)
+                                        OR (ci2.course_number IS NULL AND ci.course_number IS NULL) )
+                            WHERE  ci.outline_id = @outline_id
+                              AND  ci2.unit_id    = 4;";
                         cmd.Parameters.Clear();
                         cmd.Parameters.AddWithValue("@outline_id", outlineId);
 
@@ -2881,16 +2881,16 @@ WHERE  ci.outline_id = @outline_id
                         // 3) Pre-check duplicate against *other* groups (exclude this IssuedFormID)
                         cmd.CommandType = CommandType.Text;
                         cmd.CommandText = @"
-SELECT CASE WHEN EXISTS (
-  SELECT 1
-  FROM dbo.Course_IssuedForm
-  WHERE college_id = @college_id
-    AND unit_id    = 4
-    AND subject_id = @subject_id
-    AND ( (course_number = @course_number)
-          OR (course_number IS NULL AND @course_number IS NULL) )
-    AND IssuedFormID <> @anchor_ifid
-) THEN 1 ELSE 0 END;";
+                        SELECT CASE WHEN EXISTS (
+                          SELECT 1
+                          FROM dbo.Course_IssuedForm
+                          WHERE college_id = @college_id
+                            AND unit_id    = 4
+                            AND subject_id = @subject_id
+                            AND ( (course_number = @course_number)
+                                  OR (course_number IS NULL AND @course_number IS NULL) )
+                            AND IssuedFormID <> @anchor_ifid
+                        ) THEN 1 ELSE 0 END;";
                         cmd.Parameters.Clear();
                         cmd.Parameters.AddWithValue("@college_id", collegeId);
                         cmd.Parameters.AddWithValue("@subject_id", subjectId);
@@ -3019,7 +3019,7 @@ WHERE  ci.outline_id = @outline_id
             var dt = new DataTable();
             using (var cn = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
             using (var cmd = new SqlCommand(@"
-        SELECT subject_id, subject
+        SELECT subject_id, subject, subjectname
         FROM dbo.tblSubjects
         WHERE college_id = @CollegeID
           AND (
@@ -3034,6 +3034,7 @@ WHERE  ci.outline_id = @outline_id
             }
             return dt;
         }
+
 
         private void BindSubjectCombo(GridEditableItem editItem, string type, string selectedSubjectId = null, string selectedSubjectText = null)
         {
@@ -3054,6 +3055,19 @@ WHERE  ci.outline_id = @outline_id
                 rcbSub.Text = string.Empty;
             }
         }
+
+        protected void rcbSubject_ItemDataBound(object sender, Telerik.Web.UI.RadComboBoxItemEventArgs e)
+        {
+            var row = e.Item.DataItem as DataRowView;
+            if (row == null) return;
+
+            object nameObj = null;
+            if (row.Row.Table.Columns.Contains("subjectname"))
+                nameObj = row["subjectname"];
+
+            e.Item.Attributes["subjectname"] = Convert.ToString(nameObj ?? "");
+        }
+
 
 
 
