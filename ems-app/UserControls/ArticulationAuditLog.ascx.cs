@@ -75,7 +75,7 @@ namespace ems_app.UserControls
         }
 
 
-        protected void auditSummmary(object sender, Telerik.Web.UI.GridItemEventArgs e)
+        protected void auditSummary(object sender, Telerik.Web.UI.GridItemEventArgs e)
         {
             //System.Diagnostics.Debug.WriteLine("item: " + e.Item);
 
@@ -90,27 +90,31 @@ namespace ems_app.UserControls
                     ? string.Join(" ", userRaw.Split(',').Reverse().Select(s => s.Trim()))
                     : userRaw;
 
-                System.Diagnostics.Debug.WriteLine("action: " + action);
-                System.Diagnostics.Debug.WriteLine("user: " + user);
-                System.Diagnostics.Debug.WriteLine("role: " + role);
+                //System.Diagnostics.Debug.WriteLine("action: " + action);
+                //System.Diagnostics.Debug.WriteLine("user: " + user);
+                //System.Diagnostics.Debug.WriteLine("role: " + role);
 
-                string displayText;
 
-                switch (action.ToLower())
-                {
-                    case "created by":
-                        displayText = $"Created by {user} ({role})";
-                        break;
-                    case "articulation approved by":
-                        displayText = $"Approved by {user} ({role})";
-                        break;
-                    case "denied by":
-                        displayText = $"Denied by {user} ({role})";
-                        break;
-                    default:
-                        displayText = action;
-                        break;
-                }
+                action = action.Replace("[user]", user);
+                action = action.Replace("[role]", role);
+
+                string displayText = action;
+
+                //switch (action.ToLower())
+                //{
+                //    case "created by":
+                //        displayText = $"Created by {user} ({role})";
+                //        break;
+                //    case "articulation approved by":
+                //        displayText = $"Approved by {user} ({role})";
+                //        break;
+                //    case "denied by":
+                //        displayText = $"Denied by {user} ({role})";
+                //        break;
+                //    default:
+                //        displayText = action;
+                //        break;
+                //}
 
                 //System.Diagnostics.Debug.WriteLine(displayText);
 

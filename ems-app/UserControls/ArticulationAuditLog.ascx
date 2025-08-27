@@ -6,7 +6,7 @@
     </SelectParameters>
 </asp:SqlDataSource>
 
-<telerik:RadGrid ID="rgAuditTrail" runat="server" AllowPaging="True" AllowSorting="True" AutoGenerateColumns="False" Culture="es-ES" DataSourceID="sqlArticulationAuditLog" OnItemDataBound="auditSummmary" EnableHeaderContextMenu="True" Width="100%">
+<telerik:RadGrid ID="rgAuditTrail" runat="server" AllowPaging="True" AllowSorting="True" AutoGenerateColumns="False" Culture="es-ES" DataSourceID="sqlArticulationAuditLog" OnItemDataBound="auditSummary" EnableHeaderContextMenu="True" Width="100%">
     <GroupingSettings CollapseAllTooltip="Collapse all groups" />
     <ClientSettings>
         <ClientEvents OnFilterMenuShowing="FilteringMenu"  />

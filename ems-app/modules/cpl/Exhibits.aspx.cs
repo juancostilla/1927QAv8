@@ -1521,19 +1521,33 @@ namespace ems_app.modules.cpl
             string info = "";
             string role = Session["RoleName"].ToString() == "Ambassador" ? "Initiator" : Session["RoleName"].ToString();
             rnLiteral.Text = "";
+            // Override
             if (hfWorkflow.Value == "2")
             {
                 (int articulationID, string articulationMessage, string stage) = AddArticulation(rtOverrideNotes.Text, true, (int)db.GetMaximumStageId(Convert.ToInt32(Session["CollegeID"])));
                 if (articulationID > 0)
                 {
-                    info = "Submitted to Implementation stage by";
-                    Articulation.CreateArticulationLog(articulationID, (int)Session["UserID"], info, "", Convert.ToInt32(Session["RoleID"].ToString()));
-                    if (rtOverrideNotes.Text.Length > 0)
-                    {
-                        //articulation audit log entry
-                        info = stage + " notes created by";
-                        Articulation.CreateArticulationLog(articulationID, (int)Session["UserID"], info, "", Convert.ToInt32(Session["RoleID"].ToString()));
+                    info = "Articulation created by [name] ([role])";
+
+                    switch (stage.ToLower()){
+                        case "faculty":
+                            info = info + ", Faculty stage bypassed, and Articulation Officer stage bypassed";
+                            break;
+                        case "articulation officer":
+                            info = info + ", Articulation Officer stage bypassed";
+                            break;
+                        default:
+                            break;
                     }
+
+                    Articulation.CreateArticulationLog(articulationID, (int)Session["UserID"], info, "", Convert.ToInt32(Session["RoleID"].ToString()), false);
+
+                    //if (rtOverrideNotes.Text.Length > 0)
+                    //{
+                    //    //articulation audit log entry
+                    //    info = stage + " notes created by";
+                    //    Articulation.CreateArticulationLog(articulationID, (int)Session["UserID"], info, "", Convert.ToInt32(Session["RoleID"].ToString()));
+                    //}
                 }
                 rnLiteral.Text += $"<p>{articulationMessage}</p>";
             }

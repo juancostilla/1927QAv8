@@ -1042,7 +1042,20 @@
 </asp:Content>
 <asp:Content ID="Content4" ContentPlaceHolderID="cphScripts" runat="server">
     <script>
+
+
         function pageLoad() {
+            // ExhibitID is required
+            var exhibitId = document.getElementById('<%= hfExhibitID.ClientID %>').value;
+
+            // CollegeID may not exist, so check safely
+            var collegeIdControl = document.getElementById('<%= hfCollegeID != null ? hfCollegeID.ClientID : "" %>');
+            var collegeId = collegeIdControl ? collegeIdControl.value : "NULL";
+
+            console.log("ExhibitID:", exhibitId);
+            console.log("CollegeID:", collegeId);
+
+
             let timeout
             btnHiddenUT = document.getElementById("<%= btnHideOnChange.ClientID %>");
             var brtUniformTitle = document.getElementById("<%= rtUniformTitle.ClientID %>");
