@@ -641,9 +641,25 @@ namespace ems_app.modules.military
                                                                 "Upload CPL Docs Button", null);
 
 
-                                            // update user notification for veteran
+                                            // update user notifications for veteran
                                             JstProcessCount += 1;
                                             veteransSuccessful.Add(veteranResult.LastName + ", " + veteranResult.FirstName + " (Filename: " + uploadedFile.FileName + ")");
+
+                                            if (!response.ValidPdfFormat)
+                                            {
+                                                images.Add(uploadedFile.FileName);
+                                                veteransWithImages.Add(veteranResult.LastName + ", " + veteranResult.FirstName + " (Filename: " + uploadedFile.FileName + ")");
+                                            }
+                                            else if (!response.ReadablePDF)
+                                            {
+                                                unreadable.Add(uploadedFile.FileName);
+                                                veteransWithUnreadablePDF.Add(veteranResult.LastName + ", " + veteranResult.FirstName + " (Filename: " + uploadedFile.FileName + ")");
+                                            }
+
+                                            if (response.MultipleVeterans)
+                                            {
+                                                veteransWithMultipleJSTs.Add(veteranResult.LastName + ", " + veteranResult.FirstName + " (Filename: " + uploadedFile.FileName + ")");
+                                            }
 
                                             if (!string.IsNullOrEmpty(veteranResult.NoticeMessage))
                                             {
