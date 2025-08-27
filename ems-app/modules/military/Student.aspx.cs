@@ -1449,6 +1449,7 @@ namespace ems_app.modules.military
                                         rnStudent.Text += $" <br/><br/> Please review the successfully uploaded JST file and manually add missing Ace Exhibits to the Eligible Credits table using the <strong>Manually Add Exhibit</strong> button.";
 
                                         GetStudent(hfVeteranID.Value);
+                                        student_status_section.Visible = true;
                                         GetStatusStudent();
                                         rnStudent.Show();
                                     }
