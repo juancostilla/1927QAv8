@@ -32,7 +32,20 @@
 <body>
     <form id="form1" runat="server">
         <telerik:RadScriptManager ID="RadScriptManager1" runat="server"></telerik:RadScriptManager>
-        <telerik:RadAjaxManager ID="RadAjaxManager1" runat="server"></telerik:RadAjaxManager>
+        <telerik:RadAjaxManager ID="RadAjaxManager1" runat="server">
+            <AjaxSettings>
+                <telerik:AjaxSetting AjaxControlID="rbApply">
+                    <UpdatedControls>
+                        <telerik:AjaxUpdatedControl ControlID="rwDuplicateStudentPresubmission" />
+                    </UpdatedControls>
+                </telerik:AjaxSetting>
+            </AjaxSettings>
+        </telerik:RadAjaxManager>
+        <telerik:RadWindowManager ID="RadWindowManager2" runat="server">
+            <Windows>
+                <telerik:RadWindow ID="rwDuplicateStudentPresubmission" ClientIDMode="Static" runat="server" Width="600px" Height="500px" Behaviors="Move, Resize" Modal="true" VisibleStatusbar="false" CenterIfModal="true" KeepInScreenBounds="true" VisibleOnPageLoad="False" NavigateUrl="~/modules/popups/DuplicateStudentsPresubmission.aspx" ReloadOnShow="true"/>
+            </Windows>
+        </telerik:RadWindowManager>
 
         <asp:HiddenField ID="hfVeteranID" runat="server" ClientIDMode="Static" />
 
@@ -100,8 +113,6 @@
             </div>
         </telerik:RadAjaxPanel>
         <telerik:RadAjaxLoadingPanel ID="RadAjaxLoadingPanel1" runat="server"></telerik:RadAjaxLoadingPanel>
-
-        <telerik:RadWindow ID="rwDuplicateStudentPresubmission" runat="server" Width="600px" Height="500px" Behaviors="Move, Resize" Modal="true" VisibleStatusbar="false" CenterIfModal="true" KeepInScreenBounds="true" VisibleOnPageLoad="False" NavigateUrl="~/modules/popups/DuplicateStudentsPresubmission.aspx"/>
 
         <telerik:RadWindowManager RenderMode="Lightweight" ID="RadWindowManager1" runat="server">
             <Windows>

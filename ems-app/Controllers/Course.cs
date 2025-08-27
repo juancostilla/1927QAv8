@@ -28,7 +28,7 @@ namespace ems_app.Controllers
             }
             return exists;
         }
-        public static int GetCourseIDByUnits(string units, int college_id)
+        public static int GetCourseIDByUnits(string units, int college_id, int subject_id)
         {
             int exists = 0;
             using (SqlConnection connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
@@ -37,7 +37,7 @@ namespace ems_app.Controllers
                 connection.Open();
                 try
                 {
-                    cmd.CommandText = $"select isnull( (select top 1 c.outline_id from Course_IssuedForm c join tblSubjects s on c.subject_id = s.subject_id join tblLookupUnits u on c.unit_id = u.unit_id where s.IsElective = 1 and cast(u.unit as float) = cast({units} as float)  and c.college_id = {college_id} and s.subject like 'CPL%'),0);";
+                    cmd.CommandText = $"select isnull( (select top 1 c.outline_id from Course_IssuedForm c join tblSubjects s on c.subject_id = s.subject_id join tblLookupUnits u on c.unit_id = u.unit_id where s.IsElective = 1 and cast(u.unit as float) = cast({units} as float)  and c.college_id = {college_id} and s.subject_id = {subject_id}),0);";
                     exists = ((int)cmd.ExecuteScalar());
                 }
                 finally

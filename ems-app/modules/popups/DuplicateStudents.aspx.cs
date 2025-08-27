@@ -53,7 +53,7 @@ namespace ems_app.modules.popups
                 lblError.Visible = true;
                 rbApply.Visible = false;
             }
-            
+
         }
         protected void DuplicateStudentsGrid_NeedDataSource(object sender, EventArgs e)
         {
@@ -101,7 +101,7 @@ namespace ems_app.modules.popups
                             connection.Open();
                             DataTable dt = new DataTable();
                             adapter.Fill(dt);
-                            
+
                             foreach (DataRow row in dt.Rows)
                             {
                                 ids.Add(System.Convert.ToInt32(row["id"]));
@@ -329,7 +329,7 @@ namespace ems_app.modules.popups
                             DataTable dt = new DataTable();
                             adapter.Fill(dt);
 
-                            cpltypes = MultipleFieldStringBuilder("Program of Study", dt, "programOfStudy");
+                            programOfStudy = MultipleFieldStringBuilder("Program of Study", dt, "programOfStudy");
 
                         }
                     }
@@ -584,7 +584,7 @@ namespace ems_app.modules.popups
             return html.ToString();
         }
 
-        protected void DuplicateStudentsGrid_ItemDataBound(object sender, GridItemEventArgs  e)
+        protected void DuplicateStudentsGrid_ItemDataBound(object sender, GridItemEventArgs e)
         {
             if (e.Item is GridDataItem dataItem)
             {
@@ -603,7 +603,7 @@ namespace ems_app.modules.popups
                         // Select first potential duplicate student by default
                         e.Item.Selected = true;
                     }
-                }                
+                }
             }
 
         }
@@ -670,10 +670,8 @@ namespace ems_app.modules.popups
                     break;
                 case "rbtnCombine":
                     Session["PotentialDuplicateID"] = selectedItem["veteranID"].Text;
-                    rwDuplicateStudentPresubmission.NavigateUrl = $"~/modules/popups/DuplicateStudentsPresubmission.aspx";
-
-                    var script = @"function f(){$find('" + rwDuplicateStudentPresubmission.ClientID + @"').show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
-                    ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
+                    rwDuplicateStudentPresubmission.NavigateUrl += $"?SelectedID={EncryptVetID_SI(hfVeteranID.Value)}&PotentialID={EncryptVetID_SI(selectedItem["veteranID"].Text)}";
+                    rwDuplicateStudentPresubmission.VisibleOnPageLoad = true;
                     break;
                 case "rbtnDeletePotentialDuplicate":
                     try
@@ -780,6 +778,30 @@ namespace ems_app.modules.popups
                     SqlDataReader reader = command.ExecuteReader();
                     reader.Read();
                     cipherVetID = (string)reader["Decrypted"];
+                }
+                finally
+                {
+                    connection.Close();
+                }
+            }
+            return cipherVetID;
+        }
+
+        private static string EncryptVetID_SI(string veteranID)
+        {
+            string cipherVetID = "";
+            using (SqlConnection connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+            {
+                SqlCommand cmd = connection.CreateCommand();
+                connection.Open();
+                try
+                {
+                    SqlCommand command = new SqlCommand("Encrypt_VeteranID_Student_Intake", connection);
+                    command.CommandType = CommandType.StoredProcedure;
+                    command.Parameters.AddWithValue("inputText", veteranID);
+                    SqlDataReader reader = command.ExecuteReader();
+                    reader.Read();
+                    cipherVetID = (string)reader["Encrypted"];
                 }
                 finally
                 {
