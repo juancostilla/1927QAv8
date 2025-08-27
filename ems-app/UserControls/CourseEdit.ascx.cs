@@ -85,6 +85,7 @@ namespace ems_app.UserControls
             }
 
             sqlCourses.SelectParameters["FilterStatus"].DefaultValue = FilterStatusValue;
+            sqlSubject.SelectParameters["FilterStatus"].DefaultValue = FilterStatusValue;
             Session["FilterCourseSelected"] = FilterStatusValue;
             rgCourses.Rebind();
         }

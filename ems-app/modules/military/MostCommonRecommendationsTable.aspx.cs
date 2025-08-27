@@ -41,16 +41,19 @@ public partial class MostCommonRecommendationsTable : System.Web.UI.Page
 
             bool isNonCredit = creditCollegeType != null &&
                                creditCollegeType.Equals("Non-Credit", StringComparison.OrdinalIgnoreCase);
+            
+            // Check if user has enhanced access (superuser privileges)
+            bool hasEnhancedAccess = HasEnhancedAccess();
 
-            // Hide column in rgCreditRecommendations
+            // Hide column in rgCreditRecommendations for non-credit colleges, unless user has superuser privileges
             var creditCol = rgCreditRecommendations.MasterTableView.GetColumn("ArticulateActions");
             if (creditCol != null)
-                creditCol.Visible = !isNonCredit;
+                creditCol.Visible = !isNonCredit || hasEnhancedAccess;
 
-            // Hide column in rgExhibits
+            // Hide column in rgExhibits for non-credit colleges, unless user has superuser privileges
             var exhibitCol = rgExhibits.MasterTableView.GetColumn("ArticulateAction");
             if (exhibitCol != null)
-                exhibitCol.Visible = !isNonCredit;
+                exhibitCol.Visible = !isNonCredit || hasEnhancedAccess;
 
 
             // import existing credit recommendation filters for the mcr table
@@ -312,8 +315,8 @@ private void UpdateAutoCompleteBox(RadAutoCompleteBox racb, string value)
     }
     protected void rgCreditRecs_OnPreRender(object sender, EventArgs e)
     {
-        // if user does not have initiator role, hide the action column in the most common cr table
-        if (!CheckUserHasInitiatorRole(Convert.ToInt32(Session["UserID"])))
+        // if user does not have initiator role or superuser privileges, hide the action column in the most common cr table
+        if (!CheckUserHasInitiatorRole(Convert.ToInt32(Session["UserID"])) && !HasEnhancedAccess())
         {
             rgCreditRecommendations.MasterTableView.GetColumn("ArticulateActions").Visible = false;
         }
@@ -354,8 +357,8 @@ private void UpdateAutoCompleteBox(RadAutoCompleteBox racb, string value)
     }
     protected void rgExhibits_PreRender(object sender, EventArgs e)
     {
-        // if user does not have initiator role, hide the action column in the most common cr table
-        if (!CheckUserHasInitiatorRole(Convert.ToInt32(Session["UserID"])))
+        // if user does not have initiator role or superuser privileges, hide the action column in the most common cr table
+        if (!CheckUserHasInitiatorRole(Convert.ToInt32(Session["UserID"])) && !HasEnhancedAccess())
         {
             rgExhibits.MasterTableView.GetColumn("ArticulateAction").Visible = false;
         }
@@ -432,8 +435,28 @@ private void UpdateAutoCompleteBox(RadAutoCompleteBox racb, string value)
             int result = (int)cmd.ExecuteScalar();
             hasInitiatorRole = (result == 1);
         }
+        hasInitiatorRole = (Session["RoleName"].ToString() == "Initiator") && hasInitiatorRole;
 
         return hasInitiatorRole;
+    }
+    
+    /// <summary>
+    /// Consolidated method to determine if user has enhanced access (superuser-level features)
+    /// This includes superusers, administrators, and ambassadors
+    /// </summary>
+    /// <returns>True if user should have enhanced access, false otherwise</returns>
+    private bool HasEnhancedAccess()
+    {
+        // Check for explicit superuser/administrator flags
+        bool isSuperUser = (Session["isSuperUser"] != null && Convert.ToBoolean(Session["isSuperUser"])) || 
+                          (Session["isAdministrator"] != null && Convert.ToBoolean(Session["isAdministrator"])) ||
+                          (Session["SuperUser"] != null && Convert.ToBoolean(Session["SuperUser"]));
+        
+        // Check if user is an ambassador - ambassadors should always have enhanced access
+        bool isAmbassador = Session["RoleName"] != null && Session["RoleName"].ToString() == "Ambassador";
+        
+        // Return true if user is either a superuser or ambassador
+        return isSuperUser || isAmbassador;
     }
     protected void Filter_ItemCommand(object sender, GridCommandEventArgs e)
     {

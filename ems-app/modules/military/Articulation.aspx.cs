@@ -21,10 +21,15 @@ namespace ems_app.modules.military
         
         protected void Page_Load(object sender, EventArgs e)
         {
+            // Check if user is in superuser mode
+            bool isInSuperUserMode = Convert.ToBoolean(Session["isSuperUser"]) || Convert.ToBoolean(Session["isAdministrator"]);
+            
             // Check if user role should have read-only access
+            // Faculty and AO roles should not be read-only if in superuser mode
             _readOnly = Session["RoleName"] != null && 
                        (Session["RoleName"].ToString() == "Faculty" || 
-                        Session["RoleName"].ToString() == "Articulation Officer");
+                        Session["RoleName"].ToString() == "Articulation Officer") &&
+                       !isInSuperUserMode;
                         
             if (!IsPostBack)
             {
@@ -53,6 +58,13 @@ namespace ems_app.modules.military
         
         private void ApplyReadOnlySettings()
         {
+            // Check if user is in superuser mode
+            bool isInSuperUserMode = Convert.ToBoolean(Session["isSuperUser"]) || Convert.ToBoolean(Session["isAdministrator"]);
+            
+            // Skip restrictions for superusers
+            if (isInSuperUserMode)
+                return;
+                
             // Disable delete functionality for Faculty and AO roles
             // This will prevent them from deleting articulations in the articulation search
             foreach (GridColumn column in rgCollegeCourses.MasterTableView.Columns)
@@ -71,8 +83,11 @@ namespace ems_app.modules.military
             {
                 if (e.CommandName == "EditNotes" || e.CommandName == "EditOccupations")
                 {
-                    // Block edit commands for read-only users
-                    if (_readOnly && e.CommandName == "EditNotes")
+                    // Check if user is in superuser mode
+                    bool isInSuperUserMode = Convert.ToBoolean(Session["isSuperUser"]) || Convert.ToBoolean(Session["isAdministrator"]);
+                    
+                    // Block edit commands for read-only users who are not superusers
+                    if (_readOnly && e.CommandName == "EditNotes" && !isInSuperUserMode)
                     {
                         DisplayMessage(false, "You have view-only access to this module.");
                         return;
@@ -107,8 +122,11 @@ namespace ems_app.modules.military
                 {
                     if (e.CommandName == "NoArticulate" || e.CommandName == "SimilarCourses")
                     {
-                        // Block NoArticulate command for read-only users
-                        if (_readOnly && e.CommandName == "NoArticulate")
+                        // Check if user is in superuser mode
+                        bool isInSuperUserMode = Convert.ToBoolean(Session["isSuperUser"]) || Convert.ToBoolean(Session["isAdministrator"]);
+                        
+                        // Block NoArticulate command for read-only users who are not superusers
+                        if (_readOnly && e.CommandName == "NoArticulate" && !isInSuperUserMode)
                         {
                             DisplayMessage(false, "You have view-only access to this module.");
                             return;
@@ -173,11 +191,14 @@ namespace ems_app.modules.military
                 LinkButton btnEditNotes = e.Item.FindControl("btnEditNotes") as LinkButton;
                 int isPublished = norco_db.CheckCourseIsPublished(outline_id);
                 
-                // Disable edit buttons for read-only users or published courses
-                if (isPublished == 1 || _readOnly)
+                // Check if user is in superuser mode
+                bool isInSuperUserMode = Convert.ToBoolean(Session["isSuperUser"]) || Convert.ToBoolean(Session["isAdministrator"]);
+                
+                // Disable edit buttons for read-only users or published courses, but not for superusers
+                if ((isPublished == 1 || _readOnly) && !isInSuperUserMode)
                 {
                     btnEditNotes.Enabled = false;
-                    if (_readOnly)
+                    if (_readOnly && !isInSuperUserMode)
                     {
                         btnEditNotes.ToolTip = "You have view-only access to this module";
                     }
@@ -280,10 +301,18 @@ namespace ems_app.modules.military
 
         public void showAssignArticulation(Int32 outline_id, String AceID, String Title, DateTime TeamRevd)
         {
-            // Add read-only parameter for Faculty and AO roles
-            string readOnlyParam = _readOnly ? "&ReadOnly=True" : "";
-            RadWindowManager1.Windows.Add(GlobalUtil.CreateRadWindow(String.Format("../popups/AssignArticulation.aspx?outline_id={0}&AceID={1}&Title={2}&TeamRevd={3}{4}", 
-                outline_id.ToString(), AceID, Title, TeamRevd.ToString(), readOnlyParam), true, true, false, 1000, 600));
+            // Check if user is in superuser mode
+            bool isInSuperUserMode = Convert.ToBoolean(Session["isSuperUser"]) || Convert.ToBoolean(Session["isAdministrator"]);
+            
+            // Add read-only parameter for Faculty and AO roles, but not if in superuser mode
+            string readOnlyParam = _readOnly ? "&isReadOnly=True" : "";
+            string superUserParam = isInSuperUserMode ? "&isSuperUser=True" : "";
+            
+            // Create the URL with all necessary parameters
+            string url = String.Format("../popups/AssignArticulation.aspx?outline_id={0}&AceID={1}&Title={2}&TeamRevd={3}{4}{5}", 
+                outline_id.ToString(), AceID, Title, TeamRevd.ToString(), readOnlyParam, superUserParam);
+                
+            RadWindowManager1.Windows.Add(GlobalUtil.CreateRadWindow(url, true, true, false, 1000, 600));
         }
 
         protected void ACECourses_RowDrop(object sender, GridDragDropEventArgs e)

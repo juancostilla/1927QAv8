@@ -124,7 +124,7 @@
                         <telerik:RadButton ID="rbAssign" runat="server" Text="Save Articulation" OnClick="rbAssign_Click"  Visible="false">
                             <Icon PrimaryIconCssClass="rbSave"></Icon>
                         </telerik:RadButton>
-                        <telerik:RadButton ID="rbDelete" runat="server" Text="Delete" Visible="false" OnClick="rbDelete_Click">
+                        <telerik:RadButton ID="rbDelete" runat="server" Text="Delete" Visible="true" OnClick="rbDelete_Click">
                             <Icon PrimaryIconCssClass="rbRemove"></Icon>
                             <ConfirmSettings ConfirmText="Are you sure you want to Delete this articulation? If you proceed the articulation will be deleted and this page will be closed, please refresh the articulation in proces homepage." />
                         </telerik:RadButton>

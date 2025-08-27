@@ -187,24 +187,40 @@ namespace ems_app.modules.popups
                     reAssignNotes.Enabled = false;
                     reJustification.Enabled = false;
                     reArticulationOfficer.Enabled = false;
+                    
+                    // Delete button visibility logic - Faculty and Articulation Officer should NEVER have delete access
+                    // unless they are SuperUser
                     rbDelete.Visible = false;
-                    if (IsFacultyOrAO(Convert.ToInt32(Session["UserID"])))
+                    rbDelete.Enabled = false;
+                    
+                    // First check if user is Faculty or Articulation Officer
+                    bool isFacultyOrAO = IsFacultyOrAO();
+                    
+                    // Faculty and Articulation Officer can only delete if they are SuperUser
+                    if (isFacultyOrAO && !isSuperUser)
                     {
                         rbDelete.Visible = false;
+                        rbDelete.Enabled = false;
                     }
-                    if ((Convert.ToBoolean(Session["isAdministrator"]) == true || Convert.ToBoolean(Session["SuperUser"]) == true) ||
-                            Session["RoleName"].ToString() == "Initiator" ||
-                            Convert.ToBoolean(Session["SuperUser"]) == true ||
-                            Session["RoleName"].ToString() == "Ambassador")
+                    // SuperUser should always have delete access regardless of base role
+                    else if (isSuperUser)
                     {
                         rbDelete.Visible = true;
                         rbDelete.Enabled = true;
                     }
-
-                if (IsFacultyOrAO())
-                    rbDelete.Visible = false;
-                else
-                    rbDelete.Visible = true;
+                    // Administrator always has delete access
+                    else if (Convert.ToBoolean(Session["isAdministrator"]))
+                    {
+                        rbDelete.Visible = true;
+                        rbDelete.Enabled = true;
+                    }
+                    // Ambassador and Initiator have delete access
+                    else if (Session["RoleName"].ToString() == "Ambassador" || 
+                             Session["RoleName"].ToString() == "Initiator")
+                    {
+                        rbDelete.Visible = true;
+                        rbDelete.Enabled = true;
+                    }
             }
                 // SuperUser should have full access regardless of base role
                 if (Session["RoleName"].ToString() == "Ambassador" || Session["RoleName"].ToString() == "Initiator" || isSuperUser)
@@ -443,13 +459,29 @@ namespace ems_app.modules.popups
         {
             try
             {
-                if ((Convert.ToBoolean(Session["isAdministrator"]) == true || Convert.ToBoolean(Session["SuperUser"]) == true) ||
-                        Session["RoleName"].ToString() == "Initiator" ||
-                        Convert.ToBoolean(Session["SuperUser"]) == true ||
-                        Session["RoleName"].ToString() == "Ambassador")
+                // SuperUser should always have delete access, regardless of base role
+                bool isSuperUser = Session["SuperUser"] != null && Convert.ToBoolean(Session["SuperUser"]);
+                bool isFacultyOrAO = IsFacultyOrAO();
+                
+                // Double-check: Faculty and Articulation Officer cannot delete unless they are SuperUser
+                if (isFacultyOrAO && !isSuperUser)
+                {
+                    DisplayMessagesControl.DisplayMessage(true, "Access denied. Faculty and Articulation Officer users do not have permission to delete articulations.");
+                    return;
+                }
+                
+                // Allow delete for authorized roles
+                if (isSuperUser || 
+                    Convert.ToBoolean(Session["isAdministrator"]) ||
+                    Session["RoleName"].ToString() == "Initiator" ||
+                    Session["RoleName"].ToString() == "Ambassador")
                 {
                     GlobalUtil.DeleteArticulation(Convert.ToInt32(hvId.Value), Convert.ToInt32(Session["UserID"]));
                     DisplayMessage(false, "Articulation successfully deleted");
+                }
+                else
+                {
+                    DisplayMessagesControl.DisplayMessage(true, "Access denied. You do not have permission to delete articulations.");
                 }
             }
             catch (Exception ex1)

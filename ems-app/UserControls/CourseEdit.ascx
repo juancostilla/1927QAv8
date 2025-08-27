@@ -46,8 +46,8 @@
 Show:
 <asp:RadioButton runat="server" ID="radCourseFilterAll" GroupName="radCourseFilter" Text="All Courses" AutoPostBack="true" OnCheckedChanged="radCourseFilter_CheckedChanged" Checked="true" CssClass="rbShowOptions" />
 <asp:RadioButton runat="server" ID="radCourseFilterOfficial" GroupName="radCourseFilter" Text="Official Courses" AutoPostBack="true" OnCheckedChanged="radCourseFilter_CheckedChanged" CssClass="rbShowOptions"/>
-<asp:RadioButton runat="server" ID="radCourseFilterElective" GroupName="radCourseFilter" Text="Elective Courses" AutoPostBack="true" OnCheckedChanged="radCourseFilter_CheckedChanged" CssClass="rbShowOptions" />
-<asp:RadioButton runat="server" ID="radCourseFilterAreaCredit" GroupName="radCourseFilter" Text="Area Credit" AutoPostBack="true" OnCheckedChanged="radCourseFilter_CheckedChanged" CssClass="rbShowOptions"/>
+<asp:RadioButton runat="server" ID="radCourseFilterElective" GroupName="radCourseFilter" Text="Elective Courses" AutoPostBack="true" OnCheckedChanged="radCourseFilter_CheckedChanged" CssClass="rbShowOptions" Visible="false" />
+<asp:RadioButton runat="server" ID="radCourseFilterAreaCredit" GroupName="radCourseFilter" Text="Area Credit" AutoPostBack="true" OnCheckedChanged="radCourseFilter_CheckedChanged" CssClass="rbShowOptions" Visible="false"/>
 <telerik:RadGrid ID="rgCourses" runat="server" CellSpacing="-1" DataSourceID="sqlCourses" Width="100%" PageSize="40" AllowSorting="true" MasterTableView-AllowMultiColumnSorting="true" AllowFilteringByColumn="false" AllowAutomaticUpdates="true" AllowAutomaticInserts="true" OnBatchEditCommand="rgCourses_BatchEditCommand" OnItemDataBound="rgCourses_ItemDataBound" >
     <GroupingSettings CaseSensitive="false" />
     <ExportSettings IgnorePaging="true" ExportOnlyData="true" FileName="MAPCourseExport">
@@ -69,8 +69,8 @@ Show:
             </telerik:GridBoundColumn>
             <telerik:GridBoundColumn SortExpression="course_title" HeaderText="Course Title" DataField="course_title" UniqueName="course_title" HeaderStyle-Width="200px" HeaderStyle-Font-Bold="true" HeaderTooltip="Title (CB02)" ColumnValidationSettings-EnableRequiredFieldValidation="true" ColumnValidationSettings-RequiredFieldValidator-ErrorMessage="*Required" ColumnValidationSettings-RequiredFieldValidator-ForeColor="Red">
             </telerik:GridBoundColumn>
-            <telerik:GridDropDownColumn SortExpression="Units" HeaderText="Units" DataField="unit_id" DataType="System.Double" UniqueName="unit_id" HeaderStyle-Width="100px" HeaderStyle-Font-Bold="true" DataSourceID="sqlUnits" ListTextField="unit" ListValueField="unit_id" ColumnValidationSettings-EnableRequiredFieldValidation="true" ColumnValidationSettings-RequiredFieldValidator-ErrorMessage="*Required" ColumnValidationSettings-RequiredFieldValidator-ForeColor="Red">
-            </telerik:GridDropDownColumn>
+            <telerik:GridBoundColumn SortExpression="Units" HeaderText="Units" DataField="Units" UniqueName="unit_id" HeaderStyle-Width="100px" HeaderStyle-Font-Bold="true">
+            </telerik:GridBoundColumn>
             <telerik:GridBoundColumn SortExpression="CatalogDescription" HeaderText="Catalog Description" DataField="CatalogDescription" UniqueName="CatalogDescription" HeaderStyle-Width="300px" HeaderStyle-Font-Bold="true">
             </telerik:GridBoundColumn>
             <telerik:GridDropDownColumn SortExpression="TopsCode" HeaderText="TOP Code" DataField="topscode_id" UniqueName="topscode_id" HeaderStyle-Width="200px" HeaderStyle-Font-Bold="true" HeaderTooltip="TOP Code" DataSourceID="sqlTopsCode" ListTextField="Program_Title" ListValueField="topscode_id">

@@ -32,10 +32,10 @@ namespace ems_app.UserControls
         // valid values for columns
         private string[] _cplTypeAllowed = new string[] { "m", "ic", "pr", "we", "sa", "cx", "hsa", "nctc", "o" };
         private string[] _learningModeAllowed = new string[] { "m", "i", "a", "h", "n", "p", "g", "s", "v", "j", "o" };
-        private string[] _programGoalsAllowed = new string[] { "", "local aa/as", "adt", "csu", "uc", "certificate", "private", "career advancement", "other" };
-        private string[] _militaryBranchAllowed = new string[] { "", "army", "navy", "air force", "coast guard", "marine corps", "space force", "non-military" };
+        private string[] _programGoalsAllowed = new string[] { "", "&nbsp;", "local aa/as", "adt", "csu", "uc", "certificate", "private", "career advancement", "other" };
+        private string[] _militaryBranchAllowed = new string[] { "", "&nbsp;", "army", "navy", "air force", "coast guard", "marine corps", "space force", "non-military" };
         private string[] _cplYearAllowed = new string[] { "2015-2016", "2016-2017", "2017-2018", "2018-2019", "2019-2020", "2020-2021", "2021-2022", "2022-2023", "2023-2024", "2024-2025", "2025-2026" };
-        
+
         protected void Page_Load(object sender, EventArgs e)
         {
             pnlStudentList.Visible = false;
@@ -301,14 +301,14 @@ namespace ems_app.UserControls
                 rgStudentUpload.DataBind();
             }
 
-            
+
         }
 
         protected void btnSubmitUpload_Click(object sender, EventArgs e)
         {
             // Upload data that's in the grid.
 
-            
+
         }
 
         protected void rgStudentUpload_ItemDataBound(object sender, GridItemEventArgs e)
@@ -319,6 +319,18 @@ namespace ems_app.UserControls
                 bool errorInRow = false;
 
                 GridDataItem dataBoundItem = e.Item as GridDataItem;
+
+                // List of columns to clean
+                string[] columnsToClean = { "CPLType", "LearningMode", "MilitaryBranch", "ProgramOfStudy", "ProgramGoals", "MAPExhibitID" };
+
+                foreach (var col in columnsToClean)
+                {
+                    string value = dataBoundItem[col].Text;
+                    if (!string.IsNullOrEmpty(value) && value.EndsWith(";"))
+                    {
+                        dataBoundItem[col].Text = value.Substring(0, value.Length - 1);
+                    }
+                }
 
                 if (string.IsNullOrEmpty(dataBoundItem["LastName"].Text) || dataBoundItem["LastName"].Text == "&nbsp;")
                 {
@@ -333,7 +345,7 @@ namespace ems_app.UserControls
                     dataBoundItem["FirstName"].BackColor = System.Drawing.Color.LightSalmon;
                     errorInRow = true;
                 }
-                else if (string.IsNullOrEmpty(dataBoundItem["Email"].Text) || dataBoundItem["Email"].Text == "&nbsp;" || !dataBoundItem["Email"].Text.Contains("@"))
+                if (string.IsNullOrEmpty(dataBoundItem["Email"].Text) || dataBoundItem["Email"].Text == "&nbsp;" || !dataBoundItem["Email"].Text.Contains("@"))
                 {
                     dataBoundItem["Email"].ForeColor = System.Drawing.Color.Red;
                     dataBoundItem["Email"].BackColor = System.Drawing.Color.LightSalmon;
@@ -358,7 +370,7 @@ namespace ems_app.UserControls
                     errorInRow = true;
                 }
 
-                if (!dataBoundItem["MilitaryBranch"].Text.Split(';').All(element => _militaryBranchAllowed.Contains(element.Trim().ToLower())) && !string.IsNullOrEmpty(dataBoundItem["MilitaryBranch"].Text) && dataBoundItem["MilitaryBranch"].Text != "&nbsp;")
+                if (!dataBoundItem["MilitaryBranch"].Text.Contains("nbsp") && !dataBoundItem["MilitaryBranch"].Text.Split(';').All(element => _militaryBranchAllowed.Contains(element.Trim().ToLower())))
                 {
                     dataBoundItem["MilitaryBranch"].ForeColor = System.Drawing.Color.Red;
                     dataBoundItem["MilitaryBranch"].BackColor = System.Drawing.Color.LightSalmon;
@@ -370,7 +382,7 @@ namespace ems_app.UserControls
                     dataBoundItem["ProgramGoals"].BackColor = System.Drawing.Color.LightSalmon;
                     errorInRow = true;
                 }
-                if (!dataBoundItem["MAPExhibitID"].Text.Split(';').All(element => element.Trim().Substring(0, 3).ToLower().Contains("map") || element.Trim().Substring(0, 3).ToLower().Contains("cpl")) && !string.IsNullOrEmpty(dataBoundItem["MAPExhibitID"].Text) && dataBoundItem["MAPExhibitID"].Text != "&nbsp;") // check if each element contains "map"
+                if (!dataBoundItem["MAPExhibitID"].Text.Split(';').All(element => element.Trim().Substring(0, 3).ToLower().Contains("map") || element.Trim().Substring(0, 3).ToLower().Contains("cpl")) && !string.IsNullOrEmpty(dataBoundItem["MAPExhibitID"].Text) && !dataBoundItem["MAPExhibitID"].Text.Contains("nbsp")) // check if each element contains "map"
                 {
                     dataBoundItem["MAPExhibitID"].ForeColor = System.Drawing.Color.Red;
                     dataBoundItem["MAPExhibitID"].BackColor = System.Drawing.Color.LightSalmon;
@@ -393,21 +405,6 @@ namespace ems_app.UserControls
                     dataBoundItem["#"].ForeColor = System.Drawing.Color.Red;
                     dataBoundItem["#"].BackColor = System.Drawing.Color.LightSalmon;
 
-                    if (_rowNumError[0] == "")
-                    {
-                        _rowNumError.RemoveAt(0);
-                    }
-                    divErrorMessage.InnerHtml = "<i class=\"fa-regular fa-circle-exclamation\" style=\"font-weight: 500; font-size: 14px;\"></i>  Highlighted fields are either empty or contain invalid information. Please update accordingly and select \"<i class=\"fa-solid fa-floppy-disk\"></i>  Save changes\".<br/>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Row(s) that contain errors: " + String.Join(", ", _rowNumError);
-
-                    if (pnlStudentListError != null)
-                        pnlStudentListError.Visible = true;
-
-                    SaveRowNumErrorToViewState();
-                }
-                else if (_rowNumError.Contains(dataBoundItem["#"].Text))
-                {
-                    _rowNumError.Remove(dataBoundItem["#"].Text);
-                    ViewState["ErrorCount"] = _rowNumError.Count;
                     if (!_rowNumError.Contains(dataBoundItem["#"].Text))
                     {
                         _rowNumError.Add(dataBoundItem["#"].Text);
@@ -439,7 +436,7 @@ namespace ems_app.UserControls
         {
             ViewState["RowNumError"] = string.Join(",", _rowNumError);
 
-            if (ViewState["RowNumError"].ToString().Length >= 2 && ViewState["RowNumError"].ToString().Substring(0, 2) == ", " )
+            if (ViewState["RowNumError"].ToString().Length >= 2 && ViewState["RowNumError"].ToString().Substring(0, 2) == ", ")
             {
                 ViewState["RowNumError"] = ViewState["RowNumError"].ToString().Remove(0, 2);
             }
@@ -602,7 +599,7 @@ namespace ems_app.UserControls
                 {
                     string rowNumber = command.OldValues["#"].ToString();
                     DataRow[] rows = _studentsLocalTable.AsEnumerable().Where(row => row.Field<string>("#") == rowNumber).ToArray();
-                     
+
                     if (rows.Length > 0)
                     {
                         DataRow row = rows[0];

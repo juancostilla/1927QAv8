@@ -1,26 +1,29 @@
 ﻿using System;
-using System.Web;
-using System.Web.UI;
-using System.Web.UI.WebControls;
-
-using System.Data;
-using System.Configuration;
-using System.Web.Security;
-using System.Web.UI.WebControls.WebParts;
-using System.Web.UI.HtmlControls;
-using Telerik.Web.UI;
-using System.Data.SqlClient;
 using System.Collections.Generic;
+using System.Configuration;
+using System.Data;
+using System.Data.SqlClient;
 using System.Diagnostics;
+using System.Text;
+using System.Web;
+using System.Web.Security;
+using System.Web.UI;
+using System.Web.UI.HtmlControls;
+using System.Web.UI.WebControls;
+using System.Web.UI.WebControls.WebParts;
+using Telerik.Web.UI;
+using ems_app.Common.infrastructure;
 
 namespace ems_app.modules.popups
 {
     public partial class DuplicateStudentsPresubmission : System.Web.UI.Page
     {
+        string _encryptedID;
         protected void Page_Load(object sender, EventArgs e)
         {
-            hfVeteranID.Value = Session["VeteranID"].ToString();
-            hfDuplicateVeteranID.Value = Session["PotentialDuplicateID"].ToString();
+            hfVeteranID.Value = DecryptVetID_SI(Request["SelectedID"].ToString());
+            hfDuplicateVeteranID.Value = DecryptVetID_SI(Request["PotentialID"].ToString());
+            _encryptedID = Request["PotentialID"].ToString();
         }
 
         protected void rgConflicts_NeedDataSource(object sender, EventArgs e)
@@ -70,44 +73,64 @@ namespace ems_app.modules.popups
         }
         private DataTable GetConflictingInformation()
         {
-            // Student ID, Email Address, Phone Number, Transfer Destination, CPL Plan Year, and Branch
-            var dttemp = new DataTable();
+            // Student ID, Email Address, Phone Number, CPL Plan Year, and Branch
             var dt = new DataTable();
-
-            // Get Temporary Data Table
-            var sql = "SELECT StudentID as 'Student ID', Email, MobilePhone as 'Mobile Phone', TransferDestination as 'Transfer Destination', lcy.CatalogYear aS 'Catalog Year', ls.Description as 'Branch' FROM Veteran v FULL JOIN LookupCatalogYear lcy ON lcy.ID = v.CatalogYear FULL JOIN LookupService ls ON ls.id = ServiceID WHERE v.id = @id1 OR v.id = @id2";
-            using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+            try
             {
-                using (var cmd = new SqlCommand(sql, connection))
+                // Get Temporary Data Table
+                var dttemp = new DataTable();
+                var sql = "SELECT StudentID as 'Student ID', Email, MobilePhone as 'Mobile Phone', lcy.CatalogYear as 'Catalog Year', ls.Description as 'Branch' FROM Veteran v FULL JOIN LookupCatalogYear lcy ON lcy.ID = v.CatalogYear FULL JOIN LookupService ls ON ls.id = ServiceID WHERE v.id = @id1 OR v.id = @id2 ORDER BY v.id";
+                if (System.Convert.ToInt32(hfVeteranID.Value) < System.Convert.ToInt32(hfDuplicateVeteranID.Value))
                 {
-                    cmd.CommandType = CommandType.Text;
-                    cmd.Parameters.Add(new SqlParameter("@id1", System.Convert.ToInt32(hfVeteranID.Value)));
-                    cmd.Parameters.Add(new SqlParameter("@id2", System.Convert.ToInt32(hfDuplicateVeteranID.Value)));
-                    using (SqlDataAdapter adapter = new SqlDataAdapter())
+                    sql += " DESC";
+                }
+                using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+                {
+                    using (var cmd = new SqlCommand(sql, connection))
                     {
-                        adapter.SelectCommand = cmd;
-                        connection.Open();
-                        adapter.Fill(dttemp);
+                        cmd.CommandType = CommandType.Text;
+                        cmd.Parameters.Add(new SqlParameter("@id1", System.Convert.ToInt32(hfVeteranID.Value)));
+                        cmd.Parameters.Add(new SqlParameter("@id2", System.Convert.ToInt32(hfDuplicateVeteranID.Value)));
+                        using (SqlDataAdapter adapter = new SqlDataAdapter())
+                        {
+                            adapter.SelectCommand = cmd;
+                            connection.Open();
+                            adapter.Fill(dttemp);
+                        }
                     }
                 }
-            }
 
-            // Transpose the data table
-            dt.Columns.Add("Field");
-            dt.Columns.Add("DuplicateStudent");
-            dt.Columns.Add("SelectedStudent");
+                // Transpose the data table
+                dt.Columns.Add("Field");
+                dt.Columns.Add("DuplicateStudent");
+                dt.Columns.Add("SelectedStudent");
 
-            for (int i = 0; i < dttemp.Columns.Count; i++)
-            {
-                DataRow newRow = dt.NewRow();
-                newRow[0] = dttemp.Columns[i].ColumnName;
-
-                for (int j = 0; j < dttemp.Rows.Count; j++)
+                for (int i = 0; i < dttemp.Columns.Count; i++)
                 {
-                    newRow[j + 1] = dttemp.Rows[j][i];
-                }
+                    DataRow newRow = dt.NewRow();
+                    newRow[0] = dttemp.Columns[i].ColumnName;
 
-                dt.Rows.Add(newRow);
+                    for (int j = 0; j < dttemp.Rows.Count; j++)
+                    {
+                        newRow[j + 1] = dttemp.Rows[j][i];
+                    }
+
+                    dt.Rows.Add(newRow);
+                }
+            }
+            catch (Exception ex)
+            {
+                var userMessage = "An error occurred retrieving conflicting information. " + Logger.GetStandardErrorMessageEnding();
+                Logger.LogException(ex,
+                    userMessage,
+                    null,
+                    1,
+                    0,
+                    Convert.ToInt32(Session["UserID"]),
+                    null);
+                lblError.Text = userMessage;
+                lblError.Visible = true;
+                rbApply.Visible = false;
             }
 
             return dt;
@@ -116,27 +139,43 @@ namespace ems_app.modules.popups
         private string GetStudentName()
         {
             var name = "";
-            var sql = "SELECT CONCAT(FirstName, ' ', LastName) as Name FROM Veteran WHERE id = @id";
-            using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+            try
             {
-                using (var cmd = new SqlCommand(sql, connection))
+                var sql = "SELECT CONCAT(FirstName, ' ', LastName) as Name FROM Veteran WHERE id = @id";
+                using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
                 {
-                    //cmd.CommandType = CommandType.Text;
-                    cmd.Parameters.Add(new SqlParameter("@id", System.Convert.ToInt32(hfVeteranID.Value)));
-
-                    connection.Open();
-
-                    using (SqlDataReader reader = cmd.ExecuteReader())
+                    using (var cmd = new SqlCommand(sql, connection))
                     {
-                        while (reader.Read())
+                        //cmd.CommandType = CommandType.Text;
+                        cmd.Parameters.Add(new SqlParameter("@id", System.Convert.ToInt32(hfVeteranID.Value)));
+
+                        connection.Open();
+
+                        using (SqlDataReader reader = cmd.ExecuteReader())
                         {
-                            name = reader["Name"].ToString();
-                            break;
+                            while (reader.Read())
+                            {
+                                name = reader["Name"].ToString();
+                                break;
+                            }
                         }
                     }
                 }
             }
-
+            catch (Exception ex)
+            {
+                var userMessage = "An error occurred retrieving veteran information. " + Logger.GetStandardErrorMessageEnding();
+                Logger.LogException(ex,
+                    userMessage,
+                    null,
+                    1,
+                    0,
+                    Convert.ToInt32(Session["UserID"]),
+                    null);
+                lblError.Text = userMessage;
+                lblError.Visible = true;
+                rbApply.Visible = false;
+            }
             return name;
         }
 
@@ -183,19 +222,76 @@ namespace ems_app.modules.popups
                         cmd.Parameters.Add(new SqlParameter("@StudentIDBit", updateParams["Student ID"] == 1 ? true : false));
                         cmd.Parameters.Add(new SqlParameter("@EmailBit", updateParams["Email"] == 1 ? true : false));
                         cmd.Parameters.Add(new SqlParameter("@MobilePhoneBit", updateParams["Mobile Phone"] == 1 ? true : false));
-                        cmd.Parameters.Add(new SqlParameter("@TransferDestinationBit", updateParams["Transfer Destination"] == 1 ? true : false));
                         cmd.Parameters.Add(new SqlParameter("@CatalogYearBit", updateParams["Catalog Year"] == 1 ? true : false));
                         cmd.Parameters.Add(new SqlParameter("@BranchBit", updateParams["Branch"] == 1 ? true : false));
 
                         cmd.ExecuteNonQuery();
                     }
                 }
+                Session["Saved"] = true;
+                ScriptManager.RegisterStartupScript(this, GetType(), "redirect", $"top.location.href = '../military/Student.aspx?VeteranID={_encryptedID}'", true);
             }
             catch (Exception ex)
             {
-
+                var userMessage = "An error occurred merging veterans. " + Logger.GetStandardErrorMessageEnding();
+                Logger.LogException(ex,
+                    userMessage,
+                    null,
+                    1,
+                    0,
+                    Convert.ToInt32(Session["UserID"]),
+                    null);
+                lblError.Text = userMessage;
+                lblError.Visible = true;
+                rbApply.Visible = false;
             }
-            ScriptManager.RegisterStartupScript(this, GetType(), "close", "window.parent.parent.close()", true);
+
+        }
+        private static string EncryptVetID_SI(string veteranID)
+        {
+            string cipherVetID = "";
+            using (SqlConnection connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+            {
+                SqlCommand cmd = connection.CreateCommand();
+                connection.Open();
+                try
+                {
+                    SqlCommand command = new SqlCommand("Encrypt_VeteranID_Student_Intake", connection);
+                    command.CommandType = CommandType.StoredProcedure;
+                    command.Parameters.AddWithValue("inputText", veteranID);
+                    SqlDataReader reader = command.ExecuteReader();
+                    reader.Read();
+                    cipherVetID = (string)reader["Encrypted"];
+                }
+                finally
+                {
+                    connection.Close();
+                }
+            }
+            return cipherVetID;
+        }
+        private static string DecryptVetID_SI(string encVetID)
+        {
+            string cipherVetID = "";
+            using (SqlConnection connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+            {
+                SqlCommand cmd = connection.CreateCommand();
+                connection.Open();
+                try
+                {
+                    SqlCommand command = new SqlCommand("Decryt_VeteranID_Student_Intake", connection);
+                    command.CommandType = CommandType.StoredProcedure;
+                    command.Parameters.AddWithValue("inputText", encVetID);
+                    SqlDataReader reader = command.ExecuteReader();
+                    reader.Read();
+                    cipherVetID = (string)reader["Decrypted"];
+                }
+                finally
+                {
+                    connection.Close();
+                }
+            }
+            return cipherVetID;
         }
     }
 }

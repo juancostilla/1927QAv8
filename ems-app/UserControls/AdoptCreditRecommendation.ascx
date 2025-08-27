@@ -382,16 +382,16 @@
         if (footerRow) {
             const footerCells = footerRow.querySelectorAll("td");
 
-            
+
             if (footerCells.length >= 2) {
-                
+
                 const secondLastCell = footerCells[footerCells.length - 6];
                 const lastCell = footerCells[footerCells.length - 5];
-                
+
                 lastCell.colSpan = 2;
                 lastCell.style.textAlign = "right";
                 lastCell.innerHTML = `${secondLastCell.innerHTML} ${lastCell.innerHTML}`;
-                
+
                 secondLastCell.style.display = "none";
             }
         }

@@ -177,6 +177,15 @@ namespace ems_app.modules.cpl
         protected global::System.Web.UI.WebControls.Literal rnLiteral;
 
         /// <summary>
+        /// readOnlyBanner control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.HtmlControls.HtmlGenericControl readOnlyBanner;
+
+        /// <summary>
         /// rtbKeyword control.
         /// </summary>
         /// <remarks>

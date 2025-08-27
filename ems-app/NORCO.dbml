@@ -1585,4 +1585,63 @@
       <Column Name="articulation_list" Type="System.String" DbType="VarChar(MAX)" CanBeNull="true" />
     </ElementType>
   </Function>
+  <Function Name="dbo.GetCourseInformationVariableUnit" Method="GetCourseInformationVariableUnit">
+    <Parameter Name="outline_id" Type="System.Int32" DbType="Int" />
+    <Parameter Name="SelectedUnitID" Parameter="selectedUnitID" Type="System.Int32" DbType="Int" />
+    <Parameter Name="Vunit_id" Parameter="vunit_id" Type="System.Int32" DbType="Int" />
+    <ElementType Name="GetCourseInformationVariableUnitResult">
+      <Column Name="outline_id" Type="System.Int32" DbType="Int NOT NULL" CanBeNull="false" />
+      <Column Name="status" Type="System.Byte" DbType="TinyInt NOT NULL" CanBeNull="false" />
+      <Column Name="archive_info" Type="System.String" DbType="VarChar(150)" CanBeNull="true" />
+      <Column Name="approv_date" Type="System.DateTime" DbType="SmallDateTime" CanBeNull="true" />
+      <Column Name="subject_id" Type="System.Int32" DbType="Int" CanBeNull="true" />
+      <Column Name="division_id" Type="System.Int32" DbType="Int" CanBeNull="true" />
+      <Column Name="department_id" Type="System.Int32" DbType="Int" CanBeNull="true" />
+      <Column Name="course_number" Type="System.String" DbType="VarChar(15)" CanBeNull="true" />
+      <Column Name="course_title" Type="System.String" DbType="VarChar(170)" CanBeNull="true" />
+      <Column Name="unit_id" Type="System.Int32" DbType="Int" CanBeNull="true" />
+      <Column Name="applicability_id" Type="System.Int32" DbType="Int" CanBeNull="true" />
+      <Column Name="repeatability_id" Type="System.Int32" DbType="Int" CanBeNull="true" />
+      <Column Name="grading_id" Type="System.Int32" DbType="Int" CanBeNull="true" />
+      <Column Name="Vunit_id" Type="System.Int32" DbType="Int" CanBeNull="true" />
+      <Column Name="IssuedFormID" Type="System.Int32" DbType="Int NOT NULL" CanBeNull="false" />
+      <Column Name="semester" Type="System.String" DbType="VarChar(20)" CanBeNull="true" />
+      <Column Name="comments" Type="System.String" DbType="VarChar(4000)" CanBeNull="true" />
+      <Column Name="implementation_date" Type="System.DateTime" DbType="SmallDateTime" CanBeNull="true" />
+      <Column Name="college_id" Type="System.Int32" DbType="Int NOT NULL" CanBeNull="false" />
+      <Column Name="CatID" Type="System.String" DbType="VarChar(9)" CanBeNull="true" />
+      <Column Name="CrsPrefix" Type="System.String" DbType="VarChar(4)" CanBeNull="true" />
+      <Column Name="CrsSuffix" Type="System.String" DbType="VarChar(7)" CanBeNull="true" />
+      <Column Name="taxon_program_id" Type="System.Int32" DbType="Int" CanBeNull="true" />
+      <Column Name="effective_start_date" Type="System.DateTime" DbType="SmallDateTime" CanBeNull="true" />
+      <Column Name="effective_end_date" Type="System.DateTime" DbType="SmallDateTime" CanBeNull="true" />
+      <Column Name="author_user_id" Type="System.Int32" DbType="Int" CanBeNull="true" />
+      <Column Name="division_user_id" Type="System.Int32" DbType="Int" CanBeNull="true" />
+      <Column Name="department_user_id" Type="System.Int32" DbType="Int" CanBeNull="true" />
+      <Column Name="Deactivate" Type="System.Boolean" DbType="Bit" CanBeNull="true" />
+      <Column Name="RevisionDueDate" Type="System.DateTime" DbType="SmallDateTime" CanBeNull="true" />
+      <Column Name="Articulate" Type="System.Boolean" DbType="Bit" CanBeNull="true" />
+      <Column Name="ArticulationStatus" Type="System.Int32" DbType="Int" CanBeNull="true" />
+      <Column Name="PublishedBy" Type="System.Int32" DbType="Int" CanBeNull="true" />
+      <Column Name="PublishedOn" Type="System.DateTime" DbType="DateTime" CanBeNull="true" />
+      <Column Name="StageId" Type="System.Int32" DbType="Int" CanBeNull="true" />
+      <Column Name="Rejection" Type="System.String" DbType="VarChar(2000)" CanBeNull="true" />
+      <Column Name="PublishedCode" Type="System.String" DbType="VarChar(100)" CanBeNull="true" />
+      <Column Name="isBasicMilitaryTraining" Type="System.Boolean" DbType="Bit" CanBeNull="true" />
+      <Column Name="UpdatedBy" Type="System.Int32" DbType="Int" CanBeNull="true" />
+      <Column Name="DisableArticulate" Type="System.Boolean" DbType="Bit" CanBeNull="true" />
+      <Column Name="DisableArticulateRationale" Type="System.String" DbType="VarChar(MAX)" CanBeNull="true" />
+      <Column Name="ExistInOtherColleges" Type="System.Boolean" DbType="Bit" CanBeNull="true" />
+      <Column Name="HasArticulations" Type="System.Boolean" DbType="Bit" CanBeNull="true" />
+      <Column Name="HasPublishedArticulations" Type="System.Boolean" DbType="Bit" CanBeNull="true" />
+      <Column Name="HasImplementedArticulations" Type="System.Boolean" DbType="Bit" CanBeNull="true" />
+      <Column Name="CatalogDescription" Type="System.String" DbType="VarChar(MAX)" CanBeNull="true" />
+      <Column Name="CIDNumber" Type="System.String" DbType="VarChar(20)" CanBeNull="true" />
+      <Column Name="TopCode" Type="System.Int32" DbType="Int" CanBeNull="true" />
+      <Column Name="CourseType" Type="System.Int32" DbType="Int" CanBeNull="true" />
+      <Column Name="LastUpdatedOn" Type="System.DateTime" DbType="DateTime" CanBeNull="true" />
+      <Column Name="[_Units]" Member="_Units" Type="System.String" DbType="VarChar(8)" CanBeNull="true" />
+      <Column Name="subject" Type="System.String" DbType="VarChar(50)" CanBeNull="true" />
+    </ElementType>
+  </Function>
 </Database>

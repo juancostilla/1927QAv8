@@ -18,9 +18,13 @@ using System.Diagnostics;
 using System.Text;
 using DocumentFormat.OpenXml.Drawing.Diagrams;
 using System.Web;
+using System.Globalization;
+using DocumentFormat.OpenXml.Bibliography;
+using ems_app.Controllers;
 using Telerik.CallHome.OpenAPI.Client;
 using static ems_app.Common.infrastructure.MapApiJstResult;
 using Newtonsoft.Json;
+
 
 namespace ems_app.modules.military
 {
@@ -40,6 +44,19 @@ namespace ems_app.modules.military
                     var ActionTaken = Session["ActionTakenCplProcess"] == null ? "" : Session["ActionTakenCplProcess"].ToString();
 
                     string veteranID = ActionTaken == "StudentProfile" ? Session["VeteranID"].ToString() : DecryptVetID_SI(Request["VeteranID"].ToString());
+
+                    bool hasEnhancedAccess = HasEnhancedAccess();
+
+                    bool isReadOnly = Session["RoleName"] != null &&
+                                 (Session["RoleName"].ToString() == "Faculty" ||
+                                  Session["RoleName"].ToString() == "Articulation Officer") &&
+                                 !hasEnhancedAccess;
+
+                    if (isReadOnly)
+                    {
+                        Response.Redirect("~/modules/dashboard/default.aspx", false);
+                        Context.ApplicationInstance.CompleteRequest();
+                    }
 
                     if (IsVeteranCollegeIDMatchingCurrentCollegeID(veteranID, Session["CollegeID"].ToString()) || veteranID == "0")
                     {
@@ -1812,6 +1829,7 @@ namespace ems_app.modules.military
                 if (e.Item is GridDataItem)
                 {
                     GridDataItem dataBoundItem = e.Item as GridDataItem;
+                    bool isCombinedProfile = dataBoundItem["VeteranCreditRecommendationIDList"].Text.Contains(",");
                     RadTextBox rtbCreditRec = (RadTextBox)dataBoundItem.FindControl("rtbCreditRecommendation") as RadTextBox;
                     rtbCreditRec.Visible = false;
                     RadLabel rlCreditRec = (RadLabel)dataBoundItem.FindControl("rlCreditRecommendations") as RadLabel;
@@ -2117,7 +2135,7 @@ namespace ems_app.modules.military
                     }
 
                     // #1562 - remove articulation-related actions if invalid criteria id (missing, no updated criteria id, or combined cr)
-                    if (dataBoundItem["InvalidCriteriaID"].Text == "1")
+                    if (dataBoundItem["InvalidCriteriaID"].Text == "1" && !isCombinedProfile)
                     {
                         List<string> itemsToRemove = new List<string> {
                             "Articulate as Course",
@@ -2126,6 +2144,28 @@ namespace ems_app.modules.military
                             "Combine CRs"
                         };
                         RemoveDropDownListItems(ddlAction, itemsToRemove);
+                    }
+                    if (isCombinedProfile)
+                    {
+                        // Ensure articulation options are available for combined profiles
+                        List<string> itemsToShow = new List<string> {
+                            "ACTION",
+                            "View Details",
+                            "Articulate as Course",
+                            "Articulate as Area",
+                            "Articulate as Elective",
+                            "Not Applicable (NA)",
+                            "Add/Edit Notes"
+                        };
+
+                        if (dataBoundItem["DNA"].Text == "True")
+                        {
+                            // Replace "Not Applicable (NA)" with "Undo NA" for items already marked NA
+                            itemsToShow.Remove("Not Applicable (NA)");
+                            itemsToShow.Add("Make Applicable");
+                        }
+
+                        FilterDropDownListItems(ddlAction, itemsToShow);
                     }
 
 
@@ -2239,6 +2279,11 @@ namespace ems_app.modules.military
             List<int> studentCplTypes = ViewState["VeteranCplTypes"] != null && !ViewState["VeteranCplTypes"].Equals("-1") ? new List<int>(ViewState["VeteranCplTypes"] as List<int>) : new List<int>();
             List<int> studentLearningModes = ViewState["VeteranLearningMode"] != null && !ViewState["VeteranLearningMode"].Equals("-1") ? new List<int>(ViewState["VeteranLearningMode"] as List<int>) : new List<int>();
             RadGrid rgMilitaryCredits = sender as RadGrid;
+            if (Request.QueryString["Combined"] == "true" || Session["CombinedProfile"] != null)
+            {
+                DeduplicateEligibleCredits();
+            }
+
             if (rgMilitaryCredits != null && rgMilitaryCredits.Items.Count > 0)
             {
                 foreach (GridDataItem item in rgMilitaryCredits.Items)
@@ -2306,6 +2351,34 @@ namespace ems_app.modules.military
 
         }
 
+        private void DeduplicateEligibleCredits()
+        {
+            Dictionary<string, GridDataItem> uniqueItems = new Dictionary<string, GridDataItem>();
+            List<GridDataItem> duplicatesToHide = new List<GridDataItem>();
+
+            foreach (GridDataItem item in rgMilitaryCredits.Items)
+            {
+                string criteria = item["Criteria"].Text;
+                string creditRecommendation = item["CreditRecommendationNormalized"].Text;
+                string key = criteria + "|" + creditRecommendation;
+
+                if (uniqueItems.ContainsKey(key))
+                {
+                    duplicatesToHide.Add(item);
+                }
+                else
+                {
+                    uniqueItems.Add(key, item);
+                }
+            }
+
+            foreach (GridDataItem duplicateItem in duplicatesToHide)
+            {
+                duplicateItem.Visible = false;
+            }
+
+            Session["CombinedProfile"] = true;
+        }
         protected void rgMilitaryCredits_ItemCommand(object sender, Telerik.Web.UI.GridCommandEventArgs e)
         {
             RadGrid grid = (RadGrid)sender;
@@ -2584,7 +2657,7 @@ namespace ems_app.modules.military
                                 criteria = rtbCreditRec2.Text.Replace(",", "|");
                                 var unit = new String(criteria.TakeWhile(Char.IsDigit).ToArray());
                                 Session["criteria"] = criteria;
-                                Session["outline_id"] = Controllers.Course.GetCourseIDByUnits(unit, Convert.ToInt32(Session["CollegeID"]));
+                                Session["outline_id"] = Controllers.Course.GetCourseIDByUnits(unit, Convert.ToInt32(Session["CollegeID"]), Convert.ToInt32(25734) ); // i need to finish this subject_id
 
 
 
@@ -2779,18 +2852,14 @@ namespace ems_app.modules.military
                             ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
                             break;
                         case "14":
-                            //User Story 831: When the option "Default Credit Not Applicable" in the action dropdown menu is selected, the DNA value in the ElegibleCredits table
-                            //is set to ZERO/FALSE.
+                            // Directly set Default Credit Not Applicable (NA) without showing popup
                             hfveteranEligibleID.Value = item["veteranEligibleID"].Text;
-                            script = "function f(){$find(\"" + modalDefaultAreaCreditNotApplicable.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
-                            ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
+                            btnDefaultAreaCreditNotApplicable(sender, e);
                             break;
                         case "15":
-                            //Reverse case 14; when the option "Undo NA - Default Credit" in the Action dropdown menue is selected, the DNA value in ElegibleCredits table
-                            //is set to ONE/TRUE.
+                            // Directly undo NA without showing popup
                             hfveteranEligibleID.Value = item["veteranEligibleID"].Text;
-                            script = "function f(){$find(\"" + modalReverseDefaultAreaCreditNotApplicable.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
-                            ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
+                            btnReverseDefaultAreaCreditNotApplicable(sender, e);
                             break;
                         default:
                             break;
@@ -3651,9 +3720,15 @@ namespace ems_app.modules.military
             // Extract the numeric part at the beginning of the string for units
             var unitsPart = new String(creditRecommendation.TakeWhile(Char.IsDigit).ToArray());
 
+            int subject_id = 0;
+            if (!string.IsNullOrEmpty(ddlElectiveSubject.SelectedValue))
+            {
+                int.TryParse(ddlElectiveSubject.SelectedValue, out subject_id);
+            }
+
             if (GlobalUtil.IsNumeric(unitsPart) && int.TryParse(unitsPart, out int units))
             {
-                var outline_id = Controllers.Course.GetCourseIDByUnits(unitsPart, Convert.ToInt32(Session["CollegeID"]));
+                var outline_id = Controllers.Course.GetCourseIDByUnits(hfManualUnits.Value, Convert.ToInt32(Session["CollegeID"]), Convert.ToInt32(ddlElectiveSubject.SelectedValue));
 
                 if (Controllers.Course.CheckCourseIsElective(outline_id) != 1)
                 {
@@ -3664,7 +3739,9 @@ namespace ems_app.modules.military
                 {
                     string unit_id = "0";
                     string note = radTextBoxNotes.Text;
-                    string manualUnitText = hfManualUnits.Value?.Trim();
+                    string manualUnitText = string.IsNullOrWhiteSpace(hfManualUnits.Value)
+                    ? unitsPart
+                    : hfManualUnits.Value.Trim();
 
 
                     if (double.TryParse(manualUnitText, out double manualUnits))
@@ -3713,7 +3790,9 @@ namespace ems_app.modules.military
 
 
 
-                    outline_id = Controllers.Course.GetCourseIDByUnits(hfManualUnits.Value, Convert.ToInt32(Session["CollegeID"]));
+                    string manualUnitsStr = manualUnits.ToString("0.##", CultureInfo.InvariantCulture);
+                    outline_id = Controllers.Course.GetCourseIDByUnits(hfManualUnits.Value, Convert.ToInt32(Session["CollegeID"]), Convert.ToInt32(ddlElectiveSubject.SelectedValue));
+
 
 
                     _ = int.TryParse(hfCriteriaId.Value, out var criteriaId);
@@ -3726,7 +3805,8 @@ namespace ems_app.modules.military
                         Convert.ToInt32(unit_id),
                         8,
                         note,
-                        criteriaId
+                        criteriaId,
+                        subject_id
                     );
 
                     if (result == -1)
@@ -4150,6 +4230,47 @@ namespace ems_app.modules.military
                 }
             }
             return result;
+        }
+
+        private int getServiceNameByID(string ServiceName)
+        {
+            int result = 0;
+            using (SqlConnection connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+            {
+                SqlCommand cmd = connection.CreateCommand();
+                connection.Open();
+                try
+                {
+                    SqlCommand command = new SqlCommand("select id from LookupService where code=@ServiceName", connection);
+                    command.CommandType = CommandType.Text;
+                    command.Parameters.AddWithValue("@ServiceName", ServiceName);
+                    SqlDataReader reader = command.ExecuteReader();
+                    reader.Read();
+                    if (reader.HasRows)
+                    {
+                            result = (Int32)reader["id"];
+                    }
+                }
+                finally
+                {
+                    connection.Close();
+                }
+            }
+            return result;
+        }
+
+        private bool HasEnhancedAccess()
+        {
+            // Check for explicit superuser/administrator flags
+            bool isSuperUser = (Session["isSuperUser"] != null && Convert.ToBoolean(Session["isSuperUser"])) ||
+                              (Session["isAdministrator"] != null && Convert.ToBoolean(Session["isAdministrator"])) ||
+                              (Session["SuperUser"] != null && Convert.ToBoolean(Session["SuperUser"]));
+
+            // Check if user is an ambassador - ambassadors should always have enhanced access
+            bool isAmbassador = Session["RoleName"] != null && Session["RoleName"].ToString() == "Ambassador";
+
+            // Return true if user is either a superuser or ambassador
+            return isSuperUser || isAmbassador;
         }
     }
 }
