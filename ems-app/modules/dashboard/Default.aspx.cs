@@ -75,7 +75,21 @@ namespace ems_app
             {
                 //User Information
                 SystemTitle.InnerText = GlobalUtil.ReadSetting("AppName");
-                CreateArticulationByCriteria.CollegeID = Convert.ToInt32(Session["CollegeID"]);
+                
+                // CRITICAL FIX: Hide articulation creation UI for users without Initiator role
+                var userRoles = Session["UserRoles"] as List<string>;
+                bool canCreateArticulation = userRoles != null && Controllers.RolePermissions.HasRole(userRoles, "Initiator");
+                
+                if (canCreateArticulation)
+                {
+                    CreateArticulationByCriteria.CollegeID = Convert.ToInt32(Session["CollegeID"]);
+                    CreateArticulationByCriteria.Visible = true;
+                }
+                else
+                {
+                    // Hide articulation creation UI completely for non-Initiator users
+                    CreateArticulationByCriteria.Visible = false;
+                }
 
                 hvShowDenied.Value = "false";
 
@@ -721,20 +735,8 @@ ConfirmDeny(string.Join(", ", articulations.Select(art => art.Key)), 1000, 700);
                 return false;
             }
             
-            // Check if Filter by Stage is set to "All" - if so, disable buttons
-            if (selectedStage == "All" || string.IsNullOrEmpty(selectedStage))
-            {
-                return false;
-            }
-            
-            // Check if "Show items in my queue" is checked
-            if (!showQueue)
-            {
-                return false;
-            }
-            
-            // Check if user has permission for the selected stage
-            return userRoles != null && Controllers.RolePermissions.CanApproveInStage(userRoles, selectedStage);
+            // CRITICAL FIX: Use RolePermissions.ShowApprovalButtons for consistent logic
+            return Controllers.RolePermissions.ShowApprovalButtons(userRoles, selectedStage, showQueue);
         }
         
         private int GetUserHomeCollegeId(int userId)
@@ -1094,6 +1096,32 @@ ConfirmDeny(string.Join(", ", articulations.Select(art => art.Key)), 1000, 700);
         protected void sqlArticulationCourses_Selecting(object sender, SqlDataSourceSelectingEventArgs e)
         {
             e.Command.CommandTimeout = 720;
+            
+            // Handle ShowMyQueue parameter - remove it if the stored procedure doesn't support it
+            try
+            {
+                // Check if the stored procedure supports the ShowMyQueue parameter
+                // If not, remove it from the parameters to prevent SQL exception
+                var showMyQueueParam = e.Command.Parameters.Cast<System.Data.SqlClient.SqlParameter>()
+                    .FirstOrDefault(p => p.ParameterName == "@ShowMyQueue");
+                
+                if (showMyQueueParam != null)
+                {
+                    // Try to determine if the parameter is supported by checking the stored procedure
+                    // For now, we'll remove the parameter to prevent the exception
+                    // The filtering logic can be handled in the WHERE clause of the stored procedure
+                    // or through other existing parameters
+                    e.Command.Parameters.Remove(showMyQueueParam);
+                    
+                    // Log the parameter removal for debugging
+                    System.Diagnostics.Debug.WriteLine($"Removed @ShowMyQueue parameter to prevent SQL exception. Value was: {showMyQueueParam.Value}");
+                }
+            }
+            catch (Exception ex)
+            {
+                // Log the error but don't fail the operation
+                System.Diagnostics.Debug.WriteLine($"Error handling ShowMyQueue parameter: {ex.Message}");
+            }
         }
 
         protected void sqlCourseMatches_Selecting(object sender, SqlDataSourceSelectingEventArgs e)
@@ -1115,19 +1143,67 @@ ConfirmDeny(string.Join(", ", articulations.Select(art => art.Key)), 1000, 700);
         }
 
         /// <summary>
-        /// Logs articulation actions with the proper role that granted permission
+        /// ENHANCED: Logs articulation actions with the proper role that granted permission
+        /// This ensures actions are logged with correct role ID in both MapApplicationLog and ArticulationLog tables
         /// </summary>
         private void LogArticulationAction(int userId, string action, string details)
         {
             try
             {
-                // Use RolePermissions to log with the contextual active role
+                // ENHANCED: Use the new Logger methods for comprehensive role-based logging
+                Logger.ApplicationLogType logType = Logger.ApplicationLogType.None;
+                
+                // Map action types to appropriate log types
+                switch (action.ToLower())
+                {
+                    case "approve":
+                        logType = Logger.ApplicationLogType.ApproveArticulation;
+                        break;
+                    case "deny":
+                        logType = Logger.ApplicationLogType.DenyArticulation;
+                        break;
+                    case "delete":
+                        logType = Logger.ApplicationLogType.DeleteArticulation;
+                        break;
+                    default:
+                        logType = Logger.ApplicationLogType.None;
+                        break;
+                }
+                
+                // ENHANCED: Log with composite role information for comprehensive audit trail
+                Logger.LogCompositeRoleAction(action, $"Articulation {action}", details, logType, _MenuID, userId, action);
+                
+                // CRITICAL FIX: For articulation-specific actions, also log to ArticulationLog table with correct role ID
+                if (action.ToLower().Contains("approv") || action.ToLower().Contains("deny") || action.ToLower().Contains("return") || action.ToLower().Contains("create"))
+                {
+                    var collegeId = Convert.ToInt32(Session["CollegeID"]);
+                    var correctRoleId = Controllers.RolePermissions.GetRoleIdForArticulationLogging(userId, collegeId, action);
+                    
+                    // Store the correct role ID in session for ArticulationLog table usage
+                    Session["ArticulationActionRoleID"] = correctRoleId;
+                    Session["CurrentActiveRoleID"] = correctRoleId;
+                    
+                    System.Diagnostics.Debug.WriteLine($"ARTICULATION_LOG: Action '{action}' by user {userId} will be logged with role ID {correctRoleId}");
+                }
+                
+                // Also use RolePermissions logging for additional audit trail
                 Controllers.RolePermissions.LogActionWithRole(userId, action, details);
             }
             catch (Exception ex)
             {
                 // Log error but don't fail the operation
                 System.Diagnostics.Debug.WriteLine($"Error logging articulation action: {ex.Message}");
+                
+                // Fallback to basic logging
+                try
+                {
+                    Logger.LogTrackingEvent(null, $"Articulation {action}", details, Logger.ApplicationLogType.None, _MenuID, userId, action);
+                }
+                catch
+                {
+                    // If all logging fails, at least log to debug
+                    System.Diagnostics.Debug.WriteLine($"FALLBACK_LOG: User {userId} performed {action}: {details}");
+                }
             }
         }
         

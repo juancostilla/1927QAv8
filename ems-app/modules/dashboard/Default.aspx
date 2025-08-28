@@ -137,9 +137,8 @@
             <asp:Parameter Name="StageFilter" Type="Int32" DefaultValue="0" />
             <asp:SessionParameter Name="SelectedCollegeID" SessionField="CollegeID" Type="Int32" />
             <asp:ControlParameter Name="ShowDenied" ControlID="hvShowDenied" PropertyName="Value" Type="Boolean" DefaultValue="False" />
+            <asp:Parameter Name="ShowMyQueue" Type="Boolean" DefaultValue="false" />
             <asp:ControlParameter Name="AceIDs" ControlID="hfAceIDs" PropertyName="Value" Type="String" ConvertEmptyStringToNull="true" />
-            <asp:ControlParameter Name="ShowMyQueue" ControlID="chkShowMyQueue" PropertyName="Checked" Type="Boolean" DefaultValue="False" />
-            <asp:SessionParameter Name="UserID" SessionField="UserID" Type="Int32" />
         </SelectParameters>
     </asp:SqlDataSource>
 

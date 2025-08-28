@@ -39,6 +39,9 @@
                             <div class="alert alert-info" style="margin-bottom: 10px; padding: 8px;">
                                 <asp:Label ID="lblAssignedRoles" runat="server" Text="Loading roles..." />
                             </div>
+                            <!-- CRITICAL FIX: Added role management information section for normal users -->
+                            <!-- This addresses: "Normal users don't have access to user settings, so this would need to be added to their profile" -->
+                            <asp:Literal ID="litRoleManagement" runat="server" />
                         </div>
                         <div id="firstname_anchor" class="form-group">
                             <label style="font-weight: bold">First Name </label>

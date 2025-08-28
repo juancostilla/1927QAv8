@@ -1436,22 +1436,16 @@ namespace ems_app.modules.cpl
             }
             return (result, message, stage);
         }
+        // Fix for CS0136: Rename the inner variable to avoid shadowing the outer variable 'correctRoleId'.
+        // This occurs in AddCourses(int workflow) method, in both workflow == 1 and workflow == 2 blocks.
+
         private string AddCourses(int workflow)
         {
             string message = "";
             string info = "";
             string role = Session["RoleName"].ToString() == "Ambassador" ? "Initiator" : Session["RoleName"].ToString();
             List<string> courses = new List<string>();
-            //var collection = rcbCourses.CheckedItems;
-            //if (collection.Count != 0)
-            //{
-            //    foreach (var item in collection)
-            //    {
-            //        courses.Add(item.Value);
-            //    }
-            //}
 
-            // user selected outline id
             courses = Session["CheckedOutlineIDs"] as List<string>;
 
             DataTable course_list = GetCoursesCreditRecommendations(string.Join(",", courses));
@@ -1477,14 +1471,16 @@ namespace ems_app.modules.cpl
                                 (int articulationID, string articulationMessage, string stage) = AddArticulation(rtbRequestNotes.Text, false, Convert.ToInt32(rcbRoles.SelectedValue));
                                 if (articulationID > 0)
                                 {
-                                    //articulation audit log entry
                                     info = "Submitted to " + rcbRoles.SelectedItem.Text + " stage by";
-                                    Articulation.CreateArticulationLog(articulationID, (int)Session["UserID"], info, "", Convert.ToInt32(Session["RoleID"].ToString()));
+                                    // CRITICAL FIX: Use correct Initiator role ID for articulation logging
+                                    var correctRoleIdForLog = Controllers.RolePermissions.GetRoleIdForArticulationLogging((int)Session["UserID"], (int)Session["CollegeID"], "create");
+                                    Articulation.CreateArticulationLog(articulationID, (int)Session["UserID"], info, "", correctRoleIdForLog);
                                     if (rtbRequestNotes.Text.Length > 0)
                                     {
-                                        //articulation audit log entry
                                         info = stage + " notes created by";
-                                        Articulation.CreateArticulationLog(articulationID, (int)Session["UserID"], info, "", Convert.ToInt32(Session["RoleID"].ToString()));
+                                        // CRITICAL FIX: Use correct Initiator role ID for notes logging
+                                        var correctRoleIdForNotesLog = Controllers.RolePermissions.GetRoleIdForArticulationLogging((int)Session["UserID"], (int)Session["CollegeID"], "create");
+                                        Articulation.CreateArticulationLog(articulationID, (int)Session["UserID"], info, "", correctRoleIdForNotesLog);
                                     }
                                 }
                                 message += $"<p>{articulationMessage}</p>";
@@ -1494,14 +1490,16 @@ namespace ems_app.modules.cpl
                                 (int articulationID, string articulationMessage, string stage) = AddArticulation(rtOverrideNotes.Text, true, (int)db.GetMaximumStageId(Convert.ToInt32(Session["CollegeID"])));
                                 if (articulationID > 0)
                                 {
-                                    //articulation audit log entry
                                     info = "Submitted to Implementation stage by";
-                                    Articulation.CreateArticulationLog(articulationID, (int)Session["UserID"], info, "", Convert.ToInt32(Session["RoleID"].ToString()));
+                                    // CRITICAL FIX: Use correct Initiator role ID for articulation logging
+                                    var correctRoleIdForLog = Controllers.RolePermissions.GetRoleIdForArticulationLogging((int)Session["UserID"], (int)Session["CollegeID"], "create");
+                                    Articulation.CreateArticulationLog(articulationID, (int)Session["UserID"], info, "", correctRoleIdForLog);
                                     if (rtOverrideNotes.Text.Length > 0)
                                     {
-                                        //articulation audit log entry
                                         info = stage + " notes created by";
-                                        Articulation.CreateArticulationLog(articulationID, (int)Session["UserID"], info, "", Convert.ToInt32(Session["RoleID"].ToString()));
+                                        // CRITICAL FIX: Use correct Initiator role ID for notes logging
+                                        var correctRoleIdForNotesLog = Controllers.RolePermissions.GetRoleIdForArticulationLogging((int)Session["UserID"], (int)Session["CollegeID"], "create");
+                                        Articulation.CreateArticulationLog(articulationID, (int)Session["UserID"], info, "", correctRoleIdForNotesLog);
                                     }
                                 }
                                 message += $"<p>{articulationMessage}</p>";
@@ -1525,12 +1523,15 @@ namespace ems_app.modules.cpl
                 if (articulationID > 0)
                 {
                     info = "Submitted to " + rcbRoles.SelectedItem.Text + " stage by";
-                    Articulation.CreateArticulationLog(articulationID, (int)Session["UserID"], info, "", Convert.ToInt32(Session["RoleID"].ToString()));
+                    // CRITICAL FIX: Use correct Initiator role ID for articulation logging
+                    var correctRoleIdForArticulateLog = Controllers.RolePermissions.GetRoleIdForArticulationLogging((int)Session["UserID"], (int)Session["CollegeID"], "create");
+                    Articulation.CreateArticulationLog(articulationID, (int)Session["UserID"], info, "", correctRoleIdForArticulateLog);
                     if (rtbRequestNotes.Text.Length > 0)
                     {
                         //articulation audit log entry
                         info = stage + " notes created by";
-                        Articulation.CreateArticulationLog(articulationID, (int)Session["UserID"], info, "", Convert.ToInt32(Session["RoleID"].ToString()));
+                        var correctRoleIdForNotesLog = Controllers.RolePermissions.GetRoleIdForArticulationLogging((int)Session["UserID"], (int)Session["CollegeID"], "create");
+                        Articulation.CreateArticulationLog(articulationID, (int)Session["UserID"], info, "", correctRoleIdForNotesLog);
                     }
                 }
                 rnLiteral.Text += $"<p>{articulationMessage}</p>";
@@ -1559,12 +1560,15 @@ namespace ems_app.modules.cpl
                 if (articulationID > 0)
                 {
                     info = "Submitted to Implementation stage by";
-                    Articulation.CreateArticulationLog(articulationID, (int)Session["UserID"], info, "", Convert.ToInt32(Session["RoleID"].ToString()));
+                    // CRITICAL FIX: Use correct Initiator role ID for articulation logging
+                    var correctRoleIdForOverrideLog = Controllers.RolePermissions.GetRoleIdForArticulationLogging((int)Session["UserID"], (int)Session["CollegeID"], "create");
+                    Articulation.CreateArticulationLog(articulationID, (int)Session["UserID"], info, "", correctRoleIdForOverrideLog);
                     if (rtOverrideNotes.Text.Length > 0)
                     {
                         //articulation audit log entry
                         info = stage + " notes created by";
-                        Articulation.CreateArticulationLog(articulationID, (int)Session["UserID"], info, "", Convert.ToInt32(Session["RoleID"].ToString()));
+                        var correctRoleIdForNotesLog = Controllers.RolePermissions.GetRoleIdForArticulationLogging((int)Session["UserID"], (int)Session["CollegeID"], "create");
+                        Articulation.CreateArticulationLog(articulationID, (int)Session["UserID"], info, "", correctRoleIdForNotesLog);
                     }
                 }
                 rnLiteral.Text += $"<p>{articulationMessage}</p>";

@@ -178,14 +178,15 @@ namespace ems_app.modules.security
         }
 
         /// <summary>
-        /// Builds comprehensive role display text with permissions explanation
+        /// FIXED: Builds refined role display text that's less redundant and more informative
+        /// This addresses the issue of showing redundant active role information
         /// </summary>
         private string BuildRoleDisplayText(List<string> userRoles)
         {
             var roleDescriptions = new Dictionary<string, string>
             {
                 {"Superuser", "Full system access with all permissions"},
-                {"Ambassador", "Implementation stage access, user management, and all lower-level permissions"},
+                {"Ambassador", "Implementation stage access, user management, and comprehensive permissions"},
                 {"Initiator", "Can create and initiate articulations, includes student intake permissions"},
                 {"Articulation Officer", "Can review and approve articulations at AO stage"},
                 {"Faculty", "Can review articulations at faculty stage"},
@@ -196,23 +197,52 @@ namespace ems_app.modules.security
             displayText += "<h5>Your Assigned Roles:</h5>";
             displayText += "<ul class='list-unstyled'>";
             
-            foreach (var role in userRoles.OrderByDescending(r => GetRolePriority(r)))
+            // FIXED: Group roles by priority and show hierarchy
+            var sortedRoles = userRoles.OrderByDescending(r => GetRolePriority(r)).ToList();
+            var highestRole = sortedRoles.FirstOrDefault();
+            
+            foreach (var role in sortedRoles)
             {
                 var description = roleDescriptions.ContainsKey(role) ? roleDescriptions[role] : "Standard role permissions";
-                displayText += $"<li><strong>{role}</strong>: {description}</li>";
+                var isHighest = role == highestRole;
+                var roleClass = isHighest ? "text-primary" : "text-muted";
+                var indicator = isHighest ? " (Primary)" : "";
+                
+                displayText += $"<li class='{roleClass}'><strong>{role}{indicator}</strong>: {description}</li>";
             }
             
             displayText += "</ul>";
             
-            // Show active role for current context
+            // FIXED: Only show contextual role info if it's different from primary role and not redundant
             var currentPage = HttpContext.Current?.Request.Url.AbsolutePath ?? "";
             var activeRole = RolePermissions.GetMostPermissiveRoleForPage(userRoles, currentPage);
-            displayText += $"<div class='alert alert-info mt-2'>";
-            displayText += $"<strong>Active Role for Current Page:</strong> {activeRole}";
-            displayText += "</div>";
+            var pageType = GetPageTypeName(currentPage);
+            
+            // Only show if the active role is different from the highest role or if it provides useful context
+            if (activeRole != highestRole || pageType != "User Profile")
+            {
+                displayText += $"<div class='alert alert-info mt-2'>";
+                displayText += $"<small><strong>Note:</strong> The system automatically uses your most appropriate role ({activeRole}) for {pageType} functions.</small>";
+                displayText += "</div>";
+            }
             
             displayText += "</div>";
             return displayText;
+        }
+        
+        /// <summary>
+        /// Gets the page type name for display purposes
+        /// </summary>
+        private string GetPageTypeName(string currentPage)
+        {
+            var page = currentPage.ToLower();
+            if (page.Contains("articulation") || page.Contains("exhibit")) return "Articulation Management";
+            if (page.Contains("ambassador")) return "Ambassador Module";
+            if (page.Contains("student") || page.Contains("military")) return "Student Intake";
+            if (page.Contains("error")) return "Error Tracking";
+            if (page.Contains("profile") || page.Contains("security")) return "User Profile";
+            if (page.Contains("dashboard") || page.Contains("default")) return "Dashboard";
+            return "General";
         }
 
         /// <summary>

@@ -177,7 +177,7 @@ namespace ems_app.Controllers
             var page = currentPage.ToLower();
             if (page.Contains("articulation") || page.Contains("exhibit")) return "articulation";
             if (page.Contains("ambassador")) return "ambassador";
-            if (page.Contains("student") || page.Contains("military")) return "student";
+            if (page.Contains("student") || page.Contains("military") || page.Contains("veteran")) return "student";
             if (page.Contains("error")) return "error";
             return "default";
         }
@@ -431,27 +431,97 @@ namespace ems_app.Controllers
         }
 
         /// <summary>
-        /// CRITICAL FIX: Gets the Initiator role ID for ArticulationLog table logging
-        /// This ensures actions are logged with the correct Initiator role ID
+        /// CRITICAL FIX: Gets the correct role ID for ArticulationLog table logging based on action
+        /// This ensures actions are logged with the role that actually granted the permission
+        /// </summary>
+        public static int GetRoleIdForArticulationLogging(int userId, int collegeId, string action)
+        {
+            var userRoles = GetUserRoles(userId);
+            
+            // CRITICAL FIX: For articulation creation actions, ALWAYS use Initiator role ID if user has it
+            switch (action.ToLower())
+            {
+                case "create":
+                case "submit":
+                case "create_articulation":
+                case "articulation_create":
+                case "created by":
+                case "initiated by":
+                    // FIXED: Always return Initiator role ID for creation actions
+                    if (HasRole(userRoles, "Initiator"))
+                    {
+                        var initiatorRoleId = GetRoleIdByName("Initiator", userId, collegeId);
+                        if (initiatorRoleId > 0) return initiatorRoleId;
+                    }
+                    // Fallback for superusers who don't have explicit Initiator role
+                    if (HasRole(userRoles, "Superuser"))
+                    {
+                        var superuserRoleId = GetRoleIdByName("Superuser", userId, collegeId);
+                        if (superuserRoleId > 0) return superuserRoleId;
+                    }
+                    // Ambassador fallback (since Ambassador can act as Initiator)
+                    if (HasRole(userRoles, "Ambassador"))
+                    {
+                        var ambassadorRoleId = GetRoleIdByName("Ambassador", userId, collegeId);
+                        if (ambassadorRoleId > 0) return ambassadorRoleId;
+                    }
+                    break;
+                    
+                case "approve":
+                case "deny":
+                case "review":
+                case "approved by":
+                case "denied by":
+                case "reviewed by":
+                    // For approval actions, use the role that can approve at current stage
+                    var grantingRole = GetRoleGrantingPermission(userRoles, action);
+                    var roleId = GetRoleIdByName(grantingRole, userId, collegeId);
+                    if (roleId > 0) return roleId;
+                    break;
+                    
+                default:
+                    // For other actions, use the granting role
+                    var defaultGrantingRole = GetRoleGrantingPermission(userRoles, action);
+                    var defaultRoleId = GetRoleIdByName(defaultGrantingRole, userId, collegeId);
+                    if (defaultRoleId > 0) return defaultRoleId;
+                    break;
+            }
+            
+            // Fallback to highest role if specific role not found
+            var highestRole = GetHighestRole(userRoles);
+            return GetRoleIdByName(highestRole, userId, collegeId);
+        }
+
+        /// <summary>
+        /// CRITICAL FIX: Enhanced method to get Initiator role ID specifically for articulation logging
+        /// This ensures all articulation creation actions are logged with Initiator role
         /// </summary>
         public static int GetInitiatorRoleIdForLogging(int userId, int collegeId)
         {
             var userRoles = GetUserRoles(userId);
-            if (HasRole(userRoles, "Initiator"))
-            {
-                return GetRoleIdByName("Initiator", userId, collegeId);
-            }
             
-            // Fallback for Superuser acting as Initiator
-            if (HasRole(userRoles, "Superuser"))
+            // First priority: Explicit Initiator role
+            if (HasRole(userRoles, "Initiator"))
             {
                 var initiatorRoleId = GetRoleIdByName("Initiator", userId, collegeId);
                 if (initiatorRoleId > 0) return initiatorRoleId;
-                
-                // If no Initiator role exists for this user/college, return Superuser role ID
-                return GetRoleIdByName("Superuser", userId, collegeId);
             }
             
+            // Second priority: Ambassador (can act as Initiator)
+            if (HasRole(userRoles, "Ambassador"))
+            {
+                var ambassadorRoleId = GetRoleIdByName("Ambassador", userId, collegeId);
+                if (ambassadorRoleId > 0) return ambassadorRoleId;
+            }
+            
+            // Third priority: Superuser
+            if (HasRole(userRoles, "Superuser"))
+            {
+                var superuserRoleId = GetRoleIdByName("Superuser", userId, collegeId);
+                if (superuserRoleId > 0) return superuserRoleId;
+            }
+            
+            // No valid role found for articulation creation
             return 0;
         }
 
@@ -641,7 +711,7 @@ namespace ems_app.Controllers
 
         /// <summary>
         /// CRITICAL FIX: Updates session with proper role IDs for ArticulationLog table
-        /// This ensures the correct Initiator role ID is used for logging
+        /// This ensures the correct role ID is used for logging based on action type
         /// </summary>
         public static void UpdateSessionWithUnionRoles(int userId, int collegeId)
         {
@@ -657,13 +727,14 @@ namespace ems_app.Controllers
             HttpContext.Current.Session["HighestRole"] = GetHighestRole(userRoles);
             HttpContext.Current.Session["VisibleMenuItems"] = GetVisibleMenuItems(userRoles);
             
-            // CRITICAL FIX: Set Initiator role ID for ArticulationLog table logging
-            var initiatorRoleId = GetInitiatorRoleIdForLogging(userId, collegeId);
-            if (initiatorRoleId > 0)
-            {
-                HttpContext.Current.Session["InitiatorRoleID"] = initiatorRoleId;
-                HttpContext.Current.Session["ArticulationLogRoleID"] = initiatorRoleId;
-            }
+            // FIXED: Set appropriate role ID for ArticulationLog table logging based on context
+            // Store multiple role IDs for different action types
+            var initiatorRoleId = GetRoleIdForArticulationLogging(userId, collegeId, "create");
+            var approvalRoleId = GetRoleIdForArticulationLogging(userId, collegeId, "approve");
+            
+            HttpContext.Current.Session["InitiatorRoleID"] = initiatorRoleId;
+            HttpContext.Current.Session["ApprovalRoleID"] = approvalRoleId;
+            HttpContext.Current.Session["ArticulationLogRoleID"] = activeRoleId; // Use contextual active role as default
             
             // Set active role ID for general audit logging
             HttpContext.Current.Session["ActiveRoleID"] = activeRoleId;

@@ -95,6 +95,11 @@ div.RadListView {
             <asp:SessionParameter Name="RoleID" SessionField="RoleID" Type="Int32" />
             <asp:Parameter Name="OrderBy" Type="String" DefaultValue="0" />
             <asp:Parameter Name="StageFilter" Type="Int32" DefaultValue="0" />
+            <asp:SessionParameter Name="SelectedCollegeID" SessionField="CollegeID" Type="Int32" />
+            <asp:Parameter Name="ShowDenied" Type="Boolean" DefaultValue="False" />
+            <asp:Parameter Name="AceIDs" Type="String" DefaultValue="" />
+            <asp:Parameter Name="ShowMyQueue" Type="Boolean" DefaultValue="False" />
+            <asp:SessionParameter Name="UserID" SessionField="UserID" Type="Int32" />
         </SelectParameters>
     </asp:SqlDataSource>
 

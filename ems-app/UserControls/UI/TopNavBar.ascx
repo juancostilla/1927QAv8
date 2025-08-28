@@ -77,7 +77,12 @@
                 <span class="visually-hidden">unread messages</span>
             </span>
         </div>
-        <asp:Label ID="lblUserName" runat="server" CssClass="roleName ms-3 mb-0" Text="" ClientIDMode="Static" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 200px;"></asp:Label>
+        <div class="d-flex flex-column align-items-start ms-3">
+            <asp:Label ID="lblUserName" runat="server" CssClass="roleName mb-0" Text="" ClientIDMode="Static" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 200px; font-weight: 500;"></asp:Label>
+            <!-- CRITICAL FIX: Enhanced contextual role display -->
+            <!-- This addresses: "Display ACTIVE role in header based on page" -->
+            <asp:Label ID="lblActiveRole" runat="server" CssClass="small text-white" Text="" ClientIDMode="Static" style="font-size: 0.75rem; margin-top: -2px;"></asp:Label>
+        </div>
         <ul class="dropdown-menu text-small" aria-labelledby="dropdownUser1">
             <li><a class="dropdown-item" href="../../modules/security/Profile.aspx">Profile</a></li>
             <asp:Literal ID="litSuperUserMenuItem" runat="server" Visible="false"></asp:Literal>

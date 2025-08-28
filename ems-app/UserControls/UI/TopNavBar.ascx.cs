@@ -43,28 +43,31 @@ namespace ems_app.UserControls.UI
         public int UserID { get { return user_id; } set { user_id = value; } }
 protected void Page_Load(object sender, EventArgs e)
 {
-    if (!IsPostBack)
+    try
     {
-        try
+        // CRITICAL FIX: Always update contextual role display on every page load
+        // This ensures the active role changes based on the current page
+        
+        // Initialize union-of-roles session data
+        Common.RoleAccessControl.UpdateSessionRoles();
+        
+        // Always set user display name and contextual role (not just on first load)
+        SetUserDisplayName();
+        
+        // Set hidden field values with null checking
+        SetHiddenFieldValues();
+
+        // Union-of-Roles: Hide role switching panel by default
+        pnlAvailableRoles.Visible = false;
+        
+        // Keep role label hidden - using new contextual role display
+        lblRoleName.Visible = false;
+        
+        // CRITICAL FIX: Always display contextual role to ensure it updates per page
+        DisplayContextualRole();
+
+        if (!IsPostBack)
         {
-            // Initialize union-of-roles session data
-            Common.RoleAccessControl.UpdateSessionRoles();
-            
-            // Set user name from session with proper null checking
-            SetUserDisplayName();
-            
-            // Set hidden field values with null checking
-            SetHiddenFieldValues();
-
-            // Union-of-Roles: Hide role switching panel by default
-            pnlAvailableRoles.Visible = false;
-            
-            // Keep role label hidden - using new contextual role display
-            lblRoleName.Visible = false;
-            
-            // Display contextual role in user name
-            DisplayContextualRole();
-
             // Future-proof: Keep role switching infrastructure for superuser needs
             SetupRoleSwitchingForSuperUser();
 
@@ -77,12 +80,12 @@ protected void Page_Load(object sender, EventArgs e)
             // Setup test environment display
             SetupTestEnvironmentDisplay();
         }
-        catch (Exception ex)
-        {
-            // Log error and set default values
-            System.Diagnostics.Debug.WriteLine($"ERROR in TopNavBar Page_Load: {ex.Message}");
-            SetDefaultValues();
-        }
+    }
+    catch (Exception ex)
+    {
+        // Log error and set default values
+        System.Diagnostics.Debug.WriteLine($"ERROR in TopNavBar Page_Load: {ex.Message}");
+        SetDefaultValues();
     }
 }
 
@@ -94,15 +97,16 @@ private void SetUserDisplayName()
         var firstName = Session["FirstName"]?.ToString() ?? "";
         var lastName = Session["LastName"]?.ToString() ?? "";
         
-        // Union-of-Roles: Get contextual role instead of static role
+        // CRITICAL FIX: Enhanced contextual role display
         var userRoles = Session["UserRoles"] as List<string>;
-        var contextualRole = userRoles != null ? 
-            Controllers.RolePermissions.GetContextualActiveRole(userRoles) : 
+        var currentPage = HttpContext.Current?.Request.Url.AbsolutePath ?? "";
+        var activeRole = userRoles != null ? 
+            Controllers.RolePermissions.GetMostPermissiveRoleForPage(userRoles, currentPage) : 
             Session["RoleName"]?.ToString() ?? "";
         
         string displayName = "";
         
-        // Build the base name
+        // Build the base name without role (cleaner display)
         if (!string.IsNullOrEmpty(firstName) && !string.IsNullOrEmpty(lastName))
             displayName = $"{firstName} {lastName}";
         else if (!string.IsNullOrEmpty(userName))
@@ -110,16 +114,43 @@ private void SetUserDisplayName()
         else
             displayName = "User";
         
-        // Add contextual role if available
-        if (!string.IsNullOrEmpty(contextualRole))
-            displayName += $" - {contextualRole}";
-        
+        // CRITICAL FIX: Set user name without role for cleaner header
         lblUserName.Text = displayName;
+        
+        // CRITICAL FIX: Set active role in separate label for better visibility
+        // This addresses: "Display ACTIVE role in header based on page"
+        if (!string.IsNullOrEmpty(activeRole))
+        {
+            var pageType = GetPageTypeFriendlyName(currentPage);
+            lblActiveRole.Text = $"Acting as {activeRole}";
+            
+            // Enhanced tooltip with page context
+            var tooltip = $"Active Role: {activeRole} for {pageType}";
+            if (userRoles != null && userRoles.Count > 1)
+            {
+                tooltip += $"\nAll Roles: {string.Join(", ", userRoles)}";
+                tooltip += "\nThe system automatically selects the most appropriate role for each page.";
+            }
+            lblActiveRole.ToolTip = tooltip;
+            lblUserName.ToolTip = tooltip;
+        }
+        else
+        {
+            lblActiveRole.Text = "";
+        }
+        
+        // Update session with current active role for this page
+        Session["CurrentPageActiveRole"] = activeRole;
+        Session["ActiveRole"] = activeRole;
+        
+        // Log role determination for debugging
+        System.Diagnostics.Debug.WriteLine($"CONTEXTUAL_ROLE: User {displayName} on page {currentPage} using role {activeRole}");
     }
     catch (Exception ex)
     {
         System.Diagnostics.Debug.WriteLine($"ERROR setting user display name: {ex.Message}");
         lblUserName.Text = "User";
+        lblActiveRole.Text = "";
     }
 }
 
@@ -513,5 +544,8 @@ private void SetDefaultValues()
             }
             return retRoleID;
         }
+        
+        // Control declarations
+        protected global::System.Web.UI.WebControls.Label lblActiveRole;
     }
 }
