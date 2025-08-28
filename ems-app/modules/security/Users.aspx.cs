@@ -529,7 +529,7 @@ namespace ems_app.modules.security
             PopulateAdditionalRoles(userID);
             PopulateUserSubjects(userID);
 
-            isFaculty = Convert.ToBoolean(p.ReviewArticulations);
+            isFaculty = UserHasFacultyRoleAnyType(userID);
             rchkAutomaticNotification.Checked = p.AutomaticNotify;
             rchkWelcome.Checked = p.Welcome;
             rchkSuperUser.Checked = p.SuperUser;
@@ -586,6 +586,9 @@ namespace ems_app.modules.security
             string initializeScript = @"
                 setTimeout(function() {
                     initializeSubjectsDropdown();
+                    setTimeout(function() {
+                        initializeSubjectsDropdown();
+                    }, 100);
                 }, 300);";
             ScriptManager.RegisterStartupScript(this, this.GetType(), "initSubjectsAfterLoad", initializeScript, true);
 
@@ -868,9 +871,11 @@ namespace ems_app.modules.security
                 using (SqlConnection connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
                 {
                     string query = @"SELECT R.RoleID, R.RoleName 
-                            FROM ROLES_USER RU 
-                            JOIN ROLES R ON RU.RoleID = R.RoleID 
-                            WHERE RU.UserID = @UserID AND R.IsAdditionalRole = 1";
+                    FROM ROLES_USER RU 
+                    JOIN ROLES R ON RU.RoleID = R.RoleID 
+                    WHERE RU.UserID = @UserID 
+                    AND R.IsAdditionalRole = 1 
+                    AND RU.DefaultRole = 0";
 
                     SqlCommand cmd = new SqlCommand(query, connection);
                     cmd.Parameters.AddWithValue("@UserID", userID);
@@ -1024,7 +1029,9 @@ namespace ems_app.modules.security
                     lblUserMessage.Text = Resources.Messages.UserExist;
                 }
 
-                bool isFaculty = rcbRoles.Text.Trim() == "Faculty" ? true : false;
+                bool isPrimaryFaculty = rcbRoles.Text.Trim() == "Faculty";
+                bool hasAdditionalFaculty = UserHasFacultyRoleAnyType(Convert.ToInt32(hfUserID.Value));
+                bool isFaculty = isPrimaryFaculty || hasAdditionalFaculty;
                 DeleteFacultySubjectsForNotFaculties(Convert.ToInt32(hfUserID.Value), isFaculty);
                 toggleUserRoles(Convert.ToInt32(hfUserID.Value), isFaculty);
                 rgUserRoles.DataBind();
@@ -1193,11 +1200,11 @@ namespace ems_app.modules.security
         {
             using (SqlConnection connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
             {
-                // FIX: Only delete additional roles, not the primary role
+                // Delete only additional roles (not primary roles)
                 string deleteQuery = @"DELETE FROM ROLES_USER 
-                              WHERE UserID = @UserID 
-                              AND RoleID IN (SELECT RoleID FROM ROLES WHERE IsAdditionalRole = 1)
-                              AND DefaultRole = 0";
+                                     WHERE UserID = @UserID 
+                                     AND RoleID IN (SELECT RoleID FROM ROLES WHERE IsAdditionalRole = 1)
+                                     AND DefaultRole = 0";
                 SqlCommand deleteCmd = new SqlCommand(deleteQuery, connection);
                 deleteCmd.Parameters.AddWithValue("@UserID", userID);
 
@@ -1211,17 +1218,19 @@ namespace ems_app.modules.security
                     {
                         if (!string.IsNullOrEmpty(roleId.Trim()))
                         {
-                            // Check if this role already exists (could be the primary role)
-                            string checkQuery = @"SELECT COUNT(*) FROM ROLES_USER WHERE UserID = @UserID AND RoleID = @RoleID";
-                            SqlCommand checkCmd = new SqlCommand(checkQuery, connection);
-                            checkCmd.Parameters.AddWithValue("@UserID", userID);
-                            checkCmd.Parameters.AddWithValue("@RoleID", Convert.ToInt32(roleId.Trim()));
-                            int exists = (int)checkCmd.ExecuteScalar();
 
-                            if (exists == 0)
+                            string checkPrimaryQuery = @"SELECT COUNT(*) FROM ROLES_USER 
+                                                       WHERE UserID = @UserID AND RoleID = @RoleID AND DefaultRole = 1";
+                            SqlCommand checkPrimaryCmd = new SqlCommand(checkPrimaryQuery, connection);
+                            checkPrimaryCmd.Parameters.AddWithValue("@UserID", userID);
+                            checkPrimaryCmd.Parameters.AddWithValue("@RoleID", Convert.ToInt32(roleId.Trim()));
+                            int primaryExists = (int)checkPrimaryCmd.ExecuteScalar();
+
+
+                            if (primaryExists == 0)
                             {
                                 string insertQuery = @"INSERT INTO ROLES_USER (UserID, RoleID, DefaultRole) 
-                                              VALUES (@UserID, @RoleID, 0)";
+                                                     VALUES (@UserID, @RoleID, 0)";
                                 SqlCommand insertCmd = new SqlCommand(insertQuery, connection);
                                 insertCmd.Parameters.AddWithValue("@UserID", userID);
                                 insertCmd.Parameters.AddWithValue("@RoleID", Convert.ToInt32(roleId.Trim()));
@@ -1698,6 +1707,9 @@ namespace ems_app.modules.security
             string initializeScript = @"
                 setTimeout(function() {
                     initializeSubjectsDropdown();
+                    setTimeout(function() {
+                        initializeSubjectsDropdown();
+                    }, 100);
                 }, 300);";
             ScriptManager.RegisterStartupScript(this, this.GetType(), "initSubjectsAfterLoad", initializeScript, true);
 
@@ -1793,13 +1805,15 @@ namespace ems_app.modules.security
             pnlUserRoles.Visible = false;
             if (hfUserID.Value != "")
             {
-                if (GlobalUtil.CheckMultipleRoleIsFaculty(userID) == 1 || isFaculty==true)
+                if (UserHasFacultyRoleAnyType(userID) || isFaculty == true)
                 {
                     pnlUserSubjects.Visible = true;
                 }
                 pnlUserRoles.Visible = true;
             }
         }
+
+
 
         private string ConvertCollegeRolesToDisplayText(string collegeRolesValues)
         {
@@ -1962,6 +1976,37 @@ namespace ems_app.modules.security
                 return GetActive(id);
             }
             return false;
+        }
+
+        private bool UserHasFacultyRoleAnyType(int userID)
+        {
+            try
+            {
+                if (GlobalUtil.CheckMultipleRoleIsFaculty(userID) == 1)
+                {
+                    return true;
+                }
+
+                using (SqlConnection connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+                {
+                    string query = @"SELECT COUNT(*) FROM ROLES_USER RU 
+                           JOIN ROLES R ON RU.RoleID = R.RoleID 
+                           WHERE RU.UserID = @UserID 
+                           AND R.RoleName = 'Faculty'";
+
+                    SqlCommand cmd = new SqlCommand(query, connection);
+                    cmd.Parameters.AddWithValue("@UserID", userID);
+
+                    connection.Open();
+                    int facultyRoleCount = (int)cmd.ExecuteScalar();
+                    return facultyRoleCount > 0;
+                }
+            }
+            catch (Exception ex)
+            {
+                Logger.LogException(ex, "Error checking if user has faculty role", ex.Message, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
+                return false;
+            }
         }
 
 

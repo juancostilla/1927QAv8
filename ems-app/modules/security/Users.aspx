@@ -1149,7 +1149,7 @@
             <asp:Parameter Name="HideImplementation" Type="Boolean" DefaultValue="false" />
         </SelectParameters>
     </asp:SqlDataSource>
-    <asp:SqlDataSource ID="sqlAdditionalRoles" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="SELECT R.* FROM [ROLES] r LEFT OUTER JOIN Stages S ON R.RoleID = S.RoleId WHERE r.ApplicationID  = @ApplicationID and r.[CollegeID] = @CollegeID AND (@HideImplementation = 0 OR (@HideImplementation = 1 AND ISNULL(S.[ORDER],0) <> 4 )) AND (r.IsAdditionalRole = 1 OR (r.IsAdditionalRole = 0 AND (R.RoleID NOT IN (SELECT RoleID FROM TBLUSERS WHERE UserID = @UserID) AND R.RoleID IN (SELECT RoleID FROM ROLES_USER WHERE UserID = @UserID)))) ORDER BY r.RoleName" CancelSelectOnNullParameter="false">
+    <asp:SqlDataSource ID="sqlAdditionalRoles" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="SELECT R.* FROM [ROLES] r LEFT OUTER JOIN Stages S ON R.RoleID = S.RoleId WHERE r.ApplicationID = @ApplicationID and r.[CollegeID] = @CollegeID AND (@HideImplementation = 0 OR (@HideImplementation = 1 AND ISNULL(S.[ORDER],0) <> 4 )) AND r.IsAdditionalRole = 1 ORDER BY r.RoleName" CancelSelectOnNullParameter="false">
         <SelectParameters>
             <asp:SessionParameter Name="ApplicationID" SessionField="ApplicationID" Type="Int32" />
             <asp:SessionParameter Name="CollegeID" SessionField="CollegeID" Type="Int32" />
@@ -1849,7 +1849,7 @@
                                             <label style="font-weight: bold;">Additional Roles</label>
                                         </div>
                                         <div class="col-sm-8">
-                                            <telerik:RadComboBox ID="rcbAdditionalRoles" runat="server" Width="100%" Culture="es-ES" EmptyMessage="Select additional roles" DataSourceID="sqlAdditionalRoles" DataTextField="RoleName" DataValueField="RoleID" CheckBoxes="true" EnableCheckAllItemsCheckBox="true" Filter="Contains"></telerik:RadComboBox>
+                                            <telerik:RadComboBox ID="rcbAdditionalRoles" runat="server" Width="100%" Culture="es-ES" EmptyMessage="Select additional roles" DataSourceID="sqlAdditionalRoles" DataTextField="RoleName" DataValueField="RoleID" CheckBoxes="true" EnableCheckAllItemsCheckBox="true" Filter="Contains" OnClientItemChecked="onAdditionalRolesChanged"></telerik:RadComboBox>
                                         </div>
                                     </div>
 
@@ -2203,12 +2203,17 @@
             });
         }
 
-        // Add search event listener when document is ready
         function openUserModal(title) {
             document.getElementById('modalTitle').textContent = title || 'User Information';
             document.getElementById('userModal').style.display = 'block';
             document.body.style.overflow = 'hidden'; // Prevent background scrolling
 
+            setTimeout(function () {
+                initializeSubjectsDropdown();
+                setTimeout(function () {
+                    initializeSubjectsDropdown();
+                }, 200);
+            }, 100);
         }
 
         function closeUserModal() {
@@ -2223,6 +2228,12 @@
                 }
             }, 300);
             return false; 
+        }
+
+        function forceSubjectsDropdownUpdate() {
+            setTimeout(function () {
+                initializeSubjectsDropdown();
+            }, 500);
         }
 
         function openContactEditModal() {
@@ -2310,14 +2321,26 @@
             var selectedItem = args.get_item();
             var selectedText = selectedItem ? selectedItem.get_text() : '';
             var subjectsCombo = $find('<%= rcbUserSubjects.ClientID %>');
+            var additionalRolesCombo = $find('<%= rcbAdditionalRoles.ClientID %>');
 
             if (subjectsCombo) {
-                if (selectedText === 'Faculty') {
-                    // Enable subjects dropdown for Faculty role
+                var hasFacultyRole = selectedText === 'Faculty';
+
+
+                if (!hasFacultyRole && additionalRolesCombo) {
+                    var additionalItems = additionalRolesCombo.get_checkedItems();
+                    for (var i = 0; i < additionalItems.length; i++) {
+                        if (additionalItems[i].get_text() === 'Faculty') {
+                            hasFacultyRole = true;
+                            break;
+                        }
+                    }
+                }
+
+                if (hasFacultyRole) {
                     subjectsCombo.set_enabled(true);
                     subjectsCombo.get_element().style.opacity = '1';
                 } else {
-                    // Disable and clear subjects dropdown for non-Faculty roles
                     subjectsCombo.set_enabled(false);
                     subjectsCombo.get_element().style.opacity = '0.5';
                     subjectsCombo.clearSelection();
@@ -2325,20 +2348,46 @@
             }
         }
 
+        function onAdditionalRolesChanged() {
+            var primaryRoleCombo = $find('<%= rcbRoles.ClientID %>');
+            if (primaryRoleCombo) {
+                var fakeArgs = {
+                    get_item: function () {
+                        return primaryRoleCombo.get_selectedItem();
+                    }
+                };
+                onPrimaryRoleChanged(primaryRoleCombo, fakeArgs);
+            }
+        }
+
         function initializeSubjectsDropdown() {
             var primaryRoleCombo = $find('<%= rcbRoles.ClientID %>');
             var subjectsCombo = $find('<%= rcbUserSubjects.ClientID %>');
+            var additionalRolesCombo = $find('<%= rcbAdditionalRoles.ClientID %>');
 
             if (primaryRoleCombo && subjectsCombo) {
                 var selectedText = primaryRoleCombo.get_text();
+                var hasFacultyRole = selectedText === 'Faculty';
 
-                if (selectedText === 'Faculty') {
+                if (!hasFacultyRole && additionalRolesCombo) {
+                    var additionalItems = additionalRolesCombo.get_checkedItems();
+                    for (var i = 0; i < additionalItems.length; i++) {
+                        if (additionalItems[i].get_text() === 'Faculty') {
+                            hasFacultyRole = true;
+                            break;
+                        }
+                    }
+                }
+
+                if (hasFacultyRole) {
                     subjectsCombo.set_enabled(true);
                     subjectsCombo.get_element().style.opacity = '1';
+                    console.log('Subjects dropdown enabled - Faculty role detected (Primary: ' + (selectedText === 'Faculty') + ')');
                 } else {
                     subjectsCombo.set_enabled(false);
                     subjectsCombo.get_element().style.opacity = '0.5';
                     subjectsCombo.clearSelection();
+                    console.log('Subjects dropdown disabled - No Faculty role detected');
                 }
             }
         }
