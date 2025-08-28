@@ -45,7 +45,7 @@ namespace ems_app.modules.settings
                     rpbPrograms.CollapseAllItems();
                     rpbSLOs.CollapseAllItems();
                     rpbCrossListed.CollapseAllItems();
-                    GetContactLog();
+                    //GetContactLog();
 
                     rsTooltips.Checked = bool.Parse(Session["OnBoarding"].ToString());
 
@@ -114,56 +114,56 @@ namespace ems_app.modules.settings
             }
         }
 
-        private void GetContactLog()
-        {
-            try
-            {
-                DataTable dtAdditionalInformation = GlobalUtil.GetAdditionalInformation(Session["College"].ToString());
-                if (dtAdditionalInformation != null)
-                {
-                    if (dtAdditionalInformation.Rows.Count > 0)
-                    {
-                        foreach (DataRow row in dtAdditionalInformation.Rows)
-                        {
-                            rtbPrimaryContact.Text = row["PRIMARY_CONTACT"].ToString();
-                            rtbPrimaryContactEmail.Text = row["PRIMARY_CONTACT_EMAIL"].ToString();
-                            rtbCPLCouncelorContact.Text = row["CPL_COUNCELOR_CONTACT"].ToString();
-                            rtbCPLCouncelorContactEmail.Text = row["CPL_COUNCELOR_CONTACT_EMAIL"].ToString();
-                            rtbCPLCoordinator.Text = row["CPL_COORDINATOR"].ToString();
-                            rtbCPLCoordinatorEmail.Text = row["CPL_COORDINATOR_EMAIL"].ToString();
-                            rtbLeadInitiator.Text = row["LEAD_INITIATOR"].ToString();
-                            rtbLeadInitiatorEmail.Text = row["LEAD_INITIATOR_EMAIL"].ToString();
-                            rtbArticulationOfficer.Text = row["ARTICULATION_OFFICER"].ToString();
-                            rtbArticulationOfficerEmail.Text = row["ARTICULATION_OFFICER_EMAIL"].ToString();
-                            rtbAcademicSenatePresident.Text = row["ACADEMIC_SENATE_PRESIDENT"].ToString();
-                            rtbAcademicSenatePresidentEmail.Text = row["ACADEMIC_SENATE_PRESIDENT_EMAIL"].ToString();
-                            rtbFacultyLead.Text = row["FACULTY_LEAD"].ToString();
-                            rtbFacultyLeadEmail.Text = row["FACULTY_LEAD_EMAIL"].ToString();
-                            rtbSchoolCertifyngOfficial.Text = row["SCHOOL_CERTIFYING_OFFICIAL"].ToString();
-                            rtbVeteranSchgoolCertifying.Text = row["VETERAN_SCHOOL_CERTIFYING_OFFICIAL_EMAIL"].ToString();
-                            rtbVRCOfficial.Text = row["VRC_OFFICIAL_FROM_MAP_COHOERT_APPLICATION"].ToString();
-                            rtbVRCOfficialEmail.Text = row["VRC_OFFICIAL_FROM_MAP_COHOERT_APPLICATION_EMAIL"].ToString();
-                            rtbVPAA.Text = row["VPAA"].ToString();
-                            rtbVPAAEmail.Text = row["VPAA_EMAIL"].ToString();
-                            rtbLeadManager.Text = row["LEAD_MANAGER"].ToString();
-                            rtbLeadManagerEmail.Text = row["LEAD_MANAGER_EMAIL"].ToString();
-                            rtbCEO.Text = row["CEO"].ToString();
-                            rtbCEOEmail.Text = row["CEO_EMAIL"].ToString();
-                            rtbITContact.Text = row["IT_CONTACT"].ToString();
-                            rtbITContactEmail.Text = row["IT_CONTACT_EMAIL"].ToString();
-                            rtbStatus.Text = row["STATUS"].ToString();
-                            rtbVeterans.Text = row["VETERANS"].ToString();
-                            rtbVPSS.Text = row["VPSS"].ToString();
-                            rtbVPSSEmail.Text = row["VPSS_EMAIL"].ToString();
-                        }
-                    }
-                }
-            }
-            catch (Exception ex)
-            {
-                Logger.LogException_Page(ex, "Getting Contag Log Data", Logger.GetStandardErrorMessageEnding().ToString(), Response, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
-            }
-        }
+        //private void GetContactLog()
+        //{
+        //    try
+        //    {
+        //        DataTable dtAdditionalInformation = GlobalUtil.GetAdditionalInformation(Session["College"].ToString());
+        //        if (dtAdditionalInformation != null)
+        //        {
+        //            if (dtAdditionalInformation.Rows.Count > 0)
+        //            {
+        //                foreach (DataRow row in dtAdditionalInformation.Rows)
+        //                {
+        //                    rtbPrimaryContact.Text = row["PRIMARY_CONTACT"].ToString();
+        //                    rtbPrimaryContactEmail.Text = row["PRIMARY_CONTACT_EMAIL"].ToString();
+        //                    rtbCPLCouncelorContact.Text = row["CPL_COUNCELOR_CONTACT"].ToString();
+        //                    rtbCPLCouncelorContactEmail.Text = row["CPL_COUNCELOR_CONTACT_EMAIL"].ToString();
+        //                    rtbCPLCoordinator.Text = row["CPL_COORDINATOR"].ToString();
+        //                    rtbCPLCoordinatorEmail.Text = row["CPL_COORDINATOR_EMAIL"].ToString();
+        //                    rtbLeadInitiator.Text = row["LEAD_INITIATOR"].ToString();
+        //                    rtbLeadInitiatorEmail.Text = row["LEAD_INITIATOR_EMAIL"].ToString();
+        //                    rtbArticulationOfficer.Text = row["ARTICULATION_OFFICER"].ToString();
+        //                    rtbArticulationOfficerEmail.Text = row["ARTICULATION_OFFICER_EMAIL"].ToString();
+        //                    rtbAcademicSenatePresident.Text = row["ACADEMIC_SENATE_PRESIDENT"].ToString();
+        //                    rtbAcademicSenatePresidentEmail.Text = row["ACADEMIC_SENATE_PRESIDENT_EMAIL"].ToString();
+        //                    rtbFacultyLead.Text = row["FACULTY_LEAD"].ToString();
+        //                    rtbFacultyLeadEmail.Text = row["FACULTY_LEAD_EMAIL"].ToString();
+        //                    rtbSchoolCertifyngOfficial.Text = row["SCHOOL_CERTIFYING_OFFICIAL"].ToString();
+        //                    rtbVeteranSchgoolCertifying.Text = row["VETERAN_SCHOOL_CERTIFYING_OFFICIAL_EMAIL"].ToString();
+        //                    rtbVRCOfficial.Text = row["VRC_OFFICIAL_FROM_MAP_COHOERT_APPLICATION"].ToString();
+        //                    rtbVRCOfficialEmail.Text = row["VRC_OFFICIAL_FROM_MAP_COHOERT_APPLICATION_EMAIL"].ToString();
+        //                    rtbVPAA.Text = row["VPAA"].ToString();
+        //                    rtbVPAAEmail.Text = row["VPAA_EMAIL"].ToString();
+        //                    rtbLeadManager.Text = row["LEAD_MANAGER"].ToString();
+        //                    rtbLeadManagerEmail.Text = row["LEAD_MANAGER_EMAIL"].ToString();
+        //                    rtbCEO.Text = row["CEO"].ToString();
+        //                    rtbCEOEmail.Text = row["CEO_EMAIL"].ToString();
+        //                    rtbITContact.Text = row["IT_CONTACT"].ToString();
+        //                    rtbITContactEmail.Text = row["IT_CONTACT_EMAIL"].ToString();
+        //                    rtbStatus.Text = row["STATUS"].ToString();
+        //                    rtbVeterans.Text = row["VETERANS"].ToString();
+        //                    rtbVPSS.Text = row["VPSS"].ToString();
+        //                    rtbVPSSEmail.Text = row["VPSS_EMAIL"].ToString();
+        //                }
+        //            }
+        //        }
+        //    }
+        //    catch (Exception ex)
+        //    {
+        //        Logger.LogException_Page(ex, "Getting Contag Log Data", Logger.GetStandardErrorMessageEnding().ToString(), Response, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
+        //    }
+        //}
 
         public void clearFields()
         {
@@ -431,246 +431,246 @@ namespace ems_app.modules.settings
             }
         }
 
-        protected void rtChangeManager_Changed(object sender, EventArgs e)
-        {
-            try { 
-                // Check if user has permission to edit (Ambassador role or SuperUser)
-                bool canEdit = Session["RoleName"].ToString() == "Ambassador" || 
-                              (Session["SuperUser"] != null && Session["SuperUser"].ToString() == "True");
+        //protected void rtChangeManager_Changed(object sender, EventArgs e)
+        //{
+        //    try { 
+        //        // Check if user has permission to edit (Ambassador role or SuperUser)
+        //        bool canEdit = Session["RoleName"].ToString() == "Ambassador" || 
+        //                      (Session["SuperUser"] != null && Session["SuperUser"].ToString() == "True");
                 
-                if (!canEdit)
-                {
-                    return; // Exit if user doesn't have permission
-                }
+        //        if (!canEdit)
+        //        {
+        //            return; // Exit if user doesn't have permission
+        //        }
                 
-                if (sender is RadTextBox)
-                {
-                    RadTextBox tb = (RadTextBox)sender;
-                    var tableField = getFieldNameByTextBoxID(tb.ID);
-                    var newTexttoChange = tb.Text;
-                    try
-                    {
-                        UpdateAdditionalInformationByField(tableField, newTexttoChange);
-                        ViewState["ContactInfoSaved"] = true;
-                    }
-                        catch (Exception ex)
-                    {
-                        HandleException(ex);
-                    }
-                }
-            }
-            catch (Exception ex)
-            {
-                Logger.LogException_Page(ex, "Changing Iniciator text box", Logger.GetStandardErrorMessageEnding().ToString(), Response, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
-            }
-        }
-        private bool ValidateEmail()
-        {
-            string email = rtbLeadManagerEmail.Text;
-            string pattern = @"^[^\s@]+@[^\s@]+\.[^\s@]+$";
-            bool isValid = Regex.IsMatch(email, pattern);
+        //        if (sender is RadTextBox)
+        //        {
+        //            RadTextBox tb = (RadTextBox)sender;
+        //            var tableField = getFieldNameByTextBoxID(tb.ID);
+        //            var newTexttoChange = tb.Text;
+        //            try
+        //            {
+        //                UpdateAdditionalInformationByField(tableField, newTexttoChange);
+        //                ViewState["ContactInfoSaved"] = true;
+        //            }
+        //                catch (Exception ex)
+        //            {
+        //                HandleException(ex);
+        //            }
+        //        }
+        //    }
+        //    catch (Exception ex)
+        //    {
+        //        Logger.LogException_Page(ex, "Changing Iniciator text box", Logger.GetStandardErrorMessageEnding().ToString(), Response, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
+        //    }
+        //}
+        //private bool ValidateEmail()
+        //{
+        //    string email = rtbLeadManagerEmail.Text;
+        //    string pattern = @"^[^\s@]+@[^\s@]+\.[^\s@]+$";
+        //    bool isValid = Regex.IsMatch(email, pattern);
 
-            if (!isValid)
-            {
-                rtbLeadManagerEmail.BackColor = System.Drawing.Color.Red;
-                lblEmailError.Text = "Please enter a valid email address.";
-                lblEmailError.Visible = true;
-            }
-            else
-            {
-                rtbLeadManagerEmail.BackColor = System.Drawing.Color.White;
-                lblEmailError.Visible = false;
-            }
-            return isValid;
-        }
+        //    if (!isValid)
+        //    {
+        //        rtbLeadManagerEmail.BackColor = System.Drawing.Color.Red;
+        //        lblEmailError.Text = "Please enter a valid email address.";
+        //        lblEmailError.Visible = true;
+        //    }
+        //    else
+        //    {
+        //        rtbLeadManagerEmail.BackColor = System.Drawing.Color.White;
+        //        lblEmailError.Visible = false;
+        //    }
+        //    return isValid;
+        //}
 
-        private string getFieldNameByTextBoxID(string ID)
-        {
-            switch (ID)
-            {
-                case "rtbLeadManager":
-                    return "LEAD_MANAGER";
-                    break;
-                case "rtbLeadManagerEmail":
-                    return "LEAD_MANAGER_EMAIL";
-                    break;
-                case "rtbLeadInitiator":
-                    return "LEAD_INITIATOR";
-                    break;
-                case "rtbLeadInitiatorEmail":
-                    return "LEAD_INITIATOR_EMAIL";
-                    break;
-                case "rtbFacultyLead":
-                    return "FACULTY_LEAD";
-                    break;
-                case "rtbFacultyLeadEmail":
-                    return "FACULTY_LEAD_EMAIL";
-                    break;
-                case "rtbArticulationOfficer":
-                    return "ARTICULATION_OFFICER";
-                    break;
-                case "rtbArticulationOfficerEmail":
-                    return "ARTICULATION_OFFICER_EMAIL";
-                    break;
-                case "rtbVPAA":
-                    return "VPAA";
-                    break;
-                case "rtbVPAAEmail":
-                    return "VPAA_EMAIL";
-                    break;
-                case "rtbSchoolCertifyngOfficial":
-                    return "SCHOOL_CERTIFYING_OFFICIAL";
-                    break;
-                case "rtbVeteranSchgoolCertifying":
-                    return "VETERAN_SCHOOL_CERTIFYING_OFFICIAL_EMAIL";
-                    break;
-                case "rtbVRCOfficial":
-                    return "VRC_OFFICIAL_FROM_MAP_COHOERT_APPLICATION";
-                    break;
-                case "rtbVRCOfficialEmail":
-                    return "VRC_OFFICIAL_FROM_MAP_COHOERT_APPLICATION_EMAIL";
-                    break;
-                case "rtbPrimaryContact":
-                    return "PRIMARY_CONTACT";
-                    break;
-                case "rtbPrimaryContactEmail":
-                    return "PRIMARY_CONTACT_EMAIL";
-                    break;
+        //private string getFieldNameByTextBoxID(string ID)
+        //{
+        //    switch (ID)
+        //    {
+        //        case "rtbLeadManager":
+        //            return "LEAD_MANAGER";
+        //            break;
+        //        case "rtbLeadManagerEmail":
+        //            return "LEAD_MANAGER_EMAIL";
+        //            break;
+        //        case "rtbLeadInitiator":
+        //            return "LEAD_INITIATOR";
+        //            break;
+        //        case "rtbLeadInitiatorEmail":
+        //            return "LEAD_INITIATOR_EMAIL";
+        //            break;
+        //        case "rtbFacultyLead":
+        //            return "FACULTY_LEAD";
+        //            break;
+        //        case "rtbFacultyLeadEmail":
+        //            return "FACULTY_LEAD_EMAIL";
+        //            break;
+        //        case "rtbArticulationOfficer":
+        //            return "ARTICULATION_OFFICER";
+        //            break;
+        //        case "rtbArticulationOfficerEmail":
+        //            return "ARTICULATION_OFFICER_EMAIL";
+        //            break;
+        //        case "rtbVPAA":
+        //            return "VPAA";
+        //            break;
+        //        case "rtbVPAAEmail":
+        //            return "VPAA_EMAIL";
+        //            break;
+        //        case "rtbSchoolCertifyngOfficial":
+        //            return "SCHOOL_CERTIFYING_OFFICIAL";
+        //            break;
+        //        case "rtbVeteranSchgoolCertifying":
+        //            return "VETERAN_SCHOOL_CERTIFYING_OFFICIAL_EMAIL";
+        //            break;
+        //        case "rtbVRCOfficial":
+        //            return "VRC_OFFICIAL_FROM_MAP_COHOERT_APPLICATION";
+        //            break;
+        //        case "rtbVRCOfficialEmail":
+        //            return "VRC_OFFICIAL_FROM_MAP_COHOERT_APPLICATION_EMAIL";
+        //            break;
+        //        case "rtbPrimaryContact":
+        //            return "PRIMARY_CONTACT";
+        //            break;
+        //        case "rtbPrimaryContactEmail":
+        //            return "PRIMARY_CONTACT_EMAIL";
+        //            break;
 
-                case "rtbCPLCouncelorContact":
-                    return "CPL_COUNCELOR_CONTACT";
-                    break;
-                case "rtbCPLCouncelorContactEmail":
-                    return "CPL_COUNCELOR_CONTACT_EMAIL";
-                    break;
-                case "rtbCPLCoordinator":
-                    return "CPL_COORDINATOR";
-                    break;
-                case "rtbCPLCoordinatorEmail":
-                    return "CPL_COORDINATOR_EMAIL";
-                    break;
-                case "rtbAcademicSenatePresident":
-                    return "ACADEMIC_SENATE_PRESIDENT";
-                    break;
-                case "rtbAcademicSenatePresidentEmail":
-                    return "ACADEMIC_SENATE_PRESIDENT_EMAIL";
-                    break;
-                case "rtbCEO":
-                    return "CEO";
-                    break;
-                case "rtbCEOEmail":
-                    return "CEO_EMAIL";
-                    break;
-                case "rtbITContact":
-                    return "IT_CONTACT";
-                    break;
-                case "rtbITContactEmail":
-                    return "IT_CONTACT_EMAIL";
-                    break;
-                case "rtbVPSS":
-                    return "VPSS";
-                    break;
-                case "rtbVPSSEmail":
-                    return "VPSS_EMAIL";
-                    break;
-                default:
-                    return "";
-                    break;
-            }
-        }
+        //        case "rtbCPLCouncelorContact":
+        //            return "CPL_COUNCELOR_CONTACT";
+        //            break;
+        //        case "rtbCPLCouncelorContactEmail":
+        //            return "CPL_COUNCELOR_CONTACT_EMAIL";
+        //            break;
+        //        case "rtbCPLCoordinator":
+        //            return "CPL_COORDINATOR";
+        //            break;
+        //        case "rtbCPLCoordinatorEmail":
+        //            return "CPL_COORDINATOR_EMAIL";
+        //            break;
+        //        case "rtbAcademicSenatePresident":
+        //            return "ACADEMIC_SENATE_PRESIDENT";
+        //            break;
+        //        case "rtbAcademicSenatePresidentEmail":
+        //            return "ACADEMIC_SENATE_PRESIDENT_EMAIL";
+        //            break;
+        //        case "rtbCEO":
+        //            return "CEO";
+        //            break;
+        //        case "rtbCEOEmail":
+        //            return "CEO_EMAIL";
+        //            break;
+        //        case "rtbITContact":
+        //            return "IT_CONTACT";
+        //            break;
+        //        case "rtbITContactEmail":
+        //            return "IT_CONTACT_EMAIL";
+        //            break;
+        //        case "rtbVPSS":
+        //            return "VPSS";
+        //            break;
+        //        case "rtbVPSSEmail":
+        //            return "VPSS_EMAIL";
+        //            break;
+        //        default:
+        //            return "";
+        //            break;
+        //    }
+        //}
 
-        public void UpdateAdditionalInformationByField(string tableField, string valueToChange)
-        {
-            SqlConnection conn = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString);
-            conn.Open();
-            SqlCommand cmd = new SqlCommand("UpdateMAPCohortByField", conn);
-            cmd.CommandType = CommandType.StoredProcedure;
-            cmd.Parameters.AddWithValue("CollegeName", Session["College"].ToString());
-            cmd.Parameters.AddWithValue("TableField", tableField);
-            cmd.Parameters.AddWithValue("NewTexttoChange", valueToChange);
-            cmd.ExecuteReader();
-            conn.Close();
-        }
+        //public void UpdateAdditionalInformationByField(string tableField, string valueToChange)
+        //{
+        //    SqlConnection conn = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString);
+        //    conn.Open();
+        //    SqlCommand cmd = new SqlCommand("UpdateMAPCohortByField", conn);
+        //    cmd.CommandType = CommandType.StoredProcedure;
+        //    cmd.Parameters.AddWithValue("CollegeName", Session["College"].ToString());
+        //    cmd.Parameters.AddWithValue("TableField", tableField);
+        //    cmd.Parameters.AddWithValue("NewTexttoChange", valueToChange);
+        //    cmd.ExecuteReader();
+        //    conn.Close();
+        //}
 
-        public void UpdateAdditionalInformation()
-        {
-            SqlConnection conn = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString);
-            conn.Open();
-            SqlCommand cmd = new SqlCommand("UpdateMAPCohort", conn);
-            cmd.CommandType = CommandType.StoredProcedure;
-            cmd.Parameters.AddWithValue("CollegeName", Session["College"].ToString());
-            cmd.Parameters.AddWithValue("PrimaryContact", rtbPrimaryContact.Text);
-            cmd.Parameters.AddWithValue("PrimaryContactEmail", rtbPrimaryContactEmail.Text);
-            cmd.Parameters.AddWithValue("CPLCounselorContact", rtbCPLCouncelorContact.Text);
-            cmd.Parameters.AddWithValue("CPLCounselorContactEmail", rtbCPLCouncelorContactEmail.Text);
-            cmd.Parameters.AddWithValue("CPLCoordinator", rtbCPLCoordinator.Text);
-            cmd.Parameters.AddWithValue("CPLCoordinatorEmail", rtbCPLCoordinatorEmail.Text);
-            cmd.Parameters.AddWithValue("LeadInitiator", rtbLeadInitiator.Text);
-            cmd.Parameters.AddWithValue("LeadInitiatorEmail", rtbLeadInitiatorEmail.Text);
-            cmd.Parameters.AddWithValue("ArticulationOfficer", rtbArticulationOfficer.Text);
-            cmd.Parameters.AddWithValue("ArticulationOfficerEmail", rtbArticulationOfficerEmail.Text);
-            cmd.Parameters.AddWithValue("AcademicSenatePresident", rtbAcademicSenatePresident.Text);
-            cmd.Parameters.AddWithValue("AcademicSenatePresidentEmail", rtbAcademicSenatePresidentEmail.Text);
-            cmd.Parameters.AddWithValue("FacultyLead", rtbFacultyLead.Text);
-            cmd.Parameters.AddWithValue("FacultyLeadEmail", rtbFacultyLeadEmail.Text);
-            cmd.Parameters.AddWithValue("SchoolCertifyingOfficial", rtbSchoolCertifyngOfficial.Text);
-            cmd.Parameters.AddWithValue("VeteranSchoolCertifyingOfficialEmail", rtbVeteranSchgoolCertifying.Text);
-            cmd.Parameters.AddWithValue("VRCOfficialFromMAPCohortApplication", rtbVRCOfficial.Text);
-            cmd.Parameters.AddWithValue("VRCOfficialFromMAPCohortApplicationEmail", rtbVRCOfficialEmail.Text);
-            cmd.Parameters.AddWithValue("VPAA", rtbVPAA.Text);
-            cmd.Parameters.AddWithValue("VPAAEmail", rtbVPAAEmail.Text);
-            cmd.Parameters.AddWithValue("LeadManager", rtbLeadManager.Text);
-            cmd.Parameters.AddWithValue("LeadManagerEmail", rtbLeadManagerEmail.Text);
-            cmd.Parameters.AddWithValue("CEO", rtbCEO.Text);
-            cmd.Parameters.AddWithValue("CEOEmail", rtbCEOEmail.Text);
-            cmd.Parameters.AddWithValue("ITContact", rtbITContact.Text);
-            cmd.Parameters.AddWithValue("ITContactEmail", rtbITContactEmail.Text);
-            cmd.Parameters.AddWithValue("Status", rtbStatus.Text);
-            cmd.Parameters.AddWithValue("IEDRC", "");
-            cmd.Parameters.AddWithValue("Veterans", rtbVeterans.Text);
-            cmd.Parameters.AddWithValue("VPSS", rtbVPSS.Text);
-            cmd.Parameters.AddWithValue("VPSSEmail", rtbVPSSEmail.Text);
-            cmd.ExecuteReader();
-            conn.Close();
-        }
+        //public void UpdateAdditionalInformation()
+        //{
+        //    SqlConnection conn = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString);
+        //    conn.Open();
+        //    SqlCommand cmd = new SqlCommand("UpdateMAPCohort", conn);
+        //    cmd.CommandType = CommandType.StoredProcedure;
+        //    cmd.Parameters.AddWithValue("CollegeName", Session["College"].ToString());
+        //    cmd.Parameters.AddWithValue("PrimaryContact", rtbPrimaryContact.Text);
+        //    cmd.Parameters.AddWithValue("PrimaryContactEmail", rtbPrimaryContactEmail.Text);
+        //    cmd.Parameters.AddWithValue("CPLCounselorContact", rtbCPLCouncelorContact.Text);
+        //    cmd.Parameters.AddWithValue("CPLCounselorContactEmail", rtbCPLCouncelorContactEmail.Text);
+        //    cmd.Parameters.AddWithValue("CPLCoordinator", rtbCPLCoordinator.Text);
+        //    cmd.Parameters.AddWithValue("CPLCoordinatorEmail", rtbCPLCoordinatorEmail.Text);
+        //    cmd.Parameters.AddWithValue("LeadInitiator", rtbLeadInitiator.Text);
+        //    cmd.Parameters.AddWithValue("LeadInitiatorEmail", rtbLeadInitiatorEmail.Text);
+        //    cmd.Parameters.AddWithValue("ArticulationOfficer", rtbArticulationOfficer.Text);
+        //    cmd.Parameters.AddWithValue("ArticulationOfficerEmail", rtbArticulationOfficerEmail.Text);
+        //    cmd.Parameters.AddWithValue("AcademicSenatePresident", rtbAcademicSenatePresident.Text);
+        //    cmd.Parameters.AddWithValue("AcademicSenatePresidentEmail", rtbAcademicSenatePresidentEmail.Text);
+        //    cmd.Parameters.AddWithValue("FacultyLead", rtbFacultyLead.Text);
+        //    cmd.Parameters.AddWithValue("FacultyLeadEmail", rtbFacultyLeadEmail.Text);
+        //    cmd.Parameters.AddWithValue("SchoolCertifyingOfficial", rtbSchoolCertifyngOfficial.Text);
+        //    cmd.Parameters.AddWithValue("VeteranSchoolCertifyingOfficialEmail", rtbVeteranSchgoolCertifying.Text);
+        //    cmd.Parameters.AddWithValue("VRCOfficialFromMAPCohortApplication", rtbVRCOfficial.Text);
+        //    cmd.Parameters.AddWithValue("VRCOfficialFromMAPCohortApplicationEmail", rtbVRCOfficialEmail.Text);
+        //    cmd.Parameters.AddWithValue("VPAA", rtbVPAA.Text);
+        //    cmd.Parameters.AddWithValue("VPAAEmail", rtbVPAAEmail.Text);
+        //    cmd.Parameters.AddWithValue("LeadManager", rtbLeadManager.Text);
+        //    cmd.Parameters.AddWithValue("LeadManagerEmail", rtbLeadManagerEmail.Text);
+        //    cmd.Parameters.AddWithValue("CEO", rtbCEO.Text);
+        //    cmd.Parameters.AddWithValue("CEOEmail", rtbCEOEmail.Text);
+        //    cmd.Parameters.AddWithValue("ITContact", rtbITContact.Text);
+        //    cmd.Parameters.AddWithValue("ITContactEmail", rtbITContactEmail.Text);
+        //    cmd.Parameters.AddWithValue("Status", rtbStatus.Text);
+        //    cmd.Parameters.AddWithValue("IEDRC", "");
+        //    cmd.Parameters.AddWithValue("Veterans", rtbVeterans.Text);
+        //    cmd.Parameters.AddWithValue("VPSS", rtbVPSS.Text);
+        //    cmd.Parameters.AddWithValue("VPSSEmail", rtbVPSSEmail.Text);
+        //    cmd.ExecuteReader();
+        //    conn.Close();
+        //}
 
-        protected void RadWizard1_ActiveStepChanged(object sender, EventArgs e)
-        {
-            int activeStepIndex = (sender as RadWizard).ActiveStep.Index;
+        //protected void RadWizard1_ActiveStepChanged(object sender, EventArgs e)
+        //{
+        //    int activeStepIndex = (sender as RadWizard).ActiveStep.Index;
 
-            Session["activeStepIndexValue"] = activeStepIndex;
-            //if (!ValidateEmail())
-            //{
-            //    RadWizard1.ActiveStepIndex = 0;
-            //    return;
-            //}
-            if (activeStepIndex == 0)
-            {
-                ViewState["ContactInfoSaved"] = false;
-                GetContactLog();
-            }
-            else if (!(bool)ViewState["ContactInfoSaved"])
-            {
-                try
-                {
-                    UpdateAdditionalInformation();
-                    ViewState["ContactInfoSaved"] = true;
-                }
-                catch (Exception ex)
-                {
-                        HandleException(ex);
-                }
-            }
-            if (activeStepIndex == 3)
-            {
-                CollegeCPLSettings.DataBind();
-            }
-            if (activeStepIndex == 4)
-            {
-                Response.Redirect(Request.RawUrl);
-            }
-            ConfigureSelfGuidedTrainingToolForStep(activeStepIndex);
-        }
+        //    Session["activeStepIndexValue"] = activeStepIndex;
+        //    //if (!ValidateEmail())
+        //    //{
+        //    //    RadWizard1.ActiveStepIndex = 0;
+        //    //    return;
+        //    //}
+        //    if (activeStepIndex == 0)
+        //    {
+        //        ViewState["ContactInfoSaved"] = false;
+        //        GetContactLog();
+        //    }
+        //    else if (!(bool)ViewState["ContactInfoSaved"])
+        //    {
+        //        try
+        //        {
+        //            UpdateAdditionalInformation();
+        //            ViewState["ContactInfoSaved"] = true;
+        //        }
+        //        catch (Exception ex)
+        //        {
+        //                HandleException(ex);
+        //        }
+        //    }
+        //    if (activeStepIndex == 3)
+        //    {
+        //        CollegeCPLSettings.DataBind();
+        //    }
+        //    if (activeStepIndex == 4)
+        //    {
+        //        Response.Redirect(Request.RawUrl);
+        //    }
+        //    ConfigureSelfGuidedTrainingToolForStep(activeStepIndex);
+        //}
 
         //protected void ToggleRowSelection(object sender, EventArgs e)
         //{
@@ -1586,7 +1586,7 @@ namespace ems_app.modules.settings
             
             if (!isSuperUser)
             {
-                pnlAdditionalContacts.Enabled = false;
+                //pnlAdditionalContacts.Enabled = false;
                 chkAutoApproveByMajority.Enabled = false;
                 chkAutoPublish.Enabled = false;
                 chkSharedCurriculum.Enabled = false;
@@ -1736,13 +1736,29 @@ namespace ems_app.modules.settings
                                     RadComboBox ddCPLPlanYear = editedItem.FindControl("rcbCPLPlanYear") as RadComboBox;
                                     if (ddCPLPlanYear != null)
                                     {
+                                        int itemCount = 0;
+
+                                        List<PreviousCatalogYear> previousCatalogYear = new List<PreviousCatalogYear>();
                                         foreach (RadComboBoxItem item in ddCPLPlanYear.Items)
                                         {
                                             if (dt.AsEnumerable().Any(x => x.Field<Int32>("CatalogYearID").ToString() == item.Value))
                                             {
                                                 item.Checked = true;
+                                                itemCount++;
+                                                previousCatalogYear.Add(new PreviousCatalogYear { ID = Int32.Parse(item.Value), selected = true });
+                                            }
+                                            else
+                                            {
+                                                previousCatalogYear.Add(new PreviousCatalogYear { ID = Int32.Parse(item.Value), selected = false });
                                             }
                                         }
+                                        Session["PreviousCatalogYear"] = previousCatalogYear;
+
+                                        if (itemCount == ddCPLPlanYear.Items.Count - 1)
+                                        {
+                                            ddCPLPlanYear.Items[0].Checked = true;
+                                        }
+
                                     }
                                 }
                             }
@@ -1754,6 +1770,7 @@ namespace ems_app.modules.settings
             {
                 Logger.LogException_Page(ex, "Loading Dropdowns in College Data Grids", Logger.GetStandardErrorMessageEnding().ToString(), Response, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
             }
+
         }
 
         protected void RadGrid1_UpdateCommand(object source, GridCommandEventArgs e)
@@ -1776,8 +1793,23 @@ namespace ems_app.modules.settings
                     e.Canceled = true;
                     return;
                 }
-
                 string ID = editedItem.OwnerTableView.DataKeyValues[editedItem.ItemIndex]["ID"].ToString();
+
+
+
+                //VALIDATE IF THERE ARE STUDENT WITH TRANSCRIPT ON BEFAURE UPDATING
+                //=========================================================================================
+                int transcriptVeterans = getVeteransInDefaultAreaCreditTranscript(Int32.Parse(ID));
+
+                if (transcriptVeterans > 0)
+                {
+                    string script = "function f(){$find(\"" + modalTranscriptVeterans.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
+                    ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
+                    e.Canceled = true;
+                    return;
+                }
+                //=========================================================================================
+
                 string area_credit = ((RadComboBox)(editedItem["AreaCreditType"].FindControl("rcbAreaCreditType"))).SelectedValue;
                 string outline_id = ((RadComboBox)(editedItem["CourseName"].FindControl("rcbCourses"))).SelectedValue;
                 string min_unit = "0";
@@ -1792,18 +1824,92 @@ namespace ems_app.modules.settings
                 sqlDefaultAreaEGlobalCredit.UpdateCommand = query;
                 sqlDefaultAreaEGlobalCredit.Update();
 
+
+                //Validating Veterans in CatalogYears unchecked
+                //=============================================================================================================
+                bool validatingCatalogyearVeterans = false;
+                List<PreviousCatalogYear> previousCatalogYear = new List<PreviousCatalogYear>();
+                List<int> listCatalogYearID = new List<int>();
+
+                previousCatalogYear = (List<PreviousCatalogYear>)Session["PreviousCatalogYear"];
+
+                foreach (RadComboBoxItem item in ((RadComboBox)(editedItem["CPLPlanYear"].FindControl("rcbCPLPlanYear"))).Items)
+                {
+                    PreviousCatalogYear compareCatalogYear = previousCatalogYear.FirstOrDefault(x => x.ID == Int32.Parse(item.Value));
+
+                    if (item.Checked == false && compareCatalogYear.selected == true) //uncheck catalog year item previous checked
+                    {
+                        if (getVeteransInDefaultAreaCreditCatalogYear(Int32.Parse(ID), Int32.Parse(item.Value)) > 0)
+                        {
+                            listCatalogYearID.Add(Int32.Parse(item.Value));
+                            item.Checked = true;
+                            validatingCatalogyearVeterans = true;
+                        }
+                    }
+                    if (item.Checked == true && compareCatalogYear.selected == false)//check catalog year item previous unchecked
+                    {
+                        //Adding EliglibleCredits for new CatalogYears seleted
+                        //==========================================================
+                        using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+                        {
+                            const string spStatement = "ApplyDefaultAreaECreditToCPLTypeMilCatalogYear";
+
+                            using (var cmd = new SqlCommand() { Connection = connection, CommandType = CommandType.StoredProcedure, CommandText = spStatement })
+                            {
+                                cmd.Parameters.AddWithValue("@UserID", System.Convert.ToInt32(Session["UserID"].ToString()));
+                                cmd.Parameters.AddWithValue("@CollegeID", System.Convert.ToInt32(Session["CollegeID"].ToString()));
+                                cmd.Parameters.AddWithValue("@DefaultAreaEGlobalCreditID", Int32.Parse(ID));
+                                cmd.Parameters.AddWithValue("@CatalogYearID", Int32.Parse(item.Value));
+
+                                try
+                                {
+                                    connection.Open();
+                                    cmd.ExecuteNonQuery();
+                                }
+                                catch (Exception ex)
+                                {
+                                    throw;
+                                }
+                            }
+                        }
+                        //===========================================================
+                    }
+                }
+                if (validatingCatalogyearVeterans)
+                {
+                    string script = "function f(){$find(\"" + modalVeteranExists.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
+                    ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
+                    e.Canceled = true;
+                    return;
+                }
+                else
+                {
+                    if (listCatalogYearID.Count() > 0)
+                    {
+                        deleteDefaultAreaCreditsInEligibleCredits(Int32.Parse(ID), listCatalogYearID);
+                    }
+                }
+                //===========================================================================================================
+
+
                 //updating catalog year list
+                //====================================================
                 deleteDefaultAreaCreditCatalogYear(Int32.Parse(ID));
-                //Adding CatalogYears
                 foreach (RadComboBoxItem item in ((RadComboBox)(editedItem["CPLPlanYear"].FindControl("rcbCPLPlanYear"))).CheckedItems)
                 {
-                    addCatalogYearListToDefaultAreaCredit(Int32.Parse(ID), Int32.Parse(item.Value));
+                    if (Int32.Parse(item.Value) != 0)
+                    {
+                        addCatalogYearListToDefaultAreaCredit(Int32.Parse(ID), Int32.Parse(item.Value));
+                    }
                 }
+                //======================================================
             }
+
             catch (Exception ex)
             {
                 Logger.LogException_Page(ex, "Updating Default Arrea EG Global Credits in College Data Grids", Logger.GetStandardErrorMessageEnding().ToString(), Response, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
             }
+
         }
         protected void RadGrid1_InsertCommand(object source, GridCommandEventArgs e)
         {
@@ -2534,7 +2640,6 @@ namespace ems_app.modules.settings
             BindSubjectCombo(editItem, e.Value);
         }
 
-
         protected void rgCourses_InsertCommand(object sender, GridCommandEventArgs e)
         {
             var edit = (GridEditableItem)e.Item;
@@ -2852,15 +2957,15 @@ WHERE subject_id = @subject_id AND college_id = @college_id;";
                         // 2) Find the *anchor* row for this group: outline_id of unit_id = 4
                         cmd.CommandType = CommandType.Text;
                         cmd.CommandText = @"
-SELECT ci2.outline_id
-FROM   dbo.Course_IssuedForm ci
-JOIN   dbo.Course_IssuedForm ci2
-       ON ci2.college_id = ci.college_id
-      AND ci2.subject_id = ci.subject_id
-      AND ( (ci2.course_number = ci.course_number)
-            OR (ci2.course_number IS NULL AND ci.course_number IS NULL) )
-WHERE  ci.outline_id = @outline_id
-  AND  ci2.unit_id    = 4;";
+                            SELECT ci2.outline_id
+                            FROM   dbo.Course_IssuedForm ci
+                            JOIN   dbo.Course_IssuedForm ci2
+                                   ON ci2.college_id = ci.college_id
+                                  AND ci2.subject_id = ci.subject_id
+                                  AND ( (ci2.course_number = ci.course_number)
+                                        OR (ci2.course_number IS NULL AND ci.course_number IS NULL) )
+                            WHERE  ci.outline_id = @outline_id
+                              AND  ci2.unit_id    = 4;";
                         cmd.Parameters.Clear();
                         cmd.Parameters.AddWithValue("@outline_id", outlineId);
 
@@ -2881,16 +2986,16 @@ WHERE  ci.outline_id = @outline_id
                         // 3) Pre-check duplicate against *other* groups (exclude this IssuedFormID)
                         cmd.CommandType = CommandType.Text;
                         cmd.CommandText = @"
-SELECT CASE WHEN EXISTS (
-  SELECT 1
-  FROM dbo.Course_IssuedForm
-  WHERE college_id = @college_id
-    AND unit_id    = 4
-    AND subject_id = @subject_id
-    AND ( (course_number = @course_number)
-          OR (course_number IS NULL AND @course_number IS NULL) )
-    AND IssuedFormID <> @anchor_ifid
-) THEN 1 ELSE 0 END;";
+                        SELECT CASE WHEN EXISTS (
+                          SELECT 1
+                          FROM dbo.Course_IssuedForm
+                          WHERE college_id = @college_id
+                            AND unit_id    = 4
+                            AND subject_id = @subject_id
+                            AND ( (course_number = @course_number)
+                                  OR (course_number IS NULL AND @course_number IS NULL) )
+                            AND IssuedFormID <> @anchor_ifid
+                        ) THEN 1 ELSE 0 END;";
                         cmd.Parameters.Clear();
                         cmd.Parameters.AddWithValue("@college_id", collegeId);
                         cmd.Parameters.AddWithValue("@subject_id", subjectId);
@@ -3014,12 +3119,126 @@ WHERE  ci.outline_id = @outline_id
             rgCourses.Rebind();
         }
 
+
+        protected void rcbCPLPlanYear_DataBound(object sender, EventArgs e)
+        {
+            var combo = (Telerik.Web.UI.RadComboBox)sender;
+
+            // Evitar que se duplique al hacer postback
+            if (combo.FindItemByValue("0") == null)
+            {
+                var selectAllItem = new Telerik.Web.UI.RadComboBoxItem("Select All Years", "0");
+                combo.Items.Insert(0, selectAllItem);
+            }
+        }
+
+        private int getVeteransInDefaultAreaCreditCatalogYear(int DefaultAreaCreditID, int CatalogYearID)
+        {
+            int result = 0;
+            using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+            {
+                const string statement = "select COUNT(*) from Veteran A INNER JOIN ElegibleCredits B ON B.VeteranID=A.id where  A.serviceid=1 and B.DefaultAreaEGlobalCreditID=@DefaultAreaCreditID and A.CATALOGYEAR=@CatalogYearID";
+
+
+                using (SqlCommand command = new SqlCommand(statement, connection))
+                {
+                    SqlDataAdapter adapter = new SqlDataAdapter();
+                    adapter.SelectCommand = command;
+                    command.Parameters.AddWithValue("@DefaultAreaCreditID", DefaultAreaCreditID);
+                    command.Parameters.AddWithValue("@CatalogYearID", CatalogYearID);
+                    try
+                    {
+                        System.Data.DataTable dt = new System.Data.DataTable();
+                        adapter.Fill(dt);
+                        if (dt.Rows.Count > 0)
+                        {
+                            result = Int32.Parse(dt.Rows[0].ItemArray[0].ToString());
+                        }
+                    }
+                    catch (Exception ex)
+                    {
+                        throw;
+                    }
+                }
+            }
+            return result;
+        }
+
+        private bool deleteDefaultAreaCreditsInEligibleCredits(int defaultAreaEGlobalCreditID, List<int> listCatalogYearID)
+        {
+            string listCatalogYearIDToDelete = "";
+            foreach (var item in listCatalogYearID)
+            {
+                listCatalogYearIDToDelete += item.ToString() + ",";
+            }
+
+            listCatalogYearIDToDelete = listCatalogYearIDToDelete.TrimEnd(',');
+
+            using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+            {
+                const string statement = "DELETE a FROM ElegibleCredits a INNER JOIN Veteran b ON b.id = a.VeteranID WHERE a.DefaultAreaEGlobalCreditID = @defaultAreaEGlobalCreditID AND a.CatalogYearID IN (@listCatalogYearID) AND b.ServiceID = 1 and isnull(transcr_credit,0)=0;";
+
+                using (var cmd = new SqlCommand() { Connection = connection, CommandText = statement })
+                {
+                    cmd.Parameters.AddWithValue("@DefaultAreaCreditID", defaultAreaEGlobalCreditID);
+                    cmd.Parameters.AddWithValue("@listCatalogYearID", listCatalogYearIDToDelete);
+                    try
+                    {
+                        connection.Open();
+                        cmd.ExecuteScalar();
+                        return true;
+                    }
+                    catch (Exception ex)
+                    {
+                        throw;
+                    }
+                }
+            }
+        }
+
+        private int getVeteransInDefaultAreaCreditTranscript(int DefaultAreaCreditID)
+        {
+            int result = 0;
+            using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+            {
+                const string statement = "select COUNT(*) from Veteran A INNER JOIN ElegibleCredits B ON B.VeteranID=A.id where  A.serviceid=1 and B.DefaultAreaEGlobalCreditID=@DefaultAreaCreditID and transcr_credit=1";
+
+
+                using (SqlCommand command = new SqlCommand(statement, connection))
+                {
+                    SqlDataAdapter adapter = new SqlDataAdapter();
+                    adapter.SelectCommand = command;
+                    command.Parameters.AddWithValue("@DefaultAreaCreditID", DefaultAreaCreditID);
+                    try
+                    {
+                        System.Data.DataTable dt = new System.Data.DataTable();
+                        adapter.Fill(dt);
+                        if (dt.Rows.Count > 0)
+                        {
+                            result = Int32.Parse(dt.Rows[0].ItemArray[0].ToString());
+                        }
+                    }
+                    catch (Exception ex)
+                    {
+                        throw;
+                    }
+                }
+            }
+            return result;
+        }
+
+        private class PreviousCatalogYear
+        {
+            public int ID { get; set; }
+            public bool selected { get; set; }
+        };
+
         private DataTable GetSubjectsByType(string type)
         {
             var dt = new DataTable();
             using (var cn = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
             using (var cmd = new SqlCommand(@"
-        SELECT subject_id, subject
+        SELECT subject_id, subject, subjectname
         FROM dbo.tblSubjects
         WHERE college_id = @CollegeID
           AND (
@@ -3034,6 +3253,7 @@ WHERE  ci.outline_id = @outline_id
             }
             return dt;
         }
+
 
         private void BindSubjectCombo(GridEditableItem editItem, string type, string selectedSubjectId = null, string selectedSubjectText = null)
         {
@@ -3055,6 +3275,17 @@ WHERE  ci.outline_id = @outline_id
             }
         }
 
+        protected void rcbSubject_ItemDataBound(object sender, Telerik.Web.UI.RadComboBoxItemEventArgs e)
+        {
+            var row = e.Item.DataItem as DataRowView;
+            if (row == null) return;
+
+            object nameObj = null;
+            if (row.Row.Table.Columns.Contains("subjectname"))
+                nameObj = row["subjectname"];
+
+            e.Item.Attributes["subjectname"] = Convert.ToString(nameObj ?? "");
+        }
 
 
 

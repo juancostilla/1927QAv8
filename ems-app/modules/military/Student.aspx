@@ -647,7 +647,7 @@
                     </div>
                         <asp:SqlDataSource ID="sqlElectiveSubjectsDropdown" runat="server"
                             ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>"
-                            SelectCommand="select subject_id, subjectname from tblsubjects where iselective = 1 and college_id = @CollegeID">
+                            SelectCommand="SELECT s.subject_id, s.subjectname FROM dbo.course_issuedform c LEFT JOIN dbo.tblSubjects s ON s.subject_id = c.subject_id AND s.college_id = c.college_id WHERE s.college_id = @CollegeID AND (iselective=1) and unit_id = 4 ORDER BY s.subject">
                             <SelectParameters>
                                 <asp:SessionParameter Name="CollegeID" SessionField="CollegeID" Type="Int32" />
                             </SelectParameters>
