@@ -438,6 +438,15 @@ namespace ems_app.modules.security
         protected global::System.Web.UI.WebControls.RequiredFieldValidator rfvUserName;
 
         /// <summary>
+        /// rtPassword control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::Telerik.Web.UI.RadTextBox rtPassword;
+
+        /// <summary>
         /// rtbEmail control.
         /// </summary>
         /// <remarks>
@@ -544,15 +553,6 @@ namespace ems_app.modules.security
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
         protected global::Telerik.Web.UI.RadCheckBox rchkActive;
-
-        /// <summary>
-        /// rtPassword control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::Telerik.Web.UI.RadTextBox rtPassword;
 
         /// <summary>
         /// rchkWelcome control.

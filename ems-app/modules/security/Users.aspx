@@ -1772,6 +1772,15 @@
 
                                     <div class="row" style="margin-top: 10px;">
                                         <div class="col-sm-4">
+                                            <label style="font-weight: bold;">Password</label>
+                                        </div>
+                                        <div class="col-sm-8">
+                                            <telerik:RadTextBox ID="rtPassword" runat="server" Width="100%" MaxLength="15" ReadOnly="true"></telerik:RadTextBox>
+                                        </div>
+                                    </div>
+
+                                    <div class="row" style="margin-top: 10px;">
+                                        <div class="col-sm-4">
                                             <label style="font-weight: bold;">Email *</label>
                                         </div>
                                         <div class="col-sm-8">
@@ -1888,7 +1897,6 @@
 
                                     <!-- Hidden fields for backward compatibility -->
                                     <div style="display: none;">
-                                        <telerik:RadTextBox ID="rtPassword" runat="server" Width="100%" MaxLength="15"></telerik:RadTextBox>
                                         <telerik:RadCheckBox ID="rchkWelcome" AutoPostBack="false" runat="server" CausesValidation="false" Text="Show Self-Guided Training" />
                                         <telerik:RadCheckBox ID="rchkSuperUser" Visible="false" AutoPostBack="false" runat="server" CausesValidation="false" Text="Super User" />
                                         <telerik:RadCheckBox ID="rchkDistrictAdministrator" Visible="false" AutoPostBack="false" runat="server" CausesValidation="false" Text="District Administrator" />
