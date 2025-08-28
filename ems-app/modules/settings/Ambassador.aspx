@@ -1293,6 +1293,25 @@
         });
 
         function toggleSubjectName(sender) {
+            var combo = sender;
+            var item = combo.get_selectedItem();
+            var isAddNew = item && item.get_value && item.get_value() === "__ADD_NEW_SUBJECT__";
+            if (isAddNew) {
+                // clear selection, text, and value; close the list and focus the input
+                combo.clearSelection();
+                combo.set_text("");           // clears the visible text
+                combo.set_value("");          // clears the hidden value
+                combo.hideDropDown();
+                var input = combo.get_inputDomElement();
+                if (input) { input.focus(); }
+
+                // Subject Name: enable and clear for typing
+                if (tb) { tb.readOnly = false; tb.value = ""; }
+
+                return;
+            }
+
+
             var row = sender.get_element().closest('tr');
             var box = row && row.querySelector('input[id$="txtSubjectName"]');
             var cell = box && box.closest('td');
@@ -1304,6 +1323,24 @@
 
             box.style.display = needs ? '' : 'none';
             if (needs) cell.classList.add('reqCell'); else cell.classList.remove('reqCell');
+
+            // if sentinel selected -> let the user type a new subject
+            if (item && item.get_value && item.get_value() === "__ADD_NEW_SUBJECT__") {
+                combo.clearSelection();
+                combo.set_text("");
+                combo.get_inputDomElement().focus();
+                if (tb) { tb.readOnly = false; tb.value = ""; }
+                return;
+            }
+
+            // existing subject selected -> lock name and fill it (if available)
+            if (item) {
+                var name = (item.get_attributes().getAttribute("subjectname") || "");
+                if (tb) { tb.value = name; tb.readOnly = true; }
+            } else {
+                // nothing selected -> allow typing
+                if (tb) { tb.readOnly = false; }
+            }
         }
 
         function onTypeChanged(sender) {

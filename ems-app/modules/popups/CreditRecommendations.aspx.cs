@@ -919,7 +919,11 @@ ORDER BY c.outline_id DESC;";
             rowStatic.Visible = !isArea;
 
             // put the current value into both controls
-            var val = string.IsNullOrWhiteSpace(hfUnits.Value) ? "0.00" : Convert.ToDouble(hfUnits.Value).ToString("0.00");
+            var val = string.IsNullOrWhiteSpace(hfUnits.Value)
+    ? "3.00"
+    : Convert
+        .ToDouble(hfUnits.Value, CultureInfo.InvariantCulture)
+        .ToString("0.00", CultureInfo.InvariantCulture);
             if (lblStatic != null) lblStatic.Text = val;
             if (txtStepper != null) txtStepper.Text = val;
         }

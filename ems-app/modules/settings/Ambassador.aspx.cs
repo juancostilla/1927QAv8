@@ -24,6 +24,7 @@ namespace ems_app.modules.settings
         NORCODataContext norco_db = new NORCODataContext();
         private bool _readOnly = false;
         static int _MenuID = 63;
+        private const string AddNewSubjectValue = "__ADD_NEW_SUBJECT__";
 
         protected void Page_Load(object sender, EventArgs e)
         {
@@ -2652,12 +2653,19 @@ namespace ems_app.modules.settings
             var rcbSubject = (Telerik.Web.UI.RadComboBox)edit.FindControl("rcbSubject");
             var txtSubjectName = (TextBox)edit.FindControl("txtSubjectName");
 
+
             string type = rcbType?.SelectedValue ?? "Area";   // "Area" or "Elective"
             int courseType = (type == "Area") ? 2 : 1;        // Area=2, Elective=1
 
             string subjectIdSelected = rcbSubject?.SelectedValue;
             string subjectCodeTyped = rcbSubject?.Text?.Trim();
             string subjectNameNew = txtSubjectName?.Text?.Trim();
+
+            // if user picked the sentinel, act as if no subject_id is selected
+            if (string.Equals(subjectIdSelected, AddNewSubjectValue, StringComparison.Ordinal))
+            {
+                subjectIdSelected = null;
+            }
 
             // Values from bound columns
             var values = new Hashtable();
@@ -3260,6 +3268,9 @@ WHERE  ci.outline_id = @outline_id
             var rcbSub = (RadComboBox)editItem.FindControl("rcbSubject");
             rcbSub.DataSource = GetSubjectsByType(type);
             rcbSub.DataBind();
+
+            // insert sentinel row at the top
+            rcbSub.Items.Insert(0, new RadComboBoxItem("+ Add New Subject", AddNewSubjectValue));
 
             if (!string.IsNullOrEmpty(selectedSubjectId))
             {
