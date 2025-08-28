@@ -794,6 +794,33 @@
             z-index: 1001;
         }
 
+        .btn-resend-credentials {
+            background: #17a2b8;
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 4px;
+            font-size: 12px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            margin-top: 5px;
+        }
+
+        .btn-resend-credentials:hover {
+            background: #138496;
+            color: white;
+            text-decoration: none;
+        }
+
+        .btn-resend-credentials:disabled {
+            background: #6c757d;
+            cursor: not-allowed;
+            opacity: 0.65;
+        }
+
         /*.col-12.col-md-3 {
             display: none;
             align-self: flex-start;
@@ -1781,6 +1808,20 @@
 
                                     <div class="row" style="margin-top: 10px;">
                                         <div class="col-sm-4">
+                                            
+                                        </div>
+                                        <div class="col-sm-8">
+                                            <telerik:RadButton ID="btnResendCredentials" CssClass="btn btn-info btn-sm" runat="server" 
+                                                OnClick="rbResend_Click" Text="Resend Credentials" 
+                                                AutoPostBack="true" CausesValidation="false"
+                                                ToolTip="Send login credentials to user's email address">
+                                                <Icon PrimaryIconCssClass="fa fa-envelope"></Icon>
+                                            </telerik:RadButton>
+                                        </div>
+                                    </div>
+
+                                    <div class="row" style="margin-top: 10px;">
+                                        <div class="col-sm-4">
                                             <label style="font-weight: bold;">Email *</label>
                                         </div>
                                         <div class="col-sm-8">
@@ -1926,7 +1967,6 @@
 
                                 <!-- Hidden legacy buttons -->
                                 <div style="display: none;">
-                                    <telerik:RadButton ID="rbResend" CssClass="btn btn-default" runat="server" OnClick="rbResend_Click" Text="Resend Credentials" ValidationGroup="UserData"></telerik:RadButton>
                                     <telerik:RadButton ID="rbResetPassword" CssClass="btn btn-default" Font-Size="10px" Visible="false" runat="server" OnClick="rbResetPassword_Click" Text="Reset Password"></telerik:RadButton>
                                 </div>
                             </asp:Panel>

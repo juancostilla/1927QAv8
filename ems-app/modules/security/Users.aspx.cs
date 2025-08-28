@@ -567,7 +567,7 @@ namespace ems_app.modules.security
             lblUserMessage.CssClass = string.Empty;
 
             rbResetPassword.Visible = (bool)Session["SuperUser"] == true ? false : true;
-            rbResend.Visible = (bool)Session["SuperUser"];
+            btnResendCredentials.Visible = !string.IsNullOrEmpty(hfUserID.Value) && hfUserID.Value != "0";
             rtPassword.Enabled = (bool)Session["SuperUser"];
             rgUserSubjects.DataBind();
 
@@ -1687,7 +1687,7 @@ namespace ems_app.modules.security
             rcbUserSubjects.ClearSelection();
             rcbCollegeRoles.ClearSelection();
             rbUpdate.Visible = false;
-            rbResend.Visible = false;
+            btnResendCredentials.Visible = false;
             rbSave.Visible = true;
             pnlUserSubjects.Visible = false;
             pnlUserRoles.Visible = false;
@@ -1733,7 +1733,7 @@ namespace ems_app.modules.security
             sqlAdditionalRoles.SelectParameters["HideImplementation"].DefaultValue = "true";
             rcbRoles.DataBind();
             rbUpdate.Visible = false;
-            rbResend.Visible = false;
+            btnResendCredentials.Visible = false;
             rbSave.Visible = true;
             pnlUserSubjects.Visible = false;
             pnlUserRoles.Visible = false;
