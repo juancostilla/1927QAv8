@@ -403,9 +403,19 @@
 		                                                IsArticulated = CAST(CASE WHEN EXISTS (SELECT 1 FROM ViewActiveArticulations WHERE ExhibitID = ae.ID AND CollegeID = (SELECT CollegeId FROM Veteran v WHERE v.id = @VeteranId)) THEN 1 ELSE 0 END AS BIT),
 		                                                IsStatewide = CAST(CASE WHEN (SELECT CollaborativeID from CPLExhibitCollaborative WHERE ExhibitID = ae.ID) = 1 THEN 1 ELSE 0 END AS BIT),
 		                                                TempAutoCompleteSearch = CONCAT(CONCAT(CONCAT(CONCAT(c.college,' / '), ae.AceID), ' '), ae.Title),
-		                                                StateWide = CASE WHEN (SELECT CollaborativeID from CPLExhibitCollaborative WHERE ExhibitID = ae.ID) = 1 THEN ' (Statewide)' ELSE '' END,
-		                                                Adopted = CASE WHEN ((SELECT CollaborativeID from CPLExhibitCollaborative WHERE ExhibitID = ae.ID) = 1 AND (SELECT Count(distinct CollegeId) FROM VeteranACECourse WHERE ExhibitID = ae.ID) = 1) THEN CONCAT(' adopted at ', (SELECT Count(distinct CollegeId) FROM VeteranACECourse WHERE ExhibitID = ae.ID), ' college') WHEN ((SELECT CollaborativeID from CPLExhibitCollaborative WHERE ExhibitID = ae.ID) = 1 AND (SELECT Count(distinct CollegeId) FROM VeteranACECourse WHERE ExhibitID = ae.ID) > 1) THEN CONCAT(' adopted at ', (SELECT Count(distinct CollegeId) FROM VeteranACECourse WHERE ExhibitID = ae.ID), ' colleges') ELSE '' END,
-                                                        AdoptedAt = (SELECT Count(distinct CollegeId) FROM VeteranACECourse WHERE ExhibitID = ae.ID)
+		                                                StateWide = CASE
+                                                                    WHEN (SELECT CollaborativeID from CPLExhibitCollaborative WHERE ExhibitID = ae.ID) = 1
+                                                                        THEN ' (Statewide)'
+                                                                    ELSE ''
+                                                                END,
+		                                                Adopted = CASE
+                                                                    WHEN ((SELECT CollaborativeID FROM CPLExhibitCollaborative WHERE ExhibitID = ae.ID) = 1 AND (SELECT COUNT(DISTINCT CollegeId) FROM ViewActiveArticulations WHERE ExhibitID = ae.ID) = 1) --Single college adopted
+				                                                        THEN CONCAT(' adopted at ', (SELECT COUNT(DISTINCT CollegeId) FROM ViewActiveArticulations WHERE ExhibitID = ae.ID), ' college')
+                                                                    WHEN ((SELECT CollaborativeID FROM CPLExhibitCollaborative WHERE ExhibitID = ae.ID) = 1 AND (SELECT COUNT(DISTINCT CollegeId) FROM ViewActiveArticulations WHERE ExhibitID = ae.ID) > 1) --Multiple college adopted
+				                                                        THEN CONCAT(' adopted at ', (SELECT COUNT(DISTINCT CollegeId) FROM ViewActiveArticulations WHERE ExhibitID = ae.ID), ' colleges')
+                                                                    ELSE '' -- No college adopted
+                                                                END,
+                                                        AdoptedAt = (SELECT COUNT(DISTINCT CollegeId) FROM ViewActiveArticulations WHERE ExhibitID = ae.ID)
 	                                                FROM dbo.ACEExhibit ae
 		                                                INNER JOIN LookupColleges c ON c.collegeid = ae.collegeid
 	                                                WHERE ae.SourceID = 4 
@@ -420,7 +430,7 @@
                                                     cte.AdoptedAt,
 	                                                MAPAutoCompleteSearch = CASE WHEN cte.IsArticulated = 1 THEN CONCAT('<div title=''Credit recommendation has been articulated.'' style=''display:inline-block;'' class=''articulated''></div> ', TempAutoCompleteSearch, StateWide, Adopted) ELSE CONCAT('<div style=''display:inline-block;''></div> ' , TempAutoCompleteSearch, StateWide, Adopted) END
                                                 FROM CTE_MAPExhibit cte
-                                                ORDER BY cte.IsArticulated desc, cte.IsStatewide desc, cte.AdoptedAt desc, cte.ID"
+                                                ORDER BY cte.IsArticulated DESC, cte.IsStatewide DESC, cte.AdoptedAt DESC, cte.ID DESC"
                                 SelectCommandType="Text">
                                 <SelectParameters>
                                     <asp:SessionParameter Name="isTestCollege" SessionField="isTestCollege" Type="Boolean" />
