@@ -400,12 +400,12 @@
                             <asp:SqlDataSource runat="server" ID="sqlAdvancedSearch" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" ProviderName="System.Data.SqlClient" 
                                 SelectCommand="WITH CTE_MAPExhibit AS (
 	                                                SELECT ae.ID,
-		                                                IsArticulated = CAST(CASE WHEN EXISTS (SELECT 1 FROM VeteranAceCourse WHERE ExhibitID = ae.ID AND CollegeID = (SELECT CollegeId FROM Veteran v WHERE v.id = @VeteranId)) THEN 1 ELSE 0 END AS BIT),
+		                                                IsArticulated = CAST(CASE WHEN EXISTS (SELECT 1 FROM ViewActiveArticulations WHERE ExhibitID = ae.ID AND CollegeID = (SELECT CollegeId FROM Veteran v WHERE v.id = @VeteranId)) THEN 1 ELSE 0 END AS BIT),
 		                                                IsStatewide = CAST(CASE WHEN (SELECT CollaborativeID from CPLExhibitCollaborative WHERE ExhibitID = ae.ID) = 1 THEN 1 ELSE 0 END AS BIT),
 		                                                TempAutoCompleteSearch = CONCAT(CONCAT(CONCAT(CONCAT(c.college,' / '), ae.AceID), ' '), ae.Title),
 		                                                StateWide = CASE WHEN (SELECT CollaborativeID from CPLExhibitCollaborative WHERE ExhibitID = ae.ID) = 1 THEN ' (Statewide)' ELSE '' END,
 		                                                Adopted = CASE WHEN ((SELECT CollaborativeID from CPLExhibitCollaborative WHERE ExhibitID = ae.ID) = 1 AND (SELECT Count(distinct CollegeId) FROM VeteranACECourse WHERE ExhibitID = ae.ID) = 1) THEN CONCAT(' adopted at ', (SELECT Count(distinct CollegeId) FROM VeteranACECourse WHERE ExhibitID = ae.ID), ' college') WHEN ((SELECT CollaborativeID from CPLExhibitCollaborative WHERE ExhibitID = ae.ID) = 1 AND (SELECT Count(distinct CollegeId) FROM VeteranACECourse WHERE ExhibitID = ae.ID) > 1) THEN CONCAT(' adopted at ', (SELECT Count(distinct CollegeId) FROM VeteranACECourse WHERE ExhibitID = ae.ID), ' colleges') ELSE '' END,
-                                                        AdoptedAt = SELECT Count(distinct CollegeId) FROM VeteranACECourse WHERE ExhibitID = ae.ID
+                                                        AdoptedAt = (SELECT Count(distinct CollegeId) FROM VeteranACECourse WHERE ExhibitID = ae.ID)
 	                                                FROM dbo.ACEExhibit ae
 		                                                INNER JOIN LookupColleges c ON c.collegeid = ae.collegeid
 	                                                WHERE ae.SourceID = 4 
