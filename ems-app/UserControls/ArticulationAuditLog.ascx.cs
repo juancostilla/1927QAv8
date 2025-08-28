@@ -81,47 +81,40 @@ namespace ems_app.UserControls
 
             if (e.Item is GridDataItem dataItem)
             {
-                string hiddenValue = dataItem.GetDataKeyValue("Hidden")?.ToString() ?? "";
-                System.Diagnostics.Debug.WriteLine(hiddenValue);
-
-                int hidden = Convert.ToInt32(dataItem.GetDataKeyValue("Hidden"));
 
                 // displays logs that aren't archived
-                if (hidden == 0)
+                string action = dataItem.GetDataKeyValue("Event")?.ToString() ?? "";
+                string userRaw = dataItem.GetDataKeyValue("Username")?.ToString() ?? "";
+                string role = dataItem.GetDataKeyValue("Role")?.ToString() ?? "";
+
+                action = action.Trim();
+                //System.Diagnostics.Debug.WriteLine(action);
+
+                // Reformat user: "Doe, John" > "John Doe"
+                string user = userRaw.Contains(", ")
+                    ? string.Join(" ", userRaw.Split(',').Reverse().Select(s => s.Trim()))
+                    : userRaw;
+
+                //System.Diagnostics.Debug.WriteLine("action: " + action);
+                //System.Diagnostics.Debug.WriteLine("user: " + user);
+                //System.Diagnostics.Debug.WriteLine("role: " + role);
+
+                // checks if log has new format
+                if (action.Contains("[name]"))
                 {
-                    string action = dataItem.GetDataKeyValue("Event")?.ToString() ?? "";
-                    string userRaw = dataItem.GetDataKeyValue("Username")?.ToString() ?? "";
-                    string role = dataItem.GetDataKeyValue("Role")?.ToString() ?? "";
-
-                    action = action.Trim();
-
-                    System.Diagnostics.Debug.WriteLine(action);
-                    // Reformat user: "Doe, John" > "John Doe"
-                    string user = userRaw.Contains(", ")
-                        ? string.Join(" ", userRaw.Split(',').Reverse().Select(s => s.Trim()))
-                        : userRaw;
-
-                    //System.Diagnostics.Debug.WriteLine("action: " + action);
-                    //System.Diagnostics.Debug.WriteLine("user: " + user);
-                    //System.Diagnostics.Debug.WriteLine("role: " + role);
-
-                    // checks if log has new format
-                    if (action.Contains("[user]"))
-                    {
-                        action = action.Replace("[user]", user);
-                        action = action.Replace("[role]", role);
-                    }
-                    // if not, then just send the user
-                    else
-                    {
-                        action = action + $" {user}";
-                    }
-                        string displayText = action;
-
-                    //System.Diagnostics.Debug.WriteLine(displayText);
-
-                    dataItem["ActionSummary"].Text = displayText;
+                    action = action.Replace("[name]", user);
+                    action = action.Replace("[role]", role);
                 }
+                // if not, then just send the user
+                else
+                {
+                    action = action + $" {user}";
+                }
+                    string displayText = action;
+
+                //System.Diagnostics.Debug.WriteLine(displayText);
+
+                dataItem["ActionSummary"].Text = displayText;
             }
         }
     }
