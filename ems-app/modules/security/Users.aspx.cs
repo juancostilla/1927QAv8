@@ -514,13 +514,15 @@ namespace ems_app.modules.security
 
             rtPassword.Text = getUserPassword(GlobalUtil.Decrypt(p.Password));
 
-            string userRoleID = item["RoleID"].Text == "&nbsp;" ? "0" : p.RoleID.ToString();
-            rcbRoles.SelectedValue = userRoleID;
+            string userRoleID = GetUserPrimaryRole(userID, p.RoleID);
+            
 
             sqlAdditionalRoles.DataBind();
             sqlUserSubjects.DataBind();
             rcbAdditionalRoles.DataBind();
             rcbUserSubjects.DataBind();
+
+            rcbRoles.SelectedValue = userRoleID;
 
             //PopulateCollegeRoles(item["CollegeRoles"].Text);
             PopulateCollegeRolesFromDatabase(userID);
@@ -589,6 +591,39 @@ namespace ems_app.modules.security
 
         }
 
+        private string GetUserPrimaryRole(int userID, int? userDataRoleID)
+        {
+            if (userDataRoleID.HasValue && userDataRoleID.Value > 0)
+            {
+                return userDataRoleID.Value.ToString();
+            }
+
+            // If null or 0, check ROLES_USER table for default role
+            try
+            {
+                using (SqlConnection connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+                {
+                    string query = @"SELECT RoleID FROM ROLES_USER 
+                           WHERE UserID = @UserID AND DefaultRole = 1";
+                    SqlCommand cmd = new SqlCommand(query, connection);
+                    cmd.Parameters.AddWithValue("@UserID", userID);
+
+                    connection.Open();
+                    object result = cmd.ExecuteScalar();
+
+                    if (result != null && result != DBNull.Value)
+                    {
+                        return result.ToString();
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                Logger.LogException(ex, "Error getting user primary role", ex.Message, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
+            }
+
+            return "0"; 
+        }
         private void PopulateCollegeRolesFromDatabase(int userID)
         {
             rcbCollegeRoles.ClearSelection();
@@ -973,6 +1008,7 @@ namespace ems_app.modules.security
                 if (updUser == 0)
                 {
                     UpdateAdditionalUserFields(Convert.ToInt32(hfUserID.Value));
+                    UpdateUserPrimaryRole(Convert.ToInt32(hfUserID.Value), Convert.ToInt32(rcbRoles.SelectedValue));
 
                     SetActiveUser(Convert.ToInt32(hfUserID.Value), (bool)rchkActive.Checked);
                     lblUserMessage.CssClass = "alert alert-success";
@@ -1004,6 +1040,54 @@ namespace ems_app.modules.security
             {
                 lblUserMessage.CssClass = "alert alert-warning";
                 lblUserMessage.Text = "Error Message: " + ex.Message;
+            }
+        }
+
+        private void UpdateUserPrimaryRole(int userID, int roleID)
+        {
+            try
+            {
+                using (SqlConnection connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+                {
+                    connection.Open();
+
+                    // First, remove any existing DefaultRole = true entries for this user
+                    string clearQuery = @"UPDATE ROLES_USER SET DefaultRole = 0 WHERE UserID = @UserID";
+                    SqlCommand clearCmd = new SqlCommand(clearQuery, connection);
+                    clearCmd.Parameters.AddWithValue("@UserID", userID);
+                    clearCmd.ExecuteNonQuery();
+
+                    // Check if this role already exists in ROLES_USER for this user
+                    string checkQuery = @"SELECT COUNT(*) FROM ROLES_USER WHERE UserID = @UserID AND RoleID = @RoleID";
+                    SqlCommand checkCmd = new SqlCommand(checkQuery, connection);
+                    checkCmd.Parameters.AddWithValue("@UserID", userID);
+                    checkCmd.Parameters.AddWithValue("@RoleID", roleID);
+                    int exists = (int)checkCmd.ExecuteScalar();
+
+                    if (exists > 0)
+                    {
+                        // Update existing entry to be the default role
+                        string updateQuery = @"UPDATE ROLES_USER SET DefaultRole = 1 WHERE UserID = @UserID AND RoleID = @RoleID";
+                        SqlCommand updateCmd = new SqlCommand(updateQuery, connection);
+                        updateCmd.Parameters.AddWithValue("@UserID", userID);
+                        updateCmd.Parameters.AddWithValue("@RoleID", roleID);
+                        updateCmd.ExecuteNonQuery();
+                    }
+                    else
+                    {
+                        // Insert new entry as default role
+                        string insertQuery = @"INSERT INTO ROLES_USER (UserID, RoleID, DefaultRole) VALUES (@UserID, @RoleID, 1)";
+                        SqlCommand insertCmd = new SqlCommand(insertQuery, connection);
+                        insertCmd.Parameters.AddWithValue("@UserID", userID);
+                        insertCmd.Parameters.AddWithValue("@RoleID", roleID);
+                        insertCmd.ExecuteNonQuery();
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                Logger.LogException(ex, "Error updating user primary role", ex.Message, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
+                throw;
             }
         }
 
@@ -1109,9 +1193,11 @@ namespace ems_app.modules.security
         {
             using (SqlConnection connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
             {
+                // FIX: Only delete additional roles, not the primary role
                 string deleteQuery = @"DELETE FROM ROLES_USER 
                               WHERE UserID = @UserID 
-                              AND RoleID IN (SELECT RoleID FROM ROLES WHERE IsAdditionalRole = 1)";
+                              AND RoleID IN (SELECT RoleID FROM ROLES WHERE IsAdditionalRole = 1)
+                              AND DefaultRole = 0";
                 SqlCommand deleteCmd = new SqlCommand(deleteQuery, connection);
                 deleteCmd.Parameters.AddWithValue("@UserID", userID);
 
@@ -1125,12 +1211,22 @@ namespace ems_app.modules.security
                     {
                         if (!string.IsNullOrEmpty(roleId.Trim()))
                         {
-                            string insertQuery = @"INSERT INTO ROLES_USER (UserID, RoleID, DefaultRole) 
-                                          VALUES (@UserID, @RoleID, 0)";
-                            SqlCommand insertCmd = new SqlCommand(insertQuery, connection);
-                            insertCmd.Parameters.AddWithValue("@UserID", userID);
-                            insertCmd.Parameters.AddWithValue("@RoleID", Convert.ToInt32(roleId.Trim()));
-                            insertCmd.ExecuteNonQuery();
+                            // Check if this role already exists (could be the primary role)
+                            string checkQuery = @"SELECT COUNT(*) FROM ROLES_USER WHERE UserID = @UserID AND RoleID = @RoleID";
+                            SqlCommand checkCmd = new SqlCommand(checkQuery, connection);
+                            checkCmd.Parameters.AddWithValue("@UserID", userID);
+                            checkCmd.Parameters.AddWithValue("@RoleID", Convert.ToInt32(roleId.Trim()));
+                            int exists = (int)checkCmd.ExecuteScalar();
+
+                            if (exists == 0)
+                            {
+                                string insertQuery = @"INSERT INTO ROLES_USER (UserID, RoleID, DefaultRole) 
+                                              VALUES (@UserID, @RoleID, 0)";
+                                SqlCommand insertCmd = new SqlCommand(insertQuery, connection);
+                                insertCmd.Parameters.AddWithValue("@UserID", userID);
+                                insertCmd.Parameters.AddWithValue("@RoleID", Convert.ToInt32(roleId.Trim()));
+                                insertCmd.ExecuteNonQuery();
+                            }
                         }
                     }
                 }
@@ -1454,8 +1550,9 @@ namespace ems_app.modules.security
 
                     if (insertUser > 0)
                     {
-                        hfUserID.Value = insertUser.ToString(); 
+                        hfUserID.Value = insertUser.ToString();
 
+                        UpdateUserPrimaryRole(insertUser, Convert.ToInt32(rcbRoles.SelectedValue));
                         UpdateAdditionalUserFields(insertUser);
 
                         hfUserID.Value = insertUser.ToString();
