@@ -400,6 +400,7 @@
                             <asp:SqlDataSource runat="server" ID="sqlAdvancedSearch" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" ProviderName="System.Data.SqlClient" 
                                 SelectCommand="WITH CTE_MAPExhibit AS (
 	                                                SELECT ae.ID,
+                                                        ae.Title,
 		                                                IsArticulated = CAST(CASE WHEN EXISTS (SELECT 1 FROM ViewActiveArticulations WHERE ExhibitID = ae.ID AND CollegeID = (SELECT CollegeId FROM Veteran v WHERE v.id = @VeteranId)) THEN 1 ELSE 0 END AS BIT),
 		                                                IsStatewide = CAST(CASE WHEN (SELECT CollaborativeID from CPLExhibitCollaborative WHERE ExhibitID = ae.ID) = 1 THEN 1 ELSE 0 END AS BIT),
 		                                                TempAutoCompleteSearch = CONCAT(CONCAT(CONCAT(CONCAT(c.college,' / '), ae.AceID), ' '), ae.Title),
@@ -425,12 +426,13 @@
                                                 )
                                                 SELECT
 	                                                cte.ID MAPAutoCompleteSearchID,
+                                                    cte.Title,
                                                     cte.IsStatewide,
                                                     cte.IsArticulated,
                                                     cte.AdoptedAt,
 	                                                MAPAutoCompleteSearch = CASE WHEN cte.IsArticulated = 1 THEN CONCAT('<div title=''Credit recommendation has been articulated.'' style=''display:inline-block;'' class=''articulated''></div> ', TempAutoCompleteSearch, StateWide, Adopted) ELSE CONCAT('<div style=''display:inline-block;''></div> ' , TempAutoCompleteSearch, StateWide, Adopted) END
                                                 FROM CTE_MAPExhibit cte
-                                                ORDER BY cte.IsArticulated DESC, cte.IsStatewide DESC, cte.AdoptedAt DESC, cte.ID DESC"
+                                                ORDER BY cte.IsArticulated DESC, cte.IsStatewide DESC, cte.AdoptedAt DESC, cte.Title, cte.ID DESC"
                                 SelectCommandType="Text">
                                 <SelectParameters>
                                     <asp:SessionParameter Name="isTestCollege" SessionField="isTestCollege" Type="Boolean" />
