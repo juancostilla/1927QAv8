@@ -409,9 +409,9 @@
                                                                     ELSE ''
                                                                 END,
 		                                                Adopted = CASE
-                                                                    WHEN ((SELECT CollaborativeID FROM CPLExhibitCollaborative WHERE ExhibitID = ae.ID) = 1 AND (SELECT COUNT(DISTINCT CollegeId) FROM ViewActiveArticulations WHERE ExhibitID = ae.ID) = 1) --Single college adopted
+                                                                    WHEN ((SELECT COUNT(DISTINCT CollegeId) FROM ViewActiveArticulations WHERE ExhibitID = ae.ID) = 1) --Single college adopted
 				                                                        THEN CONCAT(' adopted at ', (SELECT COUNT(DISTINCT CollegeId) FROM ViewActiveArticulations WHERE ExhibitID = ae.ID), ' college')
-                                                                    WHEN ((SELECT CollaborativeID FROM CPLExhibitCollaborative WHERE ExhibitID = ae.ID) = 1 AND (SELECT COUNT(DISTINCT CollegeId) FROM ViewActiveArticulations WHERE ExhibitID = ae.ID) > 1) --Multiple college adopted
+                                                                    WHEN ((SELECT COUNT(DISTINCT CollegeId) FROM ViewActiveArticulations WHERE ExhibitID = ae.ID) > 1) --Multiple college adopted
 				                                                        THEN CONCAT(' adopted at ', (SELECT COUNT(DISTINCT CollegeId) FROM ViewActiveArticulations WHERE ExhibitID = ae.ID), ' colleges')
                                                                     ELSE '' -- No college adopted
                                                                 END,
