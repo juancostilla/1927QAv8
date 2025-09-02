@@ -1,4 +1,5 @@
-﻿using System;
+﻿using DocumentFormat.OpenXml.Office2010.Excel;
+using System;
 using System.Collections.Generic;
 using System.Configuration;
 using System.Data.SqlClient;
@@ -19,7 +20,10 @@ namespace ems_app.Controllers
                 connection.Open();
                 try
                 {
-                    cmd.CommandText = $"select [dbo].[CheckVeteranDocumentExists] ({veteran_id},'{file_name}','{file_description}');";
+                    cmd.CommandText = $"select [dbo].[CheckVeteranDocumentExists] (@VeteranID,'@FileName','@FileDescription');";
+                    cmd.Parameters.AddWithValue("@VeteranID", veteran_id);
+                    cmd.Parameters.AddWithValue("@FileName", file_name);
+                    cmd.Parameters.AddWithValue("@FileDescription", file_description);
                     exists = ((int)cmd.ExecuteScalar());
                 }
                 finally
