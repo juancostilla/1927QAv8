@@ -562,8 +562,8 @@ namespace ems_app.modules.military
 
             TelerikPDF.Redaction pdf = new TelerikPDF.Redaction();
             List<ITPI.JSTranscriptPDFReader.Entities.SummaryCourse> crs = new List<ITPI.JSTranscriptPDFReader.Entities.SummaryCourse>();
-            //try
-            //{
+            try
+            {
                 if (AsyncUpload1.UploadedFiles.Count > 0)
                 {
                     foreach (UploadedFile uploadedFile in AsyncUpload1.UploadedFiles)
@@ -633,7 +633,7 @@ namespace ems_app.modules.military
                                             // create successful JST upload log entry
                                             var collegeIDfromJST = Controllers.College.GetCollegeIDByName(veteranResult.CollegeNameOnJst).ToString();
                                             Logger.LogException(null,
-                                                                $"The file {fileUploaded} has been uploaded into the System successfully with TranscriptCollegeName: {veteranResult.CollegeNameOnJst}.",
+                                                                $"The file {fileUploaded} has been uploaded into the System successfully with TranscriptCollegeName: {veteranResult.CollegeNameOnJst} for veteran {veteranResult.FirstName} {veteranResult.LastName}.",
                                                                 collegeIDfromJST,
                                                                 3,
                                                                 _MenuID,
@@ -707,7 +707,7 @@ namespace ems_app.modules.military
 
                     string link = "<a style='color:blue' href='" + GlobalUtil.ReadSetting("JSTLink") + "' target='_blank'>here</a>";
                     rnStudentIntake.Text = "";
-                    rgStudents.Rebind();
+                    //rgStudents.Rebind();
 
                     if (JstProcessCount > 0)
                     {
@@ -868,16 +868,17 @@ namespace ems_app.modules.military
                 }
                 loadingDiv.Style["display"] = "none";
                 pnlUploadCPLDoc.Style["display"] = "none";
-            //}
-            //catch (Exception ex)
-            //{
 
-            //    Logger.LogException_Page(ex, "Completing uploading JST", Logger.GetStandardErrorMessageEnding().ToString(), Response, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
+            }
+            catch (Exception ex)
+            {
 
-            //    rnStudentIntake.Text = ex.Message;
-            //    rnStudentIntake.Show();
-            //}
-        }
+                Logger.LogException_Page(ex, "Completing uploading JST", Logger.GetStandardErrorMessageEnding().ToString(), Response, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
+
+                //rnStudentIntake.Text = ex.Message;
+                //rnStudentIntake.Show();
+            }
+}
 
 
         private void LoadCreditRecommendations(List<ITPI.JSTranscriptPDFReader.Entities.SummaryCourse> cred, ref bool crSetToNA)
