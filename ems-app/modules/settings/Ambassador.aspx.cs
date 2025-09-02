@@ -2474,21 +2474,21 @@ namespace ems_app.modules.settings
                 // Validations
                 if (string.IsNullOrWhiteSpace(subject))
                 {
-                    ShowNotification("Validation Error", "Subject code is required.");
+                    ShowNotification("Validation Error", "Subject is required.");
                     e.Canceled = true;
                     return;
                 }
 
                 if (subject.Length > 10)
                 {
-                    ShowNotification("Validation Error", "Subject code must be 10 characters or less.");
+                    ShowNotification("Validation Error", "Subject must be 10 characters or less.");
                     e.Canceled = true;
                     return;
                 }
 
                 if (!Regex.IsMatch(subject, @"^[A-Za-z0-9]+$"))
                 {
-                    ShowNotification("Validation Error", "Subject code must be alphanumeric with no spaces.");
+                    ShowNotification("Validation Error", "Subject must be alphanumeric with no spaces.");
                     e.Canceled = true;
                     return;
                 }
@@ -2655,7 +2655,7 @@ namespace ems_app.modules.settings
 
 
             string type = rcbType?.SelectedValue ?? "Area";   // "Area" or "Elective"
-            int courseType = (type == "Area") ? 2 : 1;        // Area=2, Elective=1
+            int courseType = (type == "Area") ? 2 : 3;        // Area=2, Elective=3
 
             string subjectIdSelected = rcbSubject?.SelectedValue;
             string subjectCodeTyped = rcbSubject?.Text?.Trim();
@@ -2671,6 +2671,7 @@ namespace ems_app.modules.settings
             var values = new Hashtable();
             edit.ExtractValues(values);
             string title = (values["course_title"] as string)?.Trim();
+            string catalogdescription = (values["catalogdescription"] as string)?.Trim();
             string courseNumber = (values["course_number"] as string)?.Trim();
 
             // ---- Validations (UI) ----
@@ -2684,7 +2685,7 @@ namespace ems_app.modules.settings
             bool noSubjectPickedOrTyped = string.IsNullOrWhiteSpace(subjectIdSelected) && string.IsNullOrWhiteSpace(subjectCodeTyped);
             if (noSubjectPickedOrTyped)
             {
-                ShowNotification("Validation Error", "Subject code is required.");
+                ShowNotification("Validation Error", "Subject is required.");
                 e.Canceled = true;
                 return;
             }
@@ -2698,16 +2699,16 @@ namespace ems_app.modules.settings
             {
                 if (string.IsNullOrWhiteSpace(courseNumber))
                 {
-                    ShowNotification("Validation Error", "Course Number is required for Area courses.");
+                    ShowNotification("Validation Error", "Subject Number is required for Area courses.");
                     e.Canceled = true;
                     return;
                 }
             }
 
-            // limit Course Number to 10 chars (your earlier requirement)
+            // limit Course Number to 10 chars 
             if (!string.IsNullOrEmpty(courseNumber) && courseNumber.Length > 10)
             {
-                ShowNotification("Validation Error", "Course Number must be at most 10 characters.");
+                ShowNotification("Validation Error", "Subject Number must be at most 10 characters.");
                 e.Canceled = true;
                 return;
             }
@@ -2732,7 +2733,7 @@ namespace ems_app.modules.settings
                         {
                             if (string.IsNullOrWhiteSpace(subjectNameNew))
                             {
-                                ShowNotification("Validation Error", "Subject Name is required when adding a new Subject code.");
+                                ShowNotification("Validation Error", "Subject Name is required when adding a new Subject.");
                                 e.Canceled = true;
                                 tx.Rollback();
                                 return;
@@ -2750,8 +2751,8 @@ SELECT subject_id FROM dbo.tblSubjects WHERE subject=@subject AND college_id=@co
                             cmd.Parameters.AddWithValue("@subject", subjectCodeTyped);
                             cmd.Parameters.AddWithValue("@subjectname", subjectNameNew);
                             cmd.Parameters.AddWithValue("@college_id", collegeId);
-                            cmd.Parameters.AddWithValue("@iselective", courseType == 1 ? 1 : 0);
-                            cmd.Parameters.AddWithValue("@isareacredit", courseType == 2 ? 1 : 0);
+                            cmd.Parameters.AddWithValue("@iselective", courseType == 3 ? 3 : 2);
+                            cmd.Parameters.AddWithValue("@isareacredit", courseType == 2 ? 2 : 3);
                             cmd.Parameters.AddWithValue("@user_id", userId);
 
                             subjectId = Convert.ToInt32(cmd.ExecuteScalar());
@@ -2804,7 +2805,7 @@ SELECT CASE WHEN EXISTS (
                             string subjectCode = Convert.ToString(cmd.ExecuteScalar()) ?? "(unknown)";
 
                             ShowNotification("Validation Error",
-                                $"Subject \"{subjectCode}\" with Course Number \"{(string.IsNullOrEmpty(courseNumber) ? "(blank)" : courseNumber)}\" already exists for this college.");
+                                $"Subject \"{subjectCode}\" with Subject Number \"{(string.IsNullOrEmpty(courseNumber) ? "(blank)" : courseNumber)}\" already exists for this college.");
                             e.Canceled = true;
                             tx.Rollback();
                             return;
@@ -2821,7 +2822,7 @@ SELECT CASE WHEN EXISTS (
                         cmd.Parameters.Add(new SqlParameter("comments", DBNull.Value));
                         cmd.Parameters.Add(new SqlParameter("college_id", collegeId));
                         cmd.Parameters.Add(new SqlParameter("author_user_id", userId));
-                        cmd.Parameters.Add(new SqlParameter("CatalogDescription", DBNull.Value));
+                        cmd.Parameters.Add(new SqlParameter("CatalogDescription", catalogdescription));
                         cmd.Parameters.Add(new SqlParameter("topscode_id", DBNull.Value));
                         cmd.Parameters.Add(new SqlParameter("course_type", courseType));
 
@@ -2881,6 +2882,7 @@ SELECT CASE WHEN EXISTS (
             var values = new Hashtable();
             edit.ExtractValues(values);
             string title = (values["course_title"] as string)?.Trim();
+            string catalogdescription = (values["catalogdescription"] as string)?.Trim();
             string courseNumber = (values["course_number"] as string)?.Trim();
 
             // ---- Validations (UI) ----
@@ -2889,7 +2891,7 @@ SELECT CASE WHEN EXISTS (
 
             bool noSubjectPickedOrTyped = string.IsNullOrWhiteSpace(subjectIdSelected) && string.IsNullOrWhiteSpace(subjectCodeTyped);
             if (noSubjectPickedOrTyped)
-            { ShowNotification("Validation Error", "Subject code is required."); e.Canceled = true; return; }
+            { ShowNotification("Validation Error", "Subject is required."); e.Canceled = true; return; }
 
             // Area/Elective rule
             if (courseType == 1) courseNumber = "00";                         // Elective
@@ -2897,12 +2899,12 @@ SELECT CASE WHEN EXISTS (
             {
                 if (courseNumber == "00") courseNumber = null;             // Area
                 if (string.IsNullOrWhiteSpace(courseNumber))
-                { ShowNotification("Validation Error", "Course Number is required for Area courses."); e.Canceled = true; return; }
+                { ShowNotification("Validation Error", "Subject Number is required for Area courses."); e.Canceled = true; return; }
             }
 
             // Limit Course Number
             if (!string.IsNullOrEmpty(courseNumber) && courseNumber.Length > 10)
-            { ShowNotification("Validation Error", "Course Number must be at most 10 characters."); e.Canceled = true; return; }
+            { ShowNotification("Validation Error", "Subject Number must be at most 10 characters."); e.Canceled = true; return; }
 
             var cs = ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString;
 
@@ -2923,7 +2925,7 @@ SELECT CASE WHEN EXISTS (
                         if (isNewSubject)
                         {
                             if (string.IsNullOrWhiteSpace(subjectNameNew))
-                            { ShowNotification("Validation Error", "Subject Name is required when adding a new Subject code."); e.Canceled = true; tx.Rollback(); return; }
+                            { ShowNotification("Validation Error", "Subject Name is required when adding a new Subject."); e.Canceled = true; tx.Rollback(); return; }
 
                             cmd.CommandType = CommandType.Text;
                             cmd.CommandText = @"
@@ -2951,9 +2953,9 @@ SELECT subject_id FROM dbo.tblSubjects WHERE subject=@subject AND college_id=@co
                             {
                                 cmd.CommandType = CommandType.Text;
                                 cmd.CommandText = @"
-UPDATE dbo.tblSubjects
-SET subjectname = @subjectname
-WHERE subject_id = @subject_id AND college_id = @college_id;";
+                                    UPDATE dbo.tblSubjects
+                                    SET subjectname = @subjectname
+                                    WHERE subject_id = @subject_id AND college_id = @college_id;";
                                 cmd.Parameters.Clear();
                                 cmd.Parameters.AddWithValue("@subjectname", subjectNameNew);
                                 cmd.Parameters.AddWithValue("@subject_id", subjectId);
@@ -3020,7 +3022,7 @@ WHERE subject_id = @subject_id AND college_id = @college_id;";
                             string subjectCode = Convert.ToString(cmd.ExecuteScalar()) ?? "(unknown)";
 
                             ShowNotification("Validation Error",
-                                $"Subject \"{subjectCode}\" with Course Number \"{(string.IsNullOrEmpty(courseNumber) ? "(blank)" : courseNumber)}\" already exists for this college.");
+                                $"Subject \"{subjectCode}\" with Subject Number \"{(string.IsNullOrEmpty(courseNumber) ? "(blank)" : courseNumber)}\" already exists for this college.");
                             e.Canceled = true;
                             tx.Rollback();
                             edit.Edit = true;
@@ -3038,7 +3040,7 @@ WHERE subject_id = @subject_id AND college_id = @college_id;";
                             cmd.Parameters.AddWithValue("@course_number", (object)courseNumber ?? DBNull.Value);
                             cmd.Parameters.AddWithValue("@course_title", title);
                             cmd.Parameters.AddWithValue("@comments", DBNull.Value);
-                            cmd.Parameters.AddWithValue("@CatalogDescription", DBNull.Value);
+                            cmd.Parameters.AddWithValue("@CatalogDescription", catalogdescription);
                             cmd.Parameters.AddWithValue("@topscode_id", DBNull.Value);
                             cmd.Parameters.AddWithValue("@course_type", courseType);
 

@@ -31,7 +31,7 @@
         <asp:Parameter Name="FilterStatus" Type="Int32" DefaultValue="-1" />
     </SelectParameters>
 </asp:SqlDataSource>
-<asp:SqlDataSource ID="sqlUnits" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="SELECT unit_id, cast(unit as decimal(18,2)) unit FROM tblLookupUnits where college_id = 1 ORDER BY cast(unit as decimal(18,2))" SelectCommandType="Text">
+<asp:SqlDataSource ID="sqlUnits" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="SELECT unit_id, unit FROM tblLookupUnits where college_id = 1 and isvalid = 1 ORDER BY cast(unit as decimal(18,2))" SelectCommandType="Text">
 </asp:SqlDataSource>
 <asp:SqlDataSource ID="sqlTopsCode" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="SELECT topscode_id, Program_Title FROM tblTOPSCodeLookup WHERE college_id = 1 ORDER BY Program_Title" SelectCommandType="Text">
     <SelectParameters>
