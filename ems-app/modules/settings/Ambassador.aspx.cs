@@ -1794,6 +1794,16 @@ namespace ems_app.modules.settings
                     e.Canceled = true;
                     return;
                 }
+                CompareValidator rcbCPLPlanYearValidator = (CompareValidator)editedItem.FindControl("rcbCPLPlanYearValidator");
+
+                if (((RadComboBox)editedItem["CPLPlanYear"].FindControl("rcbCPLPlanYear")).CheckedItems.Count == 0)
+                {
+                    rcbCPLPlanYearValidator.IsValid = false;
+                    e.Canceled = true;
+                    return;
+                };
+
+
                 string ID = editedItem.OwnerTableView.DataKeyValues[editedItem.ItemIndex]["ID"].ToString();
 
 
@@ -1917,6 +1927,18 @@ namespace ems_app.modules.settings
             try
             {
                 GridEditableItem editedItem = e.Item as GridEditableItem;
+
+                CompareValidator rcbCPLPlanYearValidator = (CompareValidator)editedItem.FindControl("rcbCPLPlanYearValidator");
+
+                if (((RadComboBox)editedItem["CPLPlanYear"].FindControl("rcbCPLPlanYear")).CheckedItems.Count == 0)
+                {
+                    rcbCPLPlanYearValidator.IsValid = false;
+                    e.Canceled = true;
+                    return;
+                };
+                    
+                    
+                
                 string area = ((RadTextBox)(editedItem["Area"].FindControl("txtArea"))).Text;
                 string title = ((RadTextBox)(editedItem["Title"].FindControl("txtTitle"))).Text;
 
@@ -2545,6 +2567,21 @@ namespace ems_app.modules.settings
                 GridEditableItem editedItem = e.Item as GridEditableItem;
 
                 int ID = Int32.Parse(editedItem.OwnerTableView.DataKeyValues[editedItem.ItemIndex]["ID"].ToString());
+
+                //VALIDATE IF THERE ARE STUDENT WITH TRANSCRIPT ON BEFAURE UPDATING
+                //=========================================================================================
+                int transcriptVeterans = getVeteransInDefaultAreaCreditTranscript(ID);
+
+                if (transcriptVeterans > 0)
+                {
+                    string script = "function f(){$find(\"" + modalTranscriptVeterans.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
+                    ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
+                    e.Canceled = true;
+                    return;
+                }
+                //=========================================================================================
+
+
                 deleteDefaultAreaCreditCatalogYear(ID);
 
 
@@ -3298,10 +3335,27 @@ WHERE  ci.outline_id = @outline_id
             e.Item.Attributes["subjectname"] = Convert.ToString(nameObj ?? "");
         }
 
+        protected void rcbCPLPlanYearValidator_ServerValidate(object source, ServerValidateEventArgs args)
+        {
+            // Verifica que el validador esté dentro de un GridEditableItem
+    CustomValidator validator = (CustomValidator)source;
+    GridEditableItem editedItem = (GridEditableItem)validator.NamingContainer;
 
+    // Encuentra el RadComboBox dentro del item
+    RadComboBox ddCPLPlanYear = editedItem.FindControl("rcbCPLPlanYear") as RadComboBox;
 
+    if (ddCPLPlanYear != null)
+    {
+        // Aquí validas según SelectedValue o Text, dependiendo de cómo esté configurado
+        string selectedText = ddCPLPlanYear.Text.Trim();
 
-
-
+        args.IsValid = selectedText != "Select CPL Plan Year(s)";
+    }
+    else
+    {
+        // Si no se encuentra el combo, lo consideramos inválido
+        args.IsValid = false;
+    }
+        }
     }
 }

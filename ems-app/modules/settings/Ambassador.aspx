@@ -860,6 +860,9 @@
                                                                   OnDataBound="rcbCPLPlanYear_DataBound"
                                                                   >
                                                                </telerik:RadComboBox> 
+                                                                <asp:CompareValidator runat="server" ID="rcbCPLPlanYearValidator" ValueToCompare="Select CPL Plan Year(s)"
+                                                                Operator="NotEqual" ControlToValidate="rcbCPLPlanYear" ErrorMessage="CPL Plan Year is required"
+                                                                Display="Dynamic" ForeColor="Red" />
                                                          </EditItemTemplate>
                                                      </telerik:GridTemplateColumn>
                                                     <telerik:GridTemplateColumn DataField="AreaCreditType" HeaderText="Area Credit Type*" UniqueName="AreaCreditType">
@@ -1182,9 +1185,8 @@
                <div class="row">
                    <div class="col" style="text-align: center">
                        <p>
-                           <h5>there are transcribed veterans with</h5>
-                           <h5>this default area credits.</h5>
-                           <h5>It is not possible to change values.</h5>
+                           <h5>This record cannot be modified because </h5>
+                           <h5>there are students transcribed with this credit.</h5>
                        </p>
                    </div>
                </div>
