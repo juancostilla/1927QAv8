@@ -41,6 +41,19 @@ namespace ems_app.modules.military
 
                     string veteranID = ActionTaken == "StudentProfile" ? Session["VeteranID"].ToString() : DecryptVetID_SI(Request["VeteranID"].ToString());
 
+                    bool hasEnhancedAccess = HasEnhancedAccess();
+
+                    bool isReadOnly = Session["RoleName"] != null &&
+                                 (Session["RoleName"].ToString() == "Faculty" ||
+                                  Session["RoleName"].ToString() == "Articulation Officer") &&
+                                 !hasEnhancedAccess;
+
+                    if (isReadOnly)
+                    {
+                        Response.Redirect("~/modules/dashboard/default.aspx", false);
+                        Context.ApplicationInstance.CompleteRequest();
+                    }
+
                     if (IsVeteranCollegeIDMatchingCurrentCollegeID(veteranID, Session["CollegeID"].ToString()) || veteranID == "0")
                     {
                         togglePanels(false);
@@ -63,7 +76,7 @@ namespace ems_app.modules.military
                                 connection.Open();
                                 try
                                 {
-                                    cmd.CommandText = $"SELECT ID FROM LookupCatalogYear WHERE GETDATE() > StartDate AND GETDATE() < EndDate";
+                                    cmd.CommandText = "SELECT ID FROM LookupCatalogYear WHERE GETDATE() > StartDate AND GETDATE() < EndDate";
                                     result = ((int)cmd.ExecuteScalar());
                                 }
                                 finally
@@ -151,7 +164,8 @@ namespace ems_app.modules.military
                 connection.Open();
                 try
                 {
-                    cmd.CommandText = $"SELECT ISNULL((SELECT CollegeID FROM Veteran WHERE id = {Convert.ToInt32(veteranID)}), 0) AS CollegeID";
+                    cmd.CommandText = "SELECT ISNULL((SELECT CollegeID FROM Veteran WHERE id = @VeteranID), 0) AS CollegeID";
+                    cmd.Parameters.AddWithValue("@VeteranID", Convert.ToInt32(veteranID));
                     result = ((int)cmd.ExecuteScalar());
                 }
                 finally
@@ -572,6 +586,7 @@ namespace ems_app.modules.military
                     //Information veteran
                     using (SqlCommand command = new SqlCommand("SELECT V.[FirstName],V.[MiddleName],V.[LastName],V.[StudentID],V.[MobilePhone],V.[Email],V.[ServiceID],V.[OriginID],V.[CPLStatusID],V.[TransferDestination],V.[StudentPlanNotes], V.[OptOut], CAST(CASE WHEN EXISTS(SELECT 1 FROM VeteranCreditRecommendations vcr WHERE vcr.VeteranId = v.id AND (vcr.CreditRecommendation LIKE '%SSGT%' OR vcr.CreditRecommendation LIKE '%GYSGT%' OR vcr.CreditRecommendation LIKE '%MSGT%' OR vcr.CreditRecommendation LIKE '%MGYSGT%')) THEN 1 ELSE 0 END AS BIT) AS NeedsFurtherReview, V.IsValidPdfFormat, V.CatalogYear, V.PotentialStudent, isnull(V.IsTestStudent, 0) as IsTestStudent FROM [dbo].[Veteran] V WHERE [id] = '" + id + "'", connection))
                     {
+                        command.Parameters.AddWithValue("@VeteranID", id);
                         SqlDataAdapter adapter = new SqlDataAdapter();
                         adapter.SelectCommand = command;
                         DataTable dt = new DataTable();
@@ -1245,27 +1260,33 @@ namespace ems_app.modules.military
             {
                 bool result = false;
                 string query;
-                if (update)
-                {
-                    if (firstName == hfFirstName.Value && lastName == hfLastName.Value)
-                    {
-                        return false;
-                    }
-                    query = "SELECT TOP (1) * FROM [dbo].[Veteran] WHERE id <> " + hfVeteranID.Value + " AND TRIM([FirstName]) = '" + firstName + "' \n" +
-                            "AND TRIM([LastName]) = '" + lastName + "' AND [CollegeID] = " + hfCollegeID.Value;
-                }
-                else
-                {
-                    query = "SELECT TOP (1) * FROM [dbo].[Veteran] WHERE TRIM([FirstName]) = '" + firstName + "' \n" +
-                            "AND TRIM([LastName]) = '" + lastName + "' AND [CollegeID] = " + hfCollegeID.Value;
-                }
-
-
+                SqlCommand command;
 
                 using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
                 {
-                    SqlCommand command = new SqlCommand(query, connection);
                     connection.Open();
+
+                    if (update)
+                    {
+                        if (firstName == hfFirstName.Value && lastName == hfLastName.Value)
+                        {
+                            return false;
+                        }
+                        query = "SELECT TOP (1) * FROM [dbo].[Veteran] WHERE id <> @VeteranID AND TRIM([FirstName]) = @FirstName AND TRIM([LastName]) = @LastName AND [CollegeID] = @CollegeID";
+                        command = new SqlCommand(query, connection);
+                        command.Parameters.AddWithValue("@VeteranID", hfVeteranID.Value);
+                        command.Parameters.AddWithValue("@FirstName", firstName);
+                        command.Parameters.AddWithValue("@LastName", lastName);
+                        command.Parameters.AddWithValue("@CollegeID", hfCollegeID.Value);
+                    }
+                    else
+                    {
+                        query = "SELECT TOP (1) * FROM [dbo].[Veteran] WHERE TRIM([FirstName]) = @FirstName AND TRIM([LastName]) = @LastName AND [CollegeID] = @CollegeID";
+                        command = new SqlCommand(query, connection);
+                        command.Parameters.AddWithValue("@FirstName", firstName);
+                        command.Parameters.AddWithValue("@LastName", lastName);
+                        command.Parameters.AddWithValue("@CollegeID", hfCollegeID.Value);
+                    }
 
                     SqlDataReader reader = command.ExecuteReader();
 
@@ -1283,7 +1304,7 @@ namespace ems_app.modules.military
             }
             catch (Exception ex)
             {
-                Logger.LogException_Popup(ex, "validating email", Logger.GetStandardErrorMessageEnding().ToString(), RadWindowManager1, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
+                Logger.LogException_Popup(ex, "validating name", Logger.GetStandardErrorMessageEnding().ToString(), RadWindowManager1, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
                 return false;
             }
         }
@@ -4475,6 +4496,20 @@ namespace ems_app.modules.military
                 }
             }
             return result;
+        }
+
+        private bool HasEnhancedAccess()
+        {
+            // Check for explicit superuser/administrator flags
+            bool isSuperUser = (Session["isSuperUser"] != null && Convert.ToBoolean(Session["isSuperUser"])) ||
+                              (Session["isAdministrator"] != null && Convert.ToBoolean(Session["isAdministrator"])) ||
+                              (Session["SuperUser"] != null && Convert.ToBoolean(Session["SuperUser"]));
+
+            // Check if user is an ambassador - ambassadors should always have enhanced access
+            bool isAmbassador = Session["RoleName"] != null && Session["RoleName"].ToString() == "Ambassador";
+
+            // Return true if user is either a superuser or ambassador
+            return isSuperUser || isAmbassador;
         }
     }
 }
