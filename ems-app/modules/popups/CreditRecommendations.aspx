@@ -155,10 +155,9 @@
     }
 
     .unit-range-note {
-        font-size: 18px;
+        font-size: 16px;
         color: #888;
-        margin-left: -127px;
-        width: 280px;
+        margin-left: -8px;
         text-align: left;
         align-self: center;
         margin-top: 3px;
@@ -267,8 +266,9 @@
                                                   onclick="adjustUnitsLabel(this, 0.25)">+</button>
                                         </div>
 
-                                        <div class="unit-range-note">Minimum 1.0 and Maximum 15.0</div>
+                                        
                                       </div>
+                                      <div class="unit-range-note">Minimum 1.0 and Maximum 15.0</div>
                                     </div>
 
                                     <div id="rowUnitStatic" runat="server" class="row">
