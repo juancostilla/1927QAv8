@@ -65,6 +65,10 @@
             }
         }
 
+        .art-criteria-column {
+            font-weight: bold;
+        }
+
     </style>
 </asp:Content>
 <asp:Content ID="Content2" ContentPlaceHolderID="ContentPlaceHolder2" runat="server">
@@ -116,6 +120,19 @@
         </SelectParameters>
     </asp:SqlDataSource>
     <asp:SqlDataSource ID="sqlCourseMatches" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="GetArticulationCourseMatches" SelectCommandType="StoredProcedure" CancelSelectOnNullParameter="false" OnSelecting="sqlCourseMatches_Selecting">
+        <SelectParameters>
+            <asp:Parameter Name="outline_id" Type="Int32" />
+            <asp:SessionParameter Name="RoleID" SessionField="RoleID" Type="Int32" />
+            <asp:SessionParameter Name="CollegeID" SessionField="CollegeID" Type="Int32" />
+            <asp:SessionParameter Name="UserID" SessionField="UserID" Type="Int32" />
+            <asp:ControlParameter Name="OrderBy" ControlID="rblSort" Type="String" DefaultValue="0" />
+            <asp:Parameter Name="StageFilter" Type="Int32" DefaultValue="0" />
+            <asp:Parameter Name="ArticulationMatrixFormat" Type="String" DefaultValue="HTML" />
+            <asp:ControlParameter Name="ShowDenied" ControlID="hvShowDenied" PropertyName="Value" Type="Boolean" DefaultValue="False" />
+            <asp:ControlParameter Name="AceIDs" ControlID="hfAceIDs" PropertyName="Value" Type="String" ConvertEmptyStringToNull="true" />
+        </SelectParameters>
+    </asp:SqlDataSource>
+    <asp:SqlDataSource ID="sqlCourseMatchesNoDupe" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="GetArticulationCourseMatchesNoDupe" SelectCommandType="StoredProcedure" CancelSelectOnNullParameter="false">
         <SelectParameters>
             <asp:Parameter Name="outline_id" Type="Int32" />
             <asp:SessionParameter Name="RoleID" SessionField="RoleID" Type="Int32" />
@@ -348,6 +365,7 @@
                             </ClientSettings>
                             <ExportSettings HideStructureColumns="true" ExportOnlyData="True" OpenInNewWindow="True" IgnorePaging="True">
                             </ExportSettings>
+                            <%-- Parent Grid --%>
                             <MasterTableView Width="100%" Name="ParentGrid" DataSourceID="sqlArticulationCourses" PageSize="12" DataKeyNames="outline_id" CommandItemDisplay="Top" CommandItemSettings-ShowAddNewRecordButton="false" CommandItemSettings-ShowExportToExcelButton="true" AllowFilteringByColumn="true" AllowMultiColumnSorting="true" HeaderStyle-Font-Bold="true" EnableHierarchyExpandAll="false" HierarchyLoadMode="ServerOnDemand" HierarchyDefaultExpanded="false" GroupHeaderItemStyle-Font-Bold="true">
                                 <PagerStyle PagerTextFormat="{4} {5} Course(s) in {1} page(s) " AlwaysVisible="true" />
                                 <CommandItemTemplate>
@@ -405,36 +423,56 @@
                                         </telerik:RadButton>
                                     </div>
                                 </CommandItemTemplate>
+
                                 <DetailTables>
-                                    <telerik:GridTableView Name="ChildGrid" DataKeyNames="id" DataSourceID="sqlCourseMatches" Width="100%" AllowMultiColumnSorting="true" runat="server" CommandItemDisplay="Top" AllowFilteringByColumn="true" CommandItemSettings-ShowAddNewRecordButton="false" HeaderStyle-Font-Bold="true" EnableHeaderContextFilterMenu="true" EnableHeaderContextMenu="true" AllowPaging="true" GroupLoadMode="Client" GroupsDefaultExpanded="true" HierarchyDefaultExpanded="true" GroupHeaderItemStyle-Font-Bold="true">
-                                        <CommandItemTemplate>
-                                            <div class="commandItems">
-                                                <telerik:RadButton runat="server" ID="rbShowAll" ButtonType="StandardButton" Text="Show all" CommandName="ShowAll" ToolTip="Show all articulations">
-                                                    <ContentTemplate>
-                                                        <i class='fa fa-eye'></i> Show All
-                                                    </ContentTemplate>
-                                                </telerik:RadButton>
-                                            </div>
-                                        </CommandItemTemplate>                                        
+                                    <%-- Child Grid --%>
+                                    <telerik:GridTableView Name="ChildGrid" DataKeyNames="id" DataSourceID="sqlCourseMatches" Width="100%" AllowMultiColumnSorting="true" runat="server" CommandItemDisplay="Top" AllowFilteringByColumn="true" CommandItemSettings-ShowAddNewRecordButton="false" HeaderStyle-Font-Bold="true" EnableHeaderContextFilterMenu="true" EnableHeaderContextMenu="true" AllowPaging="false" GroupLoadMode="Server" GroupsDefaultExpanded="false" HierarchyDefaultExpanded="false" GroupHeaderItemStyle-Font-Bold="true">
+                                    
+                                    <%--<CommandItemTemplate>
+                                        <div class="commandItems">
+                                            <telerik:RadButton runat="server" ID="rbShowAll" ButtonType="StandardButton" Text="Show all" CommandName="ShowAll" ToolTip="Show all articulations">
+                                                <ContentTemplate>
+                                                    <i class='fa fa-eye'></i> Show All
+                                                </ContentTemplate>
+                                            </telerik:RadButton>
+                                        </div>
+                                    </CommandItemTemplate>--%>
+
+                                    <ParentTableRelation>
+                                        <telerik:GridRelationFields DetailKeyField="outline_id" MasterKeyField="outline_id"/>
+                                    </ParentTableRelation>
+
+                                    <%--<GroupByExpressions>
+                                        <telerik:GridGroupByExpression>
+                                            <SelectFields>
+                                                <telerik:GridGroupByField FieldAlias="ArtCriteria" FieldName="ArtCriteria"></telerik:GridGroupByField>
+                                            </SelectFields>
+                                            <GroupByFields>
+                                                <telerik:GridGroupByField FieldName="ArtCriteria" SortOrder="Ascending"></telerik:GridGroupByField>
+                                            </GroupByFields>
+                                        </telerik:GridGroupByExpression>
+                                    </GroupByExpressions>--%>
+
+                                    <Columns>
+                                        <telerik:GridBoundColumn SortExpression="ArtCriteria" DataField="ArtCriteria" UniqueName="ArtCriteria" AllowFiltering="false" ReadOnly="true" ItemStyle-CssClass="art-criteria-column" HeaderStyle-CssClass="art-criteria-header"/>
+                                        <telerik:GridBoundColumn SortExpression="outline_id" DataField="outline_id" UniqueName="outline_id" Display="false"/>
+                                        <telerik:GridBoundColumn SortExpression="articulate" DataField="articulate" UniqueName="articulate" Display="false"/>
+                                    </Columns>
+                         
+                                    <DetailTables>
+                                        <%-- Grandchild Grid --%>
+                                        <telerik:GridTableView Name="GrandchildGrid" DataKeyNames="id" DataSourceID="sqlCourseMatches" Width="100%" AllowMultiColumnSorting="true" runat="server" CommandItemDisplay="Top" AllowFilteringByColumn="true" CommandItemSettings-ShowAddNewRecordButton="false" HeaderStyle-Font-Bold="true" EnableHeaderContextFilterMenu="true" EnableHeaderContextMenu="true" AllowPaging="true" GroupLoadMode="Server" GroupsDefaultExpanded="false" HierarchyDefaultExpanded="false" GroupHeaderItemStyle-Font-Bold="true">
+                                        
                                         <ParentTableRelation>
-                                            <telerik:GridRelationFields DetailKeyField="outline_id" MasterKeyField="outline_id"></telerik:GridRelationFields>
+                                            <telerik:GridRelationFields DetailKeyField="ArtCriteria" MasterKeyField="ArtCriteria"/>
                                         </ParentTableRelation>
-                                        <GroupByExpressions>
-                                            <telerik:GridGroupByExpression>
-                                                <SelectFields>
-                                                    <telerik:GridGroupByField FieldAlias="ArtCriteria" FieldName="ArtCriteria"></telerik:GridGroupByField>
-                                                </SelectFields>
-                                                <GroupByFields>
-                                                    <telerik:GridGroupByField FieldName="ArtCriteria" SortOrder="Ascending"></telerik:GridGroupByField>
-                                                </GroupByFields>
-                                            </telerik:GridGroupByExpression>
-                                        </GroupByExpressions>
+                                        
                                         <Columns>
                                             <telerik:GridClientSelectColumn UniqueName="selectCheckbox" HeaderStyle-Width="30px"></telerik:GridClientSelectColumn>
                                             <telerik:GridTemplateColumn UniqueName="TemplateColumn" HeaderStyle-Width="75px" ReadOnly="true" AllowFiltering="false" EnableHeaderContextMenu="false" ItemStyle-CssClass="row-buttons">
                                                 <ItemTemplate>
-                                                    <asp:LinkButton runat="server" ToolTip="Edit Articulation" CommandName="EditNotes" ID="btnEditNotes" Text='View Details ' CssClass="d-block" />
-                                                    <asp:LinkButton runat="server" ToolTip="Audit Trail" CommandName="Audit" ID="btnAuditTrail" Text='Audit Trail' CssClass="d-block" />
+                                                    <asp:LinkButton runat="server" ToolTip="Edit Articulation" CommandName="EditNotes" ID="btnEditNotes" Text="View Detail" CssClass="d-block" />
+                                                    <asp:LinkButton runat="server" ToolTip="Audit Trail" CommandName="Audit" ID="btnAuditTrail" Text="Audit Trail" CssClass="d-block" />
                                                 </ItemTemplate>
                                             </telerik:GridTemplateColumn>
                                             <telerik:GridBoundColumn DataField="HaveDeniedArticulations" UniqueName="HaveDeniedArticulations" Display="false" Exportable="false">
@@ -528,7 +566,7 @@
                                                     </telerik:RadToolTip>
                                                 </ItemTemplate>
                                             </telerik:GridTemplateColumn>
-                                            <telerik:GridBoundColumn SortExpression="ArtCriteria" HeaderText="Credit Recommendation" DataField="ArtCriteria" UniqueName="ArtCriteria" AllowFiltering="false" ReadOnly="true" Display="false">
+                                            <telerik:GridBoundColumn SortExpression="ArtCriteria" HeaderText="Credit Recommendation" DataField="ArtCriteria" UniqueName="ArtCriteria" AllowFiltering="false" ReadOnly="true" Display="true">
                                             </telerik:GridBoundColumn>
                                             <telerik:GridBoundColumn SortExpression="FullName" HeaderText="Articulated<br/>by" DataField="FullName" UniqueName="FullName" AllowFiltering="false" ReadOnly="true" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" HeaderStyle-Wrap="true" EnableHeaderContextMenu="false" HeaderStyle-Width="120px">
                                             </telerik:GridBoundColumn>
@@ -543,7 +581,12 @@
                                             </telerik:GridBoundColumn>
                                             <telerik:GridBoundColumn SortExpression="articulate" DataField="articulate" UniqueName="articulate" Display="false">
                                             </telerik:GridBoundColumn>
+                                            
                                         </Columns>
+
+                                        </telerik:GridTableView>
+                                    </DetailTables>
+
                                     </telerik:GridTableView>
                                 </DetailTables>
                                 <Columns>
