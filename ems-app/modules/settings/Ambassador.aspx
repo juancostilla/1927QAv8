@@ -478,6 +478,7 @@
                                                   <ItemTemplate>
                                                     <%# (Eval("isareacredit") != DBNull.Value && Convert.ToInt32(Eval("isareacredit")) == 1) ? "Area" : "Elective" %>
                                                   </ItemTemplate>
+                                                  <ItemStyle CssClass="reqCell" />
                                                 </telerik:GridTemplateColumn>
 
 
@@ -505,6 +506,7 @@
                                                             Width="220px" Placeholder="Enter subject name" />
                                                       </EditItemTemplate>
                                                       <ItemTemplate><%# Eval("subjectname") %></ItemTemplate>
+                                                      <ItemStyle CssClass="reqCell" />
                                                     </telerik:GridTemplateColumn>
 
                                                     <telerik:GridBoundColumn DataField="course_number"
@@ -725,7 +727,7 @@
                                             <asp:SessionParameter Name="CollegeID" SessionField="CollegeID" Type="Int32" />
                                         </SelectParameters>
                                     </asp:SqlDataSource>
-                                    <asp:SqlDataSource ID="sqlUnits" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="SELECT unit_id, TRY_CONVERT(DECIMAL(10,1), unit) unit, default_value, college_id, secondary_key FROM tblLookupUnits WHERE college_id = 1 AND TRY_CONVERT(DECIMAL(10,2), unit) > 0 AND TRY_CONVERT(DECIMAL(10,2), unit) * 2 = FLOOR(TRY_CONVERT(DECIMAL(10,2), unit) * 2) AND CHARINDEX('.', unit) > 0 AND unit_id <> 6 ORDER BY TRY_CONVERT(FLOAT, unit)"></asp:SqlDataSource>
+                                    <asp:SqlDataSource ID="sqlUnits" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="SELECT unit_id, unit, default_value, college_id, secondary_key FROM tblLookupUnits WHERE college_id = 1 AND isvalid = 1 order by cast(unit as decimal(18,2))"></asp:SqlDataSource>
                                     <asp:SqlDataSource ID="sqlAreaCreditType" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="select * from AreaCreditType"></asp:SqlDataSource>
                                     <asp:SqlDataSource ID="sqlDefaultAreaEGlobalCredit" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="select ac.ID, ac.CollegeID, ac.Area, ac.Min_Unit_id, ac.Max_Unit_id, ac.WaiveAreaERequirement, ac.AreaCreditTypeID, ac.Title, ac.TranscriptCode, ac.Link, ac.Notes, ac.CPLUnitLimit, ac.Outline_id, act.AreaCreditType, concat(s.subject,'-',c.course_number,' ',c.course_title) 'CourseName',dbo.fn_GetCatalogYearDescription(ac.ID) as CatalogYear,dbo.fn_GetCatalogYearDescriptionToolTip(ac.ID) as CatalogYearToolTip from DefaultAreaEGlobalCredit ac left outer join AreaCreditType act on ac.AreaCreditTypeID = act.AreaCreditTypeID left outer join Course_IssuedForm c on ac.Outline_id = c.outline_id left outer join tblSubjects s on c.subject_id = s.subject_id where CollegeID = @CollegeID" DeleteCommand="DELETE FROM DefaultAreaEGlobalCredit WHERE ID = @ID" UpdateCommand="UPDATE [dbo].[DefaultAreaEGlobalCredit] SET [Area] = @Area ,[Min_Unit_id] = @Min_Unit_id ,[Max_Unit_id] = @Max_Unit_id ,[WaiveAreaERequirement] = @WaiveAreaERequirement ,[AreaCreditTypeID] = @AreaCreditTypeID ,[Title] = @Title ,[TranscriptCode] = @TranscriptCode ,[Link] = @Link ,[Notes] = @Notes ,[CPLUnitLimit] = @CPLUnitLimit ,[Outline_id] = @Outline_id WHERE ID = @ID" InsertCommand="INSERT INTO [dbo].[DefaultAreaEGlobalCredit] ([CollegeID] ,[Area] ,[Min_Unit_id] ,[Max_Unit_id] ,[WaiveAreaERequirement] ,[AreaCreditTypeID] ,[Title] ,[TranscriptCode] ,[Link] ,[Notes] ,[CPLUnitLimit] ,[Outline_id]) VALUES (@CollegeID ,@Area ,@Min_Unit_id ,@Max_Unit_id ,@WaiveAreaERequirement ,@AreaCreditTypeID ,@Title ,@TranscriptCode ,@Link ,@Notes ,@CPLUnitLimit ,@Outline_id)">
                                         <SelectParameters>
@@ -860,6 +862,9 @@
                                                                   OnDataBound="rcbCPLPlanYear_DataBound"
                                                                   >
                                                                </telerik:RadComboBox> 
+                                                                <asp:CompareValidator runat="server" ID="rcbCPLPlanYearValidator" ValueToCompare="Select CPL Plan Year(s)"
+                                                                Operator="NotEqual" ControlToValidate="rcbCPLPlanYear" ErrorMessage="CPL Plan Year is required"
+                                                                Display="Dynamic" ForeColor="Red" />
                                                          </EditItemTemplate>
                                                      </telerik:GridTemplateColumn>
                                                     <telerik:GridTemplateColumn DataField="AreaCreditType" HeaderText="Area Credit Type*" UniqueName="AreaCreditType">
@@ -1182,9 +1187,8 @@
                <div class="row">
                    <div class="col" style="text-align: center">
                        <p>
-                           <h5>there are transcribed veterans with</h5>
-                           <h5>this default area credits.</h5>
-                           <h5>It is not possible to change values.</h5>
+                           <h5>This record cannot be modified because </h5>
+                           <h5>there are students transcribed with this credit.</h5>
                        </p>
                    </div>
                </div>
@@ -1352,10 +1356,10 @@
             var type = sender.get_value ? sender.get_value() : (sender.get_text && sender.get_text());
             if (type === "Elective") {
                 tb.value = "00";
-                tb.readOnly = true;      // keep consistent with the rule
-            } else { // Area
-                if (tb.value === "00") tb.value = "";
+                tb.readOnly = false;      // keep consistent with the rule
+            } else { 
                 tb.readOnly = false;
+                
             }
         }
 

@@ -787,7 +787,7 @@ namespace ems_app.modules.military
                         Save();
                         Session["Saved"] = true;
                         //SaveNotification("Student updated successfully<br><br>", false, true, false);
-
+                        ScriptManager.RegisterStartupScript(this, GetType(), "refresh", "refreshPageManuallyAdded();", true);
                         Logger.LogException(null,
                              "Manually add Student",
                              "VeteranID= " + hfVeteranID.Value.Trim() + ", Full Name= " + txtName.Text + " " + txtLastName.Text,
@@ -795,7 +795,7 @@ namespace ems_app.modules.military
                              _MenuID,
                              Int32.Parse(Session["UserID"].ToString()),
                              null);
-
+                        
                     }
                     hfHasChanges.Value = "0";
                 }
@@ -1170,6 +1170,32 @@ namespace ems_app.modules.military
                         cmd.Parameters.AddWithValue("@ProgramStudy", ids);
                         cmd.ExecuteNonQuery();
                     }
+
+
+
+                    //Updating EliglibleCredits for new CatalogYears seleted
+                    //==========================================================
+
+                    deleteDefaultAreaCreditsInEligibleCredits(Int32.Parse(hfVeteranID.Value));
+
+                    using (var cmd = new SqlCommand() { Connection = connection, CommandType = CommandType.StoredProcedure, CommandText = "ApplyDefaultAreaECreditToCPLTypeMilCatalogYearUpdating" })
+                    {
+                        cmd.Parameters.AddWithValue("@UserID", System.Convert.ToInt32(Session["UserID"].ToString()));
+                        cmd.Parameters.AddWithValue("@CollegeID", System.Convert.ToInt32(Session["CollegeID"].ToString()));
+                        cmd.Parameters.AddWithValue("@VeteranID", hfVeteranID.Value);
+                        cmd.Parameters.AddWithValue("@CatalogYearID", Int32.Parse(ddlCatalogYear.SelectedValue == "" ? "0" : ddlCatalogYear.SelectedValue));
+
+                        try
+                        {
+                            cmd.ExecuteNonQuery();
+                        }
+                        catch (Exception ex)
+                        {
+                            throw;
+                        }
+                    }
+     
+
                 }
 
                 //if (allowPopups)
@@ -1181,6 +1207,31 @@ namespace ems_app.modules.military
             catch (Exception ex)
             {
                 Logger.LogException_Popup(ex, "Updating Student", Logger.GetStandardErrorMessageEnding().ToString(), RadWindowManager1, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
+            }
+        }
+
+        private bool deleteDefaultAreaCreditsInEligibleCredits(int veteranID)
+        {
+            
+
+            using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+            {
+                const string statement = "DELETE a FROM ElegibleCredits a INNER JOIN Veteran b ON b.id = a.VeteranID WHERE a.VeteranID=@veteranID AND b.ServiceID = 1 and isnull(transcr_credit,0)=0;";
+
+                using (var cmd = new SqlCommand() { Connection = connection, CommandText = statement })
+                {
+                    cmd.Parameters.AddWithValue("@veteranID", veteranID);
+                    try
+                    {
+                        connection.Open();
+                        cmd.ExecuteScalar();
+                        return true;
+                    }
+                    catch (Exception ex)
+                    {
+                        throw;
+                    }
+                }
             }
         }
         private void SaveNotification(string message, bool exists, bool manually_added, bool updated = true)
