@@ -19,6 +19,8 @@ using System.Text;
 using DocumentFormat.OpenXml.Drawing.Diagrams;
 using System.Web;
 using System.Globalization;
+using DocumentFormat.OpenXml.Bibliography;
+using ems_app.Controllers;
 
 
 namespace ems_app.modules.military
@@ -1395,20 +1397,22 @@ namespace ems_app.modules.military
                                                                 cmd.Parameters.Add("@VeteranID", SqlDbType.Int).Value = hfVeteranID.Value;
                                                                 cmd.Parameters.AddWithValue("@IsValidPdfFormat", jstLooksGood);
                                                                 cmd.Parameters.AddWithValue("@CPLDoc", jstLooksGood);
-                                                                cmd.Parameters.AddWithValue("@Branch", veteran.Branch);
+                                                                cmd.Parameters.AddWithValue("@Branch", getServiceNameByID(veteran.Branch));
                                                                 cmd.ExecuteNonQuery();
                                                             }
 
                                                             //update CPL Type and Learning Mode
+                                                     
                                                             using (SqlConnection conn = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
                                                             {
-                                                                SqlCommand cmd = new SqlCommand("ManuallyJSTAddVeteran", conn);
                                                                 conn.Open();
-
-                                                                cmd.Parameters.Add("@VeteranID", SqlDbType.Int).Value = hfVeteranID.Value;
-                                                                cmd.ExecuteNonQuery();
+                                                                using (SqlCommand cmd = new SqlCommand("ManuallyJSTUpdateVeteran", conn))
+                                                                {
+                                                                    cmd.CommandType = CommandType.StoredProcedure;
+                                                                    cmd.Parameters.AddWithValue("@VeteranID", hfVeteranID.Value);
+                                                                    cmd.ExecuteNonQuery();
+                                                                }
                                                             }
-
 
 
                                                             string fileUploaded = "";
@@ -1642,13 +1646,9 @@ namespace ems_app.modules.military
                                                 }
                                             }
                                         }
+                                        vetIndex++;
                                     }
-                                    //else
-                                    //{
-                                    //    rnStudent.Text += $" <br/><br/><span style='font-weight:bold; color:red;'>Notice: </span>The veteran " + txtLastName.Text + ", " + txtFirstName.Text + " was not found on the PDF.<br/>";
-                                    //    rnStudent.Text += $" <br/><strong>To ensure accuracy, we recommend that you obtain an original PDF version of the JST (" + link + ") and reupload the JST. </strong>";
-                                    //}
-                                    vetIndex++;
+                                    
                                 }
 
                                 if (!vetFound)
@@ -1661,7 +1661,7 @@ namespace ems_app.modules.military
                                     GetStatusStudent();
                                     rnStudent.Show();
                                 }
-
+                                GetStudent(hfVeteranID.Value);
                                 GetStatusStudent();
                                 rnStudent.Show();
                             }
@@ -4448,6 +4448,33 @@ namespace ems_app.modules.military
                         {
                             result = false;
                         }
+                    }
+                }
+                finally
+                {
+                    connection.Close();
+                }
+            }
+            return result;
+        }
+
+        private int getServiceNameByID(string ServiceName)
+        {
+            int result = 0;
+            using (SqlConnection connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+            {
+                SqlCommand cmd = connection.CreateCommand();
+                connection.Open();
+                try
+                {
+                    SqlCommand command = new SqlCommand("select id from LookupService where code=@ServiceName", connection);
+                    command.CommandType = CommandType.Text;
+                    command.Parameters.AddWithValue("@ServiceName", ServiceName);
+                    SqlDataReader reader = command.ExecuteReader();
+                    reader.Read();
+                    if (reader.HasRows)
+                    {
+                            result = (Int32)reader["id"];
                     }
                 }
                 finally

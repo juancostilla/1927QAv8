@@ -756,7 +756,10 @@
                                                   <EditItemTemplate>
                                                     <telerik:RadComboBox ID="rcbType" runat="server"
                                                         RenderMode="Lightweight" Width="180px"
-                                                        EmptyMessage="Select type" OnClientSelectedIndexChanged="onTypeChanged" OnClientLoad="onTypeChanged">
+                                                        EmptyMessage="Select type"
+                                                        AutoPostBack="true"
+                                                        OnSelectedIndexChanged="rcbType_SelectedIndexChanged"
+                                                        OnClientSelectedIndexChanged="onTypeChanged" OnClientLoad="onTypeChanged">
                                                       <Items>
                                                         <telerik:RadComboBoxItem Text="Area"     Value="Area" />
                                                         <telerik:RadComboBoxItem Text="Elective" Value="Elective" />
@@ -770,26 +773,21 @@
 
 
                                                  
-                                                  <telerik:GridTemplateColumn HeaderText="Subject" UniqueName="Subject" AllowSorting="true" SortExpression="subject">
-                                                      <EditItemTemplate>
-                                                        <telerik:RadComboBox ID="rcbSubject" runat="server" DataSourceID="sqlSubjects" MaxLength="10"
-                                                            DataTextField="subject" DataValueField="subject_id"
-                                                            AllowCustomText="true" Filter="Contains" Width="220px"
-                                                            EmptyMessage="Type or pick a subject"
-                                                            OnClientLoad="toggleSubjectName"
-                                                            OnClientKeyPressing="toggleSubjectName"
-                                                            OnClientBlur="toggleSubjectName"
-                                                            OnClientSelectedIndexChanged="toggleSubjectName"
-                                                            OnClientDropDownClosed="toggleSubjectName" />
-                                                      </EditItemTemplate>
-                                                      <ItemTemplate><%# Eval("subject") %></ItemTemplate>
-                                                      <ItemStyle CssClass="reqCell" />
+                                                    <telerik:GridTemplateColumn HeaderText="Subject" UniqueName="Subject" AllowSorting="true" SortExpression="subject">
+                                                    <EditItemTemplate>
+                                                    <telerik:RadComboBox ID="rcbSubject" runat="server"
+                                                        DataTextField="subject" DataValueField="subject_id"
+                                                        AllowCustomText="true" Filter="Contains" Width="220px"
+                                                        EmptyMessage="Type to create a new subject"
+                                                        OnClientLoad="toggleSubjectName"
+                                                        OnClientKeyPressing="toggleSubjectName"
+                                                        OnClientBlur="toggleSubjectName"
+                                                        OnClientSelectedIndexChanged="toggleSubjectName"
+                                                        OnClientDropDownClosed="toggleSubjectName" />
+                                                    </EditItemTemplate>
+                                                    <ItemTemplate><%# Eval("subject") %></ItemTemplate>
+                                                    <ItemStyle CssClass="reqCell" />
                                                     </telerik:GridTemplateColumn>
-
-                                                    <telerik:GridBoundColumn DataField="course_number"
-                                                        HeaderText="Course Number" UniqueName="course_number" AllowSorting="true" MaxLength="10">
-                                                      <ItemStyle CssClass="reqCell" />
-                                                    </telerik:GridBoundColumn>
 
                                                     <telerik:GridTemplateColumn HeaderText="Subject Name" UniqueName="SubjectName" AllowSorting="true" SortExpression="subjectname">
                                                       <EditItemTemplate>
@@ -798,6 +796,11 @@
                                                       </EditItemTemplate>
                                                       <ItemTemplate><%# Eval("subjectname") %></ItemTemplate>
                                                     </telerik:GridTemplateColumn>
+
+                                                    <telerik:GridBoundColumn DataField="course_number"
+                                                        HeaderText="Course Number" UniqueName="course_number" AllowSorting="true" MaxLength="10">
+                                                      <ItemStyle CssClass="reqCell" />
+                                                    </telerik:GridBoundColumn>
 
                                                    <telerik:GridBoundColumn DataField="course_title"
                                                     HeaderText="Course Title" UniqueName="course_title" AllowSorting="true">

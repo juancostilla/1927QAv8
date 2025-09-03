@@ -2500,46 +2500,40 @@ namespace ems_app.modules.settings
             }
         }
 
-        protected void rgCourses_ItemDataBound(object sender, Telerik.Web.UI.GridItemEventArgs e)
+        protected void rgCourses_ItemDataBound(object sender, GridItemEventArgs e)
         {
-            // INSERT ROW
+            // INSERT row
             if (e.Item is GridDataInsertItem insertItem)
             {
-                var ddl = (Telerik.Web.UI.RadComboBox)insertItem.FindControl("rcbType");
-                if (ddl != null) ddl.SelectedValue = "Area"; // default
+                var ddlType = (RadComboBox)insertItem.FindControl("rcbType");
+                ddlType.SelectedValue = "Area"; // default
+                BindSubjectCombo(insertItem, "Area");
                 return;
             }
 
-            // EDIT ROW
+            // EDIT row
             if (e.Item is GridEditableItem editItem && editItem.IsInEditMode)
             {
-                var ddlType = (Telerik.Web.UI.RadComboBox)editItem.FindControl("rcbType");
-                var rcbSub = (Telerik.Web.UI.RadComboBox)editItem.FindControl("rcbSubject");
-                var txtSN = (TextBox)editItem.FindControl("txtSubjectName");
+                var ddlType = (RadComboBox)editItem.FindControl("rcbType");
+                var data = e.Item.DataItem as DataRowView;
 
-                var data = editItem.DataItem as DataRowView;
+                var isArea = (data != null && data["isareacredit"] != DBNull.Value) ? Convert.ToInt32(data["isareacredit"]) : 0;
+                ddlType.SelectedValue = (isArea == 1) ? "Area" : "Elective";
 
-                // Type
-                int isArea = (data != null && data["isareacredit"] != DBNull.Value)
-                             ? Convert.ToInt32(data["isareacredit"]) : 0;
-                if (ddlType != null) ddlType.SelectedValue = (isArea == 1) ? "Area" : "Elective";
+                var subjId = Convert.ToString(data?["subject_id"]);
+                var subjText = Convert.ToString(data?["subject"]);
 
-                // Subject (preselect by subject_id)
-                if (rcbSub != null && data != null)
-                {
-                    rcbSub.SelectedValue = Convert.ToString(data["subject_id"]);
-                    // make the combo reflect the current subject text as well
-                    rcbSub.Text = Convert.ToString(data["subject"]);
-                }
-
-                // Subject Name textbox (show current name in case they want to change it)
-                if (txtSN != null && data != null)
-                {
-                    txtSN.Text = Convert.ToString(data["subjectname"]);
-                    // keep hidden unless user types a new Subject code (your JS will toggle)
-                }
+                BindSubjectCombo(editItem, ddlType.SelectedValue, subjId, subjText);
             }
         }
+
+        protected void rcbType_SelectedIndexChanged(object sender, RadComboBoxSelectedIndexChangedEventArgs e)
+        {
+            var ddlType = (RadComboBox)sender;
+            var editItem = (GridEditableItem)ddlType.NamingContainer;
+            BindSubjectCombo(editItem, e.Value);
+        }
+
 
         protected void rgCourses_InsertCommand(object sender, GridCommandEventArgs e)
         {
@@ -3019,6 +3013,50 @@ WHERE  ci.outline_id = @outline_id
 
             rgCourses.Rebind();
         }
+
+        private DataTable GetSubjectsByType(string type)
+        {
+            var dt = new DataTable();
+            using (var cn = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+            using (var cmd = new SqlCommand(@"
+        SELECT subject_id, subject
+        FROM dbo.tblSubjects
+        WHERE college_id = @CollegeID
+          AND (
+                (@Type = 'Area'     AND ISNULL(IsAreaCredit,0) = 1)
+             OR (@Type = 'Elective' AND ISNULL(IsElective,0)  = 1)
+          )
+        ORDER BY subject;", cn))
+            {
+                cmd.Parameters.AddWithValue("@CollegeID", (int)Session["CollegeID"]);
+                cmd.Parameters.AddWithValue("@Type", type ?? "Area");
+                new SqlDataAdapter(cmd).Fill(dt);
+            }
+            return dt;
+        }
+
+        private void BindSubjectCombo(GridEditableItem editItem, string type, string selectedSubjectId = null, string selectedSubjectText = null)
+        {
+            var rcbSub = (RadComboBox)editItem.FindControl("rcbSubject");
+            rcbSub.DataSource = GetSubjectsByType(type);
+            rcbSub.DataBind();
+
+            if (!string.IsNullOrEmpty(selectedSubjectId))
+            {
+                rcbSub.SelectedValue = selectedSubjectId;
+                if (!string.IsNullOrEmpty(selectedSubjectText))
+                    rcbSub.Text = selectedSubjectText;
+            }
+            else
+            {
+                // clear any previous selection if type changed
+                rcbSub.ClearSelection();
+                rcbSub.Text = string.Empty;
+            }
+        }
+
+
+
 
 
 
