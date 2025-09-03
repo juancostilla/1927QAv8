@@ -572,14 +572,24 @@ namespace ems_app.modules.military
                         {
                             try
                             {
+                                // DEBUG LOGGING
+                                Logger.LogDebug("LargePDF upload: calling MapApi");
                                 // call MapApi to parse JST
                                 var processJstMultipleResult = MapApi.PostStream($"api/documents/Documents/ProcessJstMultiple?fileName={uploadedFile.FileName}&collegeId={Session["CollegeID"]}&userId={Session["UserID"]}", streamJST);
+                                // DEBUG LOGGING
+                                Logger.LogDebug("LargePDF upload: returned from MapApi");
                                 // deserialize the response
+                                // DEBUG LOGGING
+                                Logger.LogDebug("LargePDF upload: deserialize the response");
                                 JstMultipleResult response = JsonConvert.DeserializeObject<JstMultipleResult>(processJstMultipleResult);
+                                // DEBUG LOGGING
+                                Logger.LogDebug("LargePDF upload: returned deserialize the response");
 
                                 var fileUploaded = uploadedFile.FileName.Replace(",", "_").Replace(";", "_");
                                 if (response == null)
                                 {
+                                    // DEBUG LOGGING
+                                    Logger.LogDebug("LargePDF upload: response is NULL");
                                     // response is null, log an error and update the user notification
                                     JstErrorCount += 1;
                                     veteransWithErrors.Add("Filename: " + fileUploaded);
@@ -594,6 +604,8 @@ namespace ems_app.modules.military
                                 }
                                 else if (!string.IsNullOrEmpty(response.ErrorMessage))
                                 {
+                                    // DEBUG LOGGING
+                                    Logger.LogDebug($"LargePDF upload: response error: {response.ErrorMessage}");
                                     // error parsing the JST, log it and update the user notification
                                     JstErrorCount += 1;
                                     veteransWithErrors.Add("Filename: " + fileUploaded);
@@ -609,11 +621,15 @@ namespace ems_app.modules.military
                                 }
                                 else
                                 {
+                                    // DEBUG LOGGING
+                                    Logger.LogDebug("LargePDF upload: response OK");
                                     // process the response
                                     foreach (VeteranJstResult veteranResult in response.VeteranJstResult)
                                     {
                                         if (!string.IsNullOrEmpty(veteranResult.ErrorMessage))
                                         {
+                                            // DEBUG LOGGING
+                                            Logger.LogDebug($"LargePDF upload: veteran response error: {veteranResult.ErrorMessage}");
                                             // error parsing the veteran(s) on the JST, log it and update the user notification
                                             JstErrorCount += 1;
                                             veteransWithErrors.Add(veteranResult.LastName + ", " + veteranResult.FirstName + " (Filename: " + uploadedFile.FileName + $") - ERROR MESSAGE: " + veteranResult.ErrorMessage);
@@ -629,6 +645,8 @@ namespace ems_app.modules.military
                                         }
                                         else
                                         {
+                                            // DEBUG LOGGING
+                                            Logger.LogDebug("LargePDF upload: no errors parsing JST");
                                             // no errors parsing JST
                                             // create successful JST upload log entry
                                             var collegeIDfromJST = Controllers.College.GetCollegeIDByName(veteranResult.CollegeNameOnJst).ToString();
@@ -640,7 +658,8 @@ namespace ems_app.modules.military
                                                                 Int32.Parse(Session["UserID"].ToString()),
                                                                 "Upload CPL Docs Button", null);
 
-
+                                            // DEBUG LOGGING
+                                            Logger.LogDebug("LargePDF upload: update user notification variables for veteran");
                                             // update user notifications for veteran
                                             JstProcessCount += 1;
                                             veteransSuccessful.Add(veteranResult.LastName + ", " + veteranResult.FirstName + " (Filename: " + uploadedFile.FileName + ")");
@@ -704,7 +723,8 @@ namespace ems_app.modules.military
                         }
                     }
 
-
+                    // DEBUG LOGGING
+                    Logger.LogDebug("LargePDF upload: update user notification for veteran");
                     string link = "<a style='color:blue' href='" + GlobalUtil.ReadSetting("JSTLink") + "' target='_blank'>here</a>";
                     rnStudentIntake.Text = "";
                     //rgStudents.Rebind();
@@ -862,13 +882,19 @@ namespace ems_app.modules.military
                     {
                         rnStudentIntake.Text += $" <br/><br/> Please review all successfully uploaded JST files and manually add missing Ace Exhibits to the Eligible Credits table using the <strong>Manually Add Exhibit</strong> button.";
                     }
-  
+                    // DEBUG LOGGING
+                    Logger.LogDebug("LargePDF upload: rebind rgStudents, show user notifications");
                     rgStudents.Rebind();
                     rnStudentIntake.Show();
                 }
+                // DEBUG LOGGING
+                Logger.LogDebug("LargePDF upload: hide loadingDiv");
                 loadingDiv.Style["display"] = "none";
+                // DEBUG LOGGING
+                Logger.LogDebug("LargePDF upload: hide pnlUploadCPLDoc");
                 pnlUploadCPLDoc.Style["display"] = "none";
-
+                // DEBUG LOGGING
+                Logger.LogDebug("LargePDF upload: done, postback");
             }
             catch (Exception ex)
             {
