@@ -538,7 +538,7 @@ namespace ems_app.modules.military
         }
 
 
-        protected void btnCompleteUpload_Click(object sender, EventArgs e)
+        protected async void btnCompleteUpload_Click(object sender, EventArgs e)
         {
             int JstProcessCount = 0;
             int JstErrorCount = 0;
@@ -575,7 +575,7 @@ namespace ems_app.modules.military
                                 // DEBUG LOGGING
                                 Logger.LogDebug("LargePDF upload: calling MapApi");
                                 // call MapApi to parse JST
-                                var processJstMultipleResult = MapApi.PostStream($"api/documents/Documents/ProcessJstMultiple?fileName={uploadedFile.FileName}&collegeId={Session["CollegeID"]}&userId={Session["UserID"]}", streamJST);
+                                var processJstMultipleResult = await MapApi.PostStream($"api/documents/Documents/ProcessJstMultiple?fileName={uploadedFile.FileName}&collegeId={Session["CollegeID"]}&userId={Session["UserID"]}", streamJST);
                                 // DEBUG LOGGING
                                 Logger.LogDebug("LargePDF upload: returned from MapApi");
                                 // deserialize the response
