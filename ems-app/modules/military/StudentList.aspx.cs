@@ -705,7 +705,6 @@ namespace ems_app.modules.military
 
                     string link = "<a style='color:blue' href='" + GlobalUtil.ReadSetting("JSTLink") + "' target='_blank'>here</a>";
                     rnStudentIntake.Text = "";
-                    //rgStudents.Rebind();
 
                     if (JstProcessCount > 0)
                     {
