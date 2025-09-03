@@ -3,7 +3,6 @@ using Newtonsoft.Json;
 using System;
 using System.IO;
 using System.Net.Http;
-using System.Threading.Tasks;
 
 namespace ems_app.Common.infrastructure
 {
@@ -63,7 +62,7 @@ namespace ems_app.Common.infrastructure
             }
         }
 
-        public async static Task<string> PostStream(string endpoint, Stream stream)
+        public static string PostStream(string endpoint, Stream stream)
         {
             var token = GetAuthToken();
             using (var client = HttpClientFactoryProvider.GetHttpClientFactory().CreateClient(_httpClientKey))
