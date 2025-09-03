@@ -1371,7 +1371,7 @@ namespace ems_app.modules.military
             // Only event clic is for upload file
         }
 
-        protected void rauDocuments_FileUploaded(object sender, FileUploadedEventArgs e)
+        protected async void rauDocuments_FileUploaded(object sender, FileUploadedEventArgs e)
         {
             if (htypeDocto.Value == "" || htypeDocto.Value == "0")
             {
@@ -1391,7 +1391,7 @@ namespace ems_app.modules.military
                             try
                             {
                                 // call MapApi to parse JST
-                                var processJstSingleResult = MapApi.PostStream($"api/documents/Documents/ProcessJstSingle?fileName={e.File.FileName}&veteranId={hfVeteranID.Value}&userId={hfUserID.Value}", stream);
+                                var processJstSingleResult = await MapApi.PostStream($"api/documents/Documents/ProcessJstSingle?fileName={e.File.FileName}&veteranId={hfVeteranID.Value}&userId={hfUserID.Value}", stream);
                                 // deserialize the response
                                 JstSingleResult response = JsonConvert.DeserializeObject<JstSingleResult>(processJstSingleResult);
 
