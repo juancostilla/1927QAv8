@@ -2727,20 +2727,14 @@ namespace ems_app.modules.settings
                 return;
             }
 
-            // Elective → force "00"; Area → require a course number
-            if (courseType == 1) // Elective
+           
+            if (string.IsNullOrWhiteSpace(courseNumber))
             {
-                courseNumber = "00";
+               ShowNotification("Validation Error", "Subject Number is required for Area courses.");
+               e.Canceled = true;
+               return;
             }
-            else
-            {
-                if (string.IsNullOrWhiteSpace(courseNumber))
-                {
-                    ShowNotification("Validation Error", "Subject Number is required for Area courses.");
-                    e.Canceled = true;
-                    return;
-                }
-            }
+           
 
             // limit Course Number to 10 chars 
             if (!string.IsNullOrEmpty(courseNumber) && courseNumber.Length > 10)
@@ -2788,8 +2782,8 @@ SELECT subject_id FROM dbo.tblSubjects WHERE subject=@subject AND college_id=@co
                             cmd.Parameters.AddWithValue("@subject", subjectCodeTyped);
                             cmd.Parameters.AddWithValue("@subjectname", subjectNameNew);
                             cmd.Parameters.AddWithValue("@college_id", collegeId);
-                            cmd.Parameters.AddWithValue("@iselective", courseType == 3 ? 3 : 2);
-                            cmd.Parameters.AddWithValue("@isareacredit", courseType == 2 ? 2 : 3);
+                            cmd.Parameters.AddWithValue("@iselective", courseType == 3 ? 1 : 0);
+                            cmd.Parameters.AddWithValue("@isareacredit", courseType == 2 ? 1 : 0);
                             cmd.Parameters.AddWithValue("@user_id", userId);
 
                             subjectId = Convert.ToInt32(cmd.ExecuteScalar());
@@ -2976,7 +2970,7 @@ SELECT subject_id FROM dbo.tblSubjects WHERE subject=@subject AND college_id=@co
                             cmd.Parameters.AddWithValue("@subject", subjectCodeTyped);
                             cmd.Parameters.AddWithValue("@subjectname", subjectNameNew);
                             cmd.Parameters.AddWithValue("@college_id", collegeId);
-                            cmd.Parameters.AddWithValue("@iselective", courseType == 1 ? 1 : 0);
+                            cmd.Parameters.AddWithValue("@iselective", courseType == 3 ? 1 : 0);
                             cmd.Parameters.AddWithValue("@isareacredit", courseType == 2 ? 1 : 0);
                             cmd.Parameters.AddWithValue("@user_id", userId);
 
