@@ -615,23 +615,21 @@
                             
                     </div.unit-range-note
                     <div class="row">
-                        <div class="row">
-                          
-                                               
-                                                    <div>Elective Subject:</div>
-                                                    <telerik:RadComboBox ID="ddlElectiveSubject" runat="server"
-                            DataSourceID="sqlElectiveSubjectsDropdown"
-                            DataTextField="SubjectName"
-                            DataValueField="subject_id"
-                            AppendDataBoundItems="true"
-                            EmptyMessage="-- Select Subject --"
-                            EnableLoadOnDemand="false"
-                            MarkFirstMatch="true"
-                            AllowCustomText="false"
-                            Width="320px"
-                            CssClass="custom-radcombo"
-                            RenderMode="Lightweight">
-                        </telerik:RadComboBox>
+                        <div class="row">                                 
+                             <div>Elective Subject:</div>
+                             <telerik:RadComboBox ID="ddlElectiveSubject" runat="server"
+                                DataSourceID="sqlElectiveSubjectsDropdown"
+                                DataTextField="SubjectName"
+                                DataValueField="subject_id"
+                                AppendDataBoundItems="true"
+                                EmptyMessage="-- Select Subject --"
+                                EnableLoadOnDemand="false"
+                                MarkFirstMatch="true"
+                                AllowCustomText="false"
+                                Width="320px"
+                                CssClass="custom-radcombo"
+                                RenderMode="Lightweight">
+                            </telerik:RadComboBox>
 
                                                
                                            
@@ -649,7 +647,7 @@
                     </div>
                         <asp:SqlDataSource ID="sqlElectiveSubjectsDropdown" runat="server"
                             ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>"
-                            SelectCommand="SELECT s.subject_id, s.subjectname FROM dbo.course_issuedform c LEFT JOIN dbo.tblSubjects s ON s.subject_id = c.subject_id AND s.college_id = c.college_id WHERE s.college_id = @CollegeID AND (iselective=1) and unit_id = 4 ORDER BY s.subject">
+                            SelectCommand="select s.subject_id, s.subjectname from tblSubjects s where s.college_id = @CollegeID AND (iselective=1) and s.subject_id in (select subject_id from Course_IssuedForm where college_id = @CollegeID and coursetype = 3) ORDER BY s.subject">
                             <SelectParameters>
                                 <asp:SessionParameter Name="CollegeID" SessionField="CollegeID" Type="Int32" />
                             </SelectParameters>
