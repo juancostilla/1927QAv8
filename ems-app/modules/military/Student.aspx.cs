@@ -2228,6 +2228,9 @@ namespace ems_app.modules.military
                         FilterDropDownListItems(ddlAction, itemsToShow);
                     }
 
+                        FilterDropDownListItems(ddlAction, itemsToShow);
+                    }
+
 
 
                     // check if exhibit exists to compare student's cpl type and learning mode to the exhibit
