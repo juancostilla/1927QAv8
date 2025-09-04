@@ -262,53 +262,6 @@ namespace ems_app.modules.popups
             }
         }
 
-        public void CheckCriteriaHaveArticulationsVariableUnits()
-        {
-            string[] outline_ids_array = GetVariableCourseOutline(hfSelectedCourse.Value);
-
-            pnlCriteriaPackage.Visible = false;
-            string criteria = hfSelectedCriteria.Value;
-            var values = !string.IsNullOrEmpty(criteria)
-                ? criteria.Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries).Select(v => v.Trim()).ToList()
-                : new List<string>();
-            if (values.Count > 0)
-            {
-                pnlCriteriaPackage.Visible = true;
-                foreach (var value in values)
-                {
-                    foreach (var outline_id in outline_ids_array)
-                    {
-                        var criteriaHasArticulations = Criteria.CheckCriteriaHasArticulations(outline_id.Split('-')[0], value, Convert.ToInt32(Session["CollegeID"]));
-                    
-                    
-                        if (criteriaHasArticulations > 0)
-                        {
-                            HtmlGenericControl divAlert = new HtmlGenericControl("div");
-                            divAlert.Attributes["class"] = "alert m-2 alert-info alert-dismissible fade show d-flex align-items-center justify-content-between";
-                            divAlert.Attributes["role"] = "alert";
-
-                            HtmlGenericControl p = new HtmlGenericControl("p");
-                            p.InnerHtml = string.Format("<strong>{0} Articulations</strong> between <strong>{1}</strong> and {2} already exists.", criteriaHasArticulations.ToString(), string.Join("", Session["SelectedCourseText"]).ToString().Split(new[] { "Units : " }, StringSplitOptions.None)[0] + "Units: " + outline_id.Split('-')[1], value);
-                            p.Attributes["class"] = "m-0";
-                            divAlert.Controls.Add(p);
-
-                            HtmlGenericControl button = new HtmlGenericControl("button");
-                            button.Attributes["type"] = "button";
-                            button.Attributes["class"] = "btn-close";
-                            button.Attributes["data-bs-dismiss"] = "alert";
-                            button.Attributes["aria-label"] = "Close";
-                            divAlert.Controls.Add(button);
-
-                            pnlCriteriaPackage.Controls.Add(divAlert);
-                        }
-                    }
-
-
-                    
-                }
-            }
-        }
-
         private void ResetForm()
         {
             rtbNotes.Text = "";
