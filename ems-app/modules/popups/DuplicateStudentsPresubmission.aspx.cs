@@ -21,9 +21,9 @@ namespace ems_app.modules.popups
         string _encryptedID;
         protected void Page_Load(object sender, EventArgs e)
         {
-            hfVeteranID.Value = Session["VeteranID"].ToString();
-            hfDuplicateVeteranID.Value = Session["PotentialDuplicateID"].ToString();
-            _encryptedID = EncryptVetID_SI(hfDuplicateVeteranID.Value);
+            hfVeteranID.Value = DecryptVetID_SI(Request["SelectedID"].ToString());
+            hfDuplicateVeteranID.Value = DecryptVetID_SI(Request["PotentialID"].ToString());
+            _encryptedID = Request["PotentialID"].ToString();
         }
 
         protected void rgConflicts_NeedDataSource(object sender, EventArgs e)
@@ -79,7 +79,11 @@ namespace ems_app.modules.popups
             {
                 // Get Temporary Data Table
                 var dttemp = new DataTable();
-                var sql = "SELECT StudentID as 'Student ID', Email, MobilePhone as 'Mobile Phone', lcy.CatalogYear as 'Catalog Year', ls.Description as 'Branch' FROM Veteran v FULL JOIN LookupCatalogYear lcy ON lcy.ID = v.CatalogYear FULL JOIN LookupService ls ON ls.id = ServiceID WHERE v.id = @id1 OR v.id = @id2";
+                var sql = "SELECT StudentID as 'Student ID', Email, MobilePhone as 'Mobile Phone', lcy.CatalogYear as 'Catalog Year', ls.Description as 'Branch' FROM Veteran v FULL JOIN LookupCatalogYear lcy ON lcy.ID = v.CatalogYear FULL JOIN LookupService ls ON ls.id = ServiceID WHERE v.id = @id1 OR v.id = @id2 ORDER BY v.id";
+                if (System.Convert.ToInt32(hfVeteranID.Value) < System.Convert.ToInt32(hfDuplicateVeteranID.Value))
+                {
+                    sql += " DESC";
+                }
                 using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
                 {
                     using (var cmd = new SqlCommand(sql, connection))
@@ -258,6 +262,29 @@ namespace ems_app.modules.popups
                     SqlDataReader reader = command.ExecuteReader();
                     reader.Read();
                     cipherVetID = (string)reader["Encrypted"];
+                }
+                finally
+                {
+                    connection.Close();
+                }
+            }
+            return cipherVetID;
+        }
+        private static string DecryptVetID_SI(string encVetID)
+        {
+            string cipherVetID = "";
+            using (SqlConnection connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+            {
+                SqlCommand cmd = connection.CreateCommand();
+                connection.Open();
+                try
+                {
+                    SqlCommand command = new SqlCommand("Decryt_VeteranID_Student_Intake", connection);
+                    command.CommandType = CommandType.StoredProcedure;
+                    command.Parameters.AddWithValue("inputText", encVetID);
+                    SqlDataReader reader = command.ExecuteReader();
+                    reader.Read();
+                    cipherVetID = (string)reader["Decrypted"];
                 }
                 finally
                 {

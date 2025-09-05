@@ -13,6 +13,8 @@ using System.Web.UI.HtmlControls;
 using System.Web.UI.WebControls;
 using Telerik.Web.UI;
 using System.Diagnostics;
+using System.Globalization;
+using System.Text.RegularExpressions;
 
 namespace ems_app.modules.popups
 {
@@ -340,6 +342,37 @@ namespace ems_app.modules.popups
             byte[] bytes = null;
             var criteria_package_id = 0;
 
+            int baseOutline;
+            if (int.TryParse(hfSelectedCourse.Value, out baseOutline) &&
+                !string.IsNullOrWhiteSpace(hfUnits.Value))
+            {
+                int collegeId = Convert.ToInt32(Session["CollegeID"] ?? 0);
+
+                // 1) get subject_id from the currently selected (base) outline
+                int subjectId = GetSubjectIdFromOutlineId_Local(baseOutline); // helper below
+
+                // 2) map units value -> unit_id (use your GetUnitID; fallback included)
+                int? unitId = GetUnitID(hfUnits.Value);
+                if (!unitId.HasValue)
+                    unitId = GetUnitIdByUnitsValue(hfUnits.Value, collegeId); // helper below
+
+                // 3) map (subject_id, unit_id) -> outline_id and overwrite hfSelectedCourse
+                if (subjectId > 0 && unitId.HasValue)
+                {
+                    int outlineForUnits = GetOutlineIdForSubjectUnit(baseOutline, unitId.Value, collegeId);
+                    if (outlineForUnits > 0)
+                    {
+                        hfSelectedCourse.Value = outlineForUnits.ToString();
+
+                        // keep your "variable unit" branch consistent
+                        if (string.IsNullOrWhiteSpace(hfUnitsMax.Value))
+                            hfUnitsMax.Value = hfUnits.Value;
+                    }
+                }
+            }
+
+
+
             // #1255 - since the Articulate button only validates on the client-side now, need to check for server-side validation errors before proceeding.
             Page.Validate("CriteriaValidation");
             if (!Page.IsValid)
@@ -479,6 +512,80 @@ namespace ems_app.modules.popups
                 }
             }
         }
+
+        private string GetCourseNumberForOutline(int outlineId)
+        {
+            using (var cn = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+            using (var cmd = cn.CreateCommand())
+            {
+                cmd.CommandText = "SELECT course_number FROM Course_IssuedForm WHERE outline_id = @id";
+                cmd.Parameters.AddWithValue("@id", outlineId);
+                cn.Open();
+                var o = cmd.ExecuteScalar();
+                return (o == null || o == DBNull.Value) ? null : o.ToString();
+            }
+        }
+
+        private int GetSubjectIdFromOutlineId_Local(int outlineId)
+        {
+            using (var cn = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+            using (var cmd = cn.CreateCommand())
+            {
+                cmd.CommandText = "SELECT subject_id FROM Course_IssuedForm WHERE outline_id=@id";
+                cmd.Parameters.AddWithValue("@id", outlineId);
+                cn.Open();
+                var o = cmd.ExecuteScalar();
+                return (o == null || o == DBNull.Value) ? 0 : Convert.ToInt32(o);
+            }
+        }
+
+        // Fallback if your existing GetUnitID(string unitsText) doesn’t resolve it
+        private int? GetUnitIdByUnitsValue(string unitsText, int collegeId)
+        {
+            decimal units;
+            if (!decimal.TryParse(unitsText, System.Globalization.NumberStyles.Any,
+                                  System.Globalization.CultureInfo.InvariantCulture, out units))
+                return null;
+
+            using (var cn = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+            using (var cmd = cn.CreateCommand())
+            {
+                cmd.CommandText = @"
+SELECT TOP (1) unit_id
+FROM tblLookupUnits
+WHERE college_id = @college_id
+  AND TRY_CONVERT(decimal(10,2), unit) = @units
+ORDER BY unit_id";
+                cmd.Parameters.AddWithValue("@college_id", collegeId);
+                cmd.Parameters.AddWithValue("@units", units);
+                cn.Open();
+                var o = cmd.ExecuteScalar();
+                return (o == null || o == DBNull.Value) ? (int?)null : Convert.ToInt32(o);
+            }
+        }
+
+        private int GetOutlineIdForSubjectUnit(int baseOutlineId, int unitId, int collegeId)
+        {
+            using (var cn = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+            using (var cmd = cn.CreateCommand())
+            {
+                cmd.CommandText = @"
+SELECT TOP (1) c.outline_id
+FROM dbo.course_issuedform c
+WHERE c.college_id   = @college_id
+  AND c.subject_id   = (SELECT subject_id     FROM dbo.course_issuedform WHERE outline_id = @baseOutline)
+  AND c.course_number= (SELECT course_number  FROM dbo.course_issuedform WHERE outline_id = @baseOutline)
+  AND c.unit_id      = @unit_id
+ORDER BY c.outline_id DESC;";
+                cmd.Parameters.AddWithValue("@college_id", collegeId);
+                cmd.Parameters.AddWithValue("@baseOutline", baseOutlineId);
+                cmd.Parameters.AddWithValue("@unit_id", unitId);
+                cn.Open();
+                var o = cmd.ExecuteScalar();
+                return (o == null || o == DBNull.Value) ? 0 : Convert.ToInt32(o);
+            }
+        }
+
 
         public static void AutoAdoptCriteriaPackage(int package_id, int userID, int roleID, int CombinedCourse)
         {
@@ -795,33 +902,34 @@ namespace ems_app.modules.popups
                 }
             }
             return total;
-        }       
+        }
         protected void rptCourseDetails_ItemDataBound(object sender, RepeaterItemEventArgs e)
         {
-            if ((e.Item.ItemType == ListItemType.Item) || (e.Item.ItemType == ListItemType.AlternatingItem))
-            {
-                DataRowView drv = e.Item.DataItem as DataRowView;
-                var btnMinus = (System.Web.UI.HtmlControls.HtmlButton)e.Item.FindControl("btnMinus");
-                var btnAdd = (System.Web.UI.HtmlControls.HtmlButton)e.Item.FindControl("btnAdd");
-                string units = drv.Row["_Units"].ToString();
+            if (e.Item.ItemType != ListItemType.Item && e.Item.ItemType != ListItemType.AlternatingItem) return;
 
-                if (units.Contains("-"))
-                {
-                    hfUnits.Value = units.Split(new[] { " - " }, StringSplitOptions.None)[0].ToString();
-                    hfUnitsMin.Value = units.Split(new[] { " - " }, StringSplitOptions.None)[0].ToString();
-                    hfUnitsMax.Value = units.Split(new[] { " - " }, StringSplitOptions.None)[1].ToString();
-                    if (btnMinus != null) btnMinus.Visible = true;
-                    if (btnAdd != null) btnAdd.Visible = true;
-                }
-                else
-                {
-                    hfUnits.Value = units;
-                    if (btnMinus != null) btnMinus.Visible = false;
-                    if (btnAdd != null) btnAdd.Visible = false;
-                }
-                
-            }
+            bool isArea = string.Equals(Request["AreaCredit"], "true", StringComparison.OrdinalIgnoreCase);
+
+            var rowStepper = (HtmlGenericControl)e.Item.FindControl("rowUnitStepper");
+            var rowStatic = (HtmlGenericControl)e.Item.FindControl("rowUnitStatic");
+            var lblStatic = (Label)e.Item.FindControl("lblUnitsStatic");
+            var txtStepper = (TextBox)e.Item.FindControl("txtStepperUnits");
+
+            // show stepper for Area, hide static; the opposite for Course
+            rowStepper.Visible = isArea;
+            rowStatic.Visible = !isArea;
+
+            // put the current value into both controls
+            var val = string.IsNullOrWhiteSpace(hfUnits.Value)
+    ? "3.00"
+    : Convert
+        .ToDouble(hfUnits.Value, CultureInfo.InvariantCulture)
+        .ToString("0.00", CultureInfo.InvariantCulture);
+            if (lblStatic != null) lblStatic.Text = val;
+            if (txtStepper != null) txtStepper.Text = val;
         }
+
+
+
 
         private int GetSubjectIdFromOutlineId(int outlineId)
         {
@@ -905,6 +1013,36 @@ namespace ems_app.modules.popups
             courseText[courseText.Length - 1] = " Units : " + unitsValue;
 
             Session["Units"] = string.Join("-", courseText);
-        }   
+        }
+
+        private static double ParseUnitsFromText(string text)
+        {
+            if (string.IsNullOrWhiteSpace(text)) return 0;
+            var m = Regex.Match(text, @"Units\s*:\s*([0-9]+(?:\.[0-9]+)?)", RegexOptions.IgnoreCase);
+            return m.Success ? double.Parse(m.Groups[1].Value, CultureInfo.InvariantCulture) : 0;
+        }
+
+        private int ResolveOutlineIdForUnits(int collegeId, int subjectId, double units)
+        {
+            using (var cn = new SqlConnection(
+                   ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+            using (var cmd = cn.CreateCommand())
+            {
+                cmd.CommandText = @"
+SELECT TOP (1) c.outline_id
+FROM dbo.course_issuedform c
+JOIN dbo.tblLookupUnits u ON u.unit_id = c.unit_id
+WHERE c.college_id = @college_id
+  AND c.subject_id = @subject_id
+  AND TRY_CONVERT(decimal(10,2), u.unit) = @units
+ORDER BY c.outline_id DESC;";
+                cmd.Parameters.AddWithValue("@college_id", collegeId);
+                cmd.Parameters.AddWithValue("@subject_id", subjectId);
+                cmd.Parameters.AddWithValue("@units", units);
+                cn.Open();
+                var r = cmd.ExecuteScalar();
+                return r == null ? 0 : Convert.ToInt32(r);
+            }
+        }
     }
 }

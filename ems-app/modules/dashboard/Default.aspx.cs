@@ -343,6 +343,8 @@ namespace ems_app
             }
             catch (Exception ex)
             {
+                Logger.LogException_Popup(ex, "Loading Articulation Courses table", Logger.GetStandardErrorMessageEnding().ToString(), RadWindowManager1, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
+
                 DisplayMessage(true, ex.ToString());
             }
 
