@@ -564,7 +564,7 @@
                           LEFT JOIN dbo.tblSubjects s
                             ON s.subject_id = c.subject_id
                            AND s.college_id = c.college_id
-                          WHERE s.college_id = @CollegeID AND (ISNULL(s.isareacredit,0)=1 OR ISNULL(s.iselective,0)=1) and unit_id = 4
+                          WHERE s.college_id = @CollegeID AND (ISNULL(s.isareacredit,0)=1 OR ISNULL(s.iselective,0)=1) and unit_id = 4 and coursetype in (2,3)
                           ORDER BY c.outline_id DESC"
                     >
                       <SelectParameters>
