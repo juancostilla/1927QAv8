@@ -130,6 +130,7 @@
             <asp:Parameter Name="ArticulationMatrixFormat" Type="String" DefaultValue="HTML" />
             <asp:ControlParameter Name="ShowDenied" ControlID="hvShowDenied" PropertyName="Value" Type="Boolean" DefaultValue="False" />
             <asp:ControlParameter Name="AceIDs" ControlID="hfAceIDs" PropertyName="Value" Type="String" ConvertEmptyStringToNull="true" />
+            <asp:Parameter Name="ArtCriteria" Type="String" />
         </SelectParameters>
     </asp:SqlDataSource>
     <asp:SqlDataSource ID="sqlCourseMatchesNoDupe" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="GetArticulationCourseMatchesNoDupe" SelectCommandType="StoredProcedure" CancelSelectOnNullParameter="false">
@@ -426,7 +427,7 @@
 
                                 <DetailTables>
                                     <%-- Child Grid --%>
-                                    <telerik:GridTableView Name="ChildGrid" DataKeyNames="outline_id, ArtCriteria" DataSourceID="sqlCourseMatchesNoDupe" Width="100%" AllowMultiColumnSorting="true" runat="server" CommandItemDisplay="Top" AllowFilteringByColumn="true" CommandItemSettings-ShowAddNewRecordButton="false" HeaderStyle-Font-Bold="true" EnableHeaderContextFilterMenu="true" EnableHeaderContextMenu="true" AllowPaging="false" GroupLoadMode="Server" GroupsDefaultExpanded="false" HierarchyDefaultExpanded="false" GroupHeaderItemStyle-Font-Bold="true">
+                                    <telerik:GridTableView Name="ChildGrid" DataKeyNames="ArtCriteria" DataSourceID="sqlCourseMatchesNoDupe" Width="100%" AllowMultiColumnSorting="true" runat="server" CommandItemDisplay="Top" AllowFilteringByColumn="true" CommandItemSettings-ShowAddNewRecordButton="false" HeaderStyle-Font-Bold="true" EnableHeaderContextFilterMenu="true" EnableHeaderContextMenu="true" AllowPaging="false" GroupLoadMode="Server" GroupsDefaultExpanded="false" HierarchyDefaultExpanded="false" GroupHeaderItemStyle-Font-Bold="true">
 
                                     <ParentTableRelation>
                                         <telerik:GridRelationFields DetailKeyField="outline_id" MasterKeyField="outline_id"/>
@@ -451,10 +452,10 @@
                          
                                     <DetailTables>
                                         <%-- Grandchild Grid --%>
-                                        <telerik:GridTableView Name="GrandchildGrid" DataKeyNames="ArtCriteria" DataSourceID="sqlCourseMatches" Width="100%" AllowMultiColumnSorting="true" runat="server" CommandItemDisplay="Top" AllowFilteringByColumn="true" CommandItemSettings-ShowAddNewRecordButton="false" HeaderStyle-Font-Bold="true" EnableHeaderContextFilterMenu="true" EnableHeaderContextMenu="true" AllowPaging="true" GroupLoadMode="Server" GroupsDefaultExpanded="false" HierarchyDefaultExpanded="false" GroupHeaderItemStyle-Font-Bold="true">
+                                        <telerik:GridTableView Name="GrandchildGrid" DataKeyNames="id" DataSourceID="sqlCourseMatches" Width="100%" AllowMultiColumnSorting="true" runat="server" CommandItemDisplay="Top" AllowFilteringByColumn="true" CommandItemSettings-ShowAddNewRecordButton="false" HeaderStyle-Font-Bold="true" EnableHeaderContextFilterMenu="true" EnableHeaderContextMenu="true" AllowPaging="true" GroupLoadMode="Server" GroupsDefaultExpanded="false" HierarchyDefaultExpanded="false" GroupHeaderItemStyle-Font-Bold="true">
                                         
                                         <ParentTableRelation>
-                                            <telerik:GridRelationFields DetailKeyField="outline_id" MasterKeyField="outline_id"/>
+                                            <telerik:GridRelationFields DetailKeyField="ArtCriteria" MasterKeyField="ArtCriteria"/>
                                         </ParentTableRelation>
                                         
                                         <Columns>
