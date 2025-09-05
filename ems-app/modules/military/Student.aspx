@@ -394,15 +394,41 @@
                             <telerik:RadAutoCompleteBox ID="racbAceExhibit" runat="server" Width="100%" Filter="Contains" TextSettings-SelectionMode="Multiple" MinFilterLength="3" MaxResultCount="200" DropDownHeight="200" DataSourceID="sqlAdvancedSearch" DataTextField="MAPAutoCompleteSearch" EmptyMessage="Search by Exhibit or keyword(s)" DataValueField="MAPAutoCompleteSearchID" ClientIDMode="Static" AllowCustomEntry="false" HighlightFirstMatch="true" Delimiter="," AutoPostBack="true" ToolTip="" CssClass="acbCriteria" BackColor="#ffffe0" DropDownWidth="1000px"></telerik:RadAutoCompleteBox>
                             <asp:RequiredFieldValidator ID="rfvAceExhibit" runat="server" Display="Dynamic" ControlToValidate="racbAceExhibit" ValidationGroup="AddExhibit" ErrorMessage="* Required" ForeColor="Red" Font-Size="X-Small"></asp:RequiredFieldValidator>
                             <asp:SqlDataSource runat="server" ID="sqlAdvancedSearch" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" ProviderName="System.Data.SqlClient" 
-                                SelectCommand="SELECT ae.ID MAPAutoCompleteSearchID, 
-                                                      CONCAT(CONCAT(CONCAT(CONCAT(c.college,' / '), ae.AceID), ' '), ae.Title) MAPAutoCompleteSearch
-                                                FROM dbo.AceExhibit ae
-                                                    INNER JOIN LookupColleges c ON c.collegeid = ae.collegeid
-                                                WHERE ae.SourceID = 4 
-                                                    AND ae.Status = 0 
-                                                    AND (@isTestCollege = 1 OR (@isTestCollege = 0 AND c.TestCollege = 0))
-                                                    AND ae.ID NOT IN (SELECT ExhibitID FROM VeteranAceCourse WHERE VeteranID = @VeteranID)
-                                                ORDER BY ae.AceID"
+                                SelectCommand="WITH CTE_MAPExhibit AS (
+	                                                SELECT ae.ID,
+                                                        ae.Title,
+		                                                IsArticulated = CAST(CASE WHEN EXISTS (SELECT 1 FROM ViewActiveArticulations WHERE ExhibitID = ae.ID AND CollegeID = (SELECT CollegeId FROM Veteran v WHERE v.id = @VeteranId)) THEN 1 ELSE 0 END AS BIT),
+		                                                IsStatewide = CAST(CASE WHEN (SELECT CollaborativeID from CPLExhibitCollaborative WHERE ExhibitID = ae.ID) = 1 THEN 1 ELSE 0 END AS BIT),
+		                                                TempAutoCompleteSearch = CONCAT(CONCAT(CONCAT(CONCAT(c.college,' / '), ae.AceID), ' '), ae.Title),
+		                                                StateWide = CASE
+                                                                    WHEN (SELECT CollaborativeID from CPLExhibitCollaborative WHERE ExhibitID = ae.ID) = 1
+                                                                        THEN ' (Statewide)'
+                                                                    ELSE ''
+                                                                END,
+		                                                Adopted = CASE
+                                                                    WHEN ((SELECT COUNT(DISTINCT CollegeId) FROM ViewActiveArticulations WHERE ExhibitID = ae.ID) = 1) --Single college adopted
+				                                                        THEN CONCAT(' adopted at ', (SELECT COUNT(DISTINCT CollegeId) FROM ViewActiveArticulations WHERE ExhibitID = ae.ID), ' college')
+                                                                    WHEN ((SELECT COUNT(DISTINCT CollegeId) FROM ViewActiveArticulations WHERE ExhibitID = ae.ID) > 1) --Multiple college adopted
+				                                                        THEN CONCAT(' adopted at ', (SELECT COUNT(DISTINCT CollegeId) FROM ViewActiveArticulations WHERE ExhibitID = ae.ID), ' colleges')
+                                                                    ELSE '' -- No college adopted
+                                                                END,
+                                                        AdoptedAt = (SELECT COUNT(DISTINCT CollegeId) FROM ViewActiveArticulations WHERE ExhibitID = ae.ID)
+	                                                FROM dbo.ACEExhibit ae
+		                                                INNER JOIN LookupColleges c ON c.collegeid = ae.collegeid
+	                                                WHERE ae.SourceID = 4 
+		                                                AND ae.Status = 0 
+		                                                AND (@isTestCollege = 1 OR (@isTestCollege = 0 AND c.TestCollege = 0))
+		                                                AND ae.ID NOT IN (SELECT ISNULL(ExhibitID, '') FROM VeteranAceCourse WHERE VeteranID = @VeteranId)
+                                                )
+                                                SELECT
+	                                                cte.ID MAPAutoCompleteSearchID,
+                                                    cte.Title,
+                                                    cte.IsStatewide,
+                                                    cte.IsArticulated,
+                                                    cte.AdoptedAt,
+	                                                MAPAutoCompleteSearch = CASE WHEN cte.IsArticulated = 1 THEN CONCAT('<div title=''Credit recommendation has been articulated.'' style=''display:inline-block;'' class=''articulated''></div> ', TempAutoCompleteSearch, StateWide, Adopted) ELSE CONCAT('<div style=''display:inline-block;''></div> ' , TempAutoCompleteSearch, StateWide, Adopted) END
+                                                FROM CTE_MAPExhibit cte
+                                                ORDER BY cte.IsArticulated DESC, cte.IsStatewide DESC, cte.AdoptedAt DESC, cte.Title, cte.ID DESC"
                                 SelectCommandType="Text">
                                 <SelectParameters>
                                     <asp:SessionParameter Name="isTestCollege" SessionField="isTestCollege" Type="Boolean" />
