@@ -422,7 +422,7 @@
 	                                                WHERE ae.SourceID = 4 
 		                                                AND ae.Status = 0 
 		                                                AND (@isTestCollege = 1 OR (@isTestCollege = 0 AND c.TestCollege = 0))
-		                                                AND ae.ID NOT IN (SELECT ExhibitID FROM VeteranAceCourse WHERE VeteranID = @VeteranId)
+		                                                AND ae.ID NOT IN (SELECT ISNULL(ExhibitID, '') FROM VeteranAceCourse WHERE VeteranID = @VeteranId)
                                                 )
                                                 SELECT
 	                                                cte.ID MAPAutoCompleteSearchID,
