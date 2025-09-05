@@ -783,7 +783,7 @@ namespace ems_app.modules.military
                         Save();
                         Session["Saved"] = true;
                         //SaveNotification("Student updated successfully<br><br>", false, true, false);
-
+                        ScriptManager.RegisterStartupScript(this, GetType(), "refresh", "refreshPageManuallyAdded();", true);
                         Logger.LogException(null,
                              "Manually add Student",
                              "VeteranID= " + hfVeteranID.Value.Trim() + ", Full Name= " + txtName.Text + " " + txtLastName.Text,
@@ -791,7 +791,7 @@ namespace ems_app.modules.military
                              _MenuID,
                              Int32.Parse(Session["UserID"].ToString()),
                              null);
-
+                        
                     }
                     hfHasChanges.Value = "0";
                 }
