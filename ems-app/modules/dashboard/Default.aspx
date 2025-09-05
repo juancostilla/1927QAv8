@@ -426,17 +426,7 @@
 
                                 <DetailTables>
                                     <%-- Child Grid --%>
-                                    <telerik:GridTableView Name="ChildGrid" DataKeyNames="id" DataSourceID="sqlCourseMatches" Width="100%" AllowMultiColumnSorting="true" runat="server" CommandItemDisplay="Top" AllowFilteringByColumn="true" CommandItemSettings-ShowAddNewRecordButton="false" HeaderStyle-Font-Bold="true" EnableHeaderContextFilterMenu="true" EnableHeaderContextMenu="true" AllowPaging="false" GroupLoadMode="Server" GroupsDefaultExpanded="false" HierarchyDefaultExpanded="false" GroupHeaderItemStyle-Font-Bold="true">
-                                    
-                                    <%--<CommandItemTemplate>
-                                        <div class="commandItems">
-                                            <telerik:RadButton runat="server" ID="rbShowAll" ButtonType="StandardButton" Text="Show all" CommandName="ShowAll" ToolTip="Show all articulations">
-                                                <ContentTemplate>
-                                                    <i class='fa fa-eye'></i> Show All
-                                                </ContentTemplate>
-                                            </telerik:RadButton>
-                                        </div>
-                                    </CommandItemTemplate>--%>
+                                    <telerik:GridTableView Name="ChildGrid" DataKeyNames="outline_id, ArtCriteria" DataSourceID="sqlCourseMatchesNoDupe" Width="100%" AllowMultiColumnSorting="true" runat="server" CommandItemDisplay="Top" AllowFilteringByColumn="true" CommandItemSettings-ShowAddNewRecordButton="false" HeaderStyle-Font-Bold="true" EnableHeaderContextFilterMenu="true" EnableHeaderContextMenu="true" AllowPaging="false" GroupLoadMode="Server" GroupsDefaultExpanded="false" HierarchyDefaultExpanded="false" GroupHeaderItemStyle-Font-Bold="true">
 
                                     <ParentTableRelation>
                                         <telerik:GridRelationFields DetailKeyField="outline_id" MasterKeyField="outline_id"/>
@@ -455,16 +445,16 @@
 
                                     <Columns>
                                         <telerik:GridBoundColumn SortExpression="ArtCriteria" DataField="ArtCriteria" UniqueName="ArtCriteria" AllowFiltering="false" ReadOnly="true" ItemStyle-CssClass="art-criteria-column" HeaderStyle-CssClass="art-criteria-header"/>
-                                        <telerik:GridBoundColumn SortExpression="outline_id" DataField="outline_id" UniqueName="outline_id" Display="false"/>
+                                        <telerik:GridBoundColumn SortExpression="outline_id" DataField="outline_id" UniqueName="outline_id" Display="true"/>
                                         <telerik:GridBoundColumn SortExpression="articulate" DataField="articulate" UniqueName="articulate" Display="false"/>
                                     </Columns>
                          
                                     <DetailTables>
                                         <%-- Grandchild Grid --%>
-                                        <telerik:GridTableView Name="GrandchildGrid" DataKeyNames="id" DataSourceID="sqlCourseMatches" Width="100%" AllowMultiColumnSorting="true" runat="server" CommandItemDisplay="Top" AllowFilteringByColumn="true" CommandItemSettings-ShowAddNewRecordButton="false" HeaderStyle-Font-Bold="true" EnableHeaderContextFilterMenu="true" EnableHeaderContextMenu="true" AllowPaging="true" GroupLoadMode="Server" GroupsDefaultExpanded="false" HierarchyDefaultExpanded="false" GroupHeaderItemStyle-Font-Bold="true">
+                                        <telerik:GridTableView Name="GrandchildGrid" DataKeyNames="ArtCriteria" DataSourceID="sqlCourseMatches" Width="100%" AllowMultiColumnSorting="true" runat="server" CommandItemDisplay="Top" AllowFilteringByColumn="true" CommandItemSettings-ShowAddNewRecordButton="false" HeaderStyle-Font-Bold="true" EnableHeaderContextFilterMenu="true" EnableHeaderContextMenu="true" AllowPaging="true" GroupLoadMode="Server" GroupsDefaultExpanded="false" HierarchyDefaultExpanded="false" GroupHeaderItemStyle-Font-Bold="true">
                                         
                                         <ParentTableRelation>
-                                            <telerik:GridRelationFields DetailKeyField="ArtCriteria" MasterKeyField="ArtCriteria"/>
+                                            <telerik:GridRelationFields DetailKeyField="outline_id" MasterKeyField="outline_id"/>
                                         </ParentTableRelation>
                                         
                                         <Columns>
@@ -545,8 +535,6 @@
                                                     </div>
                                                 </ItemTemplate>
                                             </telerik:GridTemplateColumn>
-                                            <%--<telerik:GridBoundColumn SortExpression="AceID" HeaderText="Exhibit<br/>ID" DataField="AceID" UniqueName="AceID" AllowFiltering="false" HeaderStyle-Width="110px" AutoPostBackOnFilter="true" HeaderStyle-HorizontalAlign="Center" CurrentFilterFunction="Contains" EnableHeaderContextMenu="false">
-                                            </telerik:GridBoundColumn>--%>
                                             <telerik:GridDateTimeColumn DataField="TeamRevd" DataType="System.DateTime" FilterControlAltText="Filter TeamRevd column" HeaderText="Team<br/>Revd" SortExpression="TeamRevd" UniqueName="TeamRevd" DataFormatString="{0:MM/dd/yyyy}" AutoPostBackOnFilter="true" PickerType="DatePicker" FilterControlWidth="80px" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" HeaderStyle-Width="120px" HeaderStyle-Font-Bold="true" CurrentFilterFunction="Between" EnableRangeFiltering="true" EnableHeaderContextMenu="false">
                                                 <ItemStyle HorizontalAlign="Center" />
                                             </telerik:GridDateTimeColumn>
@@ -590,7 +578,8 @@
                                     </telerik:GridTableView>
                                 </DetailTables>
                                 <Columns>
-                                    <telerik:GridBoundColumn DataField="outline_id" UniqueName="outline_id" Display="false">
+                                    <telerik:GridBoundColumn DataField="articulation_type" UniqueName="articulation_type" headertext="articulation type"/>
+                                    <telerik:GridBoundColumn DataField="outline_id" UniqueName="outline_id" Display="true">
                                     </telerik:GridBoundColumn>
                                     <telerik:GridDropDownColumn FilterCheckListEnableLoadOnDemand="true" DataSourceID="sqlSubjects" ListTextField="subject" ListValueField="subject" UniqueName="subject" SortExpression="subject_id" HeaderText="Subject" DataField="subject" AllowFiltering="true" ItemStyle-Font-Bold="true" HeaderStyle-Width="90px">
                                         <FilterTemplate>
