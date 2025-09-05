@@ -1057,6 +1057,9 @@ namespace ems_app.modules.military
                         cmd.ExecuteNonQuery();
                     }
 
+                    updateMilitaryDefaultAreaCredit(id);
+
+
                     togglePanels(true);
                 }
             }
@@ -1171,30 +1174,7 @@ namespace ems_app.modules.military
                         cmd.ExecuteNonQuery();
                     }
 
-
-
-                    //Updating EliglibleCredits for new CatalogYears seleted
-                    //==========================================================
-
-                    deleteDefaultAreaCreditsInEligibleCredits(Int32.Parse(hfVeteranID.Value));
-
-                    using (var cmd = new SqlCommand() { Connection = connection, CommandType = CommandType.StoredProcedure, CommandText = "ApplyDefaultAreaECreditToCPLTypeMilCatalogYearUpdating" })
-                    {
-                        cmd.Parameters.AddWithValue("@UserID", System.Convert.ToInt32(Session["UserID"].ToString()));
-                        cmd.Parameters.AddWithValue("@CollegeID", System.Convert.ToInt32(Session["CollegeID"].ToString()));
-                        cmd.Parameters.AddWithValue("@VeteranID", hfVeteranID.Value);
-                        cmd.Parameters.AddWithValue("@CatalogYearID", Int32.Parse(ddlCatalogYear.SelectedValue == "" ? "0" : ddlCatalogYear.SelectedValue));
-
-                        try
-                        {
-                            cmd.ExecuteNonQuery();
-                        }
-                        catch (Exception ex)
-                        {
-                            throw;
-                        }
-                    }
-     
+                    updateMilitaryDefaultAreaCredit(Int32.Parse(hfVeteranID.Value));
 
                 }
 
@@ -1210,13 +1190,43 @@ namespace ems_app.modules.military
             }
         }
 
+
+        private void updateMilitaryDefaultAreaCredit(int veteranID)
+        {
+            using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+            {
+                connection.Open();
+
+
+
+                deleteDefaultAreaCreditsInEligibleCredits(Int32.Parse(hfVeteranID.Value));
+
+                using (var cmd = new SqlCommand() { Connection = connection, CommandType = CommandType.StoredProcedure, CommandText = "ApplyDefaultAreaECreditToCPLTypeMilCatalogYearUpdating" })
+                {
+                    cmd.Parameters.AddWithValue("@UserID", System.Convert.ToInt32(Session["UserID"].ToString()));
+                    cmd.Parameters.AddWithValue("@CollegeID", System.Convert.ToInt32(Session["CollegeID"].ToString()));
+                    cmd.Parameters.AddWithValue("@VeteranID", veteranID);
+                    cmd.Parameters.AddWithValue("@CatalogYearID", Int32.Parse(ddlCatalogYear.SelectedValue == "" ? "0" : ddlCatalogYear.SelectedValue));
+
+                    try
+                    {
+                        cmd.ExecuteNonQuery();
+                    }
+                    catch (Exception ex)
+                    {
+                        throw;
+                    }
+                }
+            }
+        }
+
         private bool deleteDefaultAreaCreditsInEligibleCredits(int veteranID)
         {
             
 
             using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
             {
-                const string statement = "DELETE a FROM ElegibleCredits a INNER JOIN Veteran b ON b.id = a.VeteranID WHERE a.VeteranID=@veteranID AND b.ServiceID = 1 and isnull(transcr_credit,0)=0;";
+                const string statement = "DELETE a FROM ElegibleCredits a INNER JOIN Veteran b ON b.id = a.VeteranID WHERE a.VeteranID=@veteranID AND a.DefaultAreaEGlobalCreditID is not null and isnull(transcr_credit,0)=0;";
 
                 using (var cmd = new SqlCommand() { Connection = connection, CommandText = statement })
                 {
