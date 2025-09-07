@@ -145,15 +145,18 @@ namespace ems_app
                         RadComboBoxStageFilter.SelectedValue = "0";
                         sqlArticulationCourses.SelectParameters["StageFilter"].DefaultValue = firstStage.ToString();
                         sqlCourseMatches.SelectParameters["StageFilter"].DefaultValue = firstStage.ToString();
+                        sqlCourseMatchesNoDupe.SelectParameters["StageFilter"].DefaultValue = firstStage.ToString();
                     }
                     else
                     {
                         RadComboBoxStageFilter.SelectedValue = userStageID.ToString();
                         sqlArticulationCourses.SelectParameters["StageFilter"].DefaultValue = userStageID.ToString();
                         sqlCourseMatches.SelectParameters["StageFilter"].DefaultValue = userStageID.ToString();
+                        sqlCourseMatchesNoDupe.SelectParameters["StageFilter"].DefaultValue = userStageID.ToString();
                     }
                     sqlArticulationCourses.SelectParameters["StageFilter"].DefaultValue = RadComboBoxStageFilter.SelectedValue;
                     sqlCourseMatches.SelectParameters["StageFilter"].DefaultValue = RadComboBoxStageFilter.SelectedValue;
+                    sqlCourseMatchesNoDupe.SelectParameters["StageFilter"].DefaultValue = RadComboBoxStageFilter.SelectedValue;
 
                     //rlbAdopt.Enabled = false;
                     //rlbAdopt.Primary = false;
@@ -677,6 +680,7 @@ namespace ems_app
         {
             sqlArticulationCourses.SelectParameters["StageFilter"].DefaultValue = RadComboBoxStageFilter.SelectedValue;
             sqlCourseMatches.SelectParameters["StageFilter"].DefaultValue = RadComboBoxStageFilter.SelectedValue;
+            sqlCourseMatchesNoDupe.SelectParameters["StageFilter"].DefaultValue = RadComboBoxStageFilter.SelectedValue;
             sqlArticulationCourses.DataBind();
             rgArticulationCourses.DataBind();
             if (hfStageID.Value != hfLastStageID.Value)
@@ -861,8 +865,10 @@ namespace ems_app
             RadComboBoxStageFilter.SelectedValue = "0";
             sqlArticulationCourses.SelectParameters["StageFilter"].DefaultValue = "0";
             sqlCourseMatches.SelectParameters["StageFilter"].DefaultValue = "0";
+            sqlCourseMatchesNoDupe.SelectParameters["StageFilter"].DefaultValue = "0";
             sqlArticulationCourses.DataBind();
             sqlCourseMatches.DataBind();
+            sqlCourseMatchesNoDupe.DataBind();
             rgArticulationCourses.DataBind();
             if (hfStageID.Value != hfLastStageID.Value)
             {
@@ -915,6 +921,7 @@ namespace ems_app
             var a6 = sqlArticulationCourses.SelectParameters["ShowDenied"];
             var a7 = sqlArticulationCourses.SelectParameters["AceIDs"];
             sqlCourseMatches.DataBind();
+            sqlCourseMatchesNoDupe.DataBind();
             sqlArticulationCourses.DataBind();
             rgArticulationCourses.DataBind();
         }
