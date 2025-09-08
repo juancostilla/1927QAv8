@@ -110,7 +110,7 @@
         }
 
         .contact-card h4 {
-            color: #007bff;
+            color: #203864;
             font-size: 16px;
             font-weight: 600;
             margin-bottom: 15px;
@@ -141,7 +141,7 @@
         }
 
         .contact-email {
-            color: #007bff;
+            color: #203864;
             font-size: 12px;
             text-decoration: none;
         }
@@ -180,7 +180,7 @@
         }
 
         .role-contact a {
-            color: #007bff;
+            color: #203864;
             text-decoration: none;
         }
         
@@ -203,7 +203,7 @@
         }
 
         .btn-edit-contacts {
-            background: #007bff;
+            background: #203864;
             color: white;
             border: none;
             padding: 4px 8px;
@@ -306,7 +306,7 @@
         }
 
         .contact-form-group input:focus {
-            border-color: #007bff;
+            border-color: #203864;
             box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
             outline: none;
         }
@@ -365,7 +365,7 @@
         }
 
         .institution-contact-card h4 {
-            color: #007bff;
+            color: #203864;
             font-size: 16px;
             font-weight: 600;
             margin-bottom: 15px;
@@ -391,7 +391,7 @@
         }
 
         .institution-contact-person {
-            color: #007bff;
+            color: #203864;
             font-size: 12px;
             text-decoration: none;
             display: block;
@@ -550,7 +550,7 @@
         }
         
         .RadGrid_Material .rgPager a {
-            color: #007bff !important;
+            color: #203864 !important;
         }
 
         .RadGrid_Material .rgPager a:hover {
@@ -595,7 +595,7 @@
 
         .RadGrid_Material .rgFilterRow input[type="text"]:focus,
         .RadGrid_Material .rgFilterRow .RadTextBox .riTextBox:focus {
-            border-color: #007bff !important;
+            border-color: #203864 !important;
             box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25) !important;
             outline: none !important;
         }
@@ -2028,7 +2028,7 @@
                 <div class="contact-edit-modal-body">
                     <asp:Panel ID="pnlContactEdit" runat="server" DefaultButton="btnSaveContacts">
                         <!-- MAP Workflow Contacts -->
-                        <h5 style="color: #007bff; margin-bottom: 15px;">MAP Workflow</h5>
+                        <h5 style="color: #203864; margin-bottom: 15px;">MAP Workflow</h5>
                 
                         <div class="contact-form-group">
                             <label>MAP Ambassador</label>
@@ -2071,7 +2071,7 @@
                         </div>
 
                         <!-- Veterans Resource Contacts -->
-                        <h5 style="color: #007bff; margin-bottom: 15px; margin-top: 25px;">Veterans Resource</h5>
+                        <h5 style="color: #203864; margin-bottom: 15px; margin-top: 25px;">Veterans Resource</h5>
                 
                         <div class="contact-form-group">
                             <label>School Certifying Official</label>
@@ -2094,7 +2094,7 @@
                         </div>
 
                         <!-- Institution Contacts -->
-                        <h5 style="color: #007bff; margin-bottom: 15px; margin-top: 25px;">Institution Contacts</h5>
+                        <h5 style="color: #203864; margin-bottom: 15px; margin-top: 25px;">Institution Contacts</h5>
                 
                         <div class="contact-form-group">
                             <label>Primary Contact</label>
