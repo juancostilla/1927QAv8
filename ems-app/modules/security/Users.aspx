@@ -1866,7 +1866,7 @@
                                                     <%--<telerik:RadComboBoxItem Text="Primary SCO" Value="SCO" />--%>
                                                     <%--<telerik:RadComboBoxItem Text="SCO" Value="SCO" />--%>
                                                     <telerik:RadComboBoxItem Text="Veteran Rep/Counselor" Value="VETERAN_COUNSELOR" />
-                                                    <telerik:RadComboBoxItem Text="Lead Veteran Rep/Counselor" Value="VETERAN_COUNSELOR" />
+                                                    <%--<telerik:RadComboBoxItem Text="Lead Veteran Rep/Counselor" Value="VETERAN_COUNSELOR" />--%>
                                                     <telerik:RadComboBoxItem Text="Primary Contact" Value="CONTACT" />
                                                     <telerik:RadComboBoxItem Text="CPL Counselor" Value="CPL_COUNSELOR_MEMBER" />
                                                     <%--<telerik:RadComboBoxItem Text="Lead CPL Counselor" Value="CPL_COUNSELOR" />--%>
