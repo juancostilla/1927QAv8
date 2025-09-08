@@ -794,6 +794,13 @@
             z-index: 1001;
         }
 
+        .user-modal-body #Panel1,
+        .user-modal-body #Panel2,
+        .user-modal-body #pnlUserRoles,
+        .user-modal-body #pnlUserSubjects {
+            display: none !important;
+        }
+
         .btn-resend-credentials {
             background: #17a2b8;
             color: white;
@@ -1848,24 +1855,24 @@
                                             <telerik:RadComboBox ID="rcbCollegeRoles" runat="server" Width="100%" Culture="es-ES" EmptyMessage="Select college roles" CheckBoxes="true" EnableCheckAllItemsCheckBox="true" Filter="Contains">
                                                 <Items>
                                                     <telerik:RadComboBoxItem Text="Primary Ambassador" Value="AMBASSADOR" />
-                                                    <telerik:RadComboBoxItem Text="Lead Initiator" Value="INITIATOR" />
                                                     <telerik:RadComboBoxItem Text="Faculty" Value="FACULTY_MEMBER" />
                                                     <telerik:RadComboBoxItem Text="Faculty Lead" Value="FACULTY" />
+                                                    <telerik:RadComboBoxItem Text="Lead Initiator" Value="INITIATOR" />
                                                     <telerik:RadComboBoxItem Text="Lead Articulation Officer" Value="ARTICULATION" />
                                                     <telerik:RadComboBoxItem Text="Lead Evaluator" Value="EVALUATOR" />
                                                     <telerik:RadComboBoxItem Text="VPAA" Value="VPAA" />
                                                     <telerik:RadComboBoxItem Text="VPSS" Value="VPSS" />
                                                     <telerik:RadComboBoxItem Text="School Certifying Official" Value="SCO" />
-                                                    <telerik:RadComboBoxItem Text="Primary SCO" Value="SCO" />
-                                                    <telerik:RadComboBoxItem Text="SCO" Value="SCO" />
+                                                    <%--<telerik:RadComboBoxItem Text="Primary SCO" Value="SCO" />--%>
+                                                    <%--<telerik:RadComboBoxItem Text="SCO" Value="SCO" />--%>
                                                     <telerik:RadComboBoxItem Text="Veteran Rep/Counselor" Value="VETERAN_COUNSELOR" />
                                                     <telerik:RadComboBoxItem Text="Lead Veteran Rep/Counselor" Value="VETERAN_COUNSELOR" />
                                                     <telerik:RadComboBoxItem Text="Primary Contact" Value="CONTACT" />
                                                     <telerik:RadComboBoxItem Text="CPL Counselor" Value="CPL_COUNSELOR_MEMBER" />
-                                                    <telerik:RadComboBoxItem Text="Lead CPL Counselor" Value="CPL_COUNSELOR" />
-                                                    <telerik:RadComboBoxItem Text="CPL Counselor Contact" Value="CPL_COUNSELOR_MEMBER" />
+                                                    <%--<telerik:RadComboBoxItem Text="Lead CPL Counselor" Value="CPL_COUNSELOR" />--%>
+                                                    <%--<telerik:RadComboBoxItem Text="CPL Counselor Contact" Value="CPL_COUNSELOR_MEMBER" />--%>
                                                     <telerik:RadComboBoxItem Text="CPL Coordinator" Value="CPL_COORDINATOR" />
-                                                    <telerik:RadComboBoxItem Text="Lead CPL Coordinator" Value="CPL_COORDINATOR" />
+                                                    <%--<telerik:RadComboBoxItem Text="Lead CPL Coordinator" Value="CPL_COORDINATOR" />--%>
                                                     <telerik:RadComboBoxItem Text="Academic Senate President" Value="SENATE" />
                                                     <telerik:RadComboBoxItem Text="College President" Value="COLLEGE_PRESIDENT" />
                                                     <telerik:RadComboBoxItem Text="Lead Curriculum Specialist" Value="CURRICULUM" />
@@ -1964,14 +1971,14 @@
                                     <telerik:RadGrid ID="RadGrid2" runat="server" AllowAutomaticDeletes="True" AllowAutomaticInserts="True" AllowAutomaticUpdates="True" AllowSorting="True" AutoGenerateColumns="False" AutoGenerateEditColumn="True" DataSourceID="sqlUserSubjects" GroupPanelPosition="Top" MasterTableView-EditFormSettings-EditColumn-HeaderStyle-Width="50px" MasterTableView-NoMasterRecordsText="No subjects" OnItemInserted="rgUserSubjects_ItemInserted" OnItemDeleted="rgUserSubjects_ItemDeleted" OnPreRender="rgUserSubjects_PreRender" Visible="false">
                                     </telerik:RadGrid>
                                 </asp:Panel>
-
+                                
                                 <!-- Hidden legacy buttons -->
                                 <div style="display: none;">
                                     <telerik:RadButton ID="rbResetPassword" CssClass="btn btn-default" Font-Size="10px" Visible="false" runat="server" OnClick="rbResetPassword_Click" Text="Reset Password"></telerik:RadButton>
                                 </div>
                             </asp:Panel>
 
-                            <asp:Panel ID="pnlUserRoles" runat="server" Visible="false">
+                            <asp:Panel ID="pnlUserRoles" runat="server" Visible="false" style="display: none;">
                                 <h3 style="text-align: center">Additional Roles assigned to this user :</h3>
                                 <telerik:RadGrid ID="rgUserRoles" runat="server" AllowAutomaticDeletes="True" AllowAutomaticInserts="True" AllowSorting="True" AutoGenerateColumns="False" DataSourceID="sqlUserRoles" GroupPanelPosition="Top" MasterTableView-EditFormSettings-EditColumn-HeaderStyle-Width="50px" MasterTableView-NoMasterRecordsText="No additional roles" OnItemInserted="rgUserRoles_ItemInserted" OnItemDeleted="rgUserRoles_ItemDeleted">
                                     <MasterTableView CommandItemDisplay="Top" DataKeyNames="RoleUserID" DataSourceID="sqlUserRoles" CommandItemSettings-ShowRefreshButton="false" CommandItemSettings-CancelChangesText="Cancel" CommandItemSettings-SaveChangesText="Save" CommandItemSettings-AddNewRecordText="Add">
@@ -1988,7 +1995,7 @@
                                 </telerik:RadGrid>
                                 <br />
                             </asp:Panel>
-                            <asp:Panel ID="pnlUserSubjects" runat="server" Visible="false">
+                            <asp:Panel ID="pnlUserSubjects" runat="server" Visible="false" style="display: none;">
                                 <h3 style="text-align: center">Assigned subjects for faculty users</h3>
                                 <telerik:RadGrid ID="rgUserSubjects" runat="server" AllowAutomaticDeletes="True" AllowAutomaticInserts="True" AllowAutomaticUpdates="True" AllowSorting="True" AutoGenerateColumns="False" AutoGenerateEditColumn="True" DataSourceID="sqlUserSubjects" GroupPanelPosition="Top" MasterTableView-EditFormSettings-EditColumn-HeaderStyle-Width="50px" MasterTableView-NoMasterRecordsText="No subjects" OnItemInserted="rgUserSubjects_ItemInserted" OnItemDeleted="rgUserSubjects_ItemDeleted" OnPreRender="rgUserSubjects_PreRender">
                                     <MasterTableView CommandItemDisplay="Top" DataKeyNames="id" DataSourceID="sqlUserSubjects" EditMode="Batch" CommandItemSettings-ShowRefreshButton="false" CommandItemSettings-CancelChangesText="Cancel" CommandItemSettings-SaveChangesText="Save" CommandItemSettings-AddNewRecordText="Add">

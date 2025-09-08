@@ -302,19 +302,23 @@ namespace ems_app.modules.security
         {
             try
             {
-
                 // Save the contact information
                 UpdateAllContactFields();
 
-                // Refresh the contact displays
-                RefreshContactLogData();
+                // Refresh ONLY the contact displays without full page refresh
+                BindMAPCohortContactData();
 
                 // Show success message
                 lblUserMessage.CssClass = "alert alert-success";
                 lblUserMessage.Text = "Institution contacts updated successfully.";
 
-                // Close the modal
-                ScriptManager.RegisterStartupScript(this, this.GetType(), "closeContactModal", "closeContactEditModal();", true);
+                // Close the modal and stay on Contact Log tab
+                ScriptManager.RegisterStartupScript(this, this.GetType(), "closeContactModal",
+                    @"closeContactEditModal(); 
+                      // Ensure we stay on Contact Log tab
+                      if (typeof switchToContactLogTab === 'function') {
+                          switchToContactLogTab();
+                      }", true);
             }
             catch (Exception ex)
             {
