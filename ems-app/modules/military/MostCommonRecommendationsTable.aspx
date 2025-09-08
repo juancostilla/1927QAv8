@@ -253,7 +253,7 @@
                                                 Position="MiddleRight" RenderInPageRoot="true" ShowEvent="OnMouseOver" 
                                                 HideEvent="LeaveTargetAndToolTip" AutoCloseDelay="0" Text='<%# DataBinder.Eval(Container, "DataItem.CollegeArticulateCourseAreaString") %>'>
                                             </telerik:RadToolTip>
-                                            <telerik:RadDropDownList ID="ddlArticulationOptions" runat="server" Width="100%" AutoPostBack="true" OnSelectedIndexChanged="ddlArticulationOptions_OnSelectedIndexChanged" RenderMode="Lightweight" DefaultMessage="ACTION" CssClass="left-align-options">
+                                            <telerik:RadDropDownList ID="ddlArticulationOptions" runat="server" Width="100%" AutoPostBack="true" OnSelectedIndexChanged="ddlArticulationOptions_OnSelectedIndexChanged" RenderMode="Lightweight" DefaultMessage="QUICK ADOPT" CssClass="left-align-options">
                                                 <Items>
                                                     <telerik:DropDownListItem Text="Articulate as Course" Value="Course" />
                                                     <telerik:DropDownListItem Text="Articulate as Area" Value="Area" />
@@ -325,7 +325,7 @@
                                         </telerik:RadToolTip>
                                     </ItemTemplate>
                                 </telerik:GridTemplateColumn>
-                                <telerik:GridBoundColumn DataField="AceID" UniqueName="MAPID" HeaderText="MAP ID" HeaderStyle-Width="125px" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" AllowFiltering="false"></telerik:GridBoundColumn>
+                                <telerik:GridBoundColumn DataField="AceID" UniqueName="AceID" HeaderText="MAP ID" HeaderStyle-Width="125px" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" CurrentFilterFunction="Contains" ShowFilterIcon="false" FilterControlWidth="100%" AutoPostBackOnFilter="true"></telerik:GridBoundColumn>
                                 <telerik:GridTemplateColumn DataField="CollegeRecordCount" HeaderStyle-Width="100px" HeaderText="College Count" UniqueName="CollegeCount" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" AllowFiltering="false" SortExpression="CollegeRecordCount">
                                     <ItemTemplate>
                                         <telerik:RadLabel ID="rlCollegeRecordCountExhibit" runat="server" Text='<%# DataBinder.Eval(Container, "DataItem.CollegeRecordCount") %>'></telerik:RadLabel>
@@ -350,7 +350,7 @@
                                                 Position="MiddleRight" RenderInPageRoot="true" ShowEvent="OnMouseOver" 
                                                 HideEvent="LeaveTargetAndToolTip" AutoCloseDelay="0" Text='<%# DataBinder.Eval(Container, "DataItem.CollegeArticulateCourseAreaString") %>'>
                                             </telerik:RadToolTip>
-                                            <telerik:RadButton RenderMode="Lightweight" ID="rbExhibitArticulate" runat="server" Text="Articulate" AutoPostBack="true" OnClick="rbExhibitArticulate_Click" Width="100%"></telerik:RadButton>
+                                            <telerik:RadButton RenderMode="Lightweight" ID="rbExhibitArticulate" runat="server" Text="QUICK ADOPT" AutoPostBack="true" OnClick="rbExhibitArticulate_Click" Width="100%"></telerik:RadButton>
                                         </div>
                                     </ItemTemplate>
                                 </telerik:GridTemplateColumn>
