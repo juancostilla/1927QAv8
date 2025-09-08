@@ -12,6 +12,8 @@ using System.Web;
 using System.Web.UI;
 using System.Web.UI.WebControls;
 using Telerik.Web.UI;
+using SDDataTable = System.Data.DataTable;
+
 
 namespace ems_app
 {
@@ -81,15 +83,15 @@ namespace ems_app
                     hfSkipped.Value = Session["Skipped"].ToString();
                 }
 
-				//if (Session["RoleName"].ToString() == "Ambassador")
-				//{
-				//    if (CheckFacultyUsersHaveSubjects(Convert.ToInt32(hfCollege.Value)) == 1)
-				//    {
-				//        rnFacultyUsers.Show();
-				//    }
-				//}  It was requested that the pop up notification be disabled, DevOps User Story 769.
+                //if (Session["RoleName"].ToString() == "Ambassador")
+                //{
+                //    if (CheckFacultyUsersHaveSubjects(Convert.ToInt32(hfCollege.Value)) == 1)
+                //    {
+                //        rnFacultyUsers.Show();
+                //    }
+                //}  It was requested that the pop up notification be disabled, DevOps User Story 769.
 
-				if (Convert.ToBoolean(Session["PendingDataIntake"]) == true)
+                if (Convert.ToBoolean(Session["PendingDataIntake"]) == true)
                 {
                     Response.Redirect("/modules/settings/DownloadTemplates.aspx");
                 }
@@ -135,22 +137,26 @@ namespace ems_app
                         //rgArticulationCourses.Rebind();
                     }
 
-                        RadComboBoxStageFilter.DataBind();
+                    RadComboBoxStageFilter.DataBind();
                     sqlArticulationCourses.SelectParameters["ShowDenied"].DefaultValue = hfShowDenied.Value;
                     //if ( Convert.ToBoolean(Session["isAdministrator"]) == true || Convert.ToBoolean(Session["SuperUser"]) == true)
                     if (Session["RoleName"].ToString() == "Ambassador")
-                        {
+                    {
                         RadComboBoxStageFilter.SelectedValue = "0";
                         sqlArticulationCourses.SelectParameters["StageFilter"].DefaultValue = firstStage.ToString();
                         sqlCourseMatches.SelectParameters["StageFilter"].DefaultValue = firstStage.ToString();
-                    } else
+                        sqlCourseMatchesNoDupe.SelectParameters["StageFilter"].DefaultValue = firstStage.ToString();
+                    }
+                    else
                     {
                         RadComboBoxStageFilter.SelectedValue = userStageID.ToString();
                         sqlArticulationCourses.SelectParameters["StageFilter"].DefaultValue = userStageID.ToString();
                         sqlCourseMatches.SelectParameters["StageFilter"].DefaultValue = userStageID.ToString();
+                        sqlCourseMatchesNoDupe.SelectParameters["StageFilter"].DefaultValue = userStageID.ToString();
                     }
                     sqlArticulationCourses.SelectParameters["StageFilter"].DefaultValue = RadComboBoxStageFilter.SelectedValue;
                     sqlCourseMatches.SelectParameters["StageFilter"].DefaultValue = RadComboBoxStageFilter.SelectedValue;
+                    sqlCourseMatchesNoDupe.SelectParameters["StageFilter"].DefaultValue = RadComboBoxStageFilter.SelectedValue;
 
                     //rlbAdopt.Enabled = false;
                     //rlbAdopt.Primary = false;
@@ -165,14 +171,16 @@ namespace ems_app
                             rpbMyArticulations.Visible = true;
                             //rlbAdopt.Visible = true;
                             rlbStudentIntake.Enabled = true;
-                        } else { 
-                        rpbMyArticulations.Visible = false;
+                        }
+                        else
+                        {
+                            rpbMyArticulations.Visible = false;
                             //rlbAdopt.Visible = false;
                             rlbStudentIntake.Visible = false;
                         }
                     }
                     // Check if active user role is the first role, then grant access to Adopt Articulations and Student/CPL Intake buttons
-                    else if ( norco_db.GetStageOrderByRoleId(Convert.ToInt32(Session["CollegeID"]), Convert.ToInt32(Session["RoleID"])) == 1 )
+                    else if (norco_db.GetStageOrderByRoleId(Convert.ToInt32(Session["CollegeID"]), Convert.ToInt32(Session["RoleID"])) == 1)
                     {
                         //rlbAdopt.Enabled = true;
                         //rlbAdopt.Primary = true;
@@ -190,7 +198,7 @@ namespace ems_app
                     rgArticulationCourses.DataBind();
                     if (userStageID == lastStage)
                     {
-                        EnableCommandItemButton("btnMoveForward",false);
+                        EnableCommandItemButton("btnMoveForward", false);
                     }
 
                     //EnableArticulationInProcessButtons(Convert.ToInt32(RadComboBoxStageFilter.SelectedValue), (int)norco_db.GetStageIDByRoleId(Convert.ToInt32(Session["CollegeID"]), Convert.ToInt32(Session["RoleID"])));
@@ -208,7 +216,7 @@ namespace ems_app
             }
         }
 
-        private void EnableCommandItemButton(string btn,bool toggle)
+        private void EnableCommandItemButton(string btn, bool toggle)
         {
             GridCommandItem cmdItem = (GridCommandItem)rgArticulationCourses.MasterTableView.GetItems(GridItemType.CommandItem)[0];
             RadButton button = (RadButton)cmdItem.FindControl(btn);
@@ -282,7 +290,8 @@ namespace ems_app
                                         break;
                                     }
                                 }
-                            } else
+                            }
+                            else
                             {
                                 foreach (GridDataItem item in grid.SelectedItems)
                                 {
@@ -301,7 +310,7 @@ namespace ems_app
                                  Int32.Parse(Session["UserID"].ToString()),
                                  "Delete Articulations");
 
-                            rgArticulationCourses.DataBind();								 
+                            rgArticulationCourses.DataBind();
                             DisplayMessage(false, "Articulation successfully deleted");
                             Response.Redirect(Request.RawUrl);
                         }
@@ -393,7 +402,7 @@ namespace ems_app
 
             if (e.CommandName == "ShowAll")
             {
-                if (e.Item.OwnerTableView.Name == "ChildGrid")
+                if (e.Item.OwnerTableView.Name == "GrandchildGrid")
                 {
                     e.Item.OwnerTableView.AllowPaging = false;
                     e.Item.OwnerTableView.Rebind();
@@ -408,7 +417,7 @@ namespace ems_app
                 }
                 else
                 {
-                    if (e.Item.OwnerTableView.Name == "ChildGrid")
+                    if (e.Item.OwnerTableView.Name == "GrandchildGrid")
                     {
                         var userStageID = norco_db.GetStageIDByRoleId(Convert.ToInt32(Session["CollegeID"]), Convert.ToInt32(Session["RoleID"]));
                         if (userStageID == Convert.ToInt32(itemDetail["ArticulationStage"].Text) && Convert.ToInt32(itemDetail["ArticulationStatus"].Text) != 2)
@@ -429,16 +438,17 @@ namespace ems_app
                         }
                         else
                         {
-                                DisplayMessage(false, "You can not archive this articulation");
+                            DisplayMessage(false, "You can not archive this articulation");
                         }
 
                     }
                 }
 
             }
+
             if (e.CommandName == "AdoptArticulations")
             {
-                if (e.Item.OwnerTableView.Name == "ChildGrid")
+                if (e.Item.OwnerTableView.Name == "GrandchildGrid")
                 {
                     if (grid.SelectedItems.Count <= 0)
                     {
@@ -450,14 +460,14 @@ namespace ems_app
                         TeamRevd = itemDetail["TeamRevd"].Text;
                         var CollegeID = Session["CollegeID"].ToString();
                         var url = String.Format("../popups/AdoptArticulations.aspx?CollegeID={0}&AceID={1}&TeamRevd={2}", CollegeID, AceID, TeamRevd);
-                        RadWindowManager1.Windows.Add(GlobalUtil.CreateRadWindow(url, true, true, false, 1200, 650));                     
+                        RadWindowManager1.Windows.Add(GlobalUtil.CreateRadWindow(url, true, true, false, 1200, 650));
                     }
                 }
             }
 
             if (e.CommandName == "EditNotes")
             {
-                if (e.Item.OwnerTableView.Name == "ChildGrid")
+                if (e.Item.OwnerTableView.Name == "GrandchildGrid")
                 {
                     if (itemDetail["articulation_type"].Text == "1")
                     {
@@ -477,31 +487,31 @@ namespace ems_app
                              "ViewDetails Articulation");
                 }
             }
-
+            
             if (e.CommandName == "DontArticulate")
             {
-                if (e.Item.OwnerTableView.Name == "ChildGrid")
+                if (e.Item.OwnerTableView.Name == "GrandchildGrid")
                 {
                     if (grid.SelectedItems.Count <= 0)
                     {
                         DisplayMessage(false, "Please select an articulation.");
                     }
-                   else
+                    else
                     {
                         foreach (GridDataItem item in grid.SelectedItems)
                         {
                             articulations.Add(Convert.ToInt32(item["id"].Text), 0);
                         }
                         ConfirmDeny(string.Join(", ", articulations.Select(art => art.Key)), 1000, 700);
-                   }
+                    }
                 }
             }
-
 
             if (e.CommandName == "ExportToExcel")
             {
                 grid.MasterTableView.ExportToExcel();
             }
+
             if (e.CommandName == "Audit")
             {
                 if (e.Item.OwnerTableView.Name == "ParentGrid")
@@ -520,8 +530,10 @@ namespace ems_app
                         }
                     }
                 }
-                if (e.Item.OwnerTableView.Name == "ChildGrid")
+                if (e.Item.OwnerTableView.Name == "GrandchildGrid")
                 {
+                    //System.Diagnostics.Debug.WriteLine("View Details");
+
                     if (grid.SelectedItems.Count <= 0)
                     {
                         DisplayMessage(false, "Please select an articulation.");
@@ -533,7 +545,7 @@ namespace ems_app
                         TeamRevd = itemDetail["TeamRevd"].Text;
                         if (e.CommandName == "Audit")
                         {
-                            RadWindowManager1.Windows.Add(GlobalUtil.CreateRadWindow($"../popups/Audit.aspx?ArticulationID={itemDetail["id"].Text}", true, true, false, 900, 600));
+                             RadWindowManager1.Windows.Add(GlobalUtil.CreateRadWindow($"../popups/Audit.aspx?ArticulationID={itemDetail["id"].Text}", true, true, false, 900, 600));
                         }
                     }
                 }
@@ -562,7 +574,7 @@ namespace ems_app
                     GlobalUtil.DeleteArticulation(Convert.ToInt32(item["id"].Text), Convert.ToInt32(Session["UserID"]));
                 }
             }
-			rgArticulationCourses.DataBind();								 
+            rgArticulationCourses.DataBind();
             DisplayMessage(false, "Articulation successfully deleted");
             rgArticulationCourses.DataBind();
         }
@@ -588,7 +600,7 @@ namespace ems_app
             }
             else
             {
-                ScriptManager.RegisterStartupScript(Page, typeof(Page), "OpenWindow", "window.open('" + String.Format("../popups/AssignOccupationArticulation.aspx?articulationID={0}&outline_id={1}&AceID={2}&Title={3}&TeamRevd={4}&NewWindow=true&ExhibitID={5}", id.ToString(), outline_id.ToString(), AceID, Title.Replace("'",""), TeamRevd.ToString(), ExhibitID) + "');", true);
+                ScriptManager.RegisterStartupScript(Page, typeof(Page), "OpenWindow", "window.open('" + String.Format("../popups/AssignOccupationArticulation.aspx?articulationID={0}&outline_id={1}&AceID={2}&Title={3}&TeamRevd={4}&NewWindow=true&ExhibitID={5}", id.ToString(), outline_id.ToString(), AceID, Title.Replace("'", ""), TeamRevd.ToString(), ExhibitID) + "');", true);
             }
         }
 
@@ -615,27 +627,31 @@ namespace ems_app
                     groupHeader.DataCell.Text = groupHeader.DataCell.Text.Split(':')[1].ToString();
                 }
             }
-            if (e.Item is GridDataItem && e.Item.OwnerTableView.Name == "ChildGrid")
+            if (e.Item is GridDataItem && 
+                e.Item.OwnerTableView.Name.Equals("GrandchildGrid", StringComparison.OrdinalIgnoreCase))
             {
-                GridDataItem dataBoundItem = e.Item as GridDataItem;
-    
-                Label lbl_articulate_notes = e.Item.FindControl("lblArticulationNotes") as Label;
-                lbl_articulate_notes.Visible = false;
-                if (dataBoundItem["ArticulationNotes"].Text != "" && dataBoundItem["ArticulationNotes"].Text != "&nbsp;")
+                GridDataItem dataBoundItem = (GridDataItem)e.Item;
+
+                Label lbl_articulate_notes = dataBoundItem.FindControl("lblArticulationNotes") as Label;
+                if (lbl_articulate_notes != null)
                 {
-                    lbl_articulate_notes.Visible = true;
-                    lbl_articulate_notes.ToolTip = dataBoundItem["ArticulationNotes"].Text;
+                    var notes = dataBoundItem["ArticulationNotes"].Text;
+                    bool hasNotes = !string.IsNullOrEmpty(notes) && notes != "&nbsp;";
+                    lbl_articulate_notes.Visible = hasNotes;
+                    if (hasNotes) lbl_articulate_notes.ToolTip = notes;
                 }
-                if (e.Item is GridDataItem && (grid.ID == "rgArticulationCourses"))
+
+                if (grid.ID == "rgArticulationCourses")
                 {
                     var dont_articulate = dataBoundItem["articulate"].Text;
                     if (dont_articulate == "False")
                     {
-                        //dataBoundItem.BackColor = System.Drawing.Color.LightPink;
+                        // dataBoundItem.BackColor = System.Drawing.Color.LightPink;
                         dataBoundItem.ForeColor = System.Drawing.Color.Black;
                     }
                 }
             }
+
 
             if (e.Item is GridCommandItem cmdItem)
             {
@@ -661,6 +677,7 @@ namespace ems_app
         {
             sqlArticulationCourses.SelectParameters["StageFilter"].DefaultValue = RadComboBoxStageFilter.SelectedValue;
             sqlCourseMatches.SelectParameters["StageFilter"].DefaultValue = RadComboBoxStageFilter.SelectedValue;
+            sqlCourseMatchesNoDupe.SelectParameters["StageFilter"].DefaultValue = RadComboBoxStageFilter.SelectedValue;
             sqlArticulationCourses.DataBind();
             rgArticulationCourses.DataBind();
             if (hfStageID.Value != hfLastStageID.Value)
@@ -673,17 +690,18 @@ namespace ems_app
                 {
                     EnableCommandItemButton("btnMoveForward", true);
                 }
-            } else
+            }
+            else
             {
                 EnableCommandItemButton("btnMoveForward", false);
             }
             EnableArticulationInProcessButtons(Convert.ToInt32(RadComboBoxStageFilter.SelectedValue), (int)norco_db.GetStageIDByRoleId(Convert.ToInt32(Session["CollegeID"]), Convert.ToInt32(Session["RoleID"])));
 
-			GridCommandItem cmdItem = (GridCommandItem)rgArticulationCourses.MasterTableView.GetItems(GridItemType.CommandItem)[0];
+            GridCommandItem cmdItem = (GridCommandItem)rgArticulationCourses.MasterTableView.GetItems(GridItemType.CommandItem)[0];
             RadButton btnDelete = (RadButton)cmdItem.FindControl("rbDelete");
             if (RadComboBoxStageFilter.SelectedItem.Text == "Faculty" || RadComboBoxStageFilter.SelectedItem.Text == "Articulation Officer" || RadComboBoxStageFilter.SelectedItem.Text == "Implementation")
             {
-               // GridCommandItem cmdItem = (GridCommandItem)rgArticulationCourses.MasterTableView.GetItems(GridItemType.CommandItem)[0];
+                // GridCommandItem cmdItem = (GridCommandItem)rgArticulationCourses.MasterTableView.GetItems(GridItemType.CommandItem)[0];
                 //RadButton btnDelete = (RadButton)cmdItem.FindControl("rbDelete");
                 btnDelete.Enabled = false;
 
@@ -707,8 +725,8 @@ namespace ems_app
             if (RadComboBoxStageFilter.SelectedValue == "0" && (Session["RoleName"].ToString() == "Faculty" || Session["RoleName"].ToString() == "Articulation Officer" || Session["RoleName"].ToString() == "Implementation"))
             {
                 btnDelete.Visible = false;
-            }            
-			
+            }
+
         }
 
         private void EnableArticulationInProcessButtons(int selectedStage, int userStageID)
@@ -719,10 +737,11 @@ namespace ems_app
                 EnableCommandItemButton("btnReturn", false);
                 EnableCommandItemButton("btnDenied", false);
                 //EnableCommandItemButton("rbDelete", false);
-            } else
+            }
+            else
             {
                 if (selectedStage != 0)
-                { 
+                {
                     EnableCommandItemButton("btnMoveForward", true);
                     EnableCommandItemButton("btnReturn", false);
                     EnableCommandItemButton("btnDenied", true);
@@ -843,13 +862,16 @@ namespace ems_app
             RadComboBoxStageFilter.SelectedValue = "0";
             sqlArticulationCourses.SelectParameters["StageFilter"].DefaultValue = "0";
             sqlCourseMatches.SelectParameters["StageFilter"].DefaultValue = "0";
+            sqlCourseMatchesNoDupe.SelectParameters["StageFilter"].DefaultValue = "0";
             sqlArticulationCourses.DataBind();
             sqlCourseMatches.DataBind();
+            sqlCourseMatchesNoDupe.DataBind();
             rgArticulationCourses.DataBind();
             if (hfStageID.Value != hfLastStageID.Value)
             {
                 EnableCommandItemButton("btnMoveForward", true);
-            } else
+            }
+            else
             {
                 EnableCommandItemButton("btnMoveForward", false);
             }
@@ -896,6 +918,7 @@ namespace ems_app
             var a6 = sqlArticulationCourses.SelectParameters["ShowDenied"];
             var a7 = sqlArticulationCourses.SelectParameters["AceIDs"];
             sqlCourseMatches.DataBind();
+            sqlCourseMatchesNoDupe.DataBind();
             sqlArticulationCourses.DataBind();
             rgArticulationCourses.DataBind();
         }
@@ -1005,7 +1028,7 @@ namespace ems_app
             }
             return result;
         }
-        
+
 
         protected void sqlArticulationCourses_Selecting(object sender, SqlDataSourceSelectingEventArgs e)
         {
@@ -1015,6 +1038,11 @@ namespace ems_app
         protected void sqlCourseMatches_Selecting(object sender, SqlDataSourceSelectingEventArgs e)
         {
             e.Command.CommandTimeout = 720;
+        }
+
+        protected void sqlChildCourseMatches_Selecting(object sender, SqlDataSourceSelectingEventArgs e)
+        {
+
         }
 
         private void ClearAllFilters()
