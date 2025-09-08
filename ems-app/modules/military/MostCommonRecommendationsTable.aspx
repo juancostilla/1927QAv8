@@ -325,7 +325,7 @@
                                         </telerik:RadToolTip>
                                     </ItemTemplate>
                                 </telerik:GridTemplateColumn>
-                                <telerik:GridBoundColumn DataField="AceID" UniqueName="AceID" HeaderText="MAP ID" HeaderStyle-Width="125px" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" CurrentFilterFunction="Contains" ShowFilterIcon="false" FilterControlWidth="100%" AutoPostBackOnFilter="true"></telerik:GridBoundColumn>
+                                <telerik:GridBoundColumn DataField="AceID" UniqueName="AceID" HeaderText="MAP ID" HeaderStyle-Width="150px" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" CurrentFilterFunction="Contains" ShowFilterIcon="false" FilterControlWidth="100%" AutoPostBackOnFilter="true"></telerik:GridBoundColumn>
                                 <telerik:GridTemplateColumn DataField="CollegeRecordCount" HeaderStyle-Width="100px" HeaderText="College Count" UniqueName="CollegeCount" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" AllowFiltering="false" SortExpression="CollegeRecordCount">
                                     <ItemTemplate>
                                         <telerik:RadLabel ID="rlCollegeRecordCountExhibit" runat="server" Text='<%# DataBinder.Eval(Container, "DataItem.CollegeRecordCount") %>'></telerik:RadLabel>
@@ -338,7 +338,7 @@
                                 </telerik:GridTemplateColumn>
                                 <telerik:GridBoundColumn DataField="StudentsCount" HeaderStyle-Width="100px" HeaderText="Student Count" UniqueName="StudentsCount" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" AllowFiltering="false"></telerik:GridBoundColumn>
                                 <telerik:GridTemplateColumn HeaderText="Action" UniqueName="ArticulateAction" AllowFiltering="false" AllowSorting="false">
-                                    <HeaderStyle Width="250px" HorizontalAlign="Center"/>
+                                    <HeaderStyle Width="225px" HorizontalAlign="Center"/>
                                     <ItemStyle HorizontalAlign="Center" />
                                     <ItemTemplate>
                                         <div style="display:flex;align-items:center;">
