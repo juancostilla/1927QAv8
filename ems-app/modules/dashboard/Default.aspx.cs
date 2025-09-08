@@ -465,9 +465,8 @@ namespace ems_app
 
             if (e.CommandName == "EditNotes")
             {
-                if (e.Item.OwnerTableView.Name == "grandchildgrid")
+                if (e.Item.OwnerTableView.Name == "GrandchildGrid")
                 {
-                    //System.Diagnostics.Debug.WriteLine("Grandchild grid EditNotes triggered: ");
                     if (itemDetail["articulation_type"].Text == "1")
                     {
                         showAssignArticulation(Convert.ToInt32(itemDetail["id"].Text), Convert.ToInt32(itemDetail["outline_id"].Text), itemDetail["AceID"].Text, itemDetail["Title"].Text, Convert.ToDateTime(itemDetail["TeamRevd"].Text), false, Convert.ToInt32(itemDetail["ExhibitID"].Text));
@@ -484,10 +483,6 @@ namespace ems_app
                              _MenuID,
                              Int32.Parse(Session["UserID"].ToString()),
                              "ViewDetails Articulation");
-                }
-                else
-                {
-                    //System.Diagnostics.Debug.WriteLine("Grandchild grid EditNotes not triggered");
                 }
             }
             
