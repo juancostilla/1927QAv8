@@ -26,7 +26,7 @@ namespace ems_app.modules.popups
         {
             if (!IsPostBack)
             {
-                hfSelectedCourse.Value = Session["SelectedCourse"].ToString();
+                hfSelectedCourse.Value = Session["SelectedCourse"] != null ? Session["SelectedCourse"].ToString() : string.Empty;
                 rsInclude.Checked = true;
                 Session["FirstTime"] = true;
 
@@ -61,6 +61,13 @@ namespace ems_app.modules.popups
                     }
                 }
 
+                // Check for the CreditRecommendation URL parameter
+                string creditRecommendation = Request.QueryString["title"];
+                if (!string.IsNullOrEmpty(creditRecommendation))
+                {
+                    Session["SelectedCriteria"] = creditRecommendation;
+                    Session["SelectedCriteriaText"] = creditRecommendation;
+                }
 
                 // for the case where user creating articulation from homepage (course is already selected)
                 if (Session["SelectedCourse"].ToString() != "")
@@ -69,11 +76,12 @@ namespace ems_app.modules.popups
                     int subject_id = GetSubjectIdFromOutlineId(Convert.ToInt32(Session["SelectedCourse"]));
                     rwArticulationPresubmission.NavigateUrl = $"ArticulationPresubmission.aspx?subjectIDs={subject_id}&outlineIDs={Convert.ToInt32(Session["SelectedCourse"])}";
                 }
-                hfSelectedCriteria.Value = Session["SelectedCriteria"].ToString().Replace("|", ",");
-                hfAdvancedSarch.Value = Session["SelectedCriteria"].ToString();
-                hfACECourseAdvancedSearch.Value = Session["SelectedCriteria"].ToString();
+                hfSelectedCriteria.Value = Session["SelectedCriteria"] != null ? Session["SelectedCriteria"].ToString().Replace("|", ",") : string.Empty;
+                hfAdvancedSarch.Value = Session["SelectedCriteria"] != null ? Session["SelectedCriteria"].ToString() : string.Empty;
+                hfACECourseAdvancedSearch.Value = Session["SelectedCriteria"] != null ? Session["SelectedCriteria"].ToString() : string.Empty;
                 //hfAceExhibitID.Value = Session["SelectedAceExhibitID"].ToString() ; //Added on 10/18/23 to use proper exhibit version number when highlighting in lightblue  ** PC **
-                string[] courseTitleArr = Session["SelectedCourseText"].ToString().Split(':');
+                string selectedCourseText = Session["SelectedCourseText"] != null ? Session["SelectedCourseText"].ToString() : string.Empty;
+                string[] courseTitleArr = selectedCourseText.Split(':');
                 if (!courseTitleArr[courseTitleArr.Length - 1].Contains(" - "))
                     CheckCriteriaHaveArticulations();
                 else
@@ -83,23 +91,25 @@ namespace ems_app.modules.popups
                 toggleCourse();
                 // Added on 03-13-23 to check for null value (coming from student intake where value will always be a single cr)
                 Session["CreditRecommendationsCount"] = 1;
-                if (Session["CreditRecommendationsCount"] != null)  // not set when coming from SI
-
+                if (Session["CreditRecommendationsCount"] != null)
                 {
-                    if ((int)Session["CreditRecommendationsCount"] > 1)
+                    int count = 1;
+                    int.TryParse(Session["CreditRecommendationsCount"].ToString(), out count);
+                    string selectedCriteriaText = Session["SelectedCriteriaText"] != null ? Session["SelectedCriteriaText"].ToString() : string.Empty;
+                    if (count > 1)
                     {
-                        rlSelectedCRiteria.Text = $"Credit Recommendations : {Session["SelectedCriteriaText"].ToString()}";
+                        rlSelectedCRiteria.Text = $"Credit Recommendations : {selectedCriteriaText}";
                     }
                     else
                     {
-                        rlSelectedCRiteria.Text = $"Credit Recommendation : {Session["SelectedCriteriaText"].ToString()}";
+                        rlSelectedCRiteria.Text = $"Credit Recommendation : {selectedCriteriaText}";
                     }
                 }
                 else
                 {
                     Session["CreditRecommendationCount"] = 1;
-                    Session["SelectedCriteriaText"] = Session["SelectedCriteria"].ToString();
-                    rlSelectedCRiteria.Text = $"Credit Recommendation : {Session["SelectedCriteriaText"].ToString()}";
+                    Session["SelectedCriteriaText"] = Session["SelectedCriteria"] != null ? Session["SelectedCriteria"].ToString() : string.Empty;
+                    rlSelectedCRiteria.Text = $"Credit Recommendation : {Session["SelectedCriteriaText"]}";
                 }
 
                 //GridTableViewRow row = new GridTableViewRow();
@@ -924,7 +934,11 @@ ORDER BY c.outline_id DESC;";
             rowStatic.Visible = !isArea;
 
             // put the current value into both controls
-            var val = string.IsNullOrWhiteSpace(hfUnits.Value) ? "0.00" : Convert.ToDouble(hfUnits.Value).ToString("0.00");
+            var val = string.IsNullOrWhiteSpace(hfUnits.Value)
+    ? "3.00"
+    : Convert
+        .ToDouble(hfUnits.Value, CultureInfo.InvariantCulture)
+        .ToString("0.00", CultureInfo.InvariantCulture);
             if (lblStatic != null) lblStatic.Text = val;
             if (txtStepper != null) txtStepper.Text = val;
         }
