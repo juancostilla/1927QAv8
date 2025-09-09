@@ -203,7 +203,7 @@
                         </SelectParameters>
                     </asp:SqlDataSource>
                     <div style="display:flex;margin-bottom:5px;">
-                        <telerik:RadLabel ID="rlToggleCreditRecommendation" Text="Show credit recommendations for " runat="server"></telerik:RadLabel>
+                        <telerik:RadLabel ID="rlToggleCreditRecommendation" Text="Display ACE military credit recommendations for students at: " runat="server"></telerik:RadLabel>
                         <telerik:RadRadioButtonList runat="server" ID="rrblToggleCreditRecommendation" OnSelectedIndexChanged="rrblToggleCreditRecommendation_SelectedIndexChanged" Direction="Horizontal">
                             <Items>
                                 <telerik:ButtonListItem Text="My College" Selected="true" Value="1" />
@@ -220,7 +220,7 @@
                             <PagerStyle PageSizeControlType="None" />
                             <Columns>
                                 <telerik:GridBoundColumn DataField="CreditRecommendation" UniqueName="CreditRecommendation" Display="false"></telerik:GridBoundColumn>
-                                <telerik:GridTemplateColumn DataField="CreditRecommendation" UniqueName="CreditRecommendationLink" HeaderText="Credit Recommendation" ReadOnly="true" ItemStyle-HorizontalAlign="Left" SortExpression="CreditRecommendation" HeaderStyle-Width="300px" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains" ShowFilterIcon="false" FilterControlWidth="100%">
+                                <telerik:GridTemplateColumn DataField="CreditRecommendation" UniqueName="CreditRecommendationLink" HeaderText="Military Credit Recommendations" ReadOnly="true" ItemStyle-HorizontalAlign="Left" SortExpression="CreditRecommendation" HeaderStyle-Width="300px" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains" ShowFilterIcon="false" FilterControlWidth="100%">
                                     <ItemTemplate>
                                         <asp:LinkButton runat="server" ToolTip='Click here to filter Students by Credit Recommendation' ID="lnkCreditRecommendation" Text='<%# DataBinder.Eval(Container, "DataItem.CreditRecommendation") %>' CommandName="FilterArticulations" CommandArgument="CreditRecommendation"/>
                                         <telerik:RadToolTip RenderMode="Lightweight" ID="rttCreditRecommendationStats" runat="server" 
@@ -253,7 +253,7 @@
                                                 Position="MiddleRight" RenderInPageRoot="true" ShowEvent="OnMouseOver" 
                                                 HideEvent="LeaveTargetAndToolTip" AutoCloseDelay="0" Text='<%# DataBinder.Eval(Container, "DataItem.CollegeArticulateCourseAreaString") %>'>
                                             </telerik:RadToolTip>
-                                            <telerik:RadDropDownList ID="ddlArticulationOptions" runat="server" Width="100%" AutoPostBack="true" OnSelectedIndexChanged="ddlArticulationOptions_OnSelectedIndexChanged" RenderMode="Lightweight" DefaultMessage="ACTION" CssClass="left-align-options">
+                                            <telerik:RadDropDownList ID="ddlArticulationOptions" runat="server" Width="100%" AutoPostBack="true" OnSelectedIndexChanged="ddlArticulationOptions_OnSelectedIndexChanged" RenderMode="Lightweight" DefaultMessage="QUICK ADOPT" CssClass="left-align-options">
                                                 <Items>
                                                     <telerik:DropDownListItem Text="Articulate as Course" Value="Course" />
                                                     <telerik:DropDownListItem Text="Articulate as Area" Value="Area" />
@@ -281,7 +281,7 @@
                     <asp:SqlDataSource ID="SqlExhibitCollaborativeList" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="SELECT ID, [Description] FROM CPLCollaborative WHERE Active = 1 ORDER BY SortOrder"></asp:SqlDataSource>
                     <div style="display:flex;gap:1rem;margin-bottom:5px;">
                         <div style="display:flex;">
-                            <telerik:RadLabel ID="rlToggleMapExhibits" Text="Show exhibits for " runat="server"></telerik:RadLabel>
+                            <telerik:RadLabel ID="rlToggleMapExhibits" Text="Display MAP exhibits at: " runat="server"></telerik:RadLabel>
                             <telerik:RadRadioButtonList runat="server" ID="rrblToggleMapExhibits" Direction="Horizontal" OnSelectedIndexChanged="rrblToggleMapExhibits_SelectedIndexChanged">
                                 <Items>
                                     <telerik:ButtonListItem Text="My College" Selected="true" Value="1" />
@@ -315,7 +315,7 @@
                             <PagerStyle PageSizeControlType="None" />
                             <Columns>
                                 <telerik:GridBoundColumn DataField="Title" UniqueName="Title" Display="false"></telerik:GridBoundColumn>
-                                <telerik:GridTemplateColumn DataField="Title" UniqueName="TitleLink" HeaderText="CPL Exhibit" ReadOnly="true" ItemStyle-HorizontalAlign="Left" SortExpression="Title" HeaderStyle-Width="300px" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains" ShowFilterIcon="false" FilterControlWidth="100%">
+                                <telerik:GridTemplateColumn DataField="Title" UniqueName="TitleLink" HeaderText="MAP Exhibits" ReadOnly="true" ItemStyle-HorizontalAlign="Left" SortExpression="Title" HeaderStyle-Width="300px" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains" ShowFilterIcon="false" FilterControlWidth="100%">
                                     <ItemTemplate>
                                         <asp:LinkButton runat="server" ToolTip='Click here to filter Students by Exhibit' CommandName="FilterArticulations" CommandArgument="Exhibit" ID="lnkExhibit" Text='<%# DataBinder.Eval(Container, "DataItem.Title") %>' />
                                         <telerik:RadToolTip RenderMode="Lightweight" ID="rttExhibitStats" runat="server" 
@@ -325,7 +325,8 @@
                                         </telerik:RadToolTip>
                                     </ItemTemplate>
                                 </telerik:GridTemplateColumn>
-                                <telerik:GridTemplateColumn DataField="CollegeRecordCount" HeaderStyle-Width="125px" HeaderText="College Count" UniqueName="CollegeCount" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" AllowFiltering="false" SortExpression="CollegeRecordCount">
+                                <telerik:GridBoundColumn DataField="AceID" UniqueName="AceID" HeaderText="MAP ID" HeaderStyle-Width="150px" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" CurrentFilterFunction="Contains" ShowFilterIcon="false" FilterControlWidth="100%" AutoPostBackOnFilter="true"></telerik:GridBoundColumn>
+                                <telerik:GridTemplateColumn DataField="CollegeRecordCount" HeaderStyle-Width="100px" HeaderText="College Count" UniqueName="CollegeCount" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" AllowFiltering="false" SortExpression="CollegeRecordCount">
                                     <ItemTemplate>
                                         <telerik:RadLabel ID="rlCollegeRecordCountExhibit" runat="server" Text='<%# DataBinder.Eval(Container, "DataItem.CollegeRecordCount") %>'></telerik:RadLabel>
                                         <telerik:RadToolTip RenderMode="Lightweight" ID="rttCollegeRecordCountExhibit" runat="server" 
@@ -335,9 +336,9 @@
                                         </telerik:RadToolTip>
                                     </ItemTemplate>
                                 </telerik:GridTemplateColumn>
-                                <telerik:GridBoundColumn DataField="StudentsCount" HeaderStyle-Width="125px" HeaderText="Student Count" UniqueName="StudentsCount" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" AllowFiltering="false"></telerik:GridBoundColumn>
+                                <telerik:GridBoundColumn DataField="StudentsCount" HeaderStyle-Width="100px" HeaderText="Student Count" UniqueName="StudentsCount" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" AllowFiltering="false"></telerik:GridBoundColumn>
                                 <telerik:GridTemplateColumn HeaderText="Action" UniqueName="ArticulateAction" AllowFiltering="false" AllowSorting="false">
-                                    <HeaderStyle Width="250px" HorizontalAlign="Center"/>
+                                    <HeaderStyle Width="225px" HorizontalAlign="Center"/>
                                     <ItemStyle HorizontalAlign="Center" />
                                     <ItemTemplate>
                                         <div style="display:flex;align-items:center;">
@@ -349,7 +350,7 @@
                                                 Position="MiddleRight" RenderInPageRoot="true" ShowEvent="OnMouseOver" 
                                                 HideEvent="LeaveTargetAndToolTip" AutoCloseDelay="0" Text='<%# DataBinder.Eval(Container, "DataItem.CollegeArticulateCourseAreaString") %>'>
                                             </telerik:RadToolTip>
-                                            <telerik:RadButton RenderMode="Lightweight" ID="rbExhibitArticulate" runat="server" Text="Articulate" AutoPostBack="true" OnClick="rbExhibitArticulate_Click" Width="100%"></telerik:RadButton>
+                                            <telerik:RadButton RenderMode="Lightweight" ID="rbExhibitArticulate" runat="server" Text="QUICK ADOPT" AutoPostBack="true" OnClick="rbExhibitArticulate_Click" Width="100%"></telerik:RadButton>
                                         </div>
                                     </ItemTemplate>
                                 </telerik:GridTemplateColumn>

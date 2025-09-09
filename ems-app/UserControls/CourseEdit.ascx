@@ -31,7 +31,7 @@
         <asp:Parameter Name="FilterStatus" Type="Int32" DefaultValue="-1" />
     </SelectParameters>
 </asp:SqlDataSource>
-<asp:SqlDataSource ID="sqlUnits" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="SELECT unit_id, cast(unit as decimal(18,2)) unit FROM tblLookupUnits where college_id = 1 ORDER BY cast(unit as decimal(18,2))" SelectCommandType="Text">
+<asp:SqlDataSource ID="sqlUnits" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="SELECT unit_id, unit FROM tblLookupUnits where college_id = 1 and isvalid = 1 ORDER BY cast(unit as decimal(18,2))" SelectCommandType="Text">
 </asp:SqlDataSource>
 <asp:SqlDataSource ID="sqlTopsCode" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="SELECT topscode_id, Program_Title FROM tblTOPSCodeLookup WHERE college_id = 1 ORDER BY Program_Title" SelectCommandType="Text">
     <SelectParameters>
@@ -69,8 +69,16 @@ Show:
             </telerik:GridBoundColumn>
             <telerik:GridBoundColumn SortExpression="course_title" HeaderText="Course Title" DataField="course_title" UniqueName="course_title" HeaderStyle-Width="200px" HeaderStyle-Font-Bold="true" HeaderTooltip="Title (CB02)" ColumnValidationSettings-EnableRequiredFieldValidation="true" ColumnValidationSettings-RequiredFieldValidator-ErrorMessage="*Required" ColumnValidationSettings-RequiredFieldValidator-ForeColor="Red">
             </telerik:GridBoundColumn>
-            <telerik:GridBoundColumn SortExpression="Units" HeaderText="Units" DataField="Units" UniqueName="unit_id" HeaderStyle-Width="100px" HeaderStyle-Font-Bold="true">
-            </telerik:GridBoundColumn>
+            <telerik:GridDropDownColumn 
+                HeaderText="Units"
+                DataField="unit_id"        
+                UniqueName="unit_id"
+                DataSourceID="sqlUnits"
+                ListTextField="unit"      
+                ListValueField="unit_id"
+                HeaderStyle-Width="100px"
+                HeaderStyle-Font-Bold="true">
+            </telerik:GridDropDownColumn>
             <telerik:GridBoundColumn SortExpression="CatalogDescription" HeaderText="Catalog Description" DataField="CatalogDescription" UniqueName="CatalogDescription" HeaderStyle-Width="300px" HeaderStyle-Font-Bold="true">
             </telerik:GridBoundColumn>
             <telerik:GridDropDownColumn SortExpression="TopsCode" HeaderText="TOP Code" DataField="topscode_id" UniqueName="topscode_id" HeaderStyle-Width="200px" HeaderStyle-Font-Bold="true" HeaderTooltip="TOP Code" DataSourceID="sqlTopsCode" ListTextField="Program_Title" ListValueField="topscode_id">
