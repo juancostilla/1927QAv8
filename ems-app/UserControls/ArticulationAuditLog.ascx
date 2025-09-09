@@ -13,7 +13,7 @@
     </ClientSettings>
     <MasterTableView DataKeyNames="Id,Event,Username,Role" DataSourceID="sqlArticulationAuditLog">
         <Columns>
-            <telerik:GridBoundColumn DataField="Id" DataType="System.Int32" ReadOnly="True" SortExpression="Id" UniqueName="Id" Display="true" AllowFiltering="false">
+            <telerik:GridBoundColumn DataField="Id" DataType="System.Int32" ReadOnly="True" SortExpression="Id" UniqueName="Id" Display="false" AllowFiltering="false">
             </telerik:GridBoundColumn>
 
 

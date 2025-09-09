@@ -246,7 +246,7 @@ namespace ems_app.Controllers
             }
         }
 
-        public static void CreateArticulationLog(int articulation_id, int user_id, string info, string signature, int roleID, bool hidden)
+        public static void CreateArticulationLog(int articulation_id, int user_id, string info, string signature, int roleID, bool archived)
         {
             using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
             {
@@ -259,7 +259,7 @@ namespace ems_app.Controllers
                     cmd.Parameters.Add(new SqlParameter("@info", info));
                     cmd.Parameters.Add(new SqlParameter("@Signature", signature));
                     cmd.Parameters.Add(new SqlParameter("@RoleID", roleID));
-                    cmd.Parameters.Add(new SqlParameter{ParameterName = "@Hidden", SqlDbType = SqlDbType.Bit, Value = hidden ? 1 : 0});
+                    cmd.Parameters.Add(new SqlParameter("@Archived", archived));
                     cmd.ExecuteReader();
                 }
             }

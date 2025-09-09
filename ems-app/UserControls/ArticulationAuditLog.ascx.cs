@@ -77,32 +77,23 @@ namespace ems_app.UserControls
 
         protected void auditSummary(object sender, Telerik.Web.UI.GridItemEventArgs e)
         {
-            //System.Diagnostics.Debug.WriteLine("item: " + e.Item);
-
             if (e.Item is GridDataItem dataItem)
             {
-
-                // displays logs that aren't archived
                 string action = dataItem.GetDataKeyValue("Event")?.ToString() ?? "";
-                string userRaw = dataItem.GetDataKeyValue("Username")?.ToString() ?? "";
+                string user = dataItem.GetDataKeyValue("Username")?.ToString() ?? "";
                 string role = dataItem.GetDataKeyValue("Role")?.ToString() ?? "";
 
                 action = action.Trim();
-                //System.Diagnostics.Debug.WriteLine(action);
 
                 // Reformat user: "Doe, John" > "John Doe"
-                string user = userRaw.Contains(", ")
-                    ? string.Join(" ", userRaw.Split(',').Reverse().Select(s => s.Trim()))
-                    : userRaw;
-
-                //System.Diagnostics.Debug.WriteLine("action: " + action);
-                //System.Diagnostics.Debug.WriteLine("user: " + user);
-                //System.Diagnostics.Debug.WriteLine("role: " + role);
+                string name = user.Contains(", ")
+                    ? string.Join(" ", user.Split(',').Reverse().Select(s => s.Trim()))
+                    : user;
 
                 // checks if log has new format
                 if (action.Contains("[name]"))
                 {
-                    action = action.Replace("[name]", user);
+                    action = action.Replace("[name]", name);
                     action = action.Replace("[role]", role);
                 }
                 // if not, then just send the user
@@ -111,8 +102,6 @@ namespace ems_app.UserControls
                     action = action + $" {user}";
                 }
                     string displayText = action;
-
-                //System.Diagnostics.Debug.WriteLine(displayText);
 
                 dataItem["ActionSummary"].Text = displayText;
             }
