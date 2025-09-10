@@ -1042,6 +1042,20 @@
         .user-modal-body {
             padding: 20px;
         }
+        .alert.alert-info {
+            background-color: #d1ecf1;
+            border-color: #bee5eb;
+            color: #0c5460;
+            padding: 12px 15px;
+            border-radius: 6px;
+            border: 1px solid transparent;
+            font-size: 14px;
+            line-height: 1.4;
+        }
+
+        .alert.alert-info .fa {
+            color: #0c5460;
+        }
 
         /* Hide the right column completely */
         .col-12.col-md-3 {
@@ -1799,6 +1813,10 @@
                     <button type="button" class="user-modal-close" onclick="closeUserModal()">&times;</button>
                 </div>
                 <div class="user-modal-body">
+                    <div id="newUserExplanation" runat="server" class="alert alert-info" style="margin-bottom: 15px; display: none;">
+                        <i class="fa fa-info-circle" style="margin-right: 8px;"></i>
+                        The user's table lists all users for your college that either access MAP or have a role in the CPL process. Users without a username will not have access to MAP.
+                    </div>
                     <telerik:RadTabStrip RenderMode="Lightweight" ID="RadTabStrip1" runat="server" EnableDragToReorder="true" MultiPageID="RadMultiPage1" SelectedIndex="0">
                         <Tabs>
                             <telerik:RadTab ID="rtUserInfoTab" Text="User Information"></telerik:RadTab>

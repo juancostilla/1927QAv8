@@ -339,6 +339,15 @@ namespace ems_app.modules.security
         protected global::System.Web.UI.WebControls.Repeater rptVPSSContact;
 
         /// <summary>
+        /// newUserExplanation control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.HtmlControls.HtmlGenericControl newUserExplanation;
+
+        /// <summary>
         /// RadTabStrip1 control.
         /// </summary>
         /// <remarks>

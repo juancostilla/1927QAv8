@@ -505,6 +505,11 @@ namespace ems_app.modules.security
 
             hfUserID.Value = userID.ToString();
 
+            if (newUserExplanation != null)
+            {
+                newUserExplanation.Style["display"] = "none";
+            }
+
             sqlRoles.DataBind();
             rcbRoles.DataBind();
 
@@ -520,7 +525,6 @@ namespace ems_app.modules.security
 
             string userRoleID = GetUserPrimaryRole(userID, p.RoleID);
             
-
             sqlAdditionalRoles.DataBind();
             sqlUserSubjects.DataBind();
             rcbAdditionalRoles.DataBind();
@@ -1701,6 +1705,10 @@ namespace ems_app.modules.security
             rtUserInfoTab.Text = "New User";
             pnlUser.Visible = true;
 
+            if (newUserExplanation != null)
+            {
+                newUserExplanation.Style["display"] = "block";
+            }
 
             RadTabStrip1.Visible = true;
             RadMultiPage1.Visible = true;
