@@ -398,10 +398,10 @@
 	                                                SELECT ae.ID,
                                                         ae.Title,
 		                                                IsArticulated = CAST(CASE WHEN EXISTS (SELECT 1 FROM ViewActiveArticulations WHERE ExhibitID = ae.ID AND CollegeID = (SELECT CollegeId FROM Veteran v WHERE v.id = @VeteranId)) THEN 1 ELSE 0 END AS BIT),
-		                                                IsStatewide = CAST(CASE WHEN (SELECT CollaborativeID from CPLExhibitCollaborative WHERE ExhibitID = ae.ID) = 1 THEN 1 ELSE 0 END AS BIT),
+		                                                IsStatewide = CAST(CASE WHEN EXISTS (SELECT 1 from CPLExhibitCollaborative WHERE ExhibitID = ae.ID AND CollaborativeID = 1) THEN 1 ELSE 0 END AS BIT),
 		                                                TempAutoCompleteSearch = CONCAT(CONCAT(CONCAT(CONCAT(c.college,' / '), ae.AceID), ' '), ae.Title),
 		                                                StateWide = CASE
-                                                                    WHEN (SELECT CollaborativeID from CPLExhibitCollaborative WHERE ExhibitID = ae.ID) = 1
+                                                                    WHEN EXISTS (SELECT 1 from CPLExhibitCollaborative WHERE ExhibitID = ae.ID AND CollaborativeID = 1)
                                                                         THEN ' (Statewide)'
                                                                     ELSE ''
                                                                 END,
@@ -418,7 +418,7 @@
 	                                                WHERE ae.SourceID = 4 
 		                                                AND ae.Status = 0 
 		                                                AND (@isTestCollege = 1 OR (@isTestCollege = 0 AND c.TestCollege = 0))
-		                                                AND ae.ID NOT IN (SELECT ISNULL(ExhibitID, '') FROM VeteranAceCourse WHERE VeteranID = @VeteranId)
+		                                                AND ae.ID NOT IN (SELECT ExhibitID FROM VeteranAceCourse WHERE VeteranID = @VeteranId)
                                                 )
                                                 SELECT
 	                                                cte.ID MAPAutoCompleteSearchID,
