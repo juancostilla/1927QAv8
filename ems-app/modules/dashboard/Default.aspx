@@ -351,7 +351,7 @@
                             </ClientSettings>
                             <ExportSettings HideStructureColumns="true" ExportOnlyData="True" OpenInNewWindow="True" IgnorePaging="True">
                             </ExportSettings>
-                            <MasterTableView Width="100%" Name="ParentGrid" DataSourceID="sqlArticulationCourses" PageSize="12" DataKeyNames="outline_id" CommandItemDisplay="Top" CommandItemSettings-ShowAddNewRecordButton="false" CommandItemSettings-ShowExportToExcelButton="true" AllowFilteringByColumn="true" AllowMultiColumnSorting="true" HeaderStyle-Font-Bold="true" EnableHierarchyExpandAll="true" HierarchyLoadMode="Client" HierarchyDefaultExpanded="true" GroupHeaderItemStyle-Font-Bold="true">
+                            <MasterTableView Width="100%" Name="ParentGrid" DataSourceID="sqlArticulationCourses" PageSize="12" DataKeyNames="outline_id" CommandItemDisplay="Top" CommandItemSettings-ShowAddNewRecordButton="false" CommandItemSettings-ShowExportToExcelButton="true" AllowFilteringByColumn="true" AllowMultiColumnSorting="true" HeaderStyle-Font-Bold="true" EnableHierarchyExpandAll="false" HierarchyLoadMode="ServerOnDemand" HierarchyDefaultExpanded="false" GroupHeaderItemStyle-Font-Bold="true">
                                 <PagerStyle PagerTextFormat="{4} {5} Course(s) in {1} page(s) " AlwaysVisible="true" />
                                 <CommandItemTemplate>
                                     <div class="commandItems">
