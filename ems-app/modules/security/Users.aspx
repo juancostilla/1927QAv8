@@ -686,6 +686,40 @@
             width: 120px !important;
         }
 
+        .RadGrid_Material .rgRow td:nth-last-child(3),
+        .RadGrid_Material .rgAltRow td:nth-last-child(3),
+        .RadGrid_Material .rgRow td:nth-last-child(2), 
+        .RadGrid_Material .rgAltRow td:nth-last-child(2),
+        .RadGrid_Material .rgRow td:nth-last-child(1),
+        .RadGrid_Material .rgAltRow td:nth-last-child(1) {
+            text-align: center !important;
+            padding: 8px 12px !important;
+        }
+
+        /* Center-align checkbox column headers */
+        .RadGrid_Material .rgHeader th:nth-last-child(3),
+        .RadGrid_Material .rgHeader th:nth-last-child(2),
+        .RadGrid_Material .rgHeader th:nth-last-child(1) {
+            text-align: center !important;
+            padding: 8px 12px !important;
+        }
+
+        /* Ensure checkboxes are centered within their cells */
+        .RadGrid_Material .rgRow input[type="checkbox"],
+    .RadGrid_Material .rgAltRow input[type="checkbox"] {
+        margin: 0 auto !important;
+        display: block !important;
+        vertical-align: middle !important;
+    }
+
+    /* Fix checkbox column alignment specifically */
+    .RadGrid_Material .rgRow td input[type="checkbox"],
+    .RadGrid_Material .rgAltRow td input[type="checkbox"] {
+        position: relative !important;
+        left: 50% !important;
+        transform: translateX(-50%) !important;
+    }
+
         .status-dropdown {
             min-width: 120px !important;
             width: 120px !important;
@@ -1438,11 +1472,11 @@
                                                 Width="80px" />
                                         </FilterTemplate>
                                     </telerik:GridTemplateColumn>
-                                    <telerik:GridCheckBoxColumn DataField="StudentInquiry" HeaderText="Student Inquiry Recipient" UniqueName="StudentInquiry" HeaderStyle-Width="70px" ItemStyle-HorizontalAlign="Center" HeaderStyle-HorizontalAlign="Center" ShowFilterIcon="false">
+                                    <telerik:GridCheckBoxColumn DataField="StudentInquiry" HeaderText="Student Inquiry Recipient" UniqueName="StudentInquiry" HeaderStyle-Width="70px" ShowFilterIcon="false">
                                     </telerik:GridCheckBoxColumn>
-                                    <telerik:GridCheckBoxColumn DataField="MAPInitiative" HeaderText="MAP Initiative Outreach Contact" UniqueName="MAPInitiative" HeaderStyle-Width="60px" ItemStyle-HorizontalAlign="Center" HeaderStyle-HorizontalAlign="Center" ShowFilterIcon="false">
+                                    <telerik:GridCheckBoxColumn DataField="MAPInitiative" HeaderText="MAP Initiative Outreach Contact" UniqueName="MAPInitiative" HeaderStyle-Width="60px" ShowFilterIcon="false">
                                     </telerik:GridCheckBoxColumn>
-                                    <telerik:GridCheckBoxColumn DataField="AllowNotifications" HeaderText="Articulation Email Notifications" UniqueName="AllowNotifications" HeaderStyle-Width="60px" ItemStyle-HorizontalAlign="Center" HeaderStyle-HorizontalAlign="Center" ShowFilterIcon="false">
+                                    <telerik:GridCheckBoxColumn DataField="AllowNotifications" HeaderText="Articulation Email Notifications" UniqueName="AllowNotifications" HeaderStyle-Width="60px" ShowFilterIcon="false">
                                     </telerik:GridCheckBoxColumn>
                                     <telerik:GridBoundColumn DataField="UserID" DataType="System.Int32" FilterControlAltText="Filter UserID column" HeaderText="User ID" ReadOnly="True" SortExpression="UserID" UniqueName="UserID" Display="false" Exportable="false">
                                     </telerik:GridBoundColumn>
@@ -1854,32 +1888,27 @@
                                         <div class="col-sm-8">
                                             <telerik:RadComboBox ID="rcbCollegeRoles" runat="server" Width="100%" Culture="es-ES" EmptyMessage="Select college roles" CheckBoxes="true" EnableCheckAllItemsCheckBox="true" Filter="Contains">
                                                 <Items>
-                                                    <telerik:RadComboBoxItem Text="Primary Ambassador" Value="AMBASSADOR" />
-                                                    <telerik:RadComboBoxItem Text="Faculty" Value="FACULTY_MEMBER" />
-                                                    <telerik:RadComboBoxItem Text="Faculty Lead" Value="FACULTY" />
-                                                    <telerik:RadComboBoxItem Text="Lead Initiator" Value="INITIATOR" />
-                                                    <telerik:RadComboBoxItem Text="Lead Articulation Officer" Value="ARTICULATION" />
-                                                    <telerik:RadComboBoxItem Text="Lead Evaluator" Value="EVALUATOR" />
-                                                    <telerik:RadComboBoxItem Text="VPAA" Value="VPAA" />
-                                                    <telerik:RadComboBoxItem Text="VPSS" Value="VPSS" />
-                                                    <telerik:RadComboBoxItem Text="School Certifying Official" Value="SCO" />
-                                                    <%--<telerik:RadComboBoxItem Text="Primary SCO" Value="SCO" />--%>
-                                                    <%--<telerik:RadComboBoxItem Text="SCO" Value="SCO" />--%>
-                                                    <telerik:RadComboBoxItem Text="Veteran Rep/Counselor" Value="VETERAN_COUNSELOR" />
-                                                    <%--<telerik:RadComboBoxItem Text="Lead Veteran Rep/Counselor" Value="VETERAN_COUNSELOR" />--%>
                                                     <telerik:RadComboBoxItem Text="Primary Contact" Value="CONTACT" />
-                                                    <telerik:RadComboBoxItem Text="CPL Counselor" Value="CPL_COUNSELOR_MEMBER" />
-                                                    <%--<telerik:RadComboBoxItem Text="Lead CPL Counselor" Value="CPL_COUNSELOR" />--%>
-                                                    <%--<telerik:RadComboBoxItem Text="CPL Counselor Contact" Value="CPL_COUNSELOR_MEMBER" />--%>
-                                                    <telerik:RadComboBoxItem Text="CPL Coordinator" Value="CPL_COORDINATOR" />
-                                                    <%--<telerik:RadComboBoxItem Text="Lead CPL Coordinator" Value="CPL_COORDINATOR" />--%>
-                                                    <telerik:RadComboBoxItem Text="Academic Senate President" Value="SENATE" />
-                                                    <telerik:RadComboBoxItem Text="College President" Value="COLLEGE_PRESIDENT" />
-                                                    <telerik:RadComboBoxItem Text="Lead Curriculum Specialist" Value="CURRICULUM" />
-                                                    <telerik:RadComboBoxItem Text="Registrar" Value="REGISTRAR" />
-                                                    <telerik:RadComboBoxItem Text="Lead Student Services Coordinator" Value="STUDENT_SERVICES" />
-                                                    <telerik:RadComboBoxItem Text="Associate Dean" Value="ASSOCIATE_DEAN" />
+                                                    <telerik:RadComboBoxItem Text="Primary Ambassador" Value="AMBASSADOR" />
+                                                    <telerik:RadComboBoxItem Text="Ambassador" Value="AMBASSADOR" />
+                                                    <telerik:RadComboBoxItem Text="Faculty Lead" Value="FACULTY" />
                                                     <telerik:RadComboBoxItem Text="Department Chair" Value="DEPARTMENT_CHAIR" />
+                                                    <telerik:RadComboBoxItem Text="Faculty" Value="FACULTY_MEMBER" />
+                                                    <telerik:RadComboBoxItem Text="Initiator" Value="INITIATOR" />
+                                                    <telerik:RadComboBoxItem Text="Lead CPL Counselor" Value="CPL_COUNSELOR" />
+                                                    <telerik:RadComboBoxItem Text="CPL Counselor" Value="CPL_COUNSELOR_MEMBER" />
+                                                    <telerik:RadComboBoxItem Text="CPL Coordinator" Value="CPL_COORDINATOR" />
+                                                    <telerik:RadComboBoxItem Text="Articulation Officer" Value="ARTICULATION" />
+                                                    <telerik:RadComboBoxItem Text="Evaluator" Value="EVALUATOR" />
+                                                    <telerik:RadComboBoxItem Text="School Certifying Official" Value="SCO" />
+                                                    <telerik:RadComboBoxItem Text="Veteran Rep/Counselor" Value="VETERAN_COUNSELOR" />
+                                                    <telerik:RadComboBoxItem Text="Curriculum Specialist" Value="CURRICULUM" />
+                                                    <telerik:RadComboBoxItem Text="Registrar" Value="REGISTRAR" />
+                                                    <telerik:RadComboBoxItem Text="Academic Senate President" Value="SENATE" />
+                                                    <telerik:RadComboBoxItem Text="VP, Academic Affairs" Value="VPAA" />
+                                                    <telerik:RadComboBoxItem Text="VP, Student Services" Value="VPSS" />
+                                                    <telerik:RadComboBoxItem Text="College President" Value="COLLEGE_PRESIDENT" />
+                                                    <telerik:RadComboBoxItem Text="Other" Value="OTHER" />
                                                 </Items>
                                             </telerik:RadComboBox>
                                         </div>
