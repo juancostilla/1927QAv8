@@ -2436,7 +2436,6 @@
             if (subjectsCombo) {
                 var hasFacultyRole = selectedText === 'Faculty';
 
-
                 if (!hasFacultyRole && additionalRolesCombo) {
                     var additionalItems = additionalRolesCombo.get_checkedItems();
                     for (var i = 0; i < additionalItems.length; i++) {
@@ -2450,10 +2449,12 @@
                 if (hasFacultyRole) {
                     subjectsCombo.set_enabled(true);
                     subjectsCombo.get_element().style.opacity = '1';
+                    subjectsCombo.get_element().classList.remove('username-dependent-disabled'); // NEW
                 } else {
                     subjectsCombo.set_enabled(false);
                     subjectsCombo.get_element().style.opacity = '0.5';
                     subjectsCombo.clearSelection();
+                    subjectsCombo.get_element().classList.add('username-dependent-disabled'); // NEW
                 }
             }
         }
@@ -2492,11 +2493,13 @@
                 if (hasFacultyRole) {
                     subjectsCombo.set_enabled(true);
                     subjectsCombo.get_element().style.opacity = '1';
-                    console.log('Subjects dropdown enabled - Faculty role detected (Primary: ' + (selectedText === 'Faculty') + ')');
+                    subjectsCombo.get_element().classList.remove('username-dependent-disabled'); // NEW
+                    console.log('Subjects dropdown enabled - Faculty role detected');
                 } else {
                     subjectsCombo.set_enabled(false);
                     subjectsCombo.get_element().style.opacity = '0.5';
                     subjectsCombo.clearSelection();
+                    subjectsCombo.get_element().classList.add('username-dependent-disabled'); // NEW
                     console.log('Subjects dropdown disabled - No Faculty role detected');
                 }
             }
