@@ -1168,6 +1168,11 @@
             }
         }
 
+        .username-dependent-disabled {
+            opacity: .5;
+            pointer-events: none; /* prevent opening */
+        }
+
     </style>
 </asp:Content>
 <asp:Content ID="Content2" ContentPlaceHolderID="ContentPlaceHolder2" runat="server">
@@ -2308,12 +2313,15 @@
         function openUserModal(title) {
             document.getElementById('modalTitle').textContent = title || 'User Information';
             document.getElementById('userModal').style.display = 'block';
-            document.body.style.overflow = 'hidden'; // Prevent background scrolling
+            document.body.style.overflow = 'hidden';
 
             setTimeout(function () {
                 initializeSubjectsDropdown();
+                // Re-run after Telerik finishes async rendering
                 setTimeout(function () {
                     initializeSubjectsDropdown();
+                    // Ensure username gating logic executes after controls are ready
+                    initUsernameRoleAccess();
                 }, 200);
             }, 100);
         }
@@ -2509,7 +2517,128 @@
             }
         });
 
-        
+        var usernameRoleAccessInitialized = false;
+        var usernameHandlerAttached = false;
+
+        function getUsernameRawValue() {
+            var rad = $find('<%= rtUserName.ClientID %>');
+            if (rad && typeof rad.get_value === 'function') {
+                return rad.get_value() || '';
+            }
+            // Fallbacks (should rarely execute)
+            var wrapper = document.getElementById('<%= rtUserName.ClientID %>');
+            if (wrapper) {
+                if (wrapper.tagName === 'INPUT') return wrapper.value;
+                var inner = wrapper.querySelector('input[type="text"]');
+                if (inner) return inner.value;
+            }
+            return '';
+        }
+
+        function togglePrimaryRoleValidator(hasUsername) {
+            var validator = document.getElementById('<%= rfvPrimaryRole.ClientID %>');
+            if (validator && typeof ValidatorEnable === 'function') {
+                ValidatorEnable(validator, hasUsername); // Only require primary role when username exists
+            }
+        }
+
+        function applyComboEnabledState(comboObj, enabled) {
+            if (!comboObj) return;
+            comboObj.set_enabled(enabled);
+            var el = comboObj.get_element();
+            if (enabled) {
+                el.classList.remove('username-dependent-disabled');
+            } else {
+                el.classList.add('username-dependent-disabled');
+            }
+        }
+
+        function clearIfDisabled(comboObj) {
+            if (!comboObj) return;
+            comboObj.clearSelection();
+            // For multi-select (CheckBoxes) ensure items unchecked
+            if (comboObj.get_items) {
+                var items = comboObj.get_items();
+                for (var i = 0; i < items.get_count(); i++) {
+                    var it = items.getItem(i);
+                    if (it.set_checked) it.set_checked(false);
+                }
+            }
+        }
+
+        function updateRoleDropdownAccess() {
+            var hasUsername = getUsernameRawValue().trim().length > 0;
+
+            var primaryRoleCombo      = $find('<%= rcbRoles.ClientID %>');
+            var additionalRolesCombo  = $find('<%= rcbAdditionalRoles.ClientID %>');
+            var subjectsCombo         = $find('<%= rcbUserSubjects.ClientID %>');
+
+            applyComboEnabledState(primaryRoleCombo, hasUsername);
+            applyComboEnabledState(additionalRolesCombo, hasUsername);
+
+            if (!hasUsername) {
+                clearIfDisabled(primaryRoleCombo);
+                clearIfDisabled(additionalRolesCombo);
+                clearIfDisabled(subjectsCombo);
+                applyComboEnabledState(subjectsCombo, false);
+            } else {
+                // Username present – re-evaluate subjects enablement based on faculty logic
+                initializeSubjectsDropdown();
+            }
+
+            togglePrimaryRoleValidator(hasUsername);
+        }
+
+        function attachUsernameHandler() {
+            if (usernameHandlerAttached) return;
+
+            var rad = $find('<%= rtUserName.ClientID %>');
+            if (!rad) return;
+
+            var inputEl = rad.get_inputElement ? rad.get_inputElement() : null;
+            if (inputEl) {
+                ['input', 'keyup', 'change', 'paste', 'blur'].forEach(function (evt) {
+                    inputEl.addEventListener(evt, updateRoleDropdownAccess);
+                });
+            }
+
+            // Telerik client-side event (safe-guard)
+            try {
+                if (rad.add_valueChanged) {
+                    rad.add_valueChanged(updateRoleDropdownAccess);
+                }
+            } catch (e) {
+                // ignore if not supported
+            }
+
+            // Final safety polling (handles programmatic value set with no events)
+            var lastVal = getUsernameRawValue();
+            setInterval(function () {
+                var current = getUsernameRawValue();
+                if (current !== lastVal) {
+                    lastVal = current;
+                    updateRoleDropdownAccess();
+                }
+            }, 700);
+
+            usernameHandlerAttached = true;
+        }
+
+        function initUsernameRoleAccess() {
+            attachUsernameHandler();
+            // Run after short delay to ensure RadComboBox objects exist
+            setTimeout(updateRoleDropdownAccess, 50);
+        }
+
+        if (window.Sys && Sys.Application) {
+            Sys.Application.add_load(function() {
+                initUsernameRoleAccess();
+            });
+        } else {
+            document.addEventListener('DOMContentLoaded', function() {
+                initUsernameRoleAccess();
+            });
+        }
 
         $(document).ready(function () {
             $(".alert").fadeOut(3000);
