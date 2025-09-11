@@ -42,6 +42,7 @@ namespace ems_app.modules.security
 
                     RadTabStrip1.Visible = false;
                     RadMultiPage1.Visible = false;
+                    SyncPrimaryRoleValidator();
 
                     foreach (RadComboBoxItem itm in rcbSubjectsFilter.Items)
                     {
@@ -516,7 +517,16 @@ namespace ems_app.modules.security
             //tbUserID.Text = p.UserID.ToString();
             rtFirstName.Text = p.FirstName;
             rtLastName.Text = p.LastName;
-            rtUserName.Text = p.UserName;
+            if (IsNoLoginUsername(p.UserName))
+            {
+                rtUserName.Text = string.Empty; // show blank to user
+                rtUserName.Attributes["data-nologin-username"] = p.UserName; // keep original placeholder
+            }
+            else
+            {
+                rtUserName.Text = p.UserName;
+                rtUserName.Attributes.Remove("data-nologin-username");
+            }
             rtbEmail.Text = p.Email;
 
             rtTitle.Text = item["Title"].Text == "&nbsp;" ? "" : item["Title"].Text;
@@ -996,6 +1006,50 @@ namespace ems_app.modules.security
             }
         }
 
+        private const string NoLoginPrefix = "__NOLOGIN__";
+
+        private bool IsNoLoginUsername(string userName)
+        {
+            return !string.IsNullOrEmpty(userName) &&
+                   userName.StartsWith(NoLoginPrefix, StringComparison.Ordinal);
+        }
+
+        private string GenerateNoLoginUsername()
+        {
+            // Short, unique, non-colliding placeholder
+            return NoLoginPrefix + Guid.NewGuid().ToString("N").Substring(0, 10);
+        }
+
+        /* Returns the value that should be persisted to DB:
+         * - Real username if provided
+         * - Existing placeholder (stored in attribute) if still blank
+         * - New placeholder if first time blank
+         * Also sets/maintains the attribute for subsequent edits.
+         */
+        private string ResolveUserNameForPersistence()
+        {
+            var typed = rtUserName.Text?.Trim();
+
+            if (!string.IsNullOrEmpty(typed))
+            {
+                // User provided a real username; clear any placeholder attribute
+                rtUserName.Attributes.Remove("data-nologin-username");
+                return typed;
+            }
+
+            // Still blank; see if we have a stored placeholder from a previous edit
+            var existingPlaceholder = rtUserName.Attributes["data-nologin-username"];
+            if (!string.IsNullOrEmpty(existingPlaceholder))
+            {
+                return existingPlaceholder;
+            }
+
+            // First creation with no username
+            var newPlaceholder = GenerateNoLoginUsername();
+            rtUserName.Attributes["data-nologin-username"] = newPlaceholder;
+            return newPlaceholder;
+        }
+
         private void updateUserData()
         {
             try
@@ -1005,17 +1059,46 @@ namespace ems_app.modules.security
                     return;
                 }
 
+                int roleId = 0;
+                int.TryParse(rcbRoles.SelectedValue, out roleId);
+
+                string userNameToPersist = ResolveUserNameForPersistence();
+                bool hasRealUserName = !IsNoLoginUsername(userNameToPersist);
+
                 String oldPassword = userOldPassword;
                 userPasswordValue = rtPassword.Text;
                 int updUser = 0;
 
                 if (Session["SuperUser"].ToString() == "False")
                 {
-                    updUser = Controllers.User.UpdateNotSuperUser(rtUserName.Text, rtFirstName.Text, rtLastName.Text, rtbEmail.Text, Convert.ToInt32(rcbRoles.SelectedValue), Convert.ToInt32(hfUserID.Value), rchkAutomaticNotification.Checked, rchkWelcome.Checked, rchkSuperUser.Checked, rchkDistrictAdministrator.Checked, rchkEnable2FAForTesting.Checked);
+                    updUser = Controllers.User.UpdateNotSuperUser(
+                        userNameToPersist,
+                        rtFirstName.Text,
+                        rtLastName.Text,
+                        rtbEmail.Text,
+                        roleId,
+                        Convert.ToInt32(hfUserID.Value),
+                        rchkAutomaticNotification.Checked,
+                        rchkWelcome.Checked,
+                        rchkSuperUser.Checked,
+                        rchkDistrictAdministrator.Checked,
+                        rchkEnable2FAForTesting.Checked);
                 }
                 else
                 {
-                    updUser = Controllers.User.UpdateUser(rtUserName.Text, GlobalUtil.Encrypt(userPasswordValue), rtFirstName.Text, rtLastName.Text, rtbEmail.Text, Convert.ToInt32(rcbRoles.SelectedValue), Convert.ToInt32(hfUserID.Value), rchkAutomaticNotification.Checked, rchkWelcome.Checked, rchkSuperUser.Checked, rchkDistrictAdministrator.Checked, rchkEnable2FAForTesting.Checked);
+                    updUser = Controllers.User.UpdateUser(
+                        userNameToPersist,
+                        GlobalUtil.Encrypt(userPasswordValue),
+                        rtFirstName.Text,
+                        rtLastName.Text,
+                        rtbEmail.Text,
+                        roleId,
+                        Convert.ToInt32(hfUserID.Value),
+                        rchkAutomaticNotification.Checked,
+                        rchkWelcome.Checked,
+                        rchkSuperUser.Checked,
+                        rchkDistrictAdministrator.Checked,
+                        rchkEnable2FAForTesting.Checked);
                 }
 
                 if (updUser == 0)
@@ -1539,7 +1622,6 @@ namespace ems_app.modules.security
 
         protected void rbSave_Click(object sender, EventArgs e)
         {
-
             try
             {
                 if (unselectedMailRole())
@@ -1547,12 +1629,7 @@ namespace ems_app.modules.security
                     return;
                 }
 
-                if (Session["CollegeID"] == null)
-                {
-                    lblUserMessage.CssClass = "alert alert-warning";
-                    lblUserMessage.Text = "There was a problem creating a new user. Please log out of MAP and back in before trying again.";
-                }
-                else if (Convert.ToInt32(Session["CollegeID"]) == 0)
+                if (Session["CollegeID"] == null || Convert.ToInt32(Session["CollegeID"]) == 0)
                 {
                     lblUserMessage.CssClass = "alert alert-warning";
                     lblUserMessage.Text = "There was a problem creating a new user. Please log out of MAP and back in before trying again.";
@@ -1563,17 +1640,43 @@ namespace ems_app.modules.security
                     {
                         userPasswordValue = rtPassword.Text.Trim() != "" ? rtPassword.Text.Trim() : userPasswordValue;
                     }
-                    var insertUser = Controllers.User.InsertUser(rtUserName.Text, GlobalUtil.Encrypt(userPasswordValue), rtFirstName.Text, rtLastName.Text, rtbEmail.Text, Convert.ToInt32(rcbRoles.SelectedValue), Convert.ToInt32(Session["CollegeID"]), rchkAutomaticNotification.Checked, rchkWelcome.Checked, rchkSuperUser.Checked, rchkDistrictAdministrator.Checked, rchkEnable2FAForTesting.Checked);
+
+                    int roleId = 0;
+                    int.TryParse(rcbRoles.SelectedValue, out roleId);
+
+                    string userNameToPersist = ResolveUserNameForPersistence();
+                    bool hasRealUserName = !IsNoLoginUsername(userNameToPersist);
+
+                    var insertUser = Controllers.User.InsertUser(
+                        userNameToPersist,
+                        GlobalUtil.Encrypt(userPasswordValue),
+                        rtFirstName.Text,
+                        rtLastName.Text,
+                        rtbEmail.Text,
+                        roleId,
+                        Convert.ToInt32(Session["CollegeID"]),
+                        rchkAutomaticNotification.Checked,
+                        rchkWelcome.Checked,
+                        rchkSuperUser.Checked,
+                        rchkDistrictAdministrator.Checked,
+                        rchkEnable2FAForTesting.Checked
+                    );
 
                     if (insertUser > 0)
                     {
                         hfUserID.Value = insertUser.ToString();
 
-                        UpdateUserPrimaryRole(insertUser, Convert.ToInt32(rcbRoles.SelectedValue));
+                        if (roleId > 0)
+                        {
+                            UpdateUserPrimaryRole(insertUser, roleId);
+                        }
                         UpdateAdditionalUserFields(insertUser);
 
                         hfUserID.Value = insertUser.ToString();
-                        sendCredentialsEmail("User Credentials");
+                        if (hasRealUserName)
+                        {
+                            sendCredentialsEmail("User Credentials");
+                        }
                         lblUserMessage.CssClass = "alert alert-success";
                         lblUserMessage.Text = Resources.Messages.UserInserted;
                         ClearInputs();
@@ -1583,14 +1686,10 @@ namespace ems_app.modules.security
                         RefreshContactLogData();
                         ScriptManager.RegisterStartupScript(this, this.GetType(), "saveCompleteAndRefresh",
                             @"setTimeout(function() { 
-                                closeUserModal(); 
-                                // Force grid refresh from client side
-                                var grid = $find('" + rgUsers.ClientID + @"');
-                                if (grid) {
-                                    grid.get_masterTableView().rebind();
-                                }
-                                console.log('User saved and grid force refreshed');
-                            }, 200);", true);
+                        closeUserModal(); 
+                        var grid = $find('" + rgUsers.ClientID + @"');
+                        if (grid) { grid.get_masterTableView().rebind(); }
+                    }, 200);", true);
                     }
                     else
                     {
@@ -1598,27 +1697,31 @@ namespace ems_app.modules.security
                         lblUserMessage.Text = Resources.Messages.UserExist;
                     }
                 }
-
             }
             catch (Exception ex)
             {
                 Logger.LogException_Page(ex, "Save new student button", Logger.GetStandardErrorMessageEnding().ToString(), Response, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
-
                 lblUserMessage.CssClass = "alert alert-warning";
                 lblUserMessage.Text = "Error Message: " + ex.Message;
             }
-
         }
 
+        private bool IsPrimaryRoleRequired()
+        {
+            return !string.IsNullOrWhiteSpace(rtUserName.Text);
+        }
         private bool unselectedMailRole()
         {
-            if (rcbRoles.SelectedValue.Trim() == "")
+            if (!IsPrimaryRoleRequired())
+                return false;
+
+            if (string.IsNullOrWhiteSpace(rcbRoles.SelectedValue))
             {
                 lblUserMessage.CssClass = "alert alert-warning";
                 lblUserMessage.Text = "Error Message: Primary Role not selected";
                 return true;
             }
-            if (Convert.ToInt32(rcbRoles.SelectedValue) == 0)
+            if (rcbRoles.SelectedValue == "0")
             {
                 lblUserMessage.CssClass = "alert alert-warning";
                 lblUserMessage.Text = "Error Message: Primary Role not selected";
@@ -2019,6 +2122,13 @@ namespace ems_app.modules.security
                 Logger.LogException(ex, "Error checking if user has faculty role", ex.Message, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
                 return false;
             }
+        }
+
+        private void SyncPrimaryRoleValidator()
+        {
+            bool hasUsername = !string.IsNullOrWhiteSpace(rtUserName.Text);
+            rfvPrimaryRole.Enabled = hasUsername;
+            rfvPrimaryRole.Visible = hasUsername; 
         }
 
 

@@ -1853,11 +1853,11 @@
 
                                     <div class="row" style="margin-top: 10px;">
                                         <div class="col-sm-4">
-                                            <label style="font-weight: bold;">Username *</label>
+                                            <label style="font-weight: bold;">Username</label>
                                         </div>
                                         <div class="col-sm-8">
                                             <telerik:RadTextBox ID="rtUserName" runat="server" Width="100%"></telerik:RadTextBox>
-                                            <asp:RequiredFieldValidator ID="rfvUserName" runat="server" ControlToValidate="rtUserName" ErrorMessage="* Required Field" ValidationGroup="UserData" CssClass="text-danger" Display="Dynamic" />
+                                            <%--<asp:RequiredFieldValidator ID="rfvUserName" runat="server" ControlToValidate="rtUserName" ErrorMessage="* Required Field" ValidationGroup="UserData" CssClass="text-danger" Display="Dynamic" />--%>
                                         </div>
                                     </div>
 
@@ -1886,11 +1886,11 @@
 
                                     <div class="row" style="margin-top: 10px;">
                                         <div class="col-sm-4">
-                                            <label style="font-weight: bold;">Email *</label>
+                                            <label style="font-weight: bold;">Email</label>
                                         </div>
                                         <div class="col-sm-8">
                                             <telerik:RadTextBox ID="rtbEmail" InputType="Email" runat="server" Width="100%"></telerik:RadTextBox>
-                                            <asp:RequiredFieldValidator ID="RequiredFieldValidator1" runat="server" ControlToValidate="rtbEmail" ErrorMessage="* Required Field" ValidationGroup="UserData" CssClass="text-danger" Display="Dynamic" />
+                                            <%--<asp:RequiredFieldValidator ID="RequiredFieldValidator1" runat="server" ControlToValidate="rtbEmail" ErrorMessage="* Required Field" ValidationGroup="UserData" CssClass="text-danger" Display="Dynamic" />--%>
                                         </div>
                                     </div>
 
@@ -1939,7 +1939,7 @@
 
                                     <div class="row" style="margin-top: 10px;">
                                         <div class="col-sm-4">
-                                            <label style="font-weight: bold;">Primary Role *</label>
+                                            <label style="font-weight: bold;">Primary Role</label>
                                         </div>
                                         <div class="col-sm-8">
                                             <telerik:RadComboBox ID="rcbRoles" runat="server" Width="100%" Culture="es-ES" 
@@ -1947,9 +1947,13 @@
                                                 DataTextField="RoleName" DataValueField="RoleID" 
                                                 OnClientSelectedIndexChanged="onPrimaryRoleChanged">
                                             </telerik:RadComboBox>
-                                            <asp:RequiredFieldValidator ID="rfvPrimaryRole" runat="server" 
-                                                ControlToValidate="rcbRoles" ErrorMessage="* Required Field" 
-                                                ValidationGroup="UserData" CssClass="text-danger" Display="Dynamic" InitialValue="" />
+                                            <asp:RequiredFieldValidator ID="rfvPrimaryRole" runat="server"
+                                                ControlToValidate="rcbRoles"
+                                                ErrorMessage="* Primary role required when a username is provided"
+                                                ValidationGroup="UserData"
+                                                CssClass="text-danger"
+                                                Display="Dynamic"
+                                                InitialValue="" />
                                         </div>
                                     </div>
 
