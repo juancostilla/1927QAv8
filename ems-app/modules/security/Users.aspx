@@ -1318,8 +1318,8 @@
         <asp:HiddenField runat="server" ID="hvSelectedSubjects" />
          <!-- User Management Tab Slider -->
         <div class="user-management-tabs">
-            <div class="tab-button active" onclick="switchTab('users')">Users</div>
-            <div class="tab-button" onclick="switchTab('contactlog')">Contact Log</div>
+            <div class="tab-button active">Users</div>
+            <%--<div class="tab-button" onclick="switchTab('contactlog')">Contact Log</div>--%>
         </div>
 
         <!-- Users Tab Content -->
@@ -1506,7 +1506,8 @@
                     <br />
                 </div>
             </div>
-        </div>        
+        </div>
+        <asp:Panel ID="pnlContactLog" runat="server" Visible="false">
         <!-- Contact Log Tab Content -->
         <div id="contactlog-tab" class="tab-content">
             <!-- Search and Role Descriptions toolbar -->
@@ -1810,6 +1811,175 @@
                 </div>
             </div>
         </div> <!-- End Contact Log Tab -->
+            <!-- Contact Edit Modal -->
+        <div id="contactEditModal" class="contact-edit-modal-overlay">
+            <div class="contact-edit-modal-content">
+                <div class="contact-edit-modal-header">
+                    <h4 id="contactModalTitle">Edit Institution Contacts</h4>
+                    <button type="button" class="contact-edit-modal-close" onclick="closeContactEditModal()">&times;</button>
+                </div>
+                <div class="contact-edit-modal-body">
+                    <asp:Panel ID="pnlContactEdit" runat="server" DefaultButton="btnSaveContacts">
+                        <!-- MAP Workflow Contacts -->
+                        <h5 style="color: #203864; margin-bottom: 15px;">MAP Workflow</h5>
+        
+                        <div class="contact-form-group">
+                            <label>MAP Ambassador</label>
+                            <telerik:RadTextBox ID="rtbEditLeadManager" runat="server" Width="100%"></telerik:RadTextBox>
+                        </div>
+        
+                        <div class="contact-form-group">
+                            <label>MAP Ambassador Email</label>
+                            <telerik:RadTextBox ID="rtbEditLeadManagerEmail" runat="server" Width="100%"></telerik:RadTextBox>
+                        </div>
+        
+                        <div class="contact-form-group">
+                            <label>Lead Initiator</label>
+                            <telerik:RadTextBox ID="rtbEditLeadInitiator" runat="server" Width="100%"></telerik:RadTextBox>
+                        </div>
+        
+                        <div class="contact-form-group">
+                            <label>Lead Initiator Email</label>
+                            <telerik:RadTextBox ID="rtbEditLeadInitiatorEmail" runat="server" Width="100%"></telerik:RadTextBox>
+                        </div>
+        
+                        <div class="contact-form-group">
+                            <label>Faculty Lead</label>
+                            <telerik:RadTextBox ID="rtbEditFacultyLead" runat="server" Width="100%"></telerik:RadTextBox>
+                        </div>
+        
+                        <div class="contact-form-group">
+                            <label>Faculty Lead Email</label>
+                            <telerik:RadTextBox ID="rtbEditFacultyLeadEmail" runat="server" Width="100%"></telerik:RadTextBox>
+                        </div>
+        
+                        <div class="contact-form-group">
+                            <label>Articulation Officer</label>
+                            <telerik:RadTextBox ID="rtbEditArticulationOfficer" runat="server" Width="100%"></telerik:RadTextBox>
+                        </div>
+        
+                        <div class="contact-form-group">
+                            <label>Articulation Officer Email</label>
+                            <telerik:RadTextBox ID="rtbEditArticulationOfficerEmail" runat="server" Width="100%"></telerik:RadTextBox>
+                        </div>
+
+                        <!-- Veterans Resource Contacts -->
+                        <h5 style="color: #203864; margin-bottom: 15px; margin-top: 25px;">Veterans Resource</h5>
+        
+                        <div class="contact-form-group">
+                            <label>School Certifying Official</label>
+                            <telerik:RadTextBox ID="rtbEditSchoolCertifyingOfficial" runat="server" Width="100%"></telerik:RadTextBox>
+                        </div>
+        
+                        <div class="contact-form-group">
+                            <label>School Certifying Official Email</label>
+                            <telerik:RadTextBox ID="rtbEditSchoolCertifyingOfficialEmail" runat="server" Width="100%"></telerik:RadTextBox>
+                        </div>
+        
+                        <div class="contact-form-group">
+                            <label>Veteran Rep/Counselor</label>
+                            <telerik:RadTextBox ID="rtbEditVeteranRepCounselor" runat="server" Width="100%"></telerik:RadTextBox>
+                        </div>
+        
+                        <div class="contact-form-group">
+                            <label>Veteran Rep/Counselor Email</label>
+                            <telerik:RadTextBox ID="rtbEditVeteranRepCounselorEmail" runat="server" Width="100%"></telerik:RadTextBox>
+                        </div>
+
+                        <!-- Institution Contacts -->
+                        <h5 style="color: #203864; margin-bottom: 15px; margin-top: 25px;">Institution Contacts</h5>
+        
+                        <div class="contact-form-group">
+                            <label>Primary Contact</label>
+                            <telerik:RadTextBox ID="rtbEditPrimaryContact" runat="server" Width="100%"></telerik:RadTextBox>
+                        </div>
+        
+                        <div class="contact-form-group">
+                            <label>Primary Contact Email</label>
+                            <telerik:RadTextBox ID="rtbEditPrimaryContactEmail" runat="server" Width="100%"></telerik:RadTextBox>
+                        </div>
+        
+                        <div class="contact-form-group">
+                            <label>CPL Counselor Contact</label>
+                            <telerik:RadTextBox ID="rtbEditCPLCounselorContact" runat="server" Width="100%"></telerik:RadTextBox>
+                        </div>
+        
+                        <div class="contact-form-group">
+                            <label>CPL Counselor Contact Email</label>
+                            <telerik:RadTextBox ID="rtbEditCPLCounselorContactEmail" runat="server" Width="100%"></telerik:RadTextBox>
+                        </div>
+        
+                        <div class="contact-form-group">
+                            <label>CPL Coordinator</label>
+                            <telerik:RadTextBox ID="rtbEditCPLCoordinator" runat="server" Width="100%"></telerik:RadTextBox>
+                        </div>
+        
+                        <div class="contact-form-group">
+                            <label>CPL Coordinator Email</label>
+                            <telerik:RadTextBox ID="rtbEditCPLCoordinatorEmail" runat="server" Width="100%"></telerik:RadTextBox>
+                        </div>
+        
+                        <div class="contact-form-group">
+                            <label>Academic Senate President</label>
+                            <telerik:RadTextBox ID="rtbEditAcademicSenatePresident" runat="server" Width="100%"></telerik:RadTextBox>
+                        </div>
+        
+                        <div class="contact-form-group">
+                            <label>Academic Senate President Email</label>
+                            <telerik:RadTextBox ID="rtbEditAcademicSenatePrezEmail" runat="server" Width="100%"></telerik:RadTextBox>
+                        </div>
+        
+                        <div class="contact-form-group">
+                            <label>College President</label>
+                            <telerik:RadTextBox ID="rtbEditCollegePresident" runat="server" Width="100%"></telerik:RadTextBox>
+                        </div>
+        
+                        <div class="contact-form-group">
+                            <label>College President Email</label>
+                            <telerik:RadTextBox ID="rtbEditCollegePrezEmail" runat="server" Width="100%"></telerik:RadTextBox>
+                        </div>
+        
+                        <div class="contact-form-group">
+                            <label>Curriculum Specialist</label>
+                            <telerik:RadTextBox ID="rtbEditCurriculumSpecialist" runat="server" Width="100%"></telerik:RadTextBox>
+                        </div>
+        
+                        <div class="contact-form-group">
+                            <label>Curriculum Specialist Email</label>
+                            <telerik:RadTextBox ID="rtbEditCurriculumSpecialistEmail" runat="server" Width="100%"></telerik:RadTextBox>
+                        </div>
+        
+                        <div class="contact-form-group">
+                            <label>VPAA</label>
+                            <telerik:RadTextBox ID="rtbEditVPAA" runat="server" Width="100%"></telerik:RadTextBox>
+                        </div>
+        
+                        <div class="contact-form-group">
+                            <label>VPAA Email</label>
+                            <telerik:RadTextBox ID="rtbEditVPAAEmail" runat="server" Width="100%"></telerik:RadTextBox>
+                        </div>
+        
+                        <div class="contact-form-group">
+                            <label>VPSS</label>
+                            <telerik:RadTextBox ID="rtbEditVPSS" runat="server" Width="100%"></telerik:RadTextBox>
+                        </div>
+        
+                        <div class="contact-form-group">
+                            <label>VPSS Email</label>
+                            <telerik:RadTextBox ID="rtbEditVPSSEmail" runat="server" Width="100%"></telerik:RadTextBox>
+                        </div>
+
+                        <div class="contact-form-buttons">
+                            <button type="button" class="btn-contact-cancel" onclick="closeContactEditModal()">Cancel</button>
+                            <telerik:RadButton ID="btnSaveContacts" CssClass="btn-contact-save" runat="server" 
+                                OnClick="btnSaveContacts_Click" Text="Save Changes" ValidationGroup="ContactData" Primary="true">
+                            </telerik:RadButton>
+                        </div>
+                    </asp:Panel>
+                </div>
+            </div>
+        </div>
+        </asp:Panel>
         <!-- User Form Modal -->
         <div id="userModal" class="user-modal-overlay">
             <div class="user-modal-content">
@@ -2081,174 +2251,7 @@
                 </div>
             </div>
         </div>
-        <!-- Contact Edit Modal -->
-        <div id="contactEditModal" class="contact-edit-modal-overlay">
-            <div class="contact-edit-modal-content">
-                <div class="contact-edit-modal-header">
-                    <h4 id="contactModalTitle">Edit Institution Contacts</h4>
-                    <button type="button" class="contact-edit-modal-close" onclick="closeContactEditModal()">&times;</button>
-                </div>
-                <div class="contact-edit-modal-body">
-                    <asp:Panel ID="pnlContactEdit" runat="server" DefaultButton="btnSaveContacts">
-                        <!-- MAP Workflow Contacts -->
-                        <h5 style="color: #203864; margin-bottom: 15px;">MAP Workflow</h5>
-                
-                        <div class="contact-form-group">
-                            <label>MAP Ambassador</label>
-                            <telerik:RadTextBox ID="rtbEditLeadManager" runat="server" Width="100%"></telerik:RadTextBox>
-                        </div>
-                
-                        <div class="contact-form-group">
-                            <label>MAP Ambassador Email</label>
-                            <telerik:RadTextBox ID="rtbEditLeadManagerEmail" runat="server" Width="100%"></telerik:RadTextBox>
-                        </div>
-                
-                        <div class="contact-form-group">
-                            <label>Lead Initiator</label>
-                            <telerik:RadTextBox ID="rtbEditLeadInitiator" runat="server" Width="100%"></telerik:RadTextBox>
-                        </div>
-                
-                        <div class="contact-form-group">
-                            <label>Lead Initiator Email</label>
-                            <telerik:RadTextBox ID="rtbEditLeadInitiatorEmail" runat="server" Width="100%"></telerik:RadTextBox>
-                        </div>
-                
-                        <div class="contact-form-group">
-                            <label>Faculty Lead</label>
-                            <telerik:RadTextBox ID="rtbEditFacultyLead" runat="server" Width="100%"></telerik:RadTextBox>
-                        </div>
-                
-                        <div class="contact-form-group">
-                            <label>Faculty Lead Email</label>
-                            <telerik:RadTextBox ID="rtbEditFacultyLeadEmail" runat="server" Width="100%"></telerik:RadTextBox>
-                        </div>
-                
-                        <div class="contact-form-group">
-                            <label>Articulation Officer</label>
-                            <telerik:RadTextBox ID="rtbEditArticulationOfficer" runat="server" Width="100%"></telerik:RadTextBox>
-                        </div>
-                
-                        <div class="contact-form-group">
-                            <label>Articulation Officer Email</label>
-                            <telerik:RadTextBox ID="rtbEditArticulationOfficerEmail" runat="server" Width="100%"></telerik:RadTextBox>
-                        </div>
-
-                        <!-- Veterans Resource Contacts -->
-                        <h5 style="color: #203864; margin-bottom: 15px; margin-top: 25px;">Veterans Resource</h5>
-                
-                        <div class="contact-form-group">
-                            <label>School Certifying Official</label>
-                            <telerik:RadTextBox ID="rtbEditSchoolCertifyingOfficial" runat="server" Width="100%"></telerik:RadTextBox>
-                        </div>
-                
-                        <div class="contact-form-group">
-                            <label>School Certifying Official Email</label>
-                            <telerik:RadTextBox ID="rtbEditSchoolCertifyingOfficialEmail" runat="server" Width="100%"></telerik:RadTextBox>
-                        </div>
-                
-                        <div class="contact-form-group">
-                            <label>Veteran Rep/Counselor</label>
-                            <telerik:RadTextBox ID="rtbEditVeteranRepCounselor" runat="server" Width="100%"></telerik:RadTextBox>
-                        </div>
-                
-                        <div class="contact-form-group">
-                            <label>Veteran Rep/Counselor Email</label>
-                            <telerik:RadTextBox ID="rtbEditVeteranRepCounselorEmail" runat="server" Width="100%"></telerik:RadTextBox>
-                        </div>
-
-                        <!-- Institution Contacts -->
-                        <h5 style="color: #203864; margin-bottom: 15px; margin-top: 25px;">Institution Contacts</h5>
-                
-                        <div class="contact-form-group">
-                            <label>Primary Contact</label>
-                            <telerik:RadTextBox ID="rtbEditPrimaryContact" runat="server" Width="100%"></telerik:RadTextBox>
-                        </div>
-                
-                        <div class="contact-form-group">
-                            <label>Primary Contact Email</label>
-                            <telerik:RadTextBox ID="rtbEditPrimaryContactEmail" runat="server" Width="100%"></telerik:RadTextBox>
-                        </div>
-                
-                        <div class="contact-form-group">
-                            <label>CPL Counselor Contact</label>
-                            <telerik:RadTextBox ID="rtbEditCPLCounselorContact" runat="server" Width="100%"></telerik:RadTextBox>
-                        </div>
-                
-                        <div class="contact-form-group">
-                            <label>CPL Counselor Contact Email</label>
-                            <telerik:RadTextBox ID="rtbEditCPLCounselorContactEmail" runat="server" Width="100%"></telerik:RadTextBox>
-                        </div>
-                
-                        <div class="contact-form-group">
-                            <label>CPL Coordinator</label>
-                            <telerik:RadTextBox ID="rtbEditCPLCoordinator" runat="server" Width="100%"></telerik:RadTextBox>
-                        </div>
-                
-                        <div class="contact-form-group">
-                            <label>CPL Coordinator Email</label>
-                            <telerik:RadTextBox ID="rtbEditCPLCoordinatorEmail" runat="server" Width="100%"></telerik:RadTextBox>
-                        </div>
-                
-                        <div class="contact-form-group">
-                            <label>Academic Senate President</label>
-                            <telerik:RadTextBox ID="rtbEditAcademicSenatePresident" runat="server" Width="100%"></telerik:RadTextBox>
-                        </div>
-                
-                        <div class="contact-form-group">
-                            <label>Academic Senate President Email</label>
-                            <telerik:RadTextBox ID="rtbEditAcademicSenatePrezEmail" runat="server" Width="100%"></telerik:RadTextBox>
-                        </div>
-                
-                        <div class="contact-form-group">
-                            <label>College President</label>
-                            <telerik:RadTextBox ID="rtbEditCollegePresident" runat="server" Width="100%"></telerik:RadTextBox>
-                        </div>
-                
-                        <div class="contact-form-group">
-                            <label>College President Email</label>
-                            <telerik:RadTextBox ID="rtbEditCollegePrezEmail" runat="server" Width="100%"></telerik:RadTextBox>
-                        </div>
-                
-                        <div class="contact-form-group">
-                            <label>Curriculum Specialist</label>
-                            <telerik:RadTextBox ID="rtbEditCurriculumSpecialist" runat="server" Width="100%"></telerik:RadTextBox>
-                        </div>
-                
-                        <div class="contact-form-group">
-                            <label>Curriculum Specialist Email</label>
-                            <telerik:RadTextBox ID="rtbEditCurriculumSpecialistEmail" runat="server" Width="100%"></telerik:RadTextBox>
-                        </div>
-                
-                        <div class="contact-form-group">
-                            <label>VPAA</label>
-                            <telerik:RadTextBox ID="rtbEditVPAA" runat="server" Width="100%"></telerik:RadTextBox>
-                        </div>
-                
-                        <div class="contact-form-group">
-                            <label>VPAA Email</label>
-                            <telerik:RadTextBox ID="rtbEditVPAAEmail" runat="server" Width="100%"></telerik:RadTextBox>
-                        </div>
-                
-                        <div class="contact-form-group">
-                            <label>VPSS</label>
-                            <telerik:RadTextBox ID="rtbEditVPSS" runat="server" Width="100%"></telerik:RadTextBox>
-                        </div>
-                
-                        <div class="contact-form-group">
-                            <label>VPSS Email</label>
-                            <telerik:RadTextBox ID="rtbEditVPSSEmail" runat="server" Width="100%"></telerik:RadTextBox>
-                        </div>
-
-                        <div class="contact-form-buttons">
-                            <button type="button" class="btn-contact-cancel" onclick="closeContactEditModal()">Cancel</button>
-                            <telerik:RadButton ID="btnSaveContacts" CssClass="btn-contact-save" runat="server" 
-                                OnClick="btnSaveContacts_Click" Text="Save Changes" ValidationGroup="ContactData" Primary="true">
-                            </telerik:RadButton>
-                        </div>
-                    </asp:Panel>
-                </div>
-            </div>
-        </div>
+        
     </telerik:RadAjaxPanel>
     
     <telerik:RadAjaxLoadingPanel ID="RadAjaxLoadingPanel1" runat="server"></telerik:RadAjaxLoadingPanel>
@@ -2401,35 +2404,6 @@
                 contactLogButton.classList.add('active');
             }
         }
-
-        $(document).ready(function () {
-            $(".alert").fadeOut(3000);
-            $('#searchUsers').on('input', filterContacts);
-    
-            // Restore active tab after postback
-            var activeTab = sessionStorage.getItem('activeTab');
-            if (activeTab && activeTab === 'contactlog') {
-                switchToContactLogTab();
-            }
-        });
-
-        // Close modal when clicking outside
-        document.addEventListener('click', function (event) {
-            var modal = document.getElementById('contactEditModal');
-            if (event.target === modal) {
-                closeContactEditModal();
-            }
-        });
-
-        // Close modal with Escape key
-        document.addEventListener('keydown', function (event) {
-            if (event.key === 'Escape') {
-                var modal = document.getElementById('contactEditModal');
-                if (modal.style.display === 'block') {
-                    closeContactEditModal();
-                }
-            }
-        });
 
         function onPrimaryRoleChanged(sender, args) {
             var selectedItem = args.get_item();

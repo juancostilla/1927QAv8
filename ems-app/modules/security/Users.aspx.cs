@@ -51,8 +51,8 @@ namespace ems_app.modules.security
                     hvSelectedSubjects.Value = SetSelectedIndexChange("rcbSubjectsFilter").ToString();
                     sqlUsers.DataBind();
                     rgUsers.DataBind();
-                    BindContactLogData();
-                    LoadContactDataSilently();
+                    //BindContactLogData();
+                    //LoadContactDataSilently();
                     toggleUserRoles(Convert.ToInt32(Session["UserID"]));
 
                 
@@ -269,7 +269,7 @@ namespace ems_app.modules.security
         // Update the RefreshContactLogData method
         private void RefreshContactLogData()
         {
-            BindContactLogData();
+            //BindContactLogData();
         }
 
         protected string FormatContactInfo(object name, object email)
