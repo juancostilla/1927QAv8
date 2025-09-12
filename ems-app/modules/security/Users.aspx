@@ -947,6 +947,10 @@
             }
         }
 
+        .RadGrid .rgFilterRow td {
+            text-align: center !important;
+        }
+
         .username-dependent-disabled {
             opacity: .5;
             pointer-events: none; /* prevent opening */
@@ -1199,52 +1203,27 @@
                                     <telerik:GridDateTimeColumn ReadOnly="true" DataField="Updated" DataType="System.DateTime" FilterControlAltText="Filter Updated column" HeaderText="Updated" SortExpression="Updated" UniqueName="Updated" DataFormatString="{0:M/d/yy}" AutoPostBackOnFilter="true" PickerType="DatePicker" FilterControlWidth="120px" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" HeaderStyle-Width="80px" HeaderStyle-Font-Bold="true" CurrentFilterFunction="EqualTo" ShowFilterIcon="false">
                                         <ItemStyle HorizontalAlign="Center" />
                                     </telerik:GridDateTimeColumn>
-                                    <telerik:GridBoundColumn DataField="UserName" HeaderText="Username" 
-                                        UniqueName="UserName" SortExpression="UserName" CurrentFilterFunction="Contains"
-                                        AutoPostBackOnFilter="true" HeaderStyle-Width="120px" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" ShowFilterIcon="false">
-                                        <FilterTemplate>
-                                            <div style="text-align:center">
-                                                <asp:TextBox ID="txtFilterUserName" runat="server" Width="70px" />
-                                            </div>
-                                        </FilterTemplate>
+                                    <telerik:GridBoundColumn DataField="UserName" FilterControlAltText="Filter UserName column" HeaderText="User Name" SortExpression="UserName" UniqueName="UserName" CurrentFilterFunction="Contains" AutoPostBackOnFilter="true" ReadOnly="true" FilterControlWidth="50px" HeaderStyle-Width="70px" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" ShowFilterIcon="false">
                                     </telerik:GridBoundColumn>
-                                    <telerik:GridBoundColumn DataField="FullName" FilterControlAltText="Filter Name column" HeaderText="Name" SortExpression="FullName" UniqueName="FullName" CurrentFilterFunction="Contains" AutoPostBackOnFilter="true" ReadOnly="true" FilterControlWidth="100px" HeaderStyle-Width="120px" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" ShowFilterIcon="false">
-                                    <FilterTemplate>
-                                        <div style="text-align:center">
-                                            <asp:TextBox ID="txtFilterFullName" runat="server" Width="70px" />
-                                        </div>
-                                    </FilterTemplate>
+                                    <telerik:GridBoundColumn DataField="FullName" FilterControlAltText="Filter Name column" HeaderText="Name" SortExpression="FullName" UniqueName="FullName" CurrentFilterFunction="Contains" AutoPostBackOnFilter="true" ReadOnly="true" FilterControlWidth="100px" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" HeaderStyle-Width="120px" ShowFilterIcon="false">
                                     </telerik:GridBoundColumn>
                                     <telerik:GridBoundColumn DataField="Email" FilterControlAltText="Filter Email column" HeaderText="Email" SortExpression="Email" UniqueName="Email" CurrentFilterFunction="Contains" AutoPostBackOnFilter="true" HeaderStyle-Width="150px" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" ReadOnly="true" FilterControlWidth="120px" ShowFilterIcon="false">
-                                    <FilterTemplate>
-                                        <div style="text-align:center">
-                                            <asp:TextBox ID="txtFilterEmail" runat="server" Width="70px" />
-                                        </div>
-                                    </FilterTemplate>
                                     </telerik:GridBoundColumn>
-                                    <telerik:GridBoundColumn DataField="Title" FilterControlAltText="Filter Title column" HeaderText="Title" SortExpression="Title" UniqueName="Title" CurrentFilterFunction="Contains" AutoPostBackOnFilter="true" ReadOnly="true" FilterControlWidth="100px" HeaderStyle-Width="100px" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" ShowFilterIcon="false">
-                                    <FilterTemplate>
-                                        <div style="text-align:center">
-                                            <asp:TextBox ID="txtFilterTitle" runat="server" Width="70px" />
-                                        </div>
-                                    </FilterTemplate>
+                                    <telerik:GridBoundColumn DataField="Title" FilterControlAltText="Filter Title column" HeaderText="Title" SortExpression="Title" UniqueName="Title" CurrentFilterFunction="Contains" AutoPostBackOnFilter="true" ReadOnly="true" FilterControlWidth="100px" HeaderStyle-Width="120px" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" ShowFilterIcon="false">
                                     </telerik:GridBoundColumn>
                                     <telerik:GridTemplateColumn HeaderText="College Roles" UniqueName="CollegeRoles" 
                                         CurrentFilterFunction="Contains" AutoPostBackOnFilter="true" Exportable="true" 
-                                        HeaderStyle-Width="120px" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" FilterControlWidth="100px" DataField="CollegeRoles">
-                                        <ItemStyle CssClass="roles-cell" />
+                                        HeaderStyle-Width="120px" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center"  FilterControlWidth="100px" DataField="CollegeRoles">
                                         <ItemTemplate>
                                             <div class="role-bubbles-container">
                                                 <%# FormatCollegeRolesAsBubbles(Eval("CollegeRoles")) %>
                                             </div>
                                         </ItemTemplate>
                                         <FilterTemplate>
-                                            <div style="text-align:center">
-                                                <telerik:RadTextBox ID="txtCollegeRolesFilter" runat="server" 
-                                                    Text='<%# ((GridItem)Container).OwnerTableView.GetColumn("CollegeRoles").CurrentFilterValue %>'
-                                                    AutoPostBack="true" OnTextChanged="CollegeRolesFilter_TextChanged"
-                                                    Width="100px" />
-                                            </div>
+                                            <telerik:RadTextBox ID="txtCollegeRolesFilter" runat="server" 
+                                                Text='<%# ((GridItem)Container).OwnerTableView.GetColumn("CollegeRoles").CurrentFilterValue %>'
+                                                AutoPostBack="true" OnTextChanged="CollegeRolesFilter_TextChanged"
+                                                Width="100px" />
                                         </FilterTemplate>
                                     </telerik:GridTemplateColumn>
                                     <telerik:GridDropDownColumn UniqueName="RoleID" DataField="RoleID" HeaderText="Primary Role"
