@@ -1963,23 +1963,23 @@ namespace ems_app.modules.security
             }
         }
 
-        protected void UserNameFilter_TextChanged(object sender, EventArgs e)
-        {
-            TextBox textBox = (TextBox)sender;
-            GridItem gridItem = (GridItem)textBox.NamingContainer;
+        //protected void UserNameFilter_TextChanged(object sender, EventArgs e)
+        //{
+        //    RadTextBox textBox = (TextBox)sender;
+        //    GridItem gridItem = (GridItem)textBox.NamingContainer;
 
-            if (string.IsNullOrEmpty(textBox.Text))
-            {
-                gridItem.OwnerTableView.GetColumn("UserName").CurrentFilterFunction = GridKnownFunction.NoFilter;
-                gridItem.OwnerTableView.GetColumn("UserName").CurrentFilterValue = string.Empty;
-            }
-            else
-            {
-                gridItem.OwnerTableView.GetColumn("UserName").CurrentFilterFunction = GridKnownFunction.Contains;
-                gridItem.OwnerTableView.GetColumn("UserName").CurrentFilterValue = textBox.Text;
-            }
-            gridItem.OwnerTableView.Rebind();
-        }
+        //    if (string.IsNullOrEmpty(textBox.Text))
+        //    {
+        //        gridItem.OwnerTableView.GetColumn("UserName").CurrentFilterFunction = GridKnownFunction.NoFilter;
+        //        gridItem.OwnerTableView.GetColumn("UserName").CurrentFilterValue = string.Empty;
+        //    }
+        //    else
+        //    {
+        //        gridItem.OwnerTableView.GetColumn("UserName").CurrentFilterFunction = GridKnownFunction.Contains;
+        //        gridItem.OwnerTableView.GetColumn("UserName").CurrentFilterValue = textBox.Text;
+        //    }
+        //    gridItem.OwnerTableView.Rebind();
+        //}
 
 
         private string ConvertCollegeRolesToDisplayText(string collegeRolesValues)

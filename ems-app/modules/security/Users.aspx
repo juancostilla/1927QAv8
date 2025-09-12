@@ -1204,9 +1204,7 @@
                                         AutoPostBackOnFilter="true" HeaderStyle-Width="120px" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" ShowFilterIcon="false">
                                         <FilterTemplate>
                                             <div style="text-align:center">
-                                                <asp:TextBox ID="txtFilterUserName" runat="server" Width="100px" 
-                                                    Text='<%# ((GridItem)Container).OwnerTableView.GetColumn("UserName").CurrentFilterValue %>'
-                                                    AutoPostBack="true" OnTextChanged="UserNameFilter_TextChanged" />
+                                                <asp:TextBox ID="txtFilterUserName" runat="server" Width="70px" />
                                             </div>
                                         </FilterTemplate>
                                     </telerik:GridBoundColumn>
