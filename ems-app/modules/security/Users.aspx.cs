@@ -1849,8 +1849,10 @@ namespace ems_app.modules.security
             string initializeScript = @"
                 setTimeout(function() {
                     initializeSubjectsDropdown();
+                    updatePasswordFieldVisibility();
                     setTimeout(function() {
                         initializeSubjectsDropdown();
+                        updatePasswordFieldVisibility();
                     }, 100);
                 }, 300);";
             ScriptManager.RegisterStartupScript(this, this.GetType(), "initSubjectsAfterLoad", initializeScript, true);
@@ -1883,7 +1885,13 @@ namespace ems_app.modules.security
             rbResetPassword.Visible = false;
             rtPassword.Text = autoGeneratePassword();
             rtUserInfoTab.Text = "New User";
-            
+
+            string hidePasswordScript = @"
+                setTimeout(function() {
+                    updatePasswordFieldVisibility();
+                }, 100);";
+            ScriptManager.RegisterStartupScript(this, this.GetType(), "initPasswordVisibility", hidePasswordScript, true);
+
         }
 
         private string autoGeneratePassword()
@@ -1955,6 +1963,23 @@ namespace ems_app.modules.security
             }
         }
 
+        protected void UserNameFilter_TextChanged(object sender, EventArgs e)
+        {
+            TextBox textBox = (TextBox)sender;
+            GridItem gridItem = (GridItem)textBox.NamingContainer;
+
+            if (string.IsNullOrEmpty(textBox.Text))
+            {
+                gridItem.OwnerTableView.GetColumn("UserName").CurrentFilterFunction = GridKnownFunction.NoFilter;
+                gridItem.OwnerTableView.GetColumn("UserName").CurrentFilterValue = string.Empty;
+            }
+            else
+            {
+                gridItem.OwnerTableView.GetColumn("UserName").CurrentFilterFunction = GridKnownFunction.Contains;
+                gridItem.OwnerTableView.GetColumn("UserName").CurrentFilterValue = textBox.Text;
+            }
+            gridItem.OwnerTableView.Rebind();
+        }
 
 
         private string ConvertCollegeRolesToDisplayText(string collegeRolesValues)

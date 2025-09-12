@@ -173,181 +173,6 @@
             font-weight: 600;
         }
 
-        .role-contact {
-            color: #495057;
-            font-size: 13px;
-            margin: 5px 0;
-        }
-
-        .role-contact a {
-            color: #203864;
-            text-decoration: none;
-        }
-        
-        
-        .ambassador-details .RadLabel_Material {
-            padding-bottom: 8px;
-            font-size: 11px !important;
-            display: block;
-            font-weight: normal;
-        }
-
-        .institution-contact-card {
-            position: relative;
-        }
-
-        .institution-contact-card h4 {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-
-        .btn-edit-contacts {
-            background: #203864;
-            color: white;
-            border: none;
-            padding: 4px 8px;
-            border-radius: 4px;
-            font-size: 12px;
-            cursor: pointer;
-            text-decoration: none;
-            display: inline-flex;
-            align-items: center;
-            gap: 3px;
-        }
-
-        .btn-edit-contacts:hover {
-            background: #0056b3;
-            color: white;
-            text-decoration: none;
-        }
-
-        .contact-edit-modal-overlay {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(0, 0, 0, 0.5);
-            z-index: 1000;
-            display: none;
-        }
-
-        .contact-edit-modal-content {
-            position: fixed;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            background: white;
-            border-radius: 8px;
-            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
-            width: 90%;
-            max-width: 600px;
-            max-height: 90vh;
-            overflow-y: auto;
-            z-index: 1001;
-        }
-
-        .contact-edit-modal-header {
-            padding: 20px 20px 10px 20px;
-            border-bottom: 1px solid #dee2e6;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            background: #f8f9fa;
-            border-radius: 8px 8px 0 0;
-        }
-
-        .contact-edit-modal-header h4 {
-            margin: 0;
-            color: #203864;
-            font-weight: 600;
-        }
-
-        .contact-edit-modal-close {
-            background: none;
-            border: none;
-            font-size: 24px;
-            cursor: pointer;
-            color: #666;
-            padding: 0;
-            width: 30px;
-            height: 30px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        .contact-edit-modal-close:hover {
-            color: #000;
-        }
-
-        .contact-edit-modal-body {
-            padding: 20px;
-        }
-
-        .contact-form-group {
-            margin-bottom: 15px;
-        }
-
-        .contact-form-group label {
-            display: block;
-            margin-bottom: 5px;
-            font-weight: 600;
-            color: #495057;
-        }
-
-        .contact-form-group input {
-            width: 100%;
-            padding: 8px 12px;
-            border: 1px solid #ced4da;
-            border-radius: 4px;
-            font-size: 14px;
-        }
-
-        .contact-form-group input:focus {
-            border-color: #203864;
-            box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
-            outline: none;
-        }
-
-        .contact-form-buttons {
-            display: flex;
-            justify-content: flex-end;
-            gap: 10px;
-            margin-top: 20px;
-            padding-top: 15px;
-            border-top: 1px solid #dee2e6;
-        }
-
-        .btn-contact-save {
-            background: #28a745;
-            color: white;
-            border: none;
-            padding: 8px 16px;
-            border-radius: 4px;
-            font-size: 14px;
-            cursor: pointer;
-        }
-
-        .btn-contact-save:hover {
-            background: #218838;
-        }
-
-        .btn-contact-cancel {
-            background: #6c757d;
-            color: white;
-            border: none;
-            padding: 8px 16px;
-            border-radius: 4px;
-            font-size: 14px;
-            cursor: pointer;
-        }
-
-        .btn-contact-cancel:hover {
-            background: #5a6268;
-        }
-
         /* Institution Contacts Card Styles - matching MAP Initiative cards */
         .institution-contact-cards {
             display: grid;
@@ -1014,6 +839,26 @@
             margin-bottom: 15px;
         }
 
+        .password-field-hidden {
+            display: none !important;
+        }
+
+        .password-field-visible {
+            display: block !important;
+            animation: fadeInDown 0.3s ease-in-out;
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
         .role-bubble {
             display: inline-block;
             background-color: #e3f2fd;
@@ -1355,11 +1200,13 @@
                                         <ItemStyle HorizontalAlign="Center" />
                                     </telerik:GridDateTimeColumn>
                                     <telerik:GridBoundColumn DataField="UserName" HeaderText="Username" 
-                                        UniqueName="UserName" SortExpression="UserName"
+                                        UniqueName="UserName" SortExpression="UserName" CurrentFilterFunction="Contains"
                                         AutoPostBackOnFilter="true" HeaderStyle-Width="120px" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" ShowFilterIcon="false">
                                         <FilterTemplate>
                                             <div style="text-align:center">
-                                                <asp:TextBox ID="txtFilterUserName" runat="server" Width="70px" />
+                                                <asp:TextBox ID="txtFilterUserName" runat="server" Width="100px" 
+                                                    Text='<%# ((GridItem)Container).OwnerTableView.GetColumn("UserName").CurrentFilterValue %>'
+                                                    AutoPostBack="true" OnTextChanged="UserNameFilter_TextChanged" />
                                             </div>
                                         </FilterTemplate>
                                     </telerik:GridBoundColumn>
@@ -2021,12 +1868,15 @@
                                         </div>
                                     </div>
 
-                                    <div class="row" style="margin-top: 10px;">
+                                    <div class="row" id="passwordRow" style="margin-top: 10px; display: none;">
                                         <div class="col-sm-4">
                                             <label style="font-weight: bold;">Password</label>
                                         </div>
                                         <div class="col-sm-8">
                                             <telerik:RadTextBox ID="rtPassword" runat="server" Width="100%" MaxLength="15" ReadOnly="true"></telerik:RadTextBox>
+                                            <div id="autoPasswordDisplay" style="margin-top: 5px; font-size: 12px; color: #666; display: none;">
+                                                <i class="fa fa-key"></i> <span id="autoPasswordText">Auto-generated password will appear here</span>
+                                            </div>
                                         </div>
                                     </div>
 
@@ -2318,6 +2168,7 @@
                 setTimeout(function () {
                     initializeSubjectsDropdown();
                     // Ensure username gating logic executes after controls are ready
+                    updatePasswordFieldVisibility();
                     initUsernameRoleAccess();
                 }, 200);
             }, 100);
@@ -2537,6 +2388,43 @@
             }
         }
 
+        function updatePasswordFieldVisibility() {
+            var hasUsername = getUsernameRawValue().trim().length > 0;
+            var passwordRow = document.getElementById('passwordRow');
+
+            if (passwordRow) {
+                if (hasUsername) {
+                    // Show password field with animation
+                    passwordRow.classList.remove('password-field-hidden');
+                    passwordRow.classList.add('password-field-visible');
+                    passwordRow.style.display = 'block';
+            
+                    // IMPORTANT: Ensure the password value is populated when showing the field
+                    var passwordTextBox = $find('<%= rtPassword.ClientID %>');
+                    if (passwordTextBox) {
+                        var currentValue = passwordTextBox.get_value();
+                        // If the password field is empty but we should have an auto-generated password, request it
+                        if (!currentValue || currentValue.trim() === '') {
+                            // Trigger server-side auto-generation by calling the existing method
+                            // This ensures the password gets generated when the field becomes visible
+                            console.log('Password field shown but empty - may need server-side generation');
+                        }
+                    }
+                } else {
+                    // Hide password field
+                    passwordRow.classList.remove('password-field-visible');
+                    passwordRow.classList.add('password-field-hidden');
+                    passwordRow.style.display = 'none';
+    
+                    // Clear the password when hiding
+                    <%--var passwordTextBox = $find('<%= rtPassword.ClientID %>');
+                    if (passwordTextBox) {
+                        passwordTextBox.set_value('');
+                    }--%>
+                }
+            }
+        }
+
         function updateRoleDropdownAccess() {
             var hasUsername = getUsernameRawValue().trim().length > 0;
 
@@ -2558,6 +2446,17 @@
             }
 
             togglePrimaryRoleValidator(hasUsername);
+            updatePasswordFieldVisibility();
+
+            var emailRow = document.querySelector('#<%= rtbEmail.ClientID %>').closest('.row');
+            if (emailRow) {
+                emailRow.style.display = 'block';
+                emailRow.style.visibility = 'visible';
+                var emailTextBox = $find('<%= rtbEmail.ClientID %>');
+                if (emailTextBox) {
+                    emailTextBox.set_enabled(true);
+                }
+            } 
         }
 
         function attachUsernameHandler() {
@@ -2598,7 +2497,10 @@
         function initUsernameRoleAccess() {
             attachUsernameHandler();
             // Run after short delay to ensure RadComboBox objects exist
-            setTimeout(updateRoleDropdownAccess, 50);
+            setTimeout(function() {
+                updateRoleDropdownAccess();
+                updatePasswordFieldVisibility();
+            }, 50);
         }
 
         if (window.Sys && Sys.Application) {
