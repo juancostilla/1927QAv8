@@ -427,18 +427,6 @@
         .role-tooltip label {
             margin-right: 4px;
         }
-        .rad-checkbox {
-            display: flex !important;
-            align-items: center !important;
-            gap: 8px; /* Espaciado entre checkbox y texto */
-        }
-
-        .rad-checkbox input {
-            width: auto !important;
-            height: auto !important;
-            margin: 0 !important;
-        }
-
 
         .RadGrid_Material {
             border-radius: 12px;
@@ -577,8 +565,7 @@
         .RadGrid_Material .rgCommandRow td:last-child {
             border-top-right-radius: 12px;
         }
-
-        
+   
         .RadGrid_Material .rgFilterRow input[type="text"] {
             border-radius: 15px !important;
             padding: 6px 12px !important;
@@ -593,20 +580,20 @@
             font-size: 14px !important;
         }
 
-        .RadGrid_Material .rgFilterRow input[type="text"]:focus,
+        /*.RadGrid_Material .rgFilterRow input[type="text"]:focus,
         .RadGrid_Material .rgFilterRow .RadTextBox .riTextBox:focus {
             border-color: #203864 !important;
             box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25) !important;
             outline: none !important;
-        }
+        }*/
 
-        .RadGrid_Material .rgFilterRow td input {
+        /*.RadGrid_Material .rgFilterRow td input {
             border-radius: 15px !important;
             padding: 6px 12px !important;
             border: 1px solid #ced4da !important;
             font-size: 14px !important;
             transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out !important;
-        }
+        }*/
 
         .RadGrid_Material .rgRow .RadDropDownList,
         .RadGrid_Material .rgAltRow .RadDropDownList {
@@ -640,50 +627,17 @@
             line-height: 1.4 !important;
         }
 
-        .RadGrid_Material .rgFilterRow .RadDatePicker {
+        /*.RadGrid_Material .rgFilterRow .RadDatePicker {
             min-width: 120px !important;
             width: 120px !important;
-        }
-
-        .RadGrid_Material .rgFilterRow .RadDatePicker .riTextBox {
-            padding: 8px 12px !important;
-            font-size: 14px !important;
-            min-height: 32px !important;
-            line-height: 1.4 !important;
-            width: calc(100% - 24px) !important;
-        }
-
-        .RadGrid_Material .rgFilterRow .RadDatePicker .rcCalPopup {
-            width: 24px !important;
-            height: 32px !important;
-        }
-
-        .RadGrid_Material .rgRow td[data-field="Updated"],
-        .RadGrid_Material .rgAltRow td[data-field="Updated"] {
-            font-size: 14px !important;
-            font-weight: 500 !important;
             text-align: center !important;
-        }
+        }*/
 
         .RadGrid_Material .rgRow td,
         .RadGrid_Material .rgAltRow td,
         .RadGrid_Material .rgFilterRow td {
             padding: 8px 6px !important;
             vertical-align: middle !important;
-        }
-
-        .RadGrid_Material .rgRow td:nth-child(2),
-        .RadGrid_Material .rgAltRow td:nth-child(2),
-        .RadGrid_Material .rgFilterRow td:nth-child(2) {
-            min-width: 130px !important;
-            width: 130px !important;
-        }
-
-        .RadGrid_Material .rgRow td:nth-child(3),
-        .RadGrid_Material .rgAltRow td:nth-child(3),
-        .RadGrid_Material .rgFilterRow td:nth-child(3) {
-            min-width: 120px !important;
-            width: 120px !important;
         }
 
         .RadGrid_Material .rgRow td:nth-last-child(3),
@@ -695,30 +649,6 @@
             text-align: center !important;
             padding: 8px 12px !important;
         }
-
-        /* Center-align checkbox column headers */
-        .RadGrid_Material .rgHeader th:nth-last-child(3),
-        .RadGrid_Material .rgHeader th:nth-last-child(2),
-        .RadGrid_Material .rgHeader th:nth-last-child(1) {
-            text-align: center !important;
-            padding: 8px 12px !important;
-        }
-
-        /* Ensure checkboxes are centered within their cells */
-        .RadGrid_Material .rgRow input[type="checkbox"],
-    .RadGrid_Material .rgAltRow input[type="checkbox"] {
-        margin: 0 auto !important;
-        display: block !important;
-        vertical-align: middle !important;
-    }
-
-    /* Fix checkbox column alignment specifically */
-    .RadGrid_Material .rgRow td input[type="checkbox"],
-    .RadGrid_Material .rgAltRow td input[type="checkbox"] {
-        position: relative !important;
-        left: 50% !important;
-        transform: translateX(-50%) !important;
-    }
 
         .status-dropdown {
             min-width: 120px !important;
@@ -740,7 +670,7 @@
             justify-content: space-between;
             align-items: center;
             margin-bottom: 10px;
-            padding: 15px;
+            padding: 5px;
             background: white;
             border-radius: 8px;
         }
@@ -897,6 +827,7 @@
         .additional-role-bubbles-container {
             display: flex;
             flex-wrap: wrap;
+            justify-content: center;
             gap: 2px;
             max-width: 100px; 
         }
@@ -929,6 +860,8 @@
         .subject-bubbles-container {
             display: flex;
             flex-wrap: wrap;
+            justify-content: center;
+            align-content: center;
             gap: 2px;
             max-width: 100px; 
         }
@@ -1097,9 +1030,10 @@
 
         .role-bubbles-container {
             display: flex;
-            flex-wrap: wrap;
-            gap: 2px;
-            max-width: 120px; 
+            justify-content: center;      /* horizontal centering */
+            align-items: center;          /* vertical centering for single-line */
+            flex-wrap: wrap;              /* wrap to multiple lines if many roles */
+            gap: 3px 2px; 
         }
 
         .RadGrid_Material .rgRow td .role-bubbles-container,
@@ -1371,7 +1305,7 @@
                                     <%--<telerik:GridButtonColumn CommandName="EditUser" Text="Edit" ButtonType="PushButton" UniqueName="EditColumn" HeaderStyle-Width="60px" ItemStyle-HorizontalAlign="Center" HeaderStyle-HorizontalAlign="Center" HeaderText="Action">
                                         <ItemStyle CssClass="edit-button-column" />
                                     </telerik:GridButtonColumn>--%>
-                                    <telerik:GridTemplateColumn HeaderText="Edit" AllowFiltering="false" HeaderStyle-HorizontalAlign="Center" HeaderStyle-Width="40px" ItemStyle-Width="10px" ReadOnly="true" HeaderStyle-Font-Bold="true" Exportable="false">
+                                    <telerik:GridTemplateColumn HeaderText="Edit" AllowFiltering="false" HeaderStyle-HorizontalAlign="Center" HeaderStyle-Width="40px" ItemStyle-HorizontalAlign="Center" ItemStyle-Width="10px" ReadOnly="true" HeaderStyle-Font-Bold="true" Exportable="false">
                                         <ItemTemplate>
                                             <asp:LinkButton runat="server" CommandName="EditUser" ID="btnEditUser" ToolTip="Edit User" CausesValidation="false">
                                                 <i class="fa fa-edit" style="font-size: 1.5em; color: #455A64;"></i>
@@ -1381,7 +1315,7 @@
                                     <%--<telerik:GridBoundColumn DataField="Status" FilterControlAltText="Filter Status column" HeaderText="Status" SortExpression="Status" UniqueName="Status" CurrentFilterFunction="Contains" AutoPostBackOnFilter="true" ReadOnly="true" FilterControlWidth="50px" HeaderStyle-Width="70px">
                                     </telerik:GridBoundColumn>--%>
                                     <telerik:GridTemplateColumn HeaderText="Status" UniqueName="Status" SortExpression="Status" 
-                                        HeaderStyle-Width="120px" AllowFiltering="true" CurrentFilterFunction="EqualTo" 
+                                        HeaderStyle-Width="120px" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" AllowFiltering="true" CurrentFilterFunction="EqualTo" 
                                         AutoPostBackOnFilter="true" FilterControlWidth="120px" HeaderStyle-Font-Bold="true" DataField="Status">
                                         <ItemTemplate>
                                             <telerik:RadDropDownList ID="ddlStatus" runat="server" AutoPostBack="true" 
@@ -1395,107 +1329,141 @@
                                             </telerik:RadDropDownList>
                                         </ItemTemplate>
                                         <FilterTemplate>
-                                            <telerik:RadComboBox ID="RadComboBoxStatus" Width="90px" Height="150px" 
-                                                AppendDataBoundItems="true" 
-                                                SelectedValue='<%# ((GridItem)Container).OwnerTableView.GetColumn("Status").CurrentFilterValue %>'
-                                                runat="server" OnClientSelectedIndexChanged="StatusFilterIndexChanged">
-                                                <Items>
-                                                    <telerik:RadComboBoxItem Text="All" Value="" />
-                                                    <telerik:RadComboBoxItem Text="Active" Value="Active" />
-                                                    <telerik:RadComboBoxItem Text="Inactive" Value="Inactive" />
-                                                </Items>
-                                            </telerik:RadComboBox>
-                                            <telerik:RadScriptBlock ID="RadScriptBlockStatus" runat="server">
-                                                <script type="text/javascript">
-                                                    function StatusFilterIndexChanged(sender, args) {
-                                                        var tableView = $find('<%# ((GridItem)Container).OwnerTableView.ClientID %>');
-                                                        tableView.filter("Status", args.get_item().get_value(), "EqualTo");
-                                                    }
-                                                </script>
-                                            </telerik:RadScriptBlock>
+                                            <div style="text-align:center">
+                                                <telerik:RadComboBox ID="RadComboBoxStatus" Width="90px" Height="150px" 
+                                                    AppendDataBoundItems="true" 
+                                                    SelectedValue='<%# ((GridItem)Container).OwnerTableView.GetColumn("Status").CurrentFilterValue %>'
+                                                    runat="server" OnClientSelectedIndexChanged="StatusFilterIndexChanged">
+                                                    <Items>
+                                                        <telerik:RadComboBoxItem Text="All" Value="" />
+                                                        <telerik:RadComboBoxItem Text="Active" Value="Active" />
+                                                        <telerik:RadComboBoxItem Text="Inactive" Value="Inactive" />
+                                                    </Items>
+                                                </telerik:RadComboBox>
+                                                <telerik:RadScriptBlock ID="RadScriptBlockStatus" runat="server">
+                                                    <script type="text/javascript">
+                                                        function StatusFilterIndexChanged(sender, args) {
+                                                            var tableView = $find('<%# ((GridItem)Container).OwnerTableView.ClientID %>');
+                                                            tableView.filter("Status", args.get_item().get_value(), "EqualTo");
+                                                        }
+                                                    </script>
+                                                </telerik:RadScriptBlock>
+                                            </div>
                                         </FilterTemplate>
                                     </telerik:GridTemplateColumn>
                                     <telerik:GridDateTimeColumn ReadOnly="true" DataField="Updated" DataType="System.DateTime" FilterControlAltText="Filter Updated column" HeaderText="Updated" SortExpression="Updated" UniqueName="Updated" DataFormatString="{0:M/d/yy}" AutoPostBackOnFilter="true" PickerType="DatePicker" FilterControlWidth="120px" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" HeaderStyle-Width="80px" HeaderStyle-Font-Bold="true" CurrentFilterFunction="EqualTo" ShowFilterIcon="false">
                                         <ItemStyle HorizontalAlign="Center" />
                                     </telerik:GridDateTimeColumn>
-                                    <telerik:GridBoundColumn DataField="UserName" FilterControlAltText="Filter UserName column" HeaderText="Username" SortExpression="UserName" UniqueName="UserName" CurrentFilterFunction="Contains" AutoPostBackOnFilter="true" ReadOnly="true" FilterControlWidth="70px" HeaderStyle-Width="90px" ShowFilterIcon="false">
+                                    <telerik:GridBoundColumn DataField="UserName" HeaderText="Username" 
+                                        UniqueName="UserName" SortExpression="UserName"
+                                        AutoPostBackOnFilter="true" HeaderStyle-Width="120px" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" ShowFilterIcon="false">
+                                        <FilterTemplate>
+                                            <div style="text-align:center">
+                                                <asp:TextBox ID="txtFilterUserName" runat="server" Width="70px" />
+                                            </div>
+                                        </FilterTemplate>
                                     </telerik:GridBoundColumn>
-                                    <telerik:GridBoundColumn DataField="FullName" FilterControlAltText="Filter Name column" HeaderText="Name" SortExpression="FullName" UniqueName="FullName" CurrentFilterFunction="Contains" AutoPostBackOnFilter="true" ReadOnly="true" FilterControlWidth="100px" HeaderStyle-Width="120px" ShowFilterIcon="false">
+                                    <telerik:GridBoundColumn DataField="FullName" FilterControlAltText="Filter Name column" HeaderText="Name" SortExpression="FullName" UniqueName="FullName" CurrentFilterFunction="Contains" AutoPostBackOnFilter="true" ReadOnly="true" FilterControlWidth="100px" HeaderStyle-Width="120px" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" ShowFilterIcon="false">
+                                    <FilterTemplate>
+                                        <div style="text-align:center">
+                                            <asp:TextBox ID="txtFilterFullName" runat="server" Width="70px" />
+                                        </div>
+                                    </FilterTemplate>
                                     </telerik:GridBoundColumn>
-                                    <telerik:GridBoundColumn DataField="Email" FilterControlAltText="Filter Email column" HeaderText="Email" SortExpression="Email" UniqueName="Email" CurrentFilterFunction="Contains" AutoPostBackOnFilter="true" HeaderStyle-Width="150px" ReadOnly="true" FilterControlWidth="120px" ShowFilterIcon="false">
+                                    <telerik:GridBoundColumn DataField="Email" FilterControlAltText="Filter Email column" HeaderText="Email" SortExpression="Email" UniqueName="Email" CurrentFilterFunction="Contains" AutoPostBackOnFilter="true" HeaderStyle-Width="150px" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" ReadOnly="true" FilterControlWidth="120px" ShowFilterIcon="false">
+                                    <FilterTemplate>
+                                        <div style="text-align:center">
+                                            <asp:TextBox ID="txtFilterEmail" runat="server" Width="70px" />
+                                        </div>
+                                    </FilterTemplate>
                                     </telerik:GridBoundColumn>
-                                    <telerik:GridBoundColumn DataField="Title" FilterControlAltText="Filter Title column" HeaderText="Title" SortExpression="Title" UniqueName="Title" CurrentFilterFunction="Contains" AutoPostBackOnFilter="true" ReadOnly="true" FilterControlWidth="100px" HeaderStyle-Width="120px" ShowFilterIcon="false">
+                                    <telerik:GridBoundColumn DataField="Title" FilterControlAltText="Filter Title column" HeaderText="Title" SortExpression="Title" UniqueName="Title" CurrentFilterFunction="Contains" AutoPostBackOnFilter="true" ReadOnly="true" FilterControlWidth="100px" HeaderStyle-Width="100px" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" ShowFilterIcon="false">
+                                    <FilterTemplate>
+                                        <div style="text-align:center">
+                                            <asp:TextBox ID="txtFilterTitle" runat="server" Width="70px" />
+                                        </div>
+                                    </FilterTemplate>
                                     </telerik:GridBoundColumn>
                                     <telerik:GridTemplateColumn HeaderText="College Roles" UniqueName="CollegeRoles" 
                                         CurrentFilterFunction="Contains" AutoPostBackOnFilter="true" Exportable="true" 
-                                        HeaderStyle-Width="120px" FilterControlWidth="100px" DataField="CollegeRoles">
+                                        HeaderStyle-Width="120px" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" FilterControlWidth="100px" DataField="CollegeRoles">
+                                        <ItemStyle CssClass="roles-cell" />
                                         <ItemTemplate>
                                             <div class="role-bubbles-container">
                                                 <%# FormatCollegeRolesAsBubbles(Eval("CollegeRoles")) %>
                                             </div>
                                         </ItemTemplate>
                                         <FilterTemplate>
-                                            <telerik:RadTextBox ID="txtCollegeRolesFilter" runat="server" 
-                                                Text='<%# ((GridItem)Container).OwnerTableView.GetColumn("CollegeRoles").CurrentFilterValue %>'
-                                                AutoPostBack="true" OnTextChanged="CollegeRolesFilter_TextChanged"
-                                                Width="100px" />
+                                            <div style="text-align:center">
+                                                <telerik:RadTextBox ID="txtCollegeRolesFilter" runat="server" 
+                                                    Text='<%# ((GridItem)Container).OwnerTableView.GetColumn("CollegeRoles").CurrentFilterValue %>'
+                                                    AutoPostBack="true" OnTextChanged="CollegeRolesFilter_TextChanged"
+                                                    Width="100px" />
+                                            </div>
                                         </FilterTemplate>
                                     </telerik:GridTemplateColumn>
                                     <telerik:GridDropDownColumn UniqueName="RoleID" DataField="RoleID" HeaderText="Primary Role"
-                                        HeaderStyle-Width="110px" DataSourceID="sqlRoles" ListTextField="RoleName" ListValueField="RoleID">
+                                        HeaderStyle-Width="110px" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" DataSourceID="sqlRoles" ListTextField="RoleName" ListValueField="RoleID">
                                         <FilterTemplate>
-                                            <telerik:RadComboBox ID="RadComboBoxRoles" DataSourceID="sqlRoles" DataTextField="RoleName"
-                                                DataValueField="RoleID" Height="150px" Width="150px" AppendDataBoundItems="true" SelectedValue='<%# ((GridItem)Container).OwnerTableView.GetColumn("RoleID").CurrentFilterValue %>'
-                                                runat="server" OnClientSelectedIndexChanged="RoleIndexChanged">
-                                                <Items>
-                                                    <telerik:RadComboBoxItem Text="All" />
-                                                </Items>
-                                            </telerik:RadComboBox>
-                                            <telerik:RadScriptBlock ID="RadScriptBlock1" runat="server">
-                                                <script type="text/javascript">
-                                                    function RoleIndexChanged(sender, args) {
-                                                        var tableView = $find('<%# ((GridItem)Container).OwnerTableView.ClientID %>');
-                                                        tableView.filter("RoleID", args.get_item().get_value(), "EqualTo");
-                                                    }
-                                                </script>
-                                            </telerik:RadScriptBlock>
+                                            <div style="text-align:center">
+                                                <telerik:RadComboBox ID="RadComboBoxRoles" DataSourceID="sqlRoles" DataTextField="RoleName"
+                                                    DataValueField="RoleID" Height="150px" Width="150px" AppendDataBoundItems="true" SelectedValue='<%# ((GridItem)Container).OwnerTableView.GetColumn("RoleID").CurrentFilterValue %>'
+                                                    runat="server" OnClientSelectedIndexChanged="RoleIndexChanged">
+                                                    <Items>
+                                                        <telerik:RadComboBoxItem Text="All" />
+                                                    </Items>
+                                                </telerik:RadComboBox>
+                                                <telerik:RadScriptBlock ID="RadScriptBlock1" runat="server">
+                                                    <script type="text/javascript">
+                                                        function RoleIndexChanged(sender, args) {
+                                                            var tableView = $find('<%# ((GridItem)Container).OwnerTableView.ClientID %>');
+                                                            tableView.filter("RoleID", args.get_item().get_value(), "EqualTo");
+                                                        }
+                                                    </script>
+                                                </telerik:RadScriptBlock>
+                                            </div>
                                         </FilterTemplate>
                                     </telerik:GridDropDownColumn>
                                     <telerik:GridTemplateColumn HeaderText="Additional Role(s)" UniqueName="AdditionalRoles" 
                                         CurrentFilterFunction="Contains" AutoPostBackOnFilter="true" Exportable="true" 
-                                        HeaderStyle-Width="100px" FilterControlWidth="80px" DataField="Roles">
+                                        HeaderStyle-Width="100px" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" FilterControlWidth="80px" DataField="Roles">
                                         <ItemTemplate>
                                             <div class="additional-role-bubbles-container">
                                                 <%# FormatAdditionalRolesAsBubbles(Eval("Roles")) %>
                                             </div>
                                         </ItemTemplate>
                                         <FilterTemplate>
-                                            <telerik:RadTextBox ID="txtAdditionalRolesFilter" runat="server" 
-                                                Text='<%# ((GridItem)Container).OwnerTableView.GetColumn("AdditionalRoles").CurrentFilterValue %>'
-                                                AutoPostBack="true" OnTextChanged="AdditionalRolesFilter_TextChanged"
-                                                Width="80px" />
+                                            <div style="text-align:center">
+                                                <telerik:RadTextBox ID="txtAdditionalRolesFilter" runat="server" 
+                                                    Text='<%# ((GridItem)Container).OwnerTableView.GetColumn("AdditionalRoles").CurrentFilterValue %>'
+                                                    AutoPostBack="true" OnTextChanged="AdditionalRolesFilter_TextChanged"
+                                                    Width="80px" />
+                                            </div>
                                         </FilterTemplate>
                                     </telerik:GridTemplateColumn>
                                     <telerik:GridTemplateColumn HeaderText="Subject(s)" UniqueName="Subjects" 
                                         CurrentFilterFunction="Contains" AutoPostBackOnFilter="true" Exportable="true" 
-                                        HeaderStyle-Width="100px" FilterControlWidth="80px" DataField="Subjects">
+                                        HeaderStyle-Width="100px" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" FilterControlWidth="80px" DataField="Subjects">
                                         <ItemTemplate>
                                             <div class="subject-bubbles-container">
                                                 <%# FormatSubjectsAsBubbles(Eval("Subjects")) %>
                                             </div>
                                         </ItemTemplate>
                                         <FilterTemplate>
-                                            <telerik:RadTextBox ID="txtSubjectsFilter" runat="server" 
-                                                Text='<%# ((GridItem)Container).OwnerTableView.GetColumn("Subjects").CurrentFilterValue %>'
-                                                AutoPostBack="true" OnTextChanged="SubjectsFilter_TextChanged"
-                                                Width="80px" />
+                                            <div style="text-align:center">
+                                                <telerik:RadTextBox ID="txtSubjectsFilter" runat="server" 
+                                                    Text='<%# ((GridItem)Container).OwnerTableView.GetColumn("Subjects").CurrentFilterValue %>'
+                                                    AutoPostBack="true" OnTextChanged="SubjectsFilter_TextChanged"
+                                                    Width="80px" />
+                                            </div>
                                         </FilterTemplate>
                                     </telerik:GridTemplateColumn>
-                                    <telerik:GridCheckBoxColumn DataField="StudentInquiry" HeaderText="Student Inquiry Recipient" UniqueName="StudentInquiry" HeaderStyle-Width="70px" ShowFilterIcon="false">
+                                    <telerik:GridCheckBoxColumn DataField="StudentInquiry" HeaderText="Student Contact" UniqueName="StudentInquiry" HeaderStyle-Width="70px" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" AllowFiltering="false" ShowFilterIcon="false">
                                     </telerik:GridCheckBoxColumn>
-                                    <telerik:GridCheckBoxColumn DataField="MAPInitiative" HeaderText="MAP Initiative Outreach Contact" UniqueName="MAPInitiative" HeaderStyle-Width="60px" ShowFilterIcon="false">
+                                    <telerik:GridCheckBoxColumn DataField="MAPInitiative" HeaderText="MAP Contact" UniqueName="MAPInitiative" HeaderStyle-Width="60px" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" AllowFiltering="false" ShowFilterIcon="false">
+
                                     </telerik:GridCheckBoxColumn>
-                                    <telerik:GridCheckBoxColumn DataField="AllowNotifications" HeaderText="Articulation Email Notifications" UniqueName="AllowNotifications" HeaderStyle-Width="60px" ShowFilterIcon="false">
+                                    <telerik:GridCheckBoxColumn DataField="AllowNotifications" HeaderText="Articulation Notifications" UniqueName="AllowNotifications" HeaderStyle-Width="60px" HeaderStyle-HorizontalAlign="Center" AllowFiltering="false" ShowFilterIcon="false">
                                     </telerik:GridCheckBoxColumn>
                                     <telerik:GridBoundColumn DataField="UserID" DataType="System.Int32" FilterControlAltText="Filter UserID column" HeaderText="User ID" ReadOnly="True" SortExpression="UserID" UniqueName="UserID" Display="false" Exportable="false">
                                     </telerik:GridBoundColumn>
@@ -2147,19 +2115,19 @@
 
                                     <div class="row" style="margin-top: 15px;">
                                         <div class="col-sm-12">
-                                            <telerik:RadCheckBox ID="rchkStudentInquiry" runat="server" Text="Student inquiry recipient (for public upload and CPL landing page)" AutoPostBack="false" CausesValidation="false" />
+                                            <telerik:RadCheckBox ID="rchkStudentInquiry" runat="server" Text="Student Contact (for public upload and CPL landing page)" AutoPostBack="false" CausesValidation="false" />
                                         </div>
                                     </div>
 
                                     <div class="row" style="margin-top: 10px;">
                                         <div class="col-sm-12">
-                                            <telerik:RadCheckBox ID="rchkMAPInitiative" runat="server" Text="MAP initiative outreach contact" AutoPostBack="false" CausesValidation="false" />
+                                            <telerik:RadCheckBox ID="rchkMAPInitiative" runat="server" Text="MAP Contact" AutoPostBack="false" CausesValidation="false" />
                                         </div>
                                     </div>
 
                                     <div class="row" style="margin-top: 10px;">
                                         <div class="col-sm-12">
-                                            <telerik:RadCheckBox ID="rchkAutomaticNotification" AutoPostBack="false" runat="server" CausesValidation="false" Text="Allow articulation email notifications" />
+                                            <telerik:RadCheckBox ID="rchkAutomaticNotification" AutoPostBack="false" runat="server" CausesValidation="false" Text="Allow Articulation Notifications" />
                                         </div>
                                     </div>
 
