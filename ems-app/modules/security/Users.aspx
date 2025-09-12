@@ -1426,7 +1426,7 @@
                                     </telerik:GridDropDownColumn>
                                     <telerik:GridTemplateColumn HeaderText="Additional Role(s)" UniqueName="AdditionalRoles" 
                                         CurrentFilterFunction="Contains" AutoPostBackOnFilter="true" Exportable="true" 
-                                        HeaderStyle-Width="100px" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" FilterControlWidth="80px" DataField="Roles">
+                                        HeaderStyle-Width="100px" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" FilterControlWidth="150px" DataField="Roles">
                                         <ItemTemplate>
                                             <div class="additional-role-bubbles-container">
                                                 <%# FormatAdditionalRolesAsBubbles(Eval("Roles")) %>
@@ -1434,10 +1434,32 @@
                                         </ItemTemplate>
                                         <FilterTemplate>
                                             <div style="text-align:center">
-                                                <telerik:RadTextBox ID="txtAdditionalRolesFilter" runat="server" 
-                                                    Text='<%# ((GridItem)Container).OwnerTableView.GetColumn("AdditionalRoles").CurrentFilterValue %>'
-                                                    AutoPostBack="true" OnTextChanged="AdditionalRolesFilter_TextChanged"
-                                                    Width="80px" />
+                                                <telerik:RadComboBox ID="RadComboBoxAdditionalRoles" DataSourceID="sqlAdditionalRoles" DataTextField="RoleName"
+                                                    DataValueField="RoleID" Height="200px" Width="180px" AppendDataBoundItems="true" 
+                                                    runat="server" OnClientSelectedIndexChanged="AdditionalRoleIndexChanged"
+                                                    OnDataBound="RadComboBoxAdditionalRoles_DataBound">
+                                                    <Items>
+                                                        <telerik:RadComboBoxItem Text="All" Value="" />
+                                                    </Items>
+                                                </telerik:RadComboBox>
+                                                <telerik:RadScriptBlock ID="RadScriptBlockAdditionalRoles" runat="server">
+                                                    <script type="text/javascript">
+                                                        function AdditionalRoleIndexChanged(sender, args) {
+                                                            var tableView = $find('<%# ((GridItem)Container).OwnerTableView.ClientID %>');
+                                                            var selectedValue = args.get_item().get_value(); // This is Role ID
+                                                            var selectedText = args.get_item().get_text();   // This is Role Name
+
+                                                            console.log('Selected ID:', selectedValue, 'Selected Text:', selectedText);
+
+                                                            if (selectedValue === "") {
+                                                                tableView.filter("AdditionalRoles", "", "NoFilter");
+                                                            } else {
+                                                                // Use the role NAME for filtering, not the ID
+                                                                tableView.filter("AdditionalRoles", selectedText, "Contains");
+                                                            }
+                                                        }
+                                                    </script>
+                                                </telerik:RadScriptBlock>
                                             </div>
                                         </FilterTemplate>
                                     </telerik:GridTemplateColumn>

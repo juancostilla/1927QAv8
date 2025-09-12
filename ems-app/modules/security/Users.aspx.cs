@@ -1512,14 +1512,41 @@ namespace ems_app.modules.security
             return string.Join("", bubbles);
         }
 
-        // Add the filter event handler for additional roles
-        protected void AdditionalRolesFilter_TextChanged(object sender, EventArgs e)
+        protected void RadComboBoxAdditionalRoles_DataBound(object sender, EventArgs e)
         {
-            RadTextBox textBox = (RadTextBox)sender;
-            GridItem gridItem = (GridItem)textBox.NamingContainer;
+            try
+            {
+                RadComboBox combo = (RadComboBox)sender;
+                GridItem gridItem = (GridItem)combo.NamingContainer;
 
-            gridItem.OwnerTableView.GetColumn("AdditionalRoles").CurrentFilterValue = textBox.Text;
-            gridItem.OwnerTableView.Rebind();
+                // Get the current filter value safely
+                string currentFilterValue = gridItem.OwnerTableView.GetColumn("AdditionalRoles").CurrentFilterValue;
+
+                // Only try to set SelectedValue if we have a valid filter value and it exists in the combo
+                if (!string.IsNullOrEmpty(currentFilterValue))
+                {
+                    // Try to find the item by text (role name) since we're filtering by role names
+                    RadComboBoxItem matchingItem = combo.Items.FindItemByText(currentFilterValue);
+                    if (matchingItem != null)
+                    {
+                        matchingItem.Selected = true;
+                    }
+                    else
+                    {
+                        // If not found by text, try by value (role ID)
+                        matchingItem = combo.Items.FindItemByValue(currentFilterValue);
+                        if (matchingItem != null)
+                        {
+                            matchingItem.Selected = true;
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                // Log the exception but don't throw it to prevent breaking the grid
+                Logger.LogException(ex, "Error in RadComboBoxAdditionalRoles_DataBound", ex.Message, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
+            }
         }
 
         protected void rbResetPassword_Click(object sender, EventArgs e)
