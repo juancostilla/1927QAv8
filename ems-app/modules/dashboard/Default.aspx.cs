@@ -254,7 +254,10 @@ namespace ems_app
                 {
                     if (grid.SelectedItems.Count <= 0)
                     {
-                        DisplayMessage(false, "Select an Articulation.");
+                        DisplayMessage(false, "Please select an articulation.");
+
+                        e.Canceled = true;
+                        return;
                     }
                     else
                     {
