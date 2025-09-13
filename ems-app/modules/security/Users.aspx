@@ -1032,6 +1032,8 @@
             <asp:SessionParameter Name="CollegeID" SessionField="CollegeID" Type="Int32" />
         </SelectParameters>
     </asp:SqlDataSource>
+    <asp:SqlDataSource ID="sqlCollegeRoles" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="SELECT DISTINCT 'CONTACT' as RoleValue, 'Primary Contact' as RoleText UNION ALL SELECT 'AMBASSADOR', 'Primary Ambassador' UNION ALL SELECT 'AMBASSADOR', 'Ambassador' UNION ALL SELECT 'FACULTY', 'Faculty Lead' UNION ALL SELECT 'DEPARTMENT_CHAIR', 'Department Chair' UNION ALL SELECT 'FACULTY_MEMBER', 'Faculty' UNION ALL SELECT 'INITIATOR', 'Initiator' UNION ALL SELECT 'CPL_COUNSELOR', 'Lead CPL Counselor' UNION ALL SELECT 'CPL_COUNSELOR_MEMBER', 'CPL Counselor' UNION ALL SELECT 'CPL_COORDINATOR', 'CPL Coordinator' UNION ALL SELECT 'ARTICULATION', 'Articulation Officer' UNION ALL SELECT 'EVALUATOR', 'Evaluator' UNION ALL SELECT 'SCO', 'School Certifying Official' UNION ALL SELECT 'VETERAN_COUNSELOR', 'Veteran Rep/Counselor' UNION ALL SELECT 'CURRICULUM', 'Curriculum Specialist' UNION ALL SELECT 'REGISTRAR', 'Registrar' UNION ALL SELECT 'SENATE', 'Academic Senate President' UNION ALL SELECT 'VPAA', 'VP, Academic Affairs' UNION ALL SELECT 'VPSS', 'VP, Student Services' UNION ALL SELECT 'COLLEGE_PRESIDENT', 'College President' UNION ALL SELECT 'OTHER', 'Other' ORDER BY RoleText">
+    </asp:SqlDataSource>
     <asp:SqlDataSource ID="sqlMAPCohortContacts" runat="server" 
         ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" 
         SelectCommand="SELECT * FROM MAPCohort WHERE CollegeID = @CollegeID">
@@ -1220,10 +1222,61 @@
                                             </div>
                                         </ItemTemplate>
                                         <FilterTemplate>
-                                            <telerik:RadTextBox ID="txtCollegeRolesFilter" runat="server" 
-                                                Text='<%# ((GridItem)Container).OwnerTableView.GetColumn("CollegeRoles").CurrentFilterValue %>'
-                                                AutoPostBack="true" OnTextChanged="CollegeRolesFilter_TextChanged"
-                                                Width="100px" />
+                                            <div style="text-align:center">
+                                                <telerik:RadComboBox ID="RadComboBoxCollegeRoles" DataSourceID="sqlCollegeRoles" DataTextField="RoleText"
+                                                    DataValueField="RoleText" Height="200px" Width="120px" AppendDataBoundItems="true" 
+                                                    runat="server" OnClientSelectedIndexChanged="CollegeRoleFilterIndexChanged">
+                                                    <Items>
+                                                        <telerik:RadComboBoxItem Text="All" Value="" />
+                                                    </Items>
+                                                </telerik:RadComboBox>
+                                                <telerik:RadScriptBlock ID="RadScriptBlockCollegeRoles" runat="server">
+                                                    <script type="text/javascript">
+                                                        function CollegeRoleFilterIndexChanged(sender, args) {
+                                                            var tableView = $find('<%# ((GridItem)Container).OwnerTableView.ClientID %>');
+                                                            var selectedValue = args.get_item().get_value();
+                                                            var selectedText = args.get_item().get_text();
+
+                                                            if (selectedValue === "") {
+                                                                tableView.filter("CollegeRoles", "", "NoFilter");
+                                                            } else {
+                                                                // Map display text back to stored value for filtering
+                                                                var valueToFilter = mapDisplayTextToStoredValue(selectedText);
+                                                                tableView.filter("CollegeRoles", valueToFilter, "Contains");
+                                                            }
+                                                        }
+
+                                                        // Helper function to map display text to stored values
+                                                        function mapDisplayTextToStoredValue(displayText) {
+                                                            var mapping = {
+                                                                "Primary Contact": "CONTACT",
+                                                                "Primary Ambassador": "AMBASSADOR", 
+                                                                "Ambassador": "AMBASSADOR",
+                                                                "Faculty Lead": "FACULTY",
+                                                                "Department Chair": "DEPARTMENT_CHAIR",
+                                                                "Faculty": "FACULTY_MEMBER",
+                                                                "Initiator": "INITIATOR",
+                                                                "Lead CPL Counselor": "CPL_COUNSELOR",
+                                                                "CPL Counselor": "CPL_COUNSELOR_MEMBER",
+                                                                "CPL Coordinator": "CPL_COORDINATOR",
+                                                                "Articulation Officer": "ARTICULATION",
+                                                                "Evaluator": "EVALUATOR",
+                                                                "School Certifying Official": "SCO",
+                                                                "Veteran Rep/Counselor": "VETERAN_COUNSELOR",
+                                                                "Curriculum Specialist": "CURRICULUM",
+                                                                "Registrar": "REGISTRAR",
+                                                                "Academic Senate President": "SENATE",
+                                                                "VP, Academic Affairs": "VPAA",
+                                                                "VP, Student Services": "VPSS",
+                                                                "College President": "COLLEGE_PRESIDENT",
+                                                                "Other": "OTHER"
+                                                            };
+            
+                                                            return mapping[displayText] || displayText;
+                                                        }
+                                                    </script>
+                                                </telerik:RadScriptBlock>
+                                            </div>
                                         </FilterTemplate>
                                     </telerik:GridTemplateColumn>
                                     <telerik:GridDropDownColumn UniqueName="RoleID" DataField="RoleID" HeaderText="Primary Role"
@@ -1297,10 +1350,29 @@
                                         </ItemTemplate>
                                         <FilterTemplate>
                                             <div style="text-align:center">
-                                                <telerik:RadTextBox ID="txtSubjectsFilter" runat="server" 
-                                                    Text='<%# ((GridItem)Container).OwnerTableView.GetColumn("Subjects").CurrentFilterValue %>'
-                                                    AutoPostBack="true" OnTextChanged="SubjectsFilter_TextChanged"
-                                                    Width="80px" />
+                                                <telerik:RadComboBox ID="RadComboBoxSubjects" DataSourceID="sqlSubjects" DataTextField="subject"
+                                                    DataValueField="subject" Height="200px" Width="120px" AppendDataBoundItems="true" 
+                                                    runat="server" OnClientSelectedIndexChanged="SubjectFilterIndexChanged"
+                                                    SelectedValue='<%# ((GridItem)Container).OwnerTableView.GetColumn("Subjects").CurrentFilterValue %>'>
+                                                    <Items>
+                                                        <telerik:RadComboBoxItem Text="All" Value="" />
+                                                    </Items>
+                                                </telerik:RadComboBox>
+                                                <telerik:RadScriptBlock ID="RadScriptBlockSubjects" runat="server">
+                                                    <script type="text/javascript">
+                                                        function SubjectFilterIndexChanged(sender, args) {
+                                                            var tableView = $find('<%# ((GridItem)Container).OwnerTableView.ClientID %>');
+                                                            var selectedValue = args.get_item().get_value();
+                                                            var selectedText = args.get_item().get_text();
+
+                                                            if (selectedValue === "") {
+                                                                tableView.filter("Subjects", "", "NoFilter");
+                                                            } else {
+                                                                tableView.filter("Subjects", selectedText, "Contains");
+                                                            }
+                                                        }
+                                                    </script>
+                                                </telerik:RadScriptBlock>
                                             </div>
                                         </FilterTemplate>
                                     </telerik:GridTemplateColumn>
