@@ -464,7 +464,6 @@ namespace ems_app.modules.settings
         //    {
         //        Logger.LogException_Page(ex, "Changing Iniciator text box", Logger.GetStandardErrorMessageEnding().ToString(), Response, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
         //    }
-        //}
         //private bool ValidateEmail()
         //{
         //    string email = rtbLeadManagerEmail.Text;
