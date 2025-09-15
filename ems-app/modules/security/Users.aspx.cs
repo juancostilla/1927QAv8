@@ -97,6 +97,47 @@ namespace ems_app.modules.security
             }
         }
 
+        protected void btnExportToExcel_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                // Store original settings
+                int originalPageSize = rgUsers.PageSize;
+                bool originalAllowPaging = rgUsers.AllowPaging;
+
+                // Disable paging to export all data
+                rgUsers.AllowPaging = false;
+                rgUsers.PageSize = int.MaxValue;
+
+                // Configure export settings
+                rgUsers.ExportSettings.ExportOnlyData = true;
+                rgUsers.ExportSettings.IgnorePaging = true;
+                rgUsers.ExportSettings.OpenInNewWindow = true;
+                rgUsers.ExportSettings.HideStructureColumns = true;
+                rgUsers.ExportSettings.Excel.Format = GridExcelExportFormat.Xlsx;
+                rgUsers.ExportSettings.FileName = "Users_Export_" + DateTime.Now.ToString("yyyyMMdd_HHmmss");
+
+                // Force data rebind without paging
+                rgUsers.DataBind();
+                rgUsers.Rebind();
+
+                // Perform the export
+                rgUsers.MasterTableView.ExportToExcel();
+
+                // Restore original settings
+                rgUsers.AllowPaging = originalAllowPaging;
+                rgUsers.PageSize = originalPageSize;
+                rgUsers.DataBind();
+            }
+            catch (Exception ex)
+            {
+                Logger.LogException_Page(ex, "Export to Excel", Logger.GetStandardErrorMessageEnding().ToString(), Response, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
+
+                lblUserMessage.CssClass = "alert alert-danger";
+                lblUserMessage.Text = "Error exporting to Excel: " + ex.Message;
+            }
+        }
+
         private void LoadContactDataSilently()
         {
             try

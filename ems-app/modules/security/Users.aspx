@@ -617,6 +617,26 @@
             opacity: 0.65;
         }
 
+        .btn-export {
+            background: #17a2b8;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 4px;
+            font-size: 14px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .btn-export:hover {
+            background: #138496;
+            color: white;
+            text-decoration: none;
+        }
+
         /*.col-12.col-md-3 {
             display: none;
             align-self: flex-start;
@@ -1098,6 +1118,7 @@
         </SelectParameters>
     </asp:SqlDataSource>--%>
     <telerik:RadAjaxPanel ID="RadAjaxPanel1" runat="server" Width="100%" LoadingPanelID="RadAjaxLoadingPanel1">
+        <ClientEvents OnRequestStart="onRequestStart" />
         <asp:HiddenField runat="server" ID="hfUserID" />
         <asp:HiddenField runat="server" ID="hvFilterByFacultySubject" />
         <asp:HiddenField runat="server" ID="hvSelectedSubjects" />
@@ -1148,7 +1169,7 @@
                             <ExportSettings HideStructureColumns="false" ExportOnlyData="True" OpenInNewWindow="True" IgnorePaging="True" Excel-AutoFitColumnWidth="AutoFitAll" FileName="Users" Excel-WorksheetName="Users" Excel-Format="Xlsx">
                             </ExportSettings>
                             <GroupingSettings CaseSensitive="false" />
-                            <MasterTableView AutoGenerateColumns="False" DataKeyNames="UserID" DataSourceID="sqlUsers" PageSize="10" AllowSorting="true" AllowPaging="true" AllowMultiColumnSorting="true" EnableHeaderContextMenu="true" HeaderStyle-Font-Bold="true" CommandItemSettings-ShowExportToExcelButton="true" CommandItemSettings-ExportToExcelText="Export to Excel" CommandItemSettings-ShowAddNewRecordButton="false" CommandItemSettings-ShowRefreshButton="false" CommandItemDisplay="None">
+                            <MasterTableView AutoGenerateColumns="False" DataKeyNames="UserID" DataSourceID="sqlUsers" PageSize="10" AllowSorting="true" AllowPaging="true" AllowMultiColumnSorting="true" EnableHeaderContextMenu="true" HeaderStyle-Font-Bold="true" CommandItemSettings-ShowExportToExcelButton="true" CommandItemSettings-ExportToExcelText="Export to Excel" CommandItemSettings-ShowAddNewRecordButton="false" CommandItemSettings-ShowRefreshButton="false" CommandItemDisplay="Top">
                                 <SortExpressions>
                                     <telerik:GridSortExpression FieldName="Status" SortOrder="Ascending" />
                                 </SortExpressions>
@@ -1224,7 +1245,8 @@
                                         <FilterTemplate>
                                             <div style="text-align:center">
                                                 <telerik:RadComboBox ID="RadComboBoxCollegeRoles" DataSourceID="sqlCollegeRoles" DataTextField="RoleText"
-                                                    DataValueField="RoleText" Height="200px" Width="120px" AppendDataBoundItems="true" 
+                                                    DataValueField="RoleValue" Height="200px" Width="120px" AppendDataBoundItems="true" 
+                                                    SelectedValue='<%# ((GridItem)Container).OwnerTableView.GetColumn("CollegeRoles").CurrentFilterValue %>'
                                                     runat="server" OnClientSelectedIndexChanged="CollegeRoleFilterIndexChanged">
                                                     <Items>
                                                         <telerik:RadComboBoxItem Text="All" Value="" />
@@ -2183,6 +2205,13 @@
             passwordChangedIndicator = true;
         }
 
+        function conditionalPostback(sender, args) {
+            // Allow export to bypass AJAX
+            if (args.get_eventTarget().indexOf("btnExportToExcel") !== -1) {
+                args.set_enableAjax(false);
+            }
+        }
+
 
         // Search functionality for contact log
         function filterContacts() {
@@ -2204,6 +2233,16 @@
                     }
                 }
             });
+        }
+
+        function onRequestStart(sender, args) {
+            // Check if it's an export request
+            if (args.get_eventTarget().indexOf("RadButton1") >= 0 || 
+                args.get_eventTarget().indexOf("btnExportToExcel") >= 0 ||
+                args.get_eventTarget().indexOf("ExportToExcel") >= 0) {
+                args.set_enableAjax(false);
+                document.forms[0].target = "_blank";
+            }
         }
 
         function openUserModal(title) {
