@@ -304,7 +304,7 @@ namespace ems_app.modules.settings
                     linkViewDetails.ToolTip = tookAction == "False" ? "Action pending email" : "Action was taken email";
                 }
             }
-         }
+        }
 
         private string getViewDetailURL(int messageID, int collegeID)
         {
@@ -361,14 +361,14 @@ namespace ems_app.modules.settings
             try
             {
                 // Check if user has permission to edit (Ambassador role or SuperUser)
-                bool canEdit = Session["RoleName"].ToString() == "Ambassador" || 
+                bool canEdit = Session["RoleName"].ToString() == "Ambassador" ||
                               (Session["SuperUser"] != null && Session["SuperUser"].ToString() == "True");
-                
+
                 if (!canEdit)
                 {
                     return; // Exit if user doesn't have permission
                 }
-                
+
                 var bypassCheckbox = (System.Web.UI.WebControls.CheckBox)sender;
                 // Find the parent GridDataItem
                 GridDataItem bypassCheckboxContainer = (GridDataItem)bypassCheckbox.NamingContainer;
@@ -438,12 +438,12 @@ namespace ems_app.modules.settings
         //        // Check if user has permission to edit (Ambassador role or SuperUser)
         //        bool canEdit = Session["RoleName"].ToString() == "Ambassador" || 
         //                      (Session["SuperUser"] != null && Session["SuperUser"].ToString() == "True");
-                
+
         //        if (!canEdit)
         //        {
         //            return; // Exit if user doesn't have permission
         //        }
-                
+
         //        if (sender is RadTextBox)
         //        {
         //            RadTextBox tb = (RadTextBox)sender;
@@ -1584,7 +1584,7 @@ namespace ems_app.modules.settings
         {
             // SuperUser should never have read-only restrictions applied
             bool isSuperUser = GetSessionValueAsBool("SuperUser") || GetSessionValueAsBool("DistrictAdministrator");
-            
+
             if (!isSuperUser)
             {
                 //pnlAdditionalContacts.Enabled = false;
@@ -1615,10 +1615,10 @@ namespace ems_app.modules.settings
             var sessionValue = Session[sessionKey]?.ToString();
             if (string.IsNullOrEmpty(sessionValue))
                 return defaultValue;
-            
+
             if (bool.TryParse(sessionValue, out bool result))
                 return result;
-            
+
             return defaultValue;
         }
 
@@ -1698,6 +1698,14 @@ namespace ems_app.modules.settings
             return myDataTable;
         }
 
+        protected void rcbCourses_ItemDataBound(object sender, Telerik.Web.UI.RadComboBoxItemEventArgs e)
+        {
+            if (e.Item != null && e.Item.DataItem is DataRowView drv)
+            {
+                e.Item.Attributes["unit"] = drv["unit"].ToString();
+            }
+        }
+
         protected void RadGrid1_ItemDataBound(object sender, GridItemEventArgs e)
         {
             try
@@ -1718,9 +1726,19 @@ namespace ems_app.modules.settings
                         DataRowView dataSourceRow = (DataRowView)e.Item.DataItem;
                         RadComboBox areaCombo = editedItem.FindControl("rcbAreaCreditType") as RadComboBox;
                         RadComboBox coursesCombo = editedItem.FindControl("rcbCourses") as RadComboBox;
+                        RadComboBox unitsCombo = editedItem.FindControl("rcbMaxUnit") as RadComboBox;
                         coursesCombo.DataSource = LoadCourses(Session["CollegeID"].ToString(), areaCombo.SelectedValue);
                         coursesCombo.DataBind();
                         coursesCombo.SelectedValue = dataSourceRow["Outline_id"].ToString();
+
+                        if (coursesCombo.SelectedValue != "0")
+                        {
+                            unitsCombo.Enabled=false;
+                        }
+                        else
+                        {
+                            unitsCombo.Enabled = true;
+                        }
 
                         //EDITING CATALOGYEAR
                         int ID = Convert.ToInt32(editedItem.GetDataKeyValue("ID"));
@@ -1824,7 +1842,7 @@ namespace ems_app.modules.settings
                 string area_credit = ((RadComboBox)(editedItem["AreaCreditType"].FindControl("rcbAreaCreditType"))).SelectedValue;
                 string outline_id = ((RadComboBox)(editedItem["CourseName"].FindControl("rcbCourses"))).SelectedValue;
                 string min_unit = "0";
-                string max_unit = (editedItem["Max_Unit_id"].Controls[0] as RadComboBox).SelectedValue;
+                string max_unit = ((RadComboBox)(editedItem["Max_Unit_id"].FindControl("rcbMaxUnit"))).SelectedValue;
                 string transcript_code = " ";
                 string link = " ";
                 string notes = (editedItem["Notes"].Controls[0] as TextBox).Text;
@@ -1936,9 +1954,9 @@ namespace ems_app.modules.settings
                     e.Canceled = true;
                     return;
                 };
-                    
-                    
-                
+
+
+
                 string area = ((RadTextBox)(editedItem["Area"].FindControl("txtArea"))).Text;
                 string title = ((RadTextBox)(editedItem["Title"].FindControl("txtTitle"))).Text;
 
@@ -1958,7 +1976,7 @@ namespace ems_app.modules.settings
                 string area_credit = ((RadComboBox)(editedItem["AreaCreditType"].FindControl("rcbAreaCreditType"))).SelectedValue;
                 string outline_id = ((RadComboBox)(editedItem["CourseName"].FindControl("rcbCourses"))).SelectedValue;
                 string min_unit = "0";
-                string max_unit = (editedItem["Max_Unit_id"].Controls[0] as RadComboBox).SelectedValue;
+                string max_unit = ((RadComboBox)(editedItem["Max_Unit_id"].FindControl("rcbMaxUnit"))).SelectedValue;
                 string transcript_code = " ";
                 string link = " ";
                 string notes = (editedItem["Notes"].Controls[0] as TextBox).Text;
@@ -2385,7 +2403,7 @@ namespace ems_app.modules.settings
             }
 
         }
-     
+
         protected async void rbProcessMajorityRulesAndNotify_Click(object sender, EventArgs e)
         {
             int emails = await EmailProgram.ProcessMajorityRulesAndNotify();
@@ -2559,7 +2577,7 @@ namespace ems_app.modules.settings
         }
 
 
-        
+
         protected void RadGrid1_DeleteCommand(object sender, GridCommandEventArgs e)
         {
             try
@@ -2727,14 +2745,14 @@ namespace ems_app.modules.settings
                 return;
             }
 
-           
+
             if (string.IsNullOrWhiteSpace(courseNumber))
             {
-               ShowNotification("Validation Error", "Subject Number is required for Area courses.");
-               e.Canceled = true;
-               return;
+                ShowNotification("Validation Error", "Subject Number is required for Area courses.");
+                e.Canceled = true;
+                return;
             }
-           
+
 
             // limit Course Number to 10 chars 
             if (!string.IsNullOrEmpty(courseNumber) && courseNumber.Length > 10)
@@ -3334,24 +3352,81 @@ WHERE  ci.outline_id = @outline_id
         protected void rcbCPLPlanYearValidator_ServerValidate(object source, ServerValidateEventArgs args)
         {
             // Verifica que el validador esté dentro de un GridEditableItem
-    CustomValidator validator = (CustomValidator)source;
-    GridEditableItem editedItem = (GridEditableItem)validator.NamingContainer;
+            CustomValidator validator = (CustomValidator)source;
+            GridEditableItem editedItem = (GridEditableItem)validator.NamingContainer;
 
-    // Encuentra el RadComboBox dentro del item
-    RadComboBox ddCPLPlanYear = editedItem.FindControl("rcbCPLPlanYear") as RadComboBox;
+            // Encuentra el RadComboBox dentro del item
+            RadComboBox ddCPLPlanYear = editedItem.FindControl("rcbCPLPlanYear") as RadComboBox;
 
-    if (ddCPLPlanYear != null)
-    {
-        // Aquí validas según SelectedValue o Text, dependiendo de cómo esté configurado
-        string selectedText = ddCPLPlanYear.Text.Trim();
+            if (ddCPLPlanYear != null)
+            {
+                // Aquí validas según SelectedValue o Text, dependiendo de cómo esté configurado
+                string selectedText = ddCPLPlanYear.Text.Trim();
 
-        args.IsValid = selectedText != "Select CPL Plan Year(s)";
-    }
-    else
-    {
-        // Si no se encuentra el combo, lo consideramos inválido
-        args.IsValid = false;
-    }
+                args.IsValid = selectedText != "Select CPL Plan Year(s)";
+            }
+            else
+            {
+                // Si no se encuentra el combo, lo consideramos inválido
+                args.IsValid = false;
+            }
+        }
+
+        protected void rcbCourses_SelectedIndexChanged(object sender, RadComboBoxSelectedIndexChangedEventArgs e)
+        {
+            RadComboBox rcbCourses = (RadComboBox)sender;
+            GridEditableItem editedItem = (GridEditableItem)rcbCourses.NamingContainer;
+
+            RadComboBoxItem selectedItem = rcbCourses.SelectedItem;
+
+            if (selectedItem != null)
+            {
+
+                string unitText = selectedItem.Attributes["unit"];
+
+                RadComboBox rcbMaxUnit = (RadComboBox)editedItem.FindControl("rcbMaxUnit");
+
+
+                if (!string.IsNullOrEmpty(unitText))
+                {
+                    if (rcbMaxUnit != null)
+                    {
+                        if (rcbMaxUnit.Items.Count == 0)
+                        {
+                            rcbMaxUnit.DataBind(); 
+                        }
+
+                        if (unitText.Trim() != "0")
+                        {
+                            setValuesToUnitCombobox(rcbMaxUnit, unitText, false);
+                        }
+                        else
+                        {
+                            setValuesToUnitCombobox(rcbMaxUnit, "Select Unit", true);
+                        }
+                    }
+                }
+                else
+                {
+                    setValuesToUnitCombobox(rcbMaxUnit, "Select Unit", true);
+                }
+            }
+        }
+
+
+        private void setValuesToUnitCombobox(RadComboBox rcbMaxUnit, string unitText, bool status)
+        {
+            RadComboBoxItem itemToSelect = rcbMaxUnit.Items
+            .OfType<RadComboBoxItem>()
+                         .FirstOrDefault(i => i.Text == unitText);
+
+            if (itemToSelect != null)
+            {
+                rcbMaxUnit.ClearSelection();
+                itemToSelect.Selected = true;
+            }
+
+            rcbMaxUnit.Enabled = status;
         }
     }
 }
