@@ -71,12 +71,8 @@ namespace ems_app.modules.popups
                 hfAdvancedSarch.Value = Session["SelectedCriteria"].ToString();
                 hfACECourseAdvancedSearch.Value = Session["SelectedCriteria"].ToString();
                 //hfAceExhibitID.Value = Session["SelectedAceExhibitID"].ToString() ; //Added on 10/18/23 to use proper exhibit version number when highlighting in lightblue  ** PC **
-                string[] courseTitleArr = Session["SelectedCourseText"].ToString().Split(':');
-                if (!courseTitleArr[courseTitleArr.Length - 1].Contains(" - "))
-                    CheckCriteriaHaveArticulations();
-                else
-                    CheckCriteriaHaveArticulationsVariableUnits();
-                    rlExclude.Text += string.Format(" {0} years.", GlobalUtil.ReadSetting("ExcludeArticulationOverYears"));
+                
+                rlExclude.Text += string.Format(" {0} years.", GlobalUtil.ReadSetting("ExcludeArticulationOverYears"));
                 hfExcludeArticulationOverYears.Value = "200";
                 toggleCourse();
                 // Added on 03-13-23 to check for null value (coming from student intake where value will always be a single cr)
@@ -156,7 +152,15 @@ namespace ems_app.modules.popups
             ucConfirmCreateArticulation.UserCancelled += new EventHandler(ucConfirmCreateArticulation_UserCancelled);
             
         }
-
+        protected void Page_PreRender(object sender, EventArgs e)
+        {
+            string selectedCourseText = Session["SelectedCourseText"] != null ? Session["SelectedCourseText"].ToString() : string.Empty;
+            string[] courseTitleArr = selectedCourseText.Split(':');
+            if (!courseTitleArr[courseTitleArr.Length - 1].Contains(" - "))
+                CheckCriteriaHaveArticulations();
+            else
+                CheckCriteriaHaveArticulationsVariableUnits();
+        }
         protected void Page_Init(object sender, EventArgs e)
         {
             if (!HttpContext.Current.User.Identity.IsAuthenticated || HttpContext.Current.Session["UserID"] == null)
