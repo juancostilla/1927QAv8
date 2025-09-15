@@ -248,6 +248,7 @@ namespace ems_app.Controllers
 
         public static void CreateArticulationLog(int articulation_id, int user_id, string info, string signature, int roleID, bool archived)
         {
+            // new articulation log used for audit trail revamp #1880
             using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
             {
                 connection.Open();

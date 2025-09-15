@@ -173,7 +173,7 @@
     </telerik:RadWindowManager>
     <telerik:RadWindowManager runat="server" ID="RadWindowManager2">
         <Windows>
-            <telerik:RadWindow ID="rwArticulationPresubmission" runat="server" Modal="true" Width="800px" Height="650px" Behaviors="Move, Resize, Close" KeepInScreenBounds="true" VisibleStatusbar="false" Title="Pre-submission Validation" OnClientClose="showModalRequest"/>
+            <telerik:RadWindow ID="rwArticulationPresubmission" runat="server" Modal="true" Width="800px" Height="650px" Behaviors="Move, Resize, Close" KeepInScreenBounds="true" VisibleStatusbar="false" Title="Pre-submission exhibit Validation" OnClientClose="showModalRequest"/>
         </Windows>
 
     </telerik:RadWindowManager>
