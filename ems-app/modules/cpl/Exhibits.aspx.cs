@@ -1445,15 +1445,21 @@ namespace ems_app.modules.cpl
                                 (int articulationID, string articulationMessage, string stage) = AddArticulation(rtbRequestNotes.Text, false, Convert.ToInt32(rcbRoles.SelectedValue));
                                 if (articulationID > 0)
                                 {
-                                    //articulation audit log entry
-                                    info = "Submitted to " + rcbRoles.SelectedItem.Text + " stage by";
-                                    Articulation.CreateArticulationLog(articulationID, (int)Session["UserID"], info, "", Convert.ToInt32(Session["RoleID"].ToString()));
-                                    if (rtbRequestNotes.Text.Length > 0)
+                                    info = "Articulation created by [name] ([role])";
+                                    stage = rcbRoles.SelectedItem.Text;
+                                    switch (stage.ToLower())
                                     {
-                                        //articulation audit log entry
-                                        info = stage + " notes created by";
-                                        Articulation.CreateArticulationLog(articulationID, (int)Session["UserID"], info, "", Convert.ToInt32(Session["RoleID"].ToString()));
+                                        case "Faculty":
+                                            info = info + ", Initiator stage bypassed";
+                                            break;
+                                        case "Articulation Officer":
+                                            info = info + "Initiator stage bypassed, and Faculty stage bypassed";
+                                            break;
+                                        default:
+                                            break;
                                     }
+
+                                    Articulation.CreateArticulationLog(articulationID, (int)Session["UserID"], info, "", Convert.ToInt32(Session["RoleID"].ToString()), false);
                                 }
                                 message += $"<p>{articulationMessage}</p>";
                             }
@@ -1462,6 +1468,22 @@ namespace ems_app.modules.cpl
                                 (int articulationID, string articulationMessage, string stage) = AddArticulation(rtOverrideNotes.Text, true, (int)db.GetMaximumStageId(Convert.ToInt32(Session["CollegeID"])));
                                 if (articulationID > 0)
                                 {
+                                    info = "Articulation created by [name] ([role])";
+                                    stage = rcbRoles.SelectedItem.Text;
+                                    switch (stage.ToLower())
+                                    {
+                                        case "faculty":
+                                            info = info + ", Initiator stage bypassed";
+                                            break;
+                                        case "articulation officer":
+                                            info = info + "Initiator stage bypassed, and Faculty stage bypassed";
+                                            break;
+                                        default:
+                                            break;
+                                    }
+
+                                    Articulation.CreateArticulationLog(articulationID, (int)Session["UserID"], info, "", Convert.ToInt32(Session["RoleID"].ToString()), false);
+                                    
                                     //articulation audit log entry
                                     info = "Submitted to Implementation stage by";
                                     Articulation.CreateArticulationLog(articulationID, (int)Session["UserID"], info, "", Convert.ToInt32(Session["RoleID"].ToString()));
@@ -1492,14 +1514,21 @@ namespace ems_app.modules.cpl
                 (int articulationID, string articulationMessage, string stage) = AddArticulation(rtbRequestNotes.Text, false, Convert.ToInt32(rcbRoles.SelectedValue));
                 if (articulationID > 0)
                 {
-                    info = "Submitted to " + rcbRoles.SelectedItem.Text + " stage by";
-                    Articulation.CreateArticulationLog(articulationID, (int)Session["UserID"], info, "", Convert.ToInt32(Session["RoleID"].ToString()));
-                    if (rtbRequestNotes.Text.Length > 0)
+                    info = "Articulation created by [name] ([role])";
+                    stage = rcbRoles.SelectedItem.Text;
+                    switch (stage.ToLower())
                     {
-                        //articulation audit log entry
-                        info = stage + " notes created by";
-                        Articulation.CreateArticulationLog(articulationID, (int)Session["UserID"], info, "", Convert.ToInt32(Session["RoleID"].ToString()));
+                        case "Faculty":
+                            info = info + ", Initiator stage bypassed";
+                            break;
+                        case "Articulation Officer":
+                            info = info + "Initiator stage bypassed, and Faculty stage bypassed";
+                            break;
+                        default:
+                            break;
                     }
+
+                    Articulation.CreateArticulationLog(articulationID, (int)Session["UserID"], info, "", Convert.ToInt32(Session["RoleID"].ToString()), false);
                 }
                 rnLiteral.Text += $"<p>{articulationMessage}</p>";
             }
@@ -1521,19 +1550,33 @@ namespace ems_app.modules.cpl
             string info = "";
             string role = Session["RoleName"].ToString() == "Ambassador" ? "Initiator" : Session["RoleName"].ToString();
             rnLiteral.Text = "";
+            // Override
             if (hfWorkflow.Value == "2")
             {
                 (int articulationID, string articulationMessage, string stage) = AddArticulation(rtOverrideNotes.Text, true, (int)db.GetMaximumStageId(Convert.ToInt32(Session["CollegeID"])));
                 if (articulationID > 0)
                 {
-                    info = "Submitted to Implementation stage by";
-                    Articulation.CreateArticulationLog(articulationID, (int)Session["UserID"], info, "", Convert.ToInt32(Session["RoleID"].ToString()));
-                    if (rtOverrideNotes.Text.Length > 0)
-                    {
-                        //articulation audit log entry
-                        info = stage + " notes created by";
-                        Articulation.CreateArticulationLog(articulationID, (int)Session["UserID"], info, "", Convert.ToInt32(Session["RoleID"].ToString()));
+                    info = "Articulation created by [name] ([role])";
+
+                    switch (stage.ToLower()){
+                        case "faculty":
+                            info = info + ", Initiator stage bypassed";
+                            break;
+                        case "articulation officer":
+                            info = info + "Initiator stage bypassed, and Faculty stage bypassed";
+                            break;
+                        default:
+                            break;
                     }
+
+                    Articulation.CreateArticulationLog(articulationID, (int)Session["UserID"], info, "", Convert.ToInt32(Session["RoleID"].ToString()), false);
+
+                    //if (rtOverrideNotes.Text.Length > 0)
+                    //{
+                    //    //articulation audit log entry
+                    //    info = stage + " notes created by";
+                    //    Articulation.CreateArticulationLog(articulationID, (int)Session["UserID"], info, "", Convert.ToInt32(Session["RoleID"].ToString()));
+                    //}
                 }
                 rnLiteral.Text += $"<p>{articulationMessage}</p>";
             }

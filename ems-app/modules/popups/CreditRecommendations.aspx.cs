@@ -481,6 +481,9 @@ namespace ems_app.modules.popups
                                                 aceType, userID, collegeID, false, sourceID, false, exhibitID, criteriaID, criteria,
                                                 file_name, file_description, bytes, roleID, signature, combinedCourse, unit_id_selected
                                             );
+
+
+                                            Controllers.Articulation.CreateArticulationLog(articulation_id, userID, "Articulation created by [name] ([role])", "", roleID, false);
                                         }
                                         catch (Exception ex)
                                         {

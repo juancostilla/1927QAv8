@@ -173,7 +173,7 @@
     </telerik:RadWindowManager>
     <telerik:RadWindowManager runat="server" ID="RadWindowManager2">
         <Windows>
-            <telerik:RadWindow ID="rwArticulationPresubmission" runat="server" Modal="true" Width="800px" Height="650px" Behaviors="Move, Resize, Close" KeepInScreenBounds="true" VisibleStatusbar="false" Title="Pre-submission Validation" OnClientClose="showModalRequest"/>
+            <telerik:RadWindow ID="rwArticulationPresubmission" runat="server" Modal="true" Width="800px" Height="650px" Behaviors="Move, Resize, Close" KeepInScreenBounds="true" VisibleStatusbar="false" Title="Pre-submission exhibit Validation" OnClientClose="showModalRequest"/>
         </Windows>
 
     </telerik:RadWindowManager>
@@ -1042,7 +1042,20 @@
 </asp:Content>
 <asp:Content ID="Content4" ContentPlaceHolderID="cphScripts" runat="server">
     <script>
+
+
         function pageLoad() {
+            // ExhibitID is required
+            var exhibitId = document.getElementById('<%= hfExhibitID.ClientID %>').value;
+
+            // CollegeID may not exist, so check safely
+            var collegeIdControl = document.getElementById('<%= hfCollegeID != null ? hfCollegeID.ClientID : "" %>');
+            var collegeId = collegeIdControl ? collegeIdControl.value : "NULL";
+
+            console.log("ExhibitID:", exhibitId);
+            console.log("CollegeID:", collegeId);
+
+
             let timeout
             btnHiddenUT = document.getElementById("<%= btnHideOnChange.ClientID %>");
             var brtUniformTitle = document.getElementById("<%= rtUniformTitle.ClientID %>");

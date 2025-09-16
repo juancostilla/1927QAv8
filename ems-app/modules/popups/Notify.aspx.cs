@@ -421,12 +421,12 @@ namespace ems_app.modules.popups
                                 rtbSubject.Text = $"Articulation Package associated with course {courseListString} is DENIED";
                             }
                             else
-                            { 
+                            {
                                 headerAction.InnerText = "Thank you for approving these articulations. Please forward to the next stage approver and check recipients to notify.";
                                 rtbSubject.Text = $"REVIEW articulation package associated with course {courseListString}";
                             }
                             hvStageIDToNotify.Value = nextStageID.ToString();
-                            
+
                             // when approving in initiator stage
                             if (Session["RoleName"].ToString() == "Initiator")
                             {
@@ -924,10 +924,12 @@ namespace ems_app.modules.popups
                             if (rtbSignature.Text != "")
                             {
                                 Controllers.Articulation.ApprovalArticulationWorkflow(id, 1, user_id, rtbSignature.Text, Convert.ToInt32(Session["RoleID"]), false, (bool)ViewState["DeniedByMajorityRule"]);
+                                Controllers.Articulation.CreateArticulationLog(id, user_id, "Approved by [name] ([role])", rtbSignature.Text, Convert.ToInt32(Session["RoleID"].ToString()), false);
                             }
                             else
                             {
                                 Controllers.Articulation.ApprovalArticulationWorkflow(id, 1, user_id, "", Convert.ToInt32(Session["RoleID"]), false, (bool)ViewState["DeniedByMajorityRule"]);
+                                Controllers.Articulation.CreateArticulationLog(id, user_id, "Approved by [name] ([role])", "", Convert.ToInt32(Session["RoleID"].ToString()), false);
                             }
 
                             break;
@@ -957,10 +959,12 @@ namespace ems_app.modules.popups
                             if (rtbSignature.Text != "")
                             {
                                 Controllers.Articulation.ApprovalArticulationWorkflow(id, 0, user_id, rtbSignature.Text, Convert.ToInt32(Session["RoleID"]), (bool)ViewState["DeniedMoveForward"], (bool)ViewState["DeniedByMajorityRule"]);
+                                Controllers.Articulation.CreateArticulationLog(id, user_id, "Denied by [name] ([role])", rtbSignature.Text, Convert.ToInt32(Session["RoleID"].ToString()), false);
                             }
                             else
                             {
                                 Controllers.Articulation.ApprovalArticulationWorkflow(id, 0, user_id, "", Convert.ToInt32(Session["RoleID"]), (bool)ViewState["DeniedMoveForward"], (bool)ViewState["DeniedByMajorityRule"]);
+                                Controllers.Articulation.CreateArticulationLog(id, user_id, "Denied by [name] ([role])", "", Convert.ToInt32(Session["RoleID"].ToString()), false);
                             }
                             //Controllers.Articulation.ApprovalArticulationWorkflow(id, 0, user_id, "", Convert.ToInt32(Session["RoleID"]), (bool)ViewState["DeniedMoveForward"]);
                             break;
@@ -1021,7 +1025,7 @@ namespace ems_app.modules.popups
                         if (!(bool)ViewState["WaitingForApproval"])
                         {
                             // Get the order stage by collegeId and stageToUserID
-                            var stageDataAdoptSelect = norco_db.GetStageDataByID(college_id, stageToUserID).ToList();                            
+                            var stageDataAdoptSelect = norco_db.GetStageDataByID(college_id, stageToUserID).ToList();
                             foreach (GetStageDataByIDResult item in stageDataAdoptSelect)
                             {
                                 orderSelected = (int)item.Order;
@@ -1612,7 +1616,8 @@ namespace ems_app.modules.popups
 
         protected void rgArticulations_ItemDataBound(object sender, GridItemEventArgs e)
         {
-            try { 
+            try
+            {
                 if (e.Item is GridGroupHeaderItem)
                 {
                     GridGroupHeaderItem groupHeader = (GridGroupHeaderItem)e.Item;
