@@ -767,20 +767,18 @@ namespace ems_app.modules.military
                 //Validate if it's update or new veteran
                 bool updated = !IsNewStudent();
                 bool validated = ValidateStudentInformation();
-                if (ValidateStudentInformation())
+
+                if (validated == false && updated) { 
+
+                    var scriptArticulate = "function f(){$find(\"" + modalDuplicateUpdating.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
+                    ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", scriptArticulate, true);
+                    return;
+                 }
+                if (validated)
                 {
                     if (updated)
                     {
                         Update();
-                        Session["Saved"] = true;
-                        Logger.LogException(null,
-                        "Student Updated",
-                        "VeteranID= " + hfVeteranID.Value,
-                        6,
-                        _MenuID,
-                        Int32.Parse(Session["UserID"].ToString()),
-                        null);
-
                     }
                     else
                     {
@@ -833,6 +831,11 @@ namespace ems_app.modules.military
             args.IsValid = ValidateStudentInformation(false);
         }
 
+        protected void btnConfirmStudentUpdate_Click(object sender, EventArgs e)
+        {
+            Update();
+        }
+
         private void showDuplicateStudentPopup()
         {
             modalDuplicateStudents.NavigateUrl += string.Format("?VeteranID={0}", Request["VeteranID"]);
@@ -867,6 +870,10 @@ namespace ems_app.modules.military
 
                 if (ExistName(txtFirstName.Text.Trim(), txtLastName.Text.Trim(), updated))
                 {
+                    if (updated)
+                    {
+                        return false;
+                    }
 
                     if (hfExistVeteran.Value == "")
                     {
@@ -1178,6 +1185,14 @@ namespace ems_app.modules.military
 
                 }
 
+                Session["Saved"] = true;
+                Logger.LogException(null,
+                "Student Updated",
+                "VeteranID= " + hfVeteranID.Value,
+                6,
+                _MenuID,
+                Int32.Parse(Session["UserID"].ToString()),
+                null);
                 //if (allowPopups)
                 //{
                 //    SaveNotification("Student updated successfully<br><br>", exists, false, true);
