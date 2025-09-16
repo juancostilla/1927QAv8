@@ -852,6 +852,27 @@
                   </ContentTemplate>
             </telerik:RadWindow>
 
+
+               <telerik:RadWindow RenderMode="Lightweight" ID="modalDuplicateUpdating" runat="server" Title="" Width="600px" Height="250px" Behaviors="Close" Modal="true" VisibleStatusbar="false">
+               <ContentTemplate>
+                   <div class="row">
+                       <div class="col" style="text-align: center">
+                           <p>
+                               <h5>The student's first and last name already exist for another student. Do you want to keep them?</h5>
+                           </p>
+                       </div>
+                   </div>
+                   <div class="row">
+                       <div class="col" style="text-align: right">
+                           <telerik:RadButton ID="RadButton2" runat="server" Text="Update" OnClick="btnConfirmStudentUpdate_Click"></telerik:RadButton>
+                       </div>
+                       <div class="col" style="text-align: left">
+                           <telerik:RadButton ID="RadButton7" runat="server" Text="Cancel" OnClientClicked="CancelModalConfirmUpdating" AutoPostBack="false"></telerik:RadButton>
+                       </div>
+                   </div>
+               </ContentTemplate>
+           </telerik:RadWindow>
+
         </Windows>
     </telerik:RadWindowManager>
     <telerik:RadNotification ID="rnStudent" runat="server" Position="Center" Width="650px" Height="430px" ShowCloseButton="true" ContentScrolling="Y" AutoCloseDelay="0"></telerik:RadNotification>
@@ -2183,6 +2204,11 @@
             var wnd = $find("<%= modalConfirmCPLDoc.ClientID %>");
              wnd.close();
         }
+
+        function CancelModalConfirmUpdating() {
+            var wnd = $find("<%= modalDuplicateUpdating.ClientID %>");
+             wnd.close();
+         }
 
         // #1253 - show error if there are any client validation errors on the page; if there are none, the rest of the validation will be performed server-side
         function cvStudentInformation_ClientValidate(source, args) {
