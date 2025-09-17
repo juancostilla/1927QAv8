@@ -1149,11 +1149,11 @@ namespace ems_app.modules.military
         protected global::Telerik.Web.UI.RadWindow modalConfirmArticulate;
 
         /// <summary>
-        /// Control btnConfirmArticulate.
+        /// Control btnConfirmArticulate.btnCancelConfirmArticulate
         /// </summary>
         /// <remarks>
-        /// Campo generado automáticamente.
-        /// Para modificarlo, mueva la declaración del campo del archivo del diseñador al archivo de código subyacente.
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
         protected global::Telerik.Web.UI.RadButton btnConfirmArticulate;
 
@@ -1161,17 +1161,17 @@ namespace ems_app.modules.military
         /// Control btnCancelConfirmArticulate.
         /// </summary>
         /// <remarks>
-        /// Campo generado automáticamente.
-        /// Para modificarlo, mueva la declaración del campo del archivo del diseñador al archivo de código subyacente.
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
         protected global::Telerik.Web.UI.RadButton btnCancelConfirmArticulate;
 
         /// <summary>
-        /// Control rnStudent.
+        /// rnStudent control.
         /// </summary>
         /// <remarks>
-        /// Campo generado automáticamente.
-        /// Para modificarlo, mueva la declaración del campo del archivo del diseñador al archivo de código subyacente.
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
         protected global::Telerik.Web.UI.RadNotification rnStudent;
 

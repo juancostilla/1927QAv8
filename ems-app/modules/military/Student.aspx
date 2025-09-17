@@ -319,10 +319,10 @@
             </telerik:RadWindow>
             <telerik:RadWindow RenderMode="Lightweight" ID="modalExhibitACE" runat="server" Title="Add/Remove ACE Credit Recommendation" Width="1080px" Height="600px" Modal="true" VisibleStatusbar="false" OnClientClose="OnClientCloseExclude">
                 <ContentTemplate>
-                    <h3>Note: Highlighted fields in the search are articulated at your institution</h3>
+                    <h3 style="color:red;">Highlighted fields in the search results are articulated at your institution.</br>Search by exhibit ID, title, credit recommendation or keyword below:</h3>
                     <div class="row">
                         <div class="col-9">
-                            <telerik:RadAutoCompleteBox ID="racbAceExhibitACE" runat="server" Width="100%" Filter="Contains" TextSettings-SelectionMode="Multiple" MinFilterLength="5" MaxResultCount="1000" DropDownHeight="200" DataSourceID="sqlAdvancedSearchACE"  DataTextField="FullCriteria" EmptyMessage="Search by Exhibit ID(s) or keyword(s)" DataValueField="CriteriaID" ClientIDMode="Static" AllowCustomEntry="false" HighlightFirstMatch="true" Delimiter="," AutoPostBack="false" ToolTip="" CssClass="acbCriteria"  BackColor="#ffffe0" DropDownWidth="1000px" OnClientEntryAdded="onEntryAdded" OnClientDropDownItemDataBound="AddRemoveExhibitClientDataBound"></telerik:RadAutoCompleteBox>
+                            <telerik:RadAutoCompleteBox ID="racbAceExhibitACE" runat="server" Width="100%" Filter="Contains" TextSettings-SelectionMode="Multiple" MinFilterLength="5" MaxResultCount="1000" DropDownHeight="200" DataSourceID="sqlAdvancedSearchACE"  DataTextField="FullCriteria" EmptyMessage="Search by exhibit ID, title, credit recommendation or keyword" DataValueField="CriteriaID" ClientIDMode="Static" AllowCustomEntry="false" HighlightFirstMatch="true" Delimiter="," AutoPostBack="false" ToolTip="" CssClass="acbCriteria"  BackColor="#ffffe0" DropDownWidth="1000px" OnClientEntryAdded="onEntryAdded" OnClientDropDownItemDataBound="AddRemoveExhibitClientDataBound"></telerik:RadAutoCompleteBox>
                             <asp:RequiredFieldValidator ID="rfvAceExhibitACE" runat="server" Display="Dynamic" ControlToValidate="racbAceExhibitACE" ValidationGroup="AddAceExhibit" ErrorMessage="* Required" ForeColor="Red" Font-Size="X-Small"></asp:RequiredFieldValidator>
                             <asp:SqlDataSource runat="server" ID="sqlAdvancedSearchACE" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" ProviderName="System.Data.SqlClient" 
                                 SelectCommand="GetStudentAddAceCreditRecommendationList" 
@@ -388,10 +388,10 @@
             </telerik:RadWindow>
             <telerik:RadWindow RenderMode="Lightweight" ID="modalExhibit" runat="server" Title="Add/Remove MAP Exhibit" Width="1080px" Height="600px" Modal="true" VisibleStatusbar="false" OnClientClose="OnClientCloseExclude">
                 <ContentTemplate>
-                    <h3>Note: Highlighted fields in the search are articulated at your institution</h3>
+                    <h3 style="color: red;">Highlighted fields in the search results are articulated at your institution.</br>Search by exhibit ID, title, or keyword below:</h3>
                     <div class="row">
                         <div class="col-10">
-                            <telerik:RadAutoCompleteBox ID="racbAceExhibit" runat="server" Width="100%" Filter="Contains" TextSettings-SelectionMode="Multiple" MinFilterLength="3" MaxResultCount="200" DropDownHeight="200" DataSourceID="sqlAdvancedSearch" DataTextField="MAPAutoCompleteSearch" EmptyMessage="Search by Exhibit or keyword(s)" DataValueField="MAPAutoCompleteSearchID" ClientIDMode="Static" AllowCustomEntry="false" HighlightFirstMatch="true" Delimiter="," AutoPostBack="true" ToolTip="" CssClass="acbCriteria" BackColor="#ffffe0" DropDownWidth="1000px" OnClientDropDownItemDataBound="AddRemoveExhibitClientDataBound" OnClientEntryAdded="onEntryAdded"></telerik:RadAutoCompleteBox>
+                            <telerik:RadAutoCompleteBox ID="racbAceExhibit" runat="server" Width="100%" Filter="Contains" TextSettings-SelectionMode="Multiple" MinFilterLength="3" MaxResultCount="200" DropDownHeight="200" DataSourceID="sqlAdvancedSearch" DataTextField="MAPAutoCompleteSearch" EmptyMessage="Search by exhibit ID, title or keyword" DataValueField="MAPAutoCompleteSearchID" ClientIDMode="Static" AllowCustomEntry="false" HighlightFirstMatch="true" Delimiter="," AutoPostBack="true" ToolTip="" CssClass="acbCriteria" BackColor="#ffffe0" DropDownWidth="1000px" OnClientDropDownItemDataBound="AddRemoveExhibitClientDataBound" OnClientEntryAdded="onEntryAdded"></telerik:RadAutoCompleteBox>
                             <asp:RequiredFieldValidator ID="rfvAceExhibit" runat="server" Display="Dynamic" ControlToValidate="racbAceExhibit" ValidationGroup="AddExhibit" ErrorMessage="* Required" ForeColor="Red" Font-Size="X-Small"></asp:RequiredFieldValidator>
                             <asp:SqlDataSource runat="server" ID="sqlAdvancedSearch" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" ProviderName="System.Data.SqlClient" 
                                 SelectCommand="WITH CTE_MAPExhibit AS (
@@ -399,7 +399,7 @@
                                                         ae.Title,
 		                                                IsArticulated = CAST(CASE WHEN EXISTS (SELECT 1 FROM ViewActiveArticulations WHERE ExhibitID = ae.ID AND CollegeID = (SELECT CollegeId FROM Veteran v WHERE v.id = @VeteranId)) THEN 1 ELSE 0 END AS BIT),
 		                                                IsStatewide = CAST(CASE WHEN EXISTS (SELECT 1 from CPLExhibitCollaborative WHERE ExhibitID = ae.ID AND CollaborativeID = 1) THEN 1 ELSE 0 END AS BIT),
-		                                                TempAutoCompleteSearch = CONCAT(CONCAT(CONCAT(CONCAT(c.college,' / '), ae.AceID), ' '), ae.Title),
+		                                                TempAutoCompleteSearch = CONCAT(CONCAT(ae.AceID, ' '), ae.Title),
 		                                                StateWide = CASE
                                                                     WHEN EXISTS (SELECT 1 from CPLExhibitCollaborative WHERE ExhibitID = ae.ID AND CollaborativeID = 1)
                                                                         THEN ' (Statewide)'
