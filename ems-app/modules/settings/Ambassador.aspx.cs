@@ -438,12 +438,12 @@ namespace ems_app.modules.settings
         //        // Check if user has permission to edit (Ambassador role or SuperUser)
         //        bool canEdit = Session["RoleName"].ToString() == "Ambassador" || 
         //                      (Session["SuperUser"] != null && Session["SuperUser"].ToString() == "True");
-
+                
         //        if (!canEdit)
         //        {
         //            return; // Exit if user doesn't have permission
         //        }
-
+                
         //        if (sender is RadTextBox)
         //        {
         //            RadTextBox tb = (RadTextBox)sender;
@@ -464,6 +464,7 @@ namespace ems_app.modules.settings
         //    {
         //        Logger.LogException_Page(ex, "Changing Iniciator text box", Logger.GetStandardErrorMessageEnding().ToString(), Response, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
         //    }
+        //}
         //private bool ValidateEmail()
         //{
         //    string email = rtbLeadManagerEmail.Text;
@@ -671,6 +672,7 @@ namespace ems_app.modules.settings
         //    }
         //    ConfigureSelfGuidedTrainingToolForStep(activeStepIndex);
         //}
+
 
         //protected void ToggleRowSelection(object sender, EventArgs e)
         //{
