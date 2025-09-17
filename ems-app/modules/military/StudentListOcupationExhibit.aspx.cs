@@ -15,11 +15,13 @@ namespace ems_app.modules.military
             if (!IsPostBack)
             {
                 string titleFromQuery = Request.QueryString["Title"];
+                string AceIDFromQuery = Request.QueryString["AceID"];
 
                 if (!string.IsNullOrEmpty(titleFromQuery))
                 {
-                    sqlVeteranExhibitByTitle.SelectParameters["Title"].DefaultValue = titleFromQuery;
-                    sqlVeteranExhibitByTitle.DataBind();
+                    sqlVeteranExhibitByTitleAndAceID.SelectParameters["Title"].DefaultValue = titleFromQuery;
+                    sqlVeteranExhibitByTitleAndAceID.SelectParameters["AceID"].DefaultValue = AceIDFromQuery;
+                    sqlVeteranExhibitByTitleAndAceID.DataBind();
                 }
                 ExpandItem(true);
                 ViewState["IsExpanded"] = true; // save status in ViewState

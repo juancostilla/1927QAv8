@@ -1077,7 +1077,7 @@ namespace ems_app.modules.military
         protected global::Telerik.Web.UI.RadGrid rgAdjustCreditsRecomendation;
 
         /// <summary>
-        /// modalNAGroup control.
+        /// chkBoolean control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
@@ -1140,7 +1140,7 @@ namespace ems_app.modules.military
         protected global::Telerik.Web.UI.RadGrid rgDuplicateRecs;
 
         /// <summary>
-        /// btnCancelDuplicate control.
+        /// rbDuplicateRec control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
@@ -1190,6 +1190,33 @@ namespace ems_app.modules.military
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::Telerik.Web.UI.RadWindow modalDuplicateUpdating;
+
+        /// <summary>
+        /// Control RadButton2.
+        /// </summary>
+        /// <remarks>
+        /// Campo generado automáticamente.
+        /// Para modificarlo, mueva la declaración del campo del archivo del diseñador al archivo de código subyacente.
+        /// </remarks>
+        protected global::Telerik.Web.UI.RadButton RadButton2;
+
+        /// <summary>
+        /// Control RadButton7.
+        /// </summary>
+        /// <remarks>
+        /// Campo generado automáticamente.
+        /// Para modificarlo, mueva la declaración del campo del archivo del diseñador al archivo de código subyacente.
+        /// </remarks>
+        protected global::Telerik.Web.UI.RadButton RadButton7;
+
+        /// <summary>
+        /// Control rnStudent.
+        /// </summary>
+        /// <remarks>
+        /// Campo generado automáticamente.
+        /// Para modificarlo, mueva la declaración del campo del archivo del diseñador al archivo de código subyacente.
         /// </remarks>
         protected global::Telerik.Web.UI.RadNotification rnStudent;
 
@@ -1968,7 +1995,7 @@ namespace ems_app.modules.military
         protected global::Telerik.Web.UI.RadListView rlvDocuments;
 
         /// <summary>
-        /// btnUpload control.
+        /// btnDownload control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
@@ -2247,7 +2274,16 @@ namespace ems_app.modules.military
         protected global::Telerik.Web.UI.RadGrid rgMilitaryCredits;
 
         /// <summary>
-        /// sqlSelected control.
+        /// btnViewCPLPlan control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::Telerik.Web.UI.RadButton btnViewCPLPlan;
+
+        /// <summary>
+        /// btnViewJST control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
@@ -2265,7 +2301,7 @@ namespace ems_app.modules.military
         protected global::Telerik.Web.UI.RadGrid rgSelected;
 
         /// <summary>
-        /// reNotes control.
+        /// Control reNotes.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
