@@ -2512,6 +2512,7 @@ namespace ems_app.modules.settings
 
 
                 // Validations
+
                 if (string.IsNullOrWhiteSpace(subject))
                 {
                     ShowNotification("Validation Error", "Subject is required.");
@@ -2677,11 +2678,17 @@ namespace ems_app.modules.settings
             if (e.Item is GridEditableItem editItem && editItem.IsInEditMode)
             {
                 var ddlType = (RadComboBox)editItem.FindControl("rcbType");
+                if (ddlType != null)
+                {
+                    ddlType.CausesValidation = false;   // ensure no validation on change
+                }
                 var data = e.Item.DataItem as DataRowView;
-
-                var isArea = (data != null && data["isareacredit"] != DBNull.Value) ? Convert.ToInt32(data["isareacredit"]) : 0;
-                ddlType.SelectedValue = (isArea == 1) ? "Area" : "Elective";
-
+                var rcbType = editItem.FindControl("rcbType") as RadComboBox;
+                if (rcbType != null && rcbType.SelectedIndex < 0) // ← only set when not already selected
+                {
+                    var isArea = (data != null && data["isareacredit"] != DBNull.Value) ? Convert.ToInt32(data["isareacredit"]) : 0;
+                    ddlType.SelectedValue = (isArea == 1) ? "Area" : "Elective";
+                }
                 var subjId = Convert.ToString(data?["subject_id"]);
                 var subjText = Convert.ToString(data?["subject"]);
 
@@ -2689,15 +2696,86 @@ namespace ems_app.modules.settings
             }
         }
 
-        protected void rcbType_SelectedIndexChanged(object sender, RadComboBoxSelectedIndexChangedEventArgs e)
+        protected void rcbType_SelectedIndexChanged(object sender, Telerik.Web.UI.RadComboBoxSelectedIndexChangedEventArgs e)
         {
-            var ddlType = (RadComboBox)sender;
-            var editItem = (GridEditableItem)ddlType.NamingContainer;
-            BindSubjectCombo(editItem, e.Value);
+            var combo = (Telerik.Web.UI.RadComboBox)sender;
+            var item = combo.NamingContainer as Telerik.Web.UI.GridEditableItem;
+            if (item == null) return;
+
+            string newTypeText = e.Text ?? string.Empty;
+
+            // Use Value, not Text, to avoid mismatches
+            var newType = e.Value; // "Area" or "Elective"
+
+            // Your existing clear/00 logic...
+
+            // Refresh ONLY the dependent controls (Subject combo etc.)
+            BindSubjectCombo(item, newType);
+
+            // Persist the user’s choice explicitly
+            combo.SelectedValue = newType;
+
+            // Keep the row in edit mode WITHOUT rebinding the grid
+            item.Edit = true;
+            // No rgCourses.Rebind();
+
+
+            // Helpers to fetch editors regardless of naming
+            TextBox GetTextBox(string colUniqueName, string controlId)
+            {
+                var tb = item.FindControl(controlId) as TextBox;
+                if (tb != null) return tb;
+
+                var editor = item.EditManager.GetColumnEditor(colUniqueName) as Telerik.Web.UI.GridTextBoxColumnEditor;
+                return editor?.TextBoxControl;
+            }
+
+            var tbCourseNumber = GetTextBox("course_number", "txtCourseNumber");
+            var tbTitle = GetTextBox("course_title", "txtTitle");
+            var tbDesc = GetTextBox("catalogdescription", "txtCatalogDescription");
+
+            var rcbSubject = item.FindControl("rcbSubject") as Telerik.Web.UI.RadComboBox; // if you have one
+
+            if (newTypeText.Equals("Area", StringComparison.OrdinalIgnoreCase))
+            {
+                // Clear all other fields
+                if (tbCourseNumber != null) tbCourseNumber.Text = string.Empty;
+                if (tbTitle != null) tbTitle.Text = string.Empty;
+                if (tbDesc != null) tbDesc.Text = string.Empty;
+
+                if (rcbSubject != null)
+                {
+                    rcbSubject.ClearSelection();
+                    rcbSubject.Text = string.Empty;
+                }
+            }
+            else if (newTypeText.Equals("Elective", StringComparison.OrdinalIgnoreCase))
+            {
+                // Enforce 00
+                if (tbCourseNumber != null) tbCourseNumber.Text = "00";
+            }
+
+            // Keep the row in edit mode after postback if needed:
+            // item.Edit = true;
+            // (Only if your grid normally loses edit state on control postbacks.)
         }
+
 
         protected void rgCourses_InsertCommand(object sender, GridCommandEventArgs e)
         {
+            if (!Page.IsValid) { e.Canceled = true; return; }
+
+            if (e.Item is Telerik.Web.UI.GridEditFormItem editItem && e.Item.IsInEditMode)
+            {
+                var btnUpdate = editItem.FindControl("UpdateButton") as Button;
+                var btnInsert = editItem.FindControl("PerformInsertButton") as Button;
+                var btnCancel = editItem.FindControl("CancelButton") as Button;
+
+                if (btnUpdate != null) btnUpdate.ValidationGroup = "CourseSave";
+                if (btnInsert != null) btnInsert.ValidationGroup = "CourseSave";
+                if (btnCancel != null) btnCancel.CausesValidation = false;
+            }
+
             var edit = (GridEditableItem)e.Item;
 
             int collegeId = Convert.ToInt32(Session["CollegeID"] ?? 0);
@@ -2706,7 +2784,7 @@ namespace ems_app.modules.settings
             // Editors
             var rcbType = (Telerik.Web.UI.RadComboBox)edit.FindControl("rcbType");
             var rcbSubject = (Telerik.Web.UI.RadComboBox)edit.FindControl("rcbSubject");
-            var txtSubjectName = (TextBox)edit.FindControl("txtSubjectName");
+            var txtSubjectName = rcbSubject;
 
 
             string type = rcbType?.SelectedValue ?? "Area";   // "Area" or "Elective"
@@ -2909,7 +2987,10 @@ SELECT CASE WHEN EXISTS (
 
         protected void rgCourses_UpdateCommand(object sender, GridCommandEventArgs e)
         {
+            if (!Page.IsValid) { e.Canceled = true; return; }
             var edit = (GridEditableItem)e.Item;
+
+            
 
             int outlineId = Convert.ToInt32(edit.GetDataKeyValue("outline_id"));
             int collegeId = Convert.ToInt32(Session["CollegeID"] ?? 0);
@@ -2918,7 +2999,7 @@ SELECT CASE WHEN EXISTS (
             // Editors
             var rcbType = (RadComboBox)edit.FindControl("rcbType");
             var rcbSubject = (RadComboBox)edit.FindControl("rcbSubject");
-            var txtSubjectName = (TextBox)edit.FindControl("txtSubjectName");
+            var txtSubjectName = rcbSubject;
 
             string type = rcbType?.SelectedValue ?? "Area";      // "Area" or "Elective"
             int courseType = (type == "Area") ? 2 : 1;           // Area=2, Elective=1
@@ -2934,21 +3015,13 @@ SELECT CASE WHEN EXISTS (
             string catalogdescription = (values["catalogdescription"] as string)?.Trim();
             string courseNumber = (values["course_number"] as string)?.Trim();
 
-            // ---- Validations (UI) ----
-            if (string.IsNullOrWhiteSpace(title))
-            { ShowNotification("Validation Error", "Course Title is required."); e.Canceled = true; return; }
-
-            bool noSubjectPickedOrTyped = string.IsNullOrWhiteSpace(subjectIdSelected) && string.IsNullOrWhiteSpace(subjectCodeTyped);
-            if (noSubjectPickedOrTyped)
-            { ShowNotification("Validation Error", "Subject is required."); e.Canceled = true; return; }
-
+            
             // Area/Elective rule
             if (courseType == 1) courseNumber = "00";                         // Elective
             else
             {
                 if (courseNumber == "00") courseNumber = null;             // Area
-                if (string.IsNullOrWhiteSpace(courseNumber))
-                { ShowNotification("Validation Error", "Subject Number is required for Area courses."); e.Canceled = true; return; }
+                
             }
 
             // Limit Course Number
@@ -3299,7 +3372,7 @@ WHERE  ci.outline_id = @outline_id
             using (var cmd = new SqlCommand(@"
         SELECT subject_id, subject, subjectname
         FROM dbo.tblSubjects
-        WHERE college_id = @CollegeID
+        WHERE college_id = @CollegeID AND subject not in ('GE')
           AND (
                 (@Type = 'Area'     AND ISNULL(IsAreaCredit,0) = 1)
              OR (@Type = 'Elective' AND ISNULL(IsElective,0)  = 1)
@@ -3320,8 +3393,6 @@ WHERE  ci.outline_id = @outline_id
             rcbSub.DataSource = GetSubjectsByType(type);
             rcbSub.DataBind();
 
-            // insert sentinel row at the top
-            rcbSub.Items.Insert(0, new RadComboBoxItem("+ Add New Subject", AddNewSubjectValue));
 
             if (!string.IsNullOrEmpty(selectedSubjectId))
             {

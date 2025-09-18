@@ -91,6 +91,9 @@
             padding-left: 10px;
           }
 
+         
+
+
     </style>
 </asp:Content>
 <asp:Content ID="Content2" ContentPlaceHolderID="ContentPlaceHolder2" runat="server">
@@ -457,7 +460,7 @@
                                                 AllowSorting="true"
                                                 >
                                               <MasterTableView AutoGenerateColumns="false" DataKeyNames="outline_id,subject_id, IssuedFormID" CommandItemDisplay="Top" EditMode="InPlace" InsertItemDisplay="Top">
-                                                  <CommandItemSettings ShowAddNewRecordButton="true" AddNewRecordText="Add new course" />
+                                                  <CommandItemSettings ShowAddNewRecordButton="true" AddNewRecordText="Add new record" />
                                                 <Columns>
                                                   <telerik:GridEditCommandColumn UniqueName="EditCol" />
 
@@ -467,8 +470,10 @@
                                                         RenderMode="Lightweight" Width="180px"
                                                         EmptyMessage="Select type"
                                                         AutoPostBack="true"
-                                                        OnSelectedIndexChanged="rcbType_SelectedIndexChanged"
-                                                        OnClientSelectedIndexChanged="onTypeChanged" OnClientLoad="onTypeChanged">
+                                                        CausesValidation="false"
+                                                        OnClientLoad="onTypeLoad"
+                                                        OnClientSelectedIndexChanged="onTypeChanged"
+                                                        OnSelectedIndexChanged="rcbType_SelectedIndexChanged">
                                                       <Items>
                                                         <telerik:RadComboBoxItem Text="Area"     Value="Area" />
                                                         <telerik:RadComboBoxItem Text="Elective" Value="Elective" />
@@ -482,42 +487,86 @@
                                                 </telerik:GridTemplateColumn>
 
 
+
                                                  
                                                     <telerik:GridTemplateColumn HeaderText="Subject" UniqueName="Subject" AllowSorting="true" SortExpression="subject">
-                                                    <EditItemTemplate>
-                                                    <telerik:RadComboBox ID="rcbSubject" runat="server" MaxLength="10"
-                                                        DataTextField="subject" DataValueField="subject_id"
-                                                        AllowCustomText="true" Filter="Contains" Width="220px"
-                                                        EmptyMessage="Type to create a new subject"
-                                                        OnItemDataBound="rcbSubject_ItemDataBound"
-                                                        OnClientLoad="toggleSubjectName"
-                                                        OnClientKeyPressing="toggleSubjectName"
-                                                        OnClientBlur="toggleSubjectName"
-                                                        OnClientSelectedIndexChanged="toggleSubjectName"
-                                                        OnClientDropDownClosed="toggleSubjectName" />
-                                                    </EditItemTemplate>
-                                                    <ItemTemplate><%# Eval("subject") %></ItemTemplate>
-                                                    <ItemStyle CssClass="reqCell" />
-                                                    </telerik:GridTemplateColumn>
+                                                      <ItemTemplate>
+                                                        <%# Eval("subject") %>
+                                                      </ItemTemplate>
 
-                                                    <telerik:GridTemplateColumn HeaderText="Subject Name" UniqueName="SubjectName" AllowSorting="true" SortExpression="subjectname">
                                                       <EditItemTemplate>
-                                                        <asp:TextBox ID="txtSubjectName" runat="server"
-                                                            Width="220px" Placeholder="Enter subject name" />
+                                                        <telerik:RadComboBox ID="rcbSubject" runat="server"
+                                                        Width="220px"
+                                                        DataTextField="subject"
+                                                        DataValueField="subject_id"
+                                                        AppendDataBoundItems="true"
+                                                        MarkFirstMatch="false"
+                                                        AllowCustomText="false">
+                                                      <Items>
+                                                        
+                                                        <telerik:RadComboBoxItem Text="Select Subject" Value="" />
+                                                      </Items>
+                                                    </telerik:RadComboBox>
+
+
+
+                                                        <br />
+                                                        <asp:RequiredFieldValidator ID="rfvSubject" runat="server"
+                                                        ControlToValidate="rcbSubject"
+                                                        ErrorMessage="Required field."
+                                                        Display="Dynamic"
+                                                        InitialValue=""
+                                                        ValidationGroup="CourseSave" />
                                                       </EditItemTemplate>
-                                                      <ItemTemplate><%# Eval("subjectname") %></ItemTemplate>
+
                                                       <ItemStyle CssClass="reqCell" />
                                                     </telerik:GridTemplateColumn>
 
-                                                    <telerik:GridBoundColumn DataField="course_number"
-                                                        HeaderText="Subject Number" UniqueName="course_number" AllowSorting="true" MaxLength="10">
-                                                      <ItemStyle CssClass="reqCell" />
-                                                    </telerik:GridBoundColumn>
 
-                                                   <telerik:GridBoundColumn DataField="course_title"
-                                                    HeaderText="Title" UniqueName="course_title" AllowSorting="true">
-                                                   <ItemStyle CssClass="reqCell" />
-                                                   </telerik:GridBoundColumn>
+
+
+                                                    <telerik:GridTemplateColumn HeaderText="Subject Number" UniqueName="course_number" SortExpression="course_number">
+                                                      <ItemTemplate>
+                                                        <%# Eval("course_number") %>
+                                                      </ItemTemplate>
+
+                                                      <EditItemTemplate>
+                                                        <asp:TextBox ID="txtCourseNumber" runat="server" Text='<%# Bind("course_number") %>' MaxLength="10"></asp:TextBox>
+                                                          <br />
+                                                        <asp:RequiredFieldValidator 
+                                                            ID="rfvCourseNumber" runat="server"
+                                                            ControlToValidate="txtCourseNumber"
+                                                            Display="Dynamic"
+                                                            CssClass="text-danger"
+                                                            ErrorMessage="Required field." ValidationGroup="CourseSave" >
+                                                        </asp:RequiredFieldValidator>
+                                                      </EditItemTemplate>
+
+                                                      <ItemStyle CssClass="reqCell" />
+                                                    </telerik:GridTemplateColumn>
+
+                                                   <telerik:GridTemplateColumn HeaderText="Title" UniqueName="course_title" SortExpression="course_title">
+                                                      <ItemTemplate>
+                                                        <%# Eval("course_title") %>
+                                                      </ItemTemplate>
+
+                                                      <EditItemTemplate>
+                                                        <asp:TextBox ID="txtCourseTitle" runat="server" 
+                                                                     Text='<%# Bind("course_title") %>' 
+                                                                     ></asp:TextBox>
+                                                          <br />
+                                                        <asp:RequiredFieldValidator 
+                                                            ID="rfvCourseTitle" runat="server"
+                                                            ControlToValidate="txtCourseTitle"
+                                                            Display="Dynamic"
+                                                            CssClass="text-danger"
+                                                            ErrorMessage="Required field." ValidationGroup="CourseSave" >
+                                                        </asp:RequiredFieldValidator>
+                                                      </EditItemTemplate>
+
+                                                      <ItemStyle CssClass="reqCell" />
+                                                    </telerik:GridTemplateColumn>
+
 
                                                     <telerik:GridBoundColumn DataField="catalogdescription"
                                                         HeaderText="Description" UniqueName="catalogdescription" AllowSorting="true">
@@ -531,7 +580,7 @@
                                                         CommandName="Delete"
                                                         ConfirmDialogType="RadWindow"
                                                         ConfirmTitle="Confirm delete"
-                                                        ConfirmText="Are you sure you want to delete this course?" />
+                                                        ConfirmText="Are you sure you want to delete this record?" />
 
                                                  
                                                 </Columns>
@@ -1318,94 +1367,96 @@
             }
         });
 
-        function toggleSubjectName(sender) {
-            var combo = sender;
-            var item = combo.get_selectedItem();
-            var isAddNew = item && item.get_value && item.get_value() === "__ADD_NEW_SUBJECT__";
-            if (isAddNew) {
-                // clear selection, text, and value; close the list and focus the input
-                combo.clearSelection();
-                combo.set_text("");           // clears the visible text
-                combo.set_value("");          // clears the hidden value
-                combo.hideDropDown();
-                var input = combo.get_inputDomElement();
-                if (input) { input.focus(); }
+        
 
-                // Subject Name: enable and clear for typing
-                if (tb) { tb.readOnly = false; tb.value = ""; }
-
-                return;
-            }
-
-
-            var row = sender.get_element().closest('tr');
-            var box = row && row.querySelector('input[id$="txtSubjectName"]');
-            var cell = box && box.closest('td');
-            if (!box || !cell) return;
-
-            var hasSelection = !!sender.get_value();
-            var typed = (sender.get_text && sender.get_text().trim()) || '';
-            var needs = (!hasSelection && typed.length > 0);
-
-            box.style.display = needs ? '' : 'none';
-            if (needs) cell.classList.add('reqCell'); else cell.classList.remove('reqCell');
-
-            // if sentinel selected -> let the user type a new subject
-            if (item && item.get_value && item.get_value() === "__ADD_NEW_SUBJECT__") {
-                combo.clearSelection();
-                combo.set_text("");
-                combo.get_inputDomElement().focus();
-                if (tb) { tb.readOnly = false; tb.value = ""; }
-                return;
-            }
-
-            // existing subject selected -> lock name and fill it (if available)
-            if (item) {
-                var name = (item.get_attributes().getAttribute("subjectname") || "");
-                if (tb) { tb.value = name; tb.readOnly = true; }
-            } else {
-                // nothing selected -> allow typing
-                if (tb) { tb.readOnly = false; }
-            }
+        function onTypeLoad(sender) {
+            // Remember starting type so just entering edit mode doesn't clear anything
+            const item = sender.get_selectedItem && sender.get_selectedItem();
+            sender.get_element().dataset.prevTypeText = item ? item.get_text() : "";
         }
 
         function onTypeChanged(sender) {
-            var row = sender.get_element().closest('tr');
-            // GridBoundColumn editor renders as <input ... id="...course_number">
-            var tb = row && row.querySelector('input[id$="course_number"]');
-            if (!tb) return;
+            const row = sender.get_element().closest('tr');
+            const item = sender.get_selectedItem && sender.get_selectedItem();
+            const newTypeText = item ? item.get_text() : "";
+            const prevTypeText = sender.get_element().dataset.prevTypeText || "";
 
-            var type = sender.get_value ? sender.get_value() : (sender.get_text && sender.get_text());
-            if (type === "Elective") {
-                tb.value = "00";
-                tb.readOnly = false;      // keep consistent with the rule
-            } else { 
-                tb.readOnly = false;
-                
+            const tbNum = row.querySelector('input[id$="course_number"]');
+            const tbTitle = row.querySelector('input[id$="course_title"],input[id$="Title"]');
+            const tbDesc = row.querySelector('input[id$="catalogdescription"],input[id$="Description"]');
+
+            const isElective = /elective/i.test(newTypeText);
+            const isArea = /area/i.test(newTypeText);
+            const wasElective = /elective/i.test(prevTypeText);
+
+            if (isArea && wasElective) {
+                // Elective -> Area : clear everything except the Type itself
+                [tbNum, tbTitle, tbDesc].forEach(el => { if (el) el.value = ""; });
+
+                // Clear any other combos in the row (e.g., Subject) except this Type combo
+                if (window.$find) {
+                    row.querySelectorAll('.RadComboBox').forEach(div => {
+                        const c = $find(div.id);
+                        if (!c || c.get_id() === sender.get_id()) return;
+                        if (c.clearSelection) c.clearSelection();
+                        if (c.set_text) c.set_text("");
+                        if (c.set_value) c.set_value("");
+                    });
+                }
+            }
+
+            if (isElective) {
+                // Area -> Elective (or Elective reselected): enforce "00" for Course Number
+                if (tbNum) tbNum.value = "00";
+            }
+
+            sender.get_element().dataset.prevTypeText = newTypeText;
+        }
+
+        function addDefaultItems(sender, args) {
+            // Prevent duplicates
+            if (sender.get_items().get_count() > 0 &&
+                sender.get_items().getItem(0).get_text() === "Select Subject") {
+                return;
+            }
+
+            // Insert "Select Subject"
+            var selectItem = new Telerik.Web.UI.RadComboBoxItem();
+            selectItem.set_text("Select Subject");
+            selectItem.set_value("");  // empty so validator works
+            sender.get_items().insert(0, selectItem);
+
+            // Insert "+ Add New Subject"
+            var addItem = new Telerik.Web.UI.RadComboBoxItem();
+            addItem.set_text("+ Add New Subject");
+            addItem.set_value("NEW");
+            sender.get_items().insert(1, addItem);
+
+            // Default selection = "Select Subject"
+            sender.get_items().getItem(0).select();
+        }
+
+        function onSubjectChanged(sender, eventArgs) {
+            var item = eventArgs.get_item();
+            if (item && item.get_value() === "NEW") {
+                // Clear the text so user can type
+                sender.clearSelection();
+                sender.set_text("");
             }
         }
 
-        function toggleSubjectName(sender) {
-            var combo = sender; // RadComboBox
-            var $row = $telerik.$(combo.get_element()).closest("tr");
-            var tb = $row.find("input[id$='txtSubjectName']")[0];
-            if (!tb) return;
-
-            var item = combo.get_selectedItem();
-
-            if (item) {
-                // existing subject: fill name and make read-only
-                var name = item.get_attributes().getAttribute("subjectname") || "";
-                tb.value = name;
-                tb.readOnly = true;
-                tb.classList.add("readonly");
-            } else {
-                // new subject being typed: clear and allow editing
-                tb.value = "";
-                tb.readOnly = false;
-                tb.classList.remove("readonly");
+        function removeSelectSubject(sender, args) {
+            var items = sender.get_items();
+            if (items.get_count() > 0 && items.getItem(0).get_text() === "Select Subject") {
+                items.remove(items.getItem(0));
             }
         }
+
+
+
+
+
+        
 
 
        
