@@ -122,7 +122,7 @@ namespace ems_app.Common.infrastructure
             log4net.LogicalThreadContext.Properties["CollegeID"] = collegeID;
             log4net.LogicalThreadContext.Properties["ActionTaken"] = actionTaken is null ? "" : actionTaken;
             log4net.LogicalThreadContext.Properties["RoleID"] = GetActiveRoleIdForLogging();
-      
+
 
 
             string message = string.Format("Page: {0}; Method: {1}; User Message: {2}; Additional Info: {3}", callerUrl, callerMethod, userMessage, (type == ApplicationLogType.UploadedDocument ? "College loaded in MAP: " + collegeName : additionalInfo));
@@ -243,7 +243,7 @@ namespace ems_app.Common.infrastructure
             log4net.LogicalThreadContext.Properties["ActionTaken"] = "";
             log4net.LogicalThreadContext.Properties["RoleID"] = 0;
         }
-        
+
         /// <summary>
         /// ENHANCED: Gets the active role ID for logging purposes based on current context and action type
         /// This ensures the correct role that granted permission is logged in MapApplicationLog
@@ -254,10 +254,10 @@ namespace ems_app.Common.infrastructure
             {
                 var session = HttpContext.Current?.Session;
                 if (session == null) return 0;
-                
+
                 var userId = session["UserID"];
                 var collegeId = session["CollegeID"];
-                
+
                 if (userId != null && collegeId != null)
                 {
                     // ENHANCED: Use RolePermissions to get the contextual active role ID
@@ -267,7 +267,7 @@ namespace ems_app.Common.infrastructure
                     {
                         var currentPage = HttpContext.Current?.Request.Url.AbsolutePath ?? "";
                         var activeRoleId = Controllers.RolePermissions.GetActiveRoleId(userRoles, Convert.ToInt32(userId), Convert.ToInt32(collegeId));
-                        
+
                         if (activeRoleId > 0)
                         {
                             // Store the active role ID in session for consistency
@@ -276,21 +276,21 @@ namespace ems_app.Common.infrastructure
                         }
                     }
                 }
-                
+
                 // Fallback 1: Get the contextual active role ID from session
                 var sessionActiveRoleId = session["ActiveRoleID"] ?? session["CurrentActiveRoleID"];
                 if (sessionActiveRoleId != null && int.TryParse(sessionActiveRoleId.ToString(), out int roleId))
                 {
                     return roleId;
                 }
-                
+
                 // Fallback 2: Use RoleID if ActiveRoleID not set
                 var fallbackRoleId = session["RoleID"];
                 if (fallbackRoleId != null && int.TryParse(fallbackRoleId.ToString(), out int fallbackId))
                 {
                     return fallbackId;
                 }
-                
+
                 return 0;
             }
             catch
@@ -309,20 +309,20 @@ namespace ems_app.Common.infrastructure
             {
                 var session = HttpContext.Current?.Session;
                 if (session == null) return GetActiveRoleIdForLogging();
-                
+
                 var userId = session["UserID"];
                 var collegeId = session["CollegeID"];
-                
+
                 if (userId != null && collegeId != null)
                 {
                     // Use RolePermissions to get the correct role ID for the specific action
                     return Controllers.RolePermissions.GetRoleIdForArticulationLogging(
-                        Convert.ToInt32(userId), 
-                        Convert.ToInt32(collegeId), 
+                        Convert.ToInt32(userId),
+                        Convert.ToInt32(collegeId),
                         actionType
                     );
                 }
-                
+
                 return GetActiveRoleIdForLogging();
             }
             catch
@@ -341,7 +341,7 @@ namespace ems_app.Common.infrastructure
             var actionRoleId = GetRoleIdForActionLogging(actionType);
             var session = HttpContext.Current?.Session;
             var originalRoleId = session?["CurrentActiveRoleID"];
-            
+
             try
             {
                 // Temporarily set the action-specific role ID
@@ -349,10 +349,10 @@ namespace ems_app.Common.infrastructure
                 {
                     session["CurrentActiveRoleID"] = actionRoleId;
                 }
-                
+
                 // Log the action with the correct role
                 LogTrackingEvent(null, userMessage, additionalInfo, type, menuID, userId, actionTaken, callerMethod);
-                
+
                 // Also log to RolePermissions audit system for comprehensive tracking
                 Controllers.RolePermissions.LogActionWithRole(userId, actionType, $"{userMessage}: {additionalInfo}");
             }
@@ -378,14 +378,20 @@ namespace ems_app.Common.infrastructure
                 if (session != null)
                 {
                     var userRoles = session["UserRoles"] as System.Collections.Generic.List<string>;
-                    if (userRoles != null && userRoles.Count > 1)
+                    if (userRoles != null)
                     {
-                        // Log composite role information for audit purposes
-                        var compositeInfo = $"Composite Roles: [{string.Join(", ", userRoles)}] | Primary Action Role: {Controllers.RolePermissions.GetRoleGrantingPermission(userRoles, actionType)}";
+                        // ENHANCED: Always include granting role information for explicit audit trail
+                        var grantingRole = Controllers.RolePermissions.GetRoleGrantingPermission(userRoles, actionType);
+                        var compositeInfo = $"Granting Role: {grantingRole} | All User Roles: [{string.Join(", ", userRoles)}]";
+
+                        // Add composite role information to the log message
                         additionalInfo = string.IsNullOrEmpty(additionalInfo) ? compositeInfo : $"{additionalInfo} | {compositeInfo}";
+
+                        // Debug output for development
+                        System.Diagnostics.Debug.WriteLine($"COMPOSITE_ROLE_LOG: Action '{actionType}' granted by role '{grantingRole}' from composite roles [{string.Join(", ", userRoles)}]");
                     }
                 }
-                
+
                 // Log with action-specific role
                 LogActionWithRole(actionType, userMessage, additionalInfo, type, menuID, userId, actionTaken, callerMethod);
             }

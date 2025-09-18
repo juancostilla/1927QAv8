@@ -246,6 +246,26 @@ namespace ems_app.Controllers
             }
         }
 
+        public static void CreateArticulationLog(int articulation_id, int user_id, string info, string signature, int roleID, bool archived)
+        {
+            // new articulation log used for audit trail revamp #1880
+            using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+            {
+                connection.Open();
+                using (SqlCommand cmd = new SqlCommand("CreateArticulationLog", connection))
+                {
+                    cmd.CommandType = CommandType.StoredProcedure;
+                    cmd.Parameters.Add(new SqlParameter("@Articulation_ID", articulation_id));
+                    cmd.Parameters.Add(new SqlParameter("@UserID", user_id));
+                    cmd.Parameters.Add(new SqlParameter("@info", info));
+                    cmd.Parameters.Add(new SqlParameter("@Signature", signature));
+                    cmd.Parameters.Add(new SqlParameter("@RoleID", roleID));
+                    cmd.Parameters.Add(new SqlParameter("@Archived", archived));
+                    cmd.ExecuteReader();
+                }
+            }
+        }
+
         public static void ApprovalArticulationWorkflow(int articulation_id, int direction, int user_id, string info, int role_id, bool deniedMoveForward, bool deniedByMajorityRule)
         {
             using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))

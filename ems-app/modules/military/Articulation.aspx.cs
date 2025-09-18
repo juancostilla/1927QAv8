@@ -1,4 +1,4 @@
-﻿﻿using System;
+﻿using System;
 using System.Collections;
 using System.Collections.Specialized;
 using System.Collections.Generic;
@@ -20,18 +20,18 @@ namespace ems_app.modules.military
         // Menu ID for Articulation Search
         private static readonly int _MenuID = 60;
         private bool _readOnly = false;
-        
+
         protected void Page_Load(object sender, EventArgs e)
         {
             // Initialize union-of-roles session data
             Common.RoleAccessControl.UpdateSessionRoles();
-            
+
             // Check if user is in superuser mode
             bool isInSuperUserMode = Convert.ToBoolean(Session["isSuperUser"]) || Convert.ToBoolean(Session["isAdministrator"]);
-            
+
             // Use union-of-roles for read-only determination
             _readOnly = !isInSuperUserMode && IsPageReadOnlyFallback(); // Ensure IsPageReadOnlyFallback is the intended method
-                        
+
             if (!IsPostBack)
             {
                 rblPerformArticulationBy.DataBind();
@@ -48,7 +48,7 @@ namespace ems_app.modules.military
                     pnlProgramCourses.Visible = true;
                     panelCollegeCourses.Visible = false;
                 }
-                
+
                 // Apply read-only settings if needed
                 if (_readOnly)
                 {
@@ -56,16 +56,16 @@ namespace ems_app.modules.military
                 }
             }
         }
-        
+
         private void ApplyReadOnlySettings()
         {
             // Check if user is in superuser mode
             bool isInSuperUserMode = Convert.ToBoolean(Session["isSuperUser"]) || Convert.ToBoolean(Session["isAdministrator"]);
-            
+
             // Skip restrictions for superusers
             if (isInSuperUserMode)
                 return;
-                
+
             // Disable delete functionality for Faculty and AO roles
             // This will prevent them from deleting articulations in the articulation search
             foreach (GridColumn column in rgCollegeCourses.MasterTableView.Columns)
@@ -82,7 +82,7 @@ namespace ems_app.modules.military
             // Use union-of-roles model for read-only determination
             var userRoles = Session["UserRoles"] as List<string>;
             if (userRoles == null) return true;
-            
+
             return RolePermissions.IsPageReadOnly(userRoles);
         }
 
@@ -95,14 +95,14 @@ namespace ems_app.modules.military
                 {
                     // Check if user is in superuser mode
                     bool isInSuperUserMode = Convert.ToBoolean(Session["isSuperUser"]) || Convert.ToBoolean(Session["isAdministrator"]);
-                    
+
                     // Block edit commands for read-only users who are not superusers
                     if (_readOnly && e.CommandName == "EditNotes" && !isInSuperUserMode)
                     {
                         DisplayMessage(false, "You have view-only access to this module.");
                         return;
                     }
-                    
+
                     if (grid.SelectedItems.Count <= 0)
                     {
                         DisplayMessage(false, Resources.Messages.SelectCourse);
@@ -134,14 +134,14 @@ namespace ems_app.modules.military
                     {
                         // Check if user is in superuser mode
                         bool isInSuperUserMode = Convert.ToBoolean(Session["isSuperUser"]) || Convert.ToBoolean(Session["isAdministrator"]);
-                        
+
                         // Block NoArticulate command for read-only users who are not superusers
                         if (_readOnly && e.CommandName == "NoArticulate" && !isInSuperUserMode)
                         {
                             DisplayMessage(false, "You have view-only access to this module.");
                             return;
                         }
-                        
+
                         if (grid.SelectedItems.Count <= 0)
                         {
                             DisplayMessage(false, Resources.Messages.SelectCourse);
@@ -200,10 +200,10 @@ namespace ems_app.modules.military
                 }
                 LinkButton btnEditNotes = e.Item.FindControl("btnEditNotes") as LinkButton;
                 int isPublished = norco_db.CheckCourseIsPublished(outline_id);
-                
+
                 // Check if user is in superuser mode
                 bool isInSuperUserMode = Convert.ToBoolean(Session["isSuperUser"]) || Convert.ToBoolean(Session["isAdministrator"]);
-                
+
                 // Disable edit buttons for read-only users or published courses, but not for superusers
                 if ((isPublished == 1 || _readOnly) && !isInSuperUserMode)
                 {
@@ -222,7 +222,7 @@ namespace ems_app.modules.military
                 Label btnShowMatches = e.Item.FindControl("btnShowMatches") as Label;
 
                 int haveMatches = norco_db.MatchACECourses(outline_id);
-                if ( haveMatches == 1 )
+                if (haveMatches == 1)
                 {
                     btnShowMatches.Visible = true;
                     btnShowMatches.ForeColor = System.Drawing.Color.DarkOliveGreen;
@@ -318,21 +318,21 @@ namespace ems_app.modules.military
                 DisplayMessage(true, "You do not have permission to create articulations. Only users with the Initiator role can create articulations.");
                 return;
             }
-            
+
             // Check if user is in superuser mode
             bool isInSuperUserMode = Convert.ToBoolean(Session["isSuperUser"]) || Convert.ToBoolean(Session["isAdministrator"]);
-            
+
             // Add read-only parameter for Faculty and AO roles, but not if in superuser mode
             string readOnlyParam = _readOnly ? "&isReadOnly=True" : "";
             string superUserParam = isInSuperUserMode ? "&isSuperUser=True" : "";
-            
+
             // Log the action with Initiator role for audit purposes
             RolePermissions.LogActionWithRole(Convert.ToInt32(Session["UserID"]), "create", $"Opening articulation assignment for {Title}");
-            
+
             // Create the URL with all necessary parameters
-            string url = String.Format("../popups/AssignArticulation.aspx?outline_id={0}&AceID={1}&Title={2}&TeamRevd={3}{4}{5}", 
+            string url = String.Format("../popups/AssignArticulation.aspx?outline_id={0}&AceID={1}&Title={2}&TeamRevd={3}{4}{5}",
                 outline_id.ToString(), AceID, Title, TeamRevd.ToString(), readOnlyParam, superUserParam);
-                
+
             RadWindowManager1.Windows.Add(GlobalUtil.CreateRadWindow(url, true, true, false, 1000, 600));
         }
 
@@ -360,7 +360,7 @@ namespace ems_app.modules.military
                         {
                             outline_id = norco_db.GetCourseArticulationOutlineID((int)e.DestDataItem.GetDataKeyValue("programcourse_id"));
                         }
-                        
+
                         if (outline_id > 0)
                         {
                             // Check if user has Initiator role using union-of-roles model
@@ -370,7 +370,7 @@ namespace ems_app.modules.military
                                 DisplayMessage(true, "You do not have permission to create articulations. Only users with the Initiator role can create articulations.");
                                 return;
                             }
-                            
+
                             //int isPublished = norco_db.CheckCourseIsPublished(outline_id);
                             //if (isPublished == 1)
                             //{
@@ -378,15 +378,15 @@ namespace ems_app.modules.military
                             //}
                             //else
                             //{
-                                int exist = norco_db.CheckExistArticulation(outline_id, id, teamrevd);
-                                if (exist == 0)
-                                {
-                                    showAssignArticulation(outline_id, id, title, teamrevd);
-                                }
-                                else
-                                {
-                                    DisplayMessage(false, Resources.Messages.ArticulationExist);
-                                }
+                            int exist = norco_db.CheckExistArticulation(outline_id, id, teamrevd);
+                            if (exist == 0)
+                            {
+                                showAssignArticulation(outline_id, id, title, teamrevd);
+                            }
+                            else
+                            {
+                                DisplayMessage(false, Resources.Messages.ArticulationExist);
+                            }
                             //}
                         }
                         else
@@ -402,7 +402,8 @@ namespace ems_app.modules.military
                 {
                     DisplayMessage(false, Resources.Messages.DropItemInsideProgramCourses);
                 }
-            } else
+            }
+            else
             {
                 DisplayMessage(false, Resources.Messages.DropItemInsideProgramCourses);
             }
@@ -426,7 +427,7 @@ namespace ems_app.modules.military
             if (attribute_type == 1)
             {
                 rgSimilarities.DataSourceID = "sqlCourseSimilarities";
-                sqlCourseSimilarities.SelectParameters["AceCourseIDList"].DefaultValue = GlobalUtil.FindSimilarities( program_id, matching_factor,attribute_type, outline_id);
+                sqlCourseSimilarities.SelectParameters["AceCourseIDList"].DefaultValue = GlobalUtil.FindSimilarities(program_id, matching_factor, attribute_type, outline_id);
             }
             else
             {
@@ -457,7 +458,8 @@ namespace ems_app.modules.military
                 {
                     rgACECourses.DataSourceID = "sqlSearchOccupationAttribute";
                     sqlSearchOccupationAttribute.DataBind();
-                } else
+                }
+                else
                 {
                     if (rchkSearchRecommendations.Checked == true)
                     {
@@ -478,13 +480,14 @@ namespace ems_app.modules.military
                 {
                     rgACECourses.DataSourceID = "sqlSearchOccupation";
                     sqlSearchOccupation.DataBind();
-                } else
+                }
+                else
                 {
                     rgACECourses.DataSourceID = "sqlACECoursesSearch";
                     sqlACECoursesSearch.DataBind();
                 }
             }
-        } 
+        }
 
         protected void rtbAttribute_TextChanged(object sender, EventArgs e)
         {
@@ -519,7 +522,7 @@ namespace ems_app.modules.military
         protected void rcheckSimilarPrograms_CheckedChanged(object sender, EventArgs e)
         {
             pnlSimilar.Visible = false;
-            if (rcheckSimilarPrograms.Checked ==  true)
+            if (rcheckSimilarPrograms.Checked == true)
             {
                 if (rcbPrograms.SelectedValue != "")
                 {
@@ -535,7 +538,7 @@ namespace ems_app.modules.military
                     DisplayMessage(true, "First select a program.");
                     rcheckSimilarPrograms.Checked = false;
                 }
-            } 
+            }
             else
             {
                 pnlACECatalog.Visible = true;
@@ -562,7 +565,8 @@ namespace ems_app.modules.military
                 {
                     rgACECourses.DataSourceID = "sqlSearchOccupation";
                     sqlSearchOccupation.DataBind();
-                } else
+                }
+                else
                 {
                     rgACECourses.DataSourceID = "sqlSearchOccupationAttribute";
                     sqlSearchOccupationAttribute.DataBind();

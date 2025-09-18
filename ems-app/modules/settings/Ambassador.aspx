@@ -360,7 +360,7 @@
                                                             <telerik:GridEditCommandColumn UniqueName="StudentCountGridEdit" ItemStyle-HorizontalAlign="Left" HeaderStyle-Width="30px" ItemStyle-Width="30px" HeaderStyle-CssClass="edit-column" ItemStyle-CssClass="edit-column"/>
                                                             <telerik:GridBoundColumn HeaderText="Catalog Year" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" HeaderStyle-Width="200px" HeaderStyle-Font-Bold="true" DataField="CatalogYear" UniqueName="CatalogYear" ReadOnly="true">
                                                             </telerik:GridBoundColumn>
-                                                            <telerik:GridNumericColumn HeaderText="Total service members enrolled" HeaderTooltip="Military enrollments based on the Chancellor's Office Datamart Special Populations report. To correct any errors, please use the MIS data submission process and notify our team to update your data in MAP" DataFormatString="{0:#,#}" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" HeaderStyle-Width="150px" HeaderStyle-Font-Bold="true" DataField="StudentHeadCount" UniqueName="StudentHeadCount" MaxLength="10">
+                                                            <telerik:GridNumericColumn HeaderText="Total service members enrolled" HeaderTooltip="Military enrollments based on the Chancellor's Office Datamart Special Populations report (https://datamart.cccco.edu/). To correct any errors, please use the MIS data submission process and notify our team to update your data in MAP" DataFormatString="{0:#,#}" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" HeaderStyle-Width="150px" HeaderStyle-Font-Bold="true" DataField="StudentHeadCount" UniqueName="StudentHeadCount" MaxLength="10">
                                                             </telerik:GridNumericColumn>
                                                             <telerik:GridNumericColumn HeaderText="Total service members in MAP" DataFormatString="{0:#,#}" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" HeaderStyle-Width="150px" HeaderStyle-Font-Bold="true" DataField="StudentCPLtypeMilitaryCount" UniqueName="StudentCPLtypeMilitaryCount" MaxLength="10" ReadOnly="true">
                                                             </telerik:GridNumericColumn>
@@ -729,7 +729,7 @@
                                     </asp:SqlDataSource>
                                     <asp:SqlDataSource ID="sqlUnits" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="SELECT unit_id, unit, default_value, college_id, secondary_key FROM tblLookupUnits WHERE college_id = 1 AND isvalid = 1 order by cast(unit as decimal(18,2))"></asp:SqlDataSource>
                                     <asp:SqlDataSource ID="sqlAreaCreditType" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="select * from AreaCreditType"></asp:SqlDataSource>
-                                    <asp:SqlDataSource ID="sqlDefaultAreaEGlobalCredit" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="select ac.ID, ac.CollegeID, ac.Area, ac.Min_Unit_id, ac.Max_Unit_id, ac.WaiveAreaERequirement, ac.AreaCreditTypeID, ac.Title, ac.TranscriptCode, ac.Link, ac.Notes, ac.CPLUnitLimit, ac.Outline_id, act.AreaCreditType, concat(s.subject,'-',c.course_number,' ',c.course_title) 'CourseName',dbo.fn_GetCatalogYearDescription(ac.ID) as CatalogYear,dbo.fn_GetCatalogYearDescriptionToolTip(ac.ID) as CatalogYearToolTip from DefaultAreaEGlobalCredit ac left outer join AreaCreditType act on ac.AreaCreditTypeID = act.AreaCreditTypeID left outer join Course_IssuedForm c on ac.Outline_id = c.outline_id left outer join tblSubjects s on c.subject_id = s.subject_id where CollegeID = @CollegeID" DeleteCommand="DELETE FROM DefaultAreaEGlobalCredit WHERE ID = @ID" UpdateCommand="UPDATE [dbo].[DefaultAreaEGlobalCredit] SET [Area] = @Area ,[Min_Unit_id] = @Min_Unit_id ,[Max_Unit_id] = @Max_Unit_id ,[WaiveAreaERequirement] = @WaiveAreaERequirement ,[AreaCreditTypeID] = @AreaCreditTypeID ,[Title] = @Title ,[TranscriptCode] = @TranscriptCode ,[Link] = @Link ,[Notes] = @Notes ,[CPLUnitLimit] = @CPLUnitLimit ,[Outline_id] = @Outline_id WHERE ID = @ID" InsertCommand="INSERT INTO [dbo].[DefaultAreaEGlobalCredit] ([CollegeID] ,[Area] ,[Min_Unit_id] ,[Max_Unit_id] ,[WaiveAreaERequirement] ,[AreaCreditTypeID] ,[Title] ,[TranscriptCode] ,[Link] ,[Notes] ,[CPLUnitLimit] ,[Outline_id]) VALUES (@CollegeID ,@Area ,@Min_Unit_id ,@Max_Unit_id ,@WaiveAreaERequirement ,@AreaCreditTypeID ,@Title ,@TranscriptCode ,@Link ,@Notes ,@CPLUnitLimit ,@Outline_id)">
+                                    <asp:SqlDataSource ID="sqlDefaultAreaEGlobalCredit" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="select ac.ID, ac.CollegeID, ac.Area, ac.Min_Unit_id, ac.Max_Unit_id,u.unit, ac.WaiveAreaERequirement, ac.AreaCreditTypeID, ac.Title, ac.TranscriptCode, ac.Link, ac.Notes, ac.CPLUnitLimit, ac.Outline_id, act.AreaCreditType, concat(s.subject,'-',c.course_number,' ',c.course_title) 'CourseName',dbo.fn_GetCatalogYearDescription(ac.ID) as CatalogYear,dbo.fn_GetCatalogYearDescriptionToolTip(ac.ID) as CatalogYearToolTip from DefaultAreaEGlobalCredit ac left outer join AreaCreditType act on ac.AreaCreditTypeID = act.AreaCreditTypeID left outer join Course_IssuedForm c on ac.Outline_id = c.outline_id left outer join tblSubjects s on c.subject_id = s.subject_id inner join tblLookupUnits u on u.unit_id=ac.Max_Unit_id where CollegeID = @CollegeID" DeleteCommand="DELETE FROM DefaultAreaEGlobalCredit WHERE ID = @ID" UpdateCommand="UPDATE [dbo].[DefaultAreaEGlobalCredit] SET [Area] = @Area ,[Min_Unit_id] = @Min_Unit_id ,[Max_Unit_id] = @Max_Unit_id ,[WaiveAreaERequirement] = @WaiveAreaERequirement ,[AreaCreditTypeID] = @AreaCreditTypeID ,[Title] = @Title ,[TranscriptCode] = @TranscriptCode ,[Link] = @Link ,[Notes] = @Notes ,[CPLUnitLimit] = @CPLUnitLimit ,[Outline_id] = @Outline_id WHERE ID = @ID" InsertCommand="INSERT INTO [dbo].[DefaultAreaEGlobalCredit] ([CollegeID] ,[Area] ,[Min_Unit_id] ,[Max_Unit_id] ,[WaiveAreaERequirement] ,[AreaCreditTypeID] ,[Title] ,[TranscriptCode] ,[Link] ,[Notes] ,[CPLUnitLimit] ,[Outline_id]) VALUES (@CollegeID ,@Area ,@Min_Unit_id ,@Max_Unit_id ,@WaiveAreaERequirement ,@AreaCreditTypeID ,@Title ,@TranscriptCode ,@Link ,@Notes ,@CPLUnitLimit ,@Outline_id)">
                                         <SelectParameters>
                                             <asp:SessionParameter Name="CollegeID" SessionField="CollegeID" Type="Int32" />
                                         </SelectParameters>
@@ -897,7 +897,11 @@
                                                             <telerik:RadComboBox ID="rcbCourses" Width="600px" DropDownAutoWidth="Enabled" AppendDataBoundItems="true"
                                                                 runat="server"
                                                                 DataTextField="Description"
-                                                                DataValueField="outline_id">
+                                                                DataValueField="outline_id"
+                                                                OnItemDataBound="rcbCourses_ItemDataBound"
+                                                                OnSelectedIndexChanged="rcbCourses_SelectedIndexChanged"
+                                                                AutoPostBack="true"
+                                                                >
                                                                 <Items>
                                                                     <telerik:RadComboBoxItem Text="Select College Course" Value="0" />
                                                                 </Items>
@@ -906,9 +910,27 @@
                                                             InitialValue="0" ErrorMessage="Course is required" Display="Dynamic" ForeColor="Red"></asp:RequiredFieldValidator>
                                                         </EditItemTemplate>
                                                     </telerik:GridTemplateColumn>
-                                                    <telerik:GridDropDownColumn DataSourceID="sqlUnits" ListTextField="unit" ListValueField="unit_id" UniqueName="Max_Unit_id" SortExpression="Max_Unit_id" HeaderText="Units" DataField="Max_Unit_id" AllowFiltering="true" HeaderStyle-Width="120px" ItemStyle-HorizontalAlign="Center">
-                                                    </telerik:GridDropDownColumn>
-                                                    
+
+
+                                                     <telerik:GridTemplateColumn DataField="Max_Unit_id" HeaderText="Units" UniqueName="Max_Unit_id">
+                                                      <ItemTemplate>
+                                                          <asp:Label ID="lblMaxUnit" runat="server" Text='<%# Eval("unit") %>'></asp:Label>
+                                                      </ItemTemplate>
+                                                      <EditItemTemplate>
+                                                          <telerik:RadComboBox ID="rcbMaxUnit" Width="200px" DropDownAutoWidth="Enabled" AppendDataBoundItems="true"
+                                                              runat="server"
+                                                              DataSourceID="sqlUnits"
+                                                              DataTextField="unit"
+                                                              DataValueField="unit_id"
+                                                              SelectedValue='<%# Eval("Max_Unit_id") %>'
+                                                              >
+                                                              <Items>
+                                                                  <telerik:RadComboBoxItem Text="Select Unit" Value="" />
+                                                              </Items>
+                                                          </telerik:RadComboBox>
+                                                      </EditItemTemplate>
+                                                  </telerik:GridTemplateColumn>
+
                                                     <telerik:GridBoundColumn SortExpression="Notes" HeaderText="Notes" UniqueName="Notes" DataField="Notes" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains" FilterControlWidth="100px" HeaderStyle-Width="80px">
                                                     </telerik:GridBoundColumn>                                                    
                                                     <telerik:GridEditCommandColumn UniqueName="EditCommandColumn" HeaderText="Edit" FilterControlWidth="100px" HeaderStyle-Width="80px" HeaderStyle-HorizontalAlign="Left">

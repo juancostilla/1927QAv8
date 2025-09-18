@@ -155,7 +155,6 @@
             <asp:Parameter Name="StageFilter" Type="Int32" DefaultValue="0" />
             <asp:SessionParameter Name="SelectedCollegeID" SessionField="CollegeID" Type="Int32" />
             <asp:ControlParameter Name="ShowDenied" ControlID="hvShowDenied" PropertyName="Value" Type="Boolean" DefaultValue="False" />
-            <asp:Parameter Name="ShowMyQueue" Type="Boolean" DefaultValue="false" />
             <asp:ControlParameter Name="AceIDs" ControlID="hfAceIDs" PropertyName="Value" Type="String" ConvertEmptyStringToNull="true" />
         </SelectParameters>
     </asp:SqlDataSource>
@@ -340,9 +339,18 @@
                                         <telerik:RadComboBoxItem Value="0" Text="All" Selected="true" />
                                     </Items>
                                 </telerik:RadComboBox>
-                                <asp:CheckBox ID="chkShowMyQueue" runat="server" Text="Show items in my queue" 
-                                              AutoPostBack="true" OnCheckedChanged="chkShowMyQueue_CheckedChanged" 
-                                              CssClass="mt-2" />
+                                <div class="mt-2">
+                                    <asp:CheckBox ID="chkShowMyQueue" runat="server" Text="Show items in my queue" 
+                                                  AutoPostBack="true" OnCheckedChanged="chkShowMyQueue_CheckedChanged" 
+                                                  CssClass="form-check-input" />
+                                    <small class="form-text text-muted d-block mt-1">
+                                        <strong>CRITICAL:</strong> Check this box to see only items you can take action on. 
+                                        <br/>• Approve and Deny buttons will only be enabled when this is checked AND a specific stage is selected (not "All").
+                                        <br/>• Faculty users will only see items in their assigned subjects when checked.
+                                        <br/>• Superusers in other colleges will not see any queue items.
+                                        <br/>• Sister college workflow items already acted upon will be excluded.
+                                    </small>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -745,6 +753,126 @@
         function refreshInProcess() {
             location.reload(true);
         }
+        
+        // CRITICAL FIX: Add user feedback for approval button states
+        function updateApprovalButtonFeedback() {
+            var stageFilter = $find('<%=RadComboBoxStageFilter.ClientID %>');
+            var showMyQueue = document.getElementById('<%=chkShowMyQueue.ClientID %>');
+            
+            if (!stageFilter || !showMyQueue) return;
+            
+            var selectedStage = stageFilter.get_selectedItem() ? stageFilter.get_selectedItem().get_text() : 'All';
+            var isQueueChecked = showMyQueue.checked;
+            
+            // Find approval buttons
+            var approveBtn = document.querySelector('[id*="btnMoveForward"]');
+            var denyBtn = document.querySelector('[id*="btnDenied"]');
+            
+            if (approveBtn && denyBtn) {
+                var shouldEnable = selectedStage !== 'All' && isQueueChecked;
+                
+                // CRITICAL FIX: Update button states with proper disabled attribute
+                if (shouldEnable) {
+                    approveBtn.removeAttribute('disabled');
+                    denyBtn.removeAttribute('disabled');
+                    approveBtn.classList.remove('disabled');
+                    denyBtn.classList.remove('disabled');
+                } else {
+                    approveBtn.setAttribute('disabled', 'disabled');
+                    denyBtn.setAttribute('disabled', 'disabled');
+                    approveBtn.classList.add('disabled');
+                    denyBtn.classList.add('disabled');
+                }
+                
+                // CRITICAL FIX: Enhanced tooltips with specific guidance
+                var tooltip = '';
+                if (selectedStage === 'All') {
+                    tooltip = 'DISABLED: Approval buttons require a specific stage selection. Please select a stage other than "All".';
+                } else if (!isQueueChecked) {
+                    tooltip = 'DISABLED: Approval buttons require "Show items in my queue" to be checked. Please check the option above.';
+                } else {
+                    tooltip = 'ENABLED: Select articulations and click to approve or deny them in the ' + selectedStage + ' stage.';
+                }
+                
+                approveBtn.title = tooltip;
+                denyBtn.title = tooltip;
+                
+                // CRITICAL FIX: Enhanced visual feedback with color coding
+                if (shouldEnable) {
+                    approveBtn.style.opacity = '1';
+                    denyBtn.style.opacity = '1';
+                    approveBtn.style.backgroundColor = '';
+                    denyBtn.style.backgroundColor = '';
+                    approveBtn.style.cursor = 'pointer';
+                    denyBtn.style.cursor = 'pointer';
+                } else {
+                    approveBtn.style.opacity = '0.5';
+                    denyBtn.style.opacity = '0.5';
+                    approveBtn.style.backgroundColor = '#cccccc';
+                    denyBtn.style.backgroundColor = '#cccccc';
+                    approveBtn.style.cursor = 'not-allowed';
+                    denyBtn.style.cursor = 'not-allowed';
+                }
+                
+                // CRITICAL FIX: Add status indicator
+                updateButtonStatusIndicator(shouldEnable, selectedStage, isQueueChecked);
+            }
+        }
+        
+        // CRITICAL FIX: Add visual status indicator for button states
+        function updateButtonStatusIndicator(shouldEnable, selectedStage, isQueueChecked) {
+            var statusIndicator = document.getElementById('approvalButtonStatus');
+            if (!statusIndicator) {
+                // Create status indicator if it doesn't exist
+                statusIndicator = document.createElement('div');
+                statusIndicator.id = 'approvalButtonStatus';
+                statusIndicator.style.cssText = 'margin-top: 5px; padding: 5px; border-radius: 3px; font-size: 12px; font-weight: bold;';
+                
+                var commandItems = document.querySelector('.commandItems');
+                if (commandItems) {
+                    commandItems.appendChild(statusIndicator);
+                }
+            }
+            
+            if (shouldEnable) {
+                statusIndicator.innerHTML = '✓ Approval buttons ENABLED for ' + selectedStage + ' stage';
+                statusIndicator.style.backgroundColor = '#d4edda';
+                statusIndicator.style.color = '#155724';
+                statusIndicator.style.border = '1px solid #c3e6cb';
+            } else {
+                var reason = '';
+                if (selectedStage === 'All') {
+                    reason = 'Select a specific stage (not "All")';
+                } else if (!isQueueChecked) {
+                    reason = 'Check "Show items in my queue"';
+                }
+                statusIndicator.innerHTML = '✗ Approval buttons DISABLED - ' + reason;
+                statusIndicator.style.backgroundColor = '#f8d7da';
+                statusIndicator.style.color = '#721c24';
+                statusIndicator.style.border = '1px solid #f5c6cb';
+            }
+        }
+        
+        // CRITICAL FIX: Update button feedback when stage filter changes
+        function onStageFilterChanged() {
+            setTimeout(updateApprovalButtonFeedback, 100);
+        }
+        
+        // CRITICAL FIX: Update button feedback when queue checkbox changes
+        function onQueueCheckboxChanged() {
+            setTimeout(updateApprovalButtonFeedback, 100);
+        }
+        
+        // Initialize feedback on page load
+        window.addEventListener('load', function() {
+            setTimeout(updateApprovalButtonFeedback, 500);
+            
+            // Add event listeners
+            var showMyQueue = document.getElementById('<%=chkShowMyQueue.ClientID %>');
+            if (showMyQueue) {
+                showMyQueue.addEventListener('change', onQueueCheckboxChanged);
+            }
+        });
     </script>
     <script type="text/javascript">
         function adjustGridWidth() {
@@ -769,5 +897,11 @@
 
         // Ajustar el ancho cuando la ventana se redimensiona
         window.addEventListener("resize", adjustGridWidth);
+        
+        // CRITICAL FIX: Add stage filter change handler
+        function FilteringMenu(sender, args) {
+            // Existing filtering menu logic
+            setTimeout(updateApprovalButtonFeedback, 200);
+        }
     </script>
 </asp:Content>

@@ -21,7 +21,7 @@ namespace ems_app.UserControls
                 ems_app.Common.RoleAccessControl.UpdateSessionRoles();
 
                 var userRoles = Session["UserRoles"] as List<string>;
-                
+
                 // Check if user already has permission to create articulations through their current roles
                 if (userRoles != null && Controllers.RolePermissions.CanCreateArticulation(Convert.ToInt32(Session["UserID"])))
                 {
@@ -34,7 +34,7 @@ namespace ems_app.UserControls
                 {
                     // User does not currently have articulation permissions but has access to a role that does
                     var roleData = Role.GetInitiatorRole(Session["UserID"].ToString());
-                    
+
                     // Check what specific role they can switch to
                     if (Controllers.RolePermissions.HasRole(userRoles, "Superuser"))
                     {
@@ -57,7 +57,7 @@ namespace ems_app.UserControls
         protected void btnConfirm_Click(object sender, EventArgs e)
         {
             var userRoles = Session["UserRoles"] as List<string>;
-            
+
             // Handle role switching based on what roles the user has
             if (Controllers.RolePermissions.HasRole(userRoles, "Superuser"))
             {

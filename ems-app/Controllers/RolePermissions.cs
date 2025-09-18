@@ -229,8 +229,17 @@ namespace ems_app.Controllers
 
         public static string GetDefaultStageFilter(List<string> userRoles)
         {
+            // CRITICAL FIX: Default to highest permission role that user has
+            // Ambassador defaults to "All", others default to their highest role name
             var highestRole = GetHighestRole(userRoles);
-            return highestRole == "Ambassador" ? "All" : highestRole;
+            
+            // CRITICAL FIX: Ambassador and Superuser default to "All"
+            if (highestRole == "Ambassador") return "All";
+            if (highestRole == "Superuser") return "All";
+            
+            // CRITICAL FIX: Other roles default to their specific role name
+            // This ensures Initiator defaults to "Initiator", Faculty to "Faculty", etc.
+            return highestRole;
         }
 
         public static bool CanDelete(List<string> userRoles)
@@ -284,7 +293,7 @@ namespace ems_app.Controllers
         public static bool ShowApprovalButtons(List<string> userRoles, string selectedStage, bool showMyQueue)
         {
             // CRITICAL FIX: Don't show if "All" selected - buttons should be disabled
-            if (selectedStage == "All")
+            if (selectedStage == "All" || selectedStage == "0" || string.IsNullOrEmpty(selectedStage))
                 return false;
                 
             // CRITICAL FIX: Don't show if "Show items in my queue" is not checked
@@ -304,7 +313,7 @@ namespace ems_app.Controllers
             var state = new ApprovalButtonState();
             
             // Check basic conditions first
-            if (selectedStage == "All")
+            if (selectedStage == "All" || selectedStage == "0" || string.IsNullOrEmpty(selectedStage))
             {
                 state.IsEnabled = false;
                 state.DisabledReason = "Approval buttons are disabled when 'All' stages are selected. Please select a specific stage.";
@@ -510,6 +519,11 @@ namespace ems_app.Controllers
             // Second priority: Ambassador (can act as Initiator)
             if (HasRole(userRoles, "Ambassador"))
             {
+                // CRITICAL FIX: For logging purposes, if Ambassador is acting as Initiator, 
+                // try to get Initiator role ID first, then fall back to Ambassador
+                var initiatorRoleId = GetRoleIdByName("Initiator", userId, collegeId);
+                if (initiatorRoleId > 0) return initiatorRoleId;
+                
                 var ambassadorRoleId = GetRoleIdByName("Ambassador", userId, collegeId);
                 if (ambassadorRoleId > 0) return ambassadorRoleId;
             }
@@ -523,6 +537,58 @@ namespace ems_app.Controllers
             
             // No valid role found for articulation creation
             return 0;
+        }
+
+        /// <summary>
+        /// CRITICAL FIX: Determines if user should see items in their queue based on role and stage
+        /// This addresses the "Show items in my queue" filtering requirements
+        /// </summary>
+        public static bool ShouldShowInQueue(List<string> userRoles, int userId, int collegeId, string selectedStage, bool isSuperUser)
+        {
+            // CRITICAL FIX: Superusers in other colleges should not see queue items
+            if (isSuperUser)
+            {
+                var userHomeCollegeId = GetUserHomeCollegeId(userId);
+                if (collegeId != userHomeCollegeId)
+                {
+                    return false;
+                }
+            }
+
+            // CRITICAL FIX: Don't show queue items if "All" is selected
+            if (selectedStage == "All" || selectedStage == "0" || string.IsNullOrEmpty(selectedStage))
+            {
+                return false;
+            }
+
+            // CRITICAL FIX: Faculty users should only see items in their assigned subjects
+            if (HasRole(userRoles, "Faculty") && selectedStage == "Faculty")
+            {
+                return true; // Will be filtered by subject assignment in SQL
+            }
+
+            // CRITICAL FIX: Other roles see items if they have permission for the selected stage
+            return HasRole(userRoles, selectedStage);
+        }
+
+        /// <summary>
+        /// Gets the user's home college ID for superuser access control
+        /// </summary>
+        private static int GetUserHomeCollegeId(int userId)
+        {
+            using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings[ConnectionString].ConnectionString))
+            {
+                var cmd = new SqlCommand(@"
+                    SELECT TOP 1 CollegeID 
+                    FROM TBLUSERS 
+                    WHERE UserID = @UserID", connection);
+                
+                cmd.Parameters.AddWithValue("@UserID", userId);
+                connection.Open();
+                
+                var result = cmd.ExecuteScalar();
+                return result != null ? Convert.ToInt32(result) : 0;
+            }
         }
 
         /// <summary>
@@ -740,6 +806,10 @@ namespace ems_app.Controllers
             HttpContext.Current.Session["ActiveRoleID"] = activeRoleId;
             HttpContext.Current.Session["CurrentActiveRoleID"] = activeRoleId;
             HttpContext.Current.Session["CurrentActiveRoleName"] = activeRole;
+            
+            // CRITICAL FIX: Set stage filter default based on highest permission role
+            var defaultStageFilter = GetDefaultStageFilter(userRoles);
+            HttpContext.Current.Session["DefaultStageFilter"] = defaultStageFilter;
         }
 
         public static bool HasAnyRole(List<string> userRoles, params string[] requiredRoles)

@@ -16,6 +16,14 @@ namespace ems_app.Common.infrastructure
             using (var client = HttpClientFactoryProvider.GetHttpClientFactory().CreateClient(_httpClientKey))
             {
                 client.DefaultRequestHeaders.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", token);
+                
+                // CRITICAL FIX: Add filtering for articulations in process only
+                if (endpoint.Contains("articulation") && !endpoint.Contains("status="))
+                {
+                    var separator = endpoint.Contains("?") ? "&" : "?";
+                    endpoint += $"{separator}status=in_process&articulate=1";
+                }
+                
                 var response = client.GetAsync(endpoint).Result;
                 if (response.IsSuccessStatusCode)
                 {

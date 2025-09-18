@@ -22,7 +22,7 @@ namespace ems_app.modules.faculty
             {
                 try
                 {
-                    if (Request.QueryString["adopt"] == "True" )
+                    if (Request.QueryString["adopt"] == "True")
                     {
                         RadTabStrip1.SelectedIndex = 4;
                         RadPageView4.Selected = true;
@@ -60,7 +60,7 @@ namespace ems_app.modules.faculty
             try
             {
                 hvAppID.Value = GlobalUtil.ReadSetting("AppID");
-                
+
                 // Update SQL parameters for enhanced filtering
                 UpdateFacultyReviewParameters();
 
@@ -178,7 +178,8 @@ namespace ems_app.modules.faculty
                                 {
                                     url = String.Format("../popups/ShowACECourseDetail.aspx?AceID={0}&TeamRevd={1}&Title={2}", itemDetail["AceID"].Text, itemDetail["TeamRevd"].Text, itemDetail["Title"].Text);
 
-                                } else
+                                }
+                                else
                                 {
                                     url = String.Format("../popups/ShowOccupation.aspx?AceID={0}&TeamRevd={1}&Occupation={2}&Title={3}", itemDetail["AceID"].Text, itemDetail["TeamRevd"].Text, itemDetail["Occupation"].Text, itemDetail["Title"].Text);
                                 }
@@ -272,15 +273,15 @@ namespace ems_app.modules.faculty
                         ConfirmDeny(string.Join(", ", articulations.Select(art => art.Key)), 1100, 700);
                         break;
                     case "Delete":
-                            foreach (GridDataItem item in rgFacultyReviewArticulations.SelectedItems)
+                        foreach (GridDataItem item in rgFacultyReviewArticulations.SelectedItems)
+                        {
+                            var userStageID = norco_db.GetStageIDByRoleId(Convert.ToInt32(Session["CollegeID"]), Convert.ToInt32(Session["RoleID"]));
+                            if (Convert.ToInt32(item["ArticulationStage"].Text) == userStageID)
                             {
-                                var userStageID = norco_db.GetStageIDByRoleId(Convert.ToInt32(Session["CollegeID"]), Convert.ToInt32(Session["RoleID"]));
-                                if (Convert.ToInt32(item["ArticulationStage"].Text) == userStageID)
-                                {
-                                    GlobalUtil.DeleteArticulation(Convert.ToInt32(item["id"].Text), Convert.ToInt32(Session["UserID"]));
-                                }
+                                GlobalUtil.DeleteArticulation(Convert.ToInt32(item["id"].Text), Convert.ToInt32(Session["UserID"]));
                             }
-                            rgFacultyReviewArticulations.DataBind();
+                        }
+                        rgFacultyReviewArticulations.DataBind();
                         break;
                     default:
                         foreach (GridDataItem item in rgFacultyReviewArticulations.SelectedItems)
@@ -321,26 +322,26 @@ namespace ems_app.modules.faculty
             if (e.Item is GridCommandItem && grid.ID == "rgFacultyReviewArticulations")
             {
                 GridCommandItem cmditem = (GridCommandItem)e.Item;
-                
+
                 // Get current user roles and check permissions
                 var userRoles = Session["UserRoles"] as List<string>;
                 var userId = Convert.ToInt32(Session["UserID"]);
                 var collegeId = Convert.ToInt32(Session["CollegeID"]);
                 var isSuperUser = Convert.ToBoolean(Session["SuperUser"]);
-                
+
                 // Disable buttons based on stage and queue filtering
                 RadButton approve_button = (RadButton)cmditem.FindControl("btnMoveForward");
                 RadButton deny_button = (RadButton)cmditem.FindControl("btnDenied");
                 RadButton return_button = (RadButton)cmditem.FindControl("btnReturn");
-                
+
                 // Buttons should only be enabled if:
                 // 1. Filter by Stage is set to a specific stage (not "All")
                 // 2. Show items in my queue is checked
                 // 3. User has permission for the selected stage
                 // 4. For superusers in other colleges, disable all buttons
-                
+
                 bool shouldEnableButtons = ShouldEnableApprovalButtons(userRoles, userId, collegeId, isSuperUser);
-                
+
                 if (!shouldEnableButtons)
                 {
                     approve_button.Enabled = false;
@@ -549,7 +550,7 @@ namespace ems_app.modules.faculty
                 }
             }
         }
-        
+
         /// <summary>
         /// Determines if approval buttons should be enabled based on filtering and permissions
         /// </summary>
@@ -560,30 +561,30 @@ namespace ems_app.modules.faculty
             {
                 return false;
             }
-            
+
             // Check if Filter by Stage is set to "All" - if so, disable buttons
             var selectedStage = GetSelectedStageFilter();
             if (selectedStage == "All" || string.IsNullOrEmpty(selectedStage))
             {
                 return false;
             }
-            
+
             // Check if "Show items in my queue" is checked
             bool showMyQueue = GetShowMyQueueSetting();
             if (!showMyQueue)
             {
                 return false;
             }
-            
+
             // Check if user has permission for the selected stage
             if (userRoles != null && Controllers.RolePermissions.CanApproveInStage(userRoles, selectedStage))
             {
                 return true;
             }
-            
+
             return false;
         }
-        
+
         /// <summary>
         /// Gets the user's home college ID
         /// </summary>
@@ -593,7 +594,7 @@ namespace ems_app.modules.faculty
             // This should query the database to get the user's original college
             return Convert.ToInt32(Session["OriginalCollegeID"] ?? Session["CollegeID"]);
         }
-        
+
         /// <summary>
         /// Gets the currently selected stage filter
         /// </summary>
@@ -603,7 +604,7 @@ namespace ems_app.modules.faculty
             // Placeholder implementation - needs to be connected to actual filter control
             return Request.Form["stageFilter"] ?? "All";
         }
-        
+
         /// <summary>
         /// Gets the "Show items in my queue" setting
         /// </summary>
@@ -614,7 +615,7 @@ namespace ems_app.modules.faculty
             var queueSetting = Request.Form["showMyQueue"];
             return !string.IsNullOrEmpty(queueSetting) && queueSetting.ToLower() == "true";
         }
-        
+
         /// <summary>
         /// Logs articulation actions with the proper role that granted permission
         /// </summary>
@@ -631,7 +632,7 @@ namespace ems_app.modules.faculty
                 System.Diagnostics.Debug.WriteLine($"Error logging articulation action: {ex.Message}");
             }
         }
-        
+
         /// <summary>
         /// Updates SQL parameters for enhanced filtering based on current UI state
         /// </summary>
@@ -642,21 +643,21 @@ namespace ems_app.modules.faculty
                 // Get current filter settings from the actual controls if they exist
                 var selectedStage = "All"; // Default value
                 var showMyQueue = false; // Default value
-                
+
                 // Try to get values from actual controls (these would need to be added to the page)
                 // For now, use session or default values
-                
+
                 // Update SQL data source parameters if they exist
                 if (sqlFacultyReviewArticulations.SelectParameters["ShowMyQueue"] != null)
                 {
                     sqlFacultyReviewArticulations.SelectParameters["ShowMyQueue"].DefaultValue = showMyQueue.ToString();
                 }
-                
+
                 if (sqlFacultyReviewArticulations.SelectParameters["SelectedStage"] != null)
                 {
                     sqlFacultyReviewArticulations.SelectParameters["SelectedStage"].DefaultValue = selectedStage;
                 }
-                
+
                 // For Faculty users with subject filtering
                 var userRoles = Session["UserRoles"] as List<string>;
                 if (userRoles != null && RolePermissions.HasRole(userRoles, "Faculty") && showMyQueue)
@@ -675,7 +676,7 @@ namespace ems_app.modules.faculty
                 System.Diagnostics.Debug.WriteLine($"Error updating faculty review parameters: {ex.Message}");
             }
         }
-        
+
         /// <summary>
         /// Gets the subjects assigned to a faculty user
         /// </summary>

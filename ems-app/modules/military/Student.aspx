@@ -402,10 +402,10 @@
 	                                                SELECT ae.ID,
                                                         ae.Title,
 		                                                IsArticulated = CAST(CASE WHEN EXISTS (SELECT 1 FROM ViewActiveArticulations WHERE ExhibitID = ae.ID AND CollegeID = (SELECT CollegeId FROM Veteran v WHERE v.id = @VeteranId)) THEN 1 ELSE 0 END AS BIT),
-		                                                IsStatewide = CAST(CASE WHEN (SELECT CollaborativeID from CPLExhibitCollaborative WHERE ExhibitID = ae.ID) = 1 THEN 1 ELSE 0 END AS BIT),
+		                                                IsStatewide = CAST(CASE WHEN EXISTS (SELECT 1 from CPLExhibitCollaborative WHERE ExhibitID = ae.ID AND CollaborativeID = 1) THEN 1 ELSE 0 END AS BIT),
 		                                                TempAutoCompleteSearch = CONCAT(CONCAT(CONCAT(CONCAT(c.college,' / '), ae.AceID), ' '), ae.Title),
 		                                                StateWide = CASE
-                                                                    WHEN (SELECT CollaborativeID from CPLExhibitCollaborative WHERE ExhibitID = ae.ID) = 1
+                                                                    WHEN EXISTS (SELECT 1 from CPLExhibitCollaborative WHERE ExhibitID = ae.ID AND CollaborativeID = 1)
                                                                         THEN ' (Statewide)'
                                                                     ELSE ''
                                                                 END,
@@ -422,7 +422,7 @@
 	                                                WHERE ae.SourceID = 4 
 		                                                AND ae.Status = 0 
 		                                                AND (@isTestCollege = 1 OR (@isTestCollege = 0 AND c.TestCollege = 0))
-		                                                AND ae.ID NOT IN (SELECT ISNULL(ExhibitID, '') FROM VeteranAceCourse WHERE VeteranID = @VeteranId)
+		                                                AND ae.ID NOT IN (SELECT ExhibitID FROM VeteranAceCourse WHERE VeteranID = @VeteranId)
                                                 )
                                                 SELECT
 	                                                cte.ID MAPAutoCompleteSearchID,
@@ -851,6 +851,27 @@
                       </div>
                   </ContentTemplate>
             </telerik:RadWindow>
+
+
+               <telerik:RadWindow RenderMode="Lightweight" ID="modalDuplicateUpdating" runat="server" Title="" Width="600px" Height="250px" Behaviors="Close" Modal="true" VisibleStatusbar="false">
+               <ContentTemplate>
+                   <div class="row">
+                       <div class="col" style="text-align: center">
+                           <p>
+                               <h5>The student's first and last name already exist for another student. Do you want to keep them?</h5>
+                           </p>
+                       </div>
+                   </div>
+                   <div class="row">
+                       <div class="col" style="text-align: right">
+                           <telerik:RadButton ID="RadButton2" runat="server" Text="Update" OnClick="btnConfirmStudentUpdate_Click"></telerik:RadButton>
+                       </div>
+                       <div class="col" style="text-align: left">
+                           <telerik:RadButton ID="RadButton7" runat="server" Text="Cancel" OnClientClicked="CancelModalConfirmUpdating" AutoPostBack="false"></telerik:RadButton>
+                       </div>
+                   </div>
+               </ContentTemplate>
+           </telerik:RadWindow>
 
         </Windows>
     </telerik:RadWindowManager>
@@ -2183,6 +2204,11 @@
             var wnd = $find("<%= modalConfirmCPLDoc.ClientID %>");
              wnd.close();
         }
+
+        function CancelModalConfirmUpdating() {
+            var wnd = $find("<%= modalDuplicateUpdating.ClientID %>");
+             wnd.close();
+         }
 
         // #1253 - show error if there are any client validation errors on the page; if there are none, the rest of the validation will be performed server-side
         function cvStudentInformation_ClientValidate(source, args) {

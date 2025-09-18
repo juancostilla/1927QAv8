@@ -110,7 +110,7 @@
         }
 
         .contact-card h4 {
-            color: #007bff;
+            color: #203864;
             font-size: 16px;
             font-weight: 600;
             margin-bottom: 15px;
@@ -141,7 +141,7 @@
         }
 
         .contact-email {
-            color: #007bff;
+            color: #203864;
             font-size: 12px;
             text-decoration: none;
         }
@@ -173,181 +173,6 @@
             font-weight: 600;
         }
 
-        .role-contact {
-            color: #495057;
-            font-size: 13px;
-            margin: 5px 0;
-        }
-
-        .role-contact a {
-            color: #007bff;
-            text-decoration: none;
-        }
-        
-        
-        .ambassador-details .RadLabel_Material {
-            padding-bottom: 8px;
-            font-size: 11px !important;
-            display: block;
-            font-weight: normal;
-        }
-
-        .institution-contact-card {
-            position: relative;
-        }
-
-        .institution-contact-card h4 {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-
-        .btn-edit-contacts {
-            background: #007bff;
-            color: white;
-            border: none;
-            padding: 4px 8px;
-            border-radius: 4px;
-            font-size: 12px;
-            cursor: pointer;
-            text-decoration: none;
-            display: inline-flex;
-            align-items: center;
-            gap: 3px;
-        }
-
-        .btn-edit-contacts:hover {
-            background: #0056b3;
-            color: white;
-            text-decoration: none;
-        }
-
-        .contact-edit-modal-overlay {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(0, 0, 0, 0.5);
-            z-index: 1000;
-            display: none;
-        }
-
-        .contact-edit-modal-content {
-            position: fixed;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            background: white;
-            border-radius: 8px;
-            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
-            width: 90%;
-            max-width: 600px;
-            max-height: 90vh;
-            overflow-y: auto;
-            z-index: 1001;
-        }
-
-        .contact-edit-modal-header {
-            padding: 20px 20px 10px 20px;
-            border-bottom: 1px solid #dee2e6;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            background: #f8f9fa;
-            border-radius: 8px 8px 0 0;
-        }
-
-        .contact-edit-modal-header h4 {
-            margin: 0;
-            color: #203864;
-            font-weight: 600;
-        }
-
-        .contact-edit-modal-close {
-            background: none;
-            border: none;
-            font-size: 24px;
-            cursor: pointer;
-            color: #666;
-            padding: 0;
-            width: 30px;
-            height: 30px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        .contact-edit-modal-close:hover {
-            color: #000;
-        }
-
-        .contact-edit-modal-body {
-            padding: 20px;
-        }
-
-        .contact-form-group {
-            margin-bottom: 15px;
-        }
-
-        .contact-form-group label {
-            display: block;
-            margin-bottom: 5px;
-            font-weight: 600;
-            color: #495057;
-        }
-
-        .contact-form-group input {
-            width: 100%;
-            padding: 8px 12px;
-            border: 1px solid #ced4da;
-            border-radius: 4px;
-            font-size: 14px;
-        }
-
-        .contact-form-group input:focus {
-            border-color: #007bff;
-            box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
-            outline: none;
-        }
-
-        .contact-form-buttons {
-            display: flex;
-            justify-content: flex-end;
-            gap: 10px;
-            margin-top: 20px;
-            padding-top: 15px;
-            border-top: 1px solid #dee2e6;
-        }
-
-        .btn-contact-save {
-            background: #28a745;
-            color: white;
-            border: none;
-            padding: 8px 16px;
-            border-radius: 4px;
-            font-size: 14px;
-            cursor: pointer;
-        }
-
-        .btn-contact-save:hover {
-            background: #218838;
-        }
-
-        .btn-contact-cancel {
-            background: #6c757d;
-            color: white;
-            border: none;
-            padding: 8px 16px;
-            border-radius: 4px;
-            font-size: 14px;
-            cursor: pointer;
-        }
-
-        .btn-contact-cancel:hover {
-            background: #5a6268;
-        }
-
         /* Institution Contacts Card Styles - matching MAP Initiative cards */
         .institution-contact-cards {
             display: grid;
@@ -365,7 +190,7 @@
         }
 
         .institution-contact-card h4 {
-            color: #007bff;
+            color: #203864;
             font-size: 16px;
             font-weight: 600;
             margin-bottom: 15px;
@@ -391,7 +216,7 @@
         }
 
         .institution-contact-person {
-            color: #007bff;
+            color: #203864;
             font-size: 12px;
             text-decoration: none;
             display: block;
@@ -427,18 +252,6 @@
         .role-tooltip label {
             margin-right: 4px;
         }
-        .rad-checkbox {
-            display: flex !important;
-            align-items: center !important;
-            gap: 8px; /* Espaciado entre checkbox y texto */
-        }
-
-        .rad-checkbox input {
-            width: auto !important;
-            height: auto !important;
-            margin: 0 !important;
-        }
-
 
         .RadGrid_Material {
             border-radius: 12px;
@@ -550,7 +363,7 @@
         }
         
         .RadGrid_Material .rgPager a {
-            color: #007bff !important;
+            color: #203864 !important;
         }
 
         .RadGrid_Material .rgPager a:hover {
@@ -577,8 +390,7 @@
         .RadGrid_Material .rgCommandRow td:last-child {
             border-top-right-radius: 12px;
         }
-
-        
+   
         .RadGrid_Material .rgFilterRow input[type="text"] {
             border-radius: 15px !important;
             padding: 6px 12px !important;
@@ -593,20 +405,20 @@
             font-size: 14px !important;
         }
 
-        .RadGrid_Material .rgFilterRow input[type="text"]:focus,
+        /*.RadGrid_Material .rgFilterRow input[type="text"]:focus,
         .RadGrid_Material .rgFilterRow .RadTextBox .riTextBox:focus {
-            border-color: #007bff !important;
+            border-color: #203864 !important;
             box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25) !important;
             outline: none !important;
-        }
+        }*/
 
-        .RadGrid_Material .rgFilterRow td input {
+        /*.RadGrid_Material .rgFilterRow td input {
             border-radius: 15px !important;
             padding: 6px 12px !important;
             border: 1px solid #ced4da !important;
             font-size: 14px !important;
             transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out !important;
-        }
+        }*/
 
         .RadGrid_Material .rgRow .RadDropDownList,
         .RadGrid_Material .rgAltRow .RadDropDownList {
@@ -640,30 +452,11 @@
             line-height: 1.4 !important;
         }
 
-        .RadGrid_Material .rgFilterRow .RadDatePicker {
+        /*.RadGrid_Material .rgFilterRow .RadDatePicker {
             min-width: 120px !important;
             width: 120px !important;
-        }
-
-        .RadGrid_Material .rgFilterRow .RadDatePicker .riTextBox {
-            padding: 8px 12px !important;
-            font-size: 14px !important;
-            min-height: 32px !important;
-            line-height: 1.4 !important;
-            width: calc(100% - 24px) !important;
-        }
-
-        .RadGrid_Material .rgFilterRow .RadDatePicker .rcCalPopup {
-            width: 24px !important;
-            height: 32px !important;
-        }
-
-        .RadGrid_Material .rgRow td[data-field="Updated"],
-        .RadGrid_Material .rgAltRow td[data-field="Updated"] {
-            font-size: 14px !important;
-            font-weight: 500 !important;
             text-align: center !important;
-        }
+        }*/
 
         .RadGrid_Material .rgRow td,
         .RadGrid_Material .rgAltRow td,
@@ -672,18 +465,14 @@
             vertical-align: middle !important;
         }
 
-        .RadGrid_Material .rgRow td:nth-child(2),
-        .RadGrid_Material .rgAltRow td:nth-child(2),
-        .RadGrid_Material .rgFilterRow td:nth-child(2) {
-            min-width: 130px !important;
-            width: 130px !important;
-        }
-
-        .RadGrid_Material .rgRow td:nth-child(3),
-        .RadGrid_Material .rgAltRow td:nth-child(3),
-        .RadGrid_Material .rgFilterRow td:nth-child(3) {
-            min-width: 120px !important;
-            width: 120px !important;
+        .RadGrid_Material .rgRow td:nth-last-child(3),
+        .RadGrid_Material .rgAltRow td:nth-last-child(3),
+        .RadGrid_Material .rgRow td:nth-last-child(2), 
+        .RadGrid_Material .rgAltRow td:nth-last-child(2),
+        .RadGrid_Material .rgRow td:nth-last-child(1),
+        .RadGrid_Material .rgAltRow td:nth-last-child(1) {
+            text-align: center !important;
+            padding: 8px 12px !important;
         }
 
         .status-dropdown {
@@ -706,7 +495,7 @@
             justify-content: space-between;
             align-items: center;
             margin-bottom: 10px;
-            padding: 15px;
+            padding: 5px;
             background: white;
             border-radius: 8px;
         }
@@ -794,6 +583,13 @@
             z-index: 1001;
         }
 
+        .user-modal-body #Panel1,
+        .user-modal-body #Panel2,
+        .user-modal-body #pnlUserRoles,
+        .user-modal-body #pnlUserSubjects {
+            display: none !important;
+        }
+
         .btn-resend-credentials {
             background: #17a2b8;
             color: white;
@@ -819,6 +615,26 @@
             background: #6c757d;
             cursor: not-allowed;
             opacity: 0.65;
+        }
+
+        .btn-export {
+            background: #17a2b8;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 4px;
+            font-size: 14px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .btn-export:hover {
+            background: #138496;
+            color: white;
+            text-decoration: none;
         }
 
         /*.col-12.col-md-3 {
@@ -856,6 +672,7 @@
         .additional-role-bubbles-container {
             display: flex;
             flex-wrap: wrap;
+            justify-content: center;
             gap: 2px;
             max-width: 100px; 
         }
@@ -888,6 +705,8 @@
         .subject-bubbles-container {
             display: flex;
             flex-wrap: wrap;
+            justify-content: center;
+            align-content: center;
             gap: 2px;
             max-width: 100px; 
         }
@@ -1001,6 +820,20 @@
         .user-modal-body {
             padding: 20px;
         }
+        .alert.alert-info {
+            background-color: #d1ecf1;
+            border-color: #bee5eb;
+            color: #0c5460;
+            padding: 12px 15px;
+            border-radius: 6px;
+            border: 1px solid transparent;
+            font-size: 14px;
+            line-height: 1.4;
+        }
+
+        .alert.alert-info .fa {
+            color: #0c5460;
+        }
 
         /* Hide the right column completely */
         .col-12.col-md-3 {
@@ -1026,6 +859,26 @@
             margin-bottom: 15px;
         }
 
+        .password-field-hidden {
+            display: none !important;
+        }
+
+        .password-field-visible {
+            display: block !important;
+            animation: fadeInDown 0.3s ease-in-out;
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
         .role-bubble {
             display: inline-block;
             background-color: #e3f2fd;
@@ -1042,9 +895,10 @@
 
         .role-bubbles-container {
             display: flex;
-            flex-wrap: wrap;
-            gap: 2px;
-            max-width: 120px; 
+            justify-content: center;      /* horizontal centering */
+            align-items: center;          /* vertical centering for single-line */
+            flex-wrap: wrap;              /* wrap to multiple lines if many roles */
+            gap: 3px 2px; 
         }
 
         .RadGrid_Material .rgRow td .role-bubbles-container,
@@ -1111,6 +965,15 @@
                 justify-content: flex-start !important;
                 text-align: left;                
             }
+        }
+
+        .RadGrid .rgFilterRow td {
+            text-align: center !important;
+        }
+
+        .username-dependent-disabled {
+            opacity: .5;
+            pointer-events: none; /* prevent opening */
         }
 
     </style>
@@ -1189,6 +1052,8 @@
             <asp:SessionParameter Name="CollegeID" SessionField="CollegeID" Type="Int32" />
         </SelectParameters>
     </asp:SqlDataSource>
+    <asp:SqlDataSource ID="sqlCollegeRoles" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="SELECT DISTINCT 'CONTACT' as RoleValue, 'Primary Contact' as RoleText UNION ALL SELECT 'AMBASSADOR', 'Primary Ambassador' UNION ALL SELECT 'AMBASSADOR', 'Ambassador' UNION ALL SELECT 'FACULTY', 'Faculty Lead' UNION ALL SELECT 'DEPARTMENT_CHAIR', 'Department Chair' UNION ALL SELECT 'FACULTY_MEMBER', 'Faculty' UNION ALL SELECT 'INITIATOR', 'Initiator' UNION ALL SELECT 'CPL_COUNSELOR', 'Lead CPL Counselor' UNION ALL SELECT 'CPL_COUNSELOR_MEMBER', 'CPL Counselor' UNION ALL SELECT 'CPL_COORDINATOR', 'CPL Coordinator' UNION ALL SELECT 'ARTICULATION', 'Articulation Officer' UNION ALL SELECT 'EVALUATOR', 'Evaluator' UNION ALL SELECT 'SCO', 'School Certifying Official' UNION ALL SELECT 'VETERAN_COUNSELOR', 'Veteran Rep/Counselor' UNION ALL SELECT 'CURRICULUM', 'Curriculum Specialist' UNION ALL SELECT 'REGISTRAR', 'Registrar' UNION ALL SELECT 'SENATE', 'Academic Senate President' UNION ALL SELECT 'VPAA', 'VP, Academic Affairs' UNION ALL SELECT 'VPSS', 'VP, Student Services' UNION ALL SELECT 'COLLEGE_PRESIDENT', 'College President' UNION ALL SELECT 'OTHER', 'Other' ORDER BY RoleText">
+    </asp:SqlDataSource>
     <asp:SqlDataSource ID="sqlMAPCohortContacts" runat="server" 
         ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" 
         SelectCommand="SELECT * FROM MAPCohort WHERE CollegeID = @CollegeID">
@@ -1253,13 +1118,14 @@
         </SelectParameters>
     </asp:SqlDataSource>--%>
     <telerik:RadAjaxPanel ID="RadAjaxPanel1" runat="server" Width="100%" LoadingPanelID="RadAjaxLoadingPanel1">
+        <ClientEvents OnRequestStart="onRequestStart" />
         <asp:HiddenField runat="server" ID="hfUserID" />
         <asp:HiddenField runat="server" ID="hvFilterByFacultySubject" />
         <asp:HiddenField runat="server" ID="hvSelectedSubjects" />
          <!-- User Management Tab Slider -->
         <div class="user-management-tabs">
-            <div class="tab-button active" onclick="switchTab('users')">Users</div>
-            <div class="tab-button" onclick="switchTab('contactlog')">Contact Log</div>
+            <div class="tab-button active">Users</div>
+            <%--<div class="tab-button" onclick="switchTab('contactlog')">Contact Log</div>--%>
         </div>
 
         <!-- Users Tab Content -->
@@ -1303,7 +1169,7 @@
                             <ExportSettings HideStructureColumns="false" ExportOnlyData="True" OpenInNewWindow="True" IgnorePaging="True" Excel-AutoFitColumnWidth="AutoFitAll" FileName="Users" Excel-WorksheetName="Users" Excel-Format="Xlsx">
                             </ExportSettings>
                             <GroupingSettings CaseSensitive="false" />
-                            <MasterTableView AutoGenerateColumns="False" DataKeyNames="UserID" DataSourceID="sqlUsers" PageSize="10" AllowSorting="true" AllowPaging="true" AllowMultiColumnSorting="true" EnableHeaderContextMenu="true" HeaderStyle-Font-Bold="true" CommandItemSettings-ShowExportToExcelButton="true" CommandItemSettings-ExportToExcelText="Export to Excel" CommandItemSettings-ShowAddNewRecordButton="false" CommandItemSettings-ShowRefreshButton="false" CommandItemDisplay="None">
+                            <MasterTableView AutoGenerateColumns="False" DataKeyNames="UserID" DataSourceID="sqlUsers" PageSize="10" AllowSorting="true" AllowPaging="true" AllowMultiColumnSorting="true" EnableHeaderContextMenu="true" HeaderStyle-Font-Bold="true" CommandItemSettings-ShowExportToExcelButton="true" CommandItemSettings-ExportToExcelText="Export to Excel" CommandItemSettings-ShowAddNewRecordButton="false" CommandItemSettings-ShowRefreshButton="false" CommandItemDisplay="Top">
                                 <SortExpressions>
                                     <telerik:GridSortExpression FieldName="Status" SortOrder="Ascending" />
                                 </SortExpressions>
@@ -1311,7 +1177,7 @@
                                     <%--<telerik:GridButtonColumn CommandName="EditUser" Text="Edit" ButtonType="PushButton" UniqueName="EditColumn" HeaderStyle-Width="60px" ItemStyle-HorizontalAlign="Center" HeaderStyle-HorizontalAlign="Center" HeaderText="Action">
                                         <ItemStyle CssClass="edit-button-column" />
                                     </telerik:GridButtonColumn>--%>
-                                    <telerik:GridTemplateColumn HeaderText="Edit" AllowFiltering="false" HeaderStyle-HorizontalAlign="Center" HeaderStyle-Width="40px" ItemStyle-Width="10px" ReadOnly="true" HeaderStyle-Font-Bold="true" Exportable="false">
+                                    <telerik:GridTemplateColumn HeaderText="Edit" AllowFiltering="false" HeaderStyle-HorizontalAlign="Center" HeaderStyle-Width="40px" ItemStyle-HorizontalAlign="Center" ItemStyle-Width="10px" ReadOnly="true" HeaderStyle-Font-Bold="true" Exportable="false">
                                         <ItemTemplate>
                                             <asp:LinkButton runat="server" CommandName="EditUser" ID="btnEditUser" ToolTip="Edit User" CausesValidation="false">
                                                 <i class="fa fa-edit" style="font-size: 1.5em; color: #455A64;"></i>
@@ -1321,7 +1187,7 @@
                                     <%--<telerik:GridBoundColumn DataField="Status" FilterControlAltText="Filter Status column" HeaderText="Status" SortExpression="Status" UniqueName="Status" CurrentFilterFunction="Contains" AutoPostBackOnFilter="true" ReadOnly="true" FilterControlWidth="50px" HeaderStyle-Width="70px">
                                     </telerik:GridBoundColumn>--%>
                                     <telerik:GridTemplateColumn HeaderText="Status" UniqueName="Status" SortExpression="Status" 
-                                        HeaderStyle-Width="120px" AllowFiltering="true" CurrentFilterFunction="EqualTo" 
+                                        HeaderStyle-Width="120px" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" AllowFiltering="true" CurrentFilterFunction="EqualTo" 
                                         AutoPostBackOnFilter="true" FilterControlWidth="120px" HeaderStyle-Font-Bold="true" DataField="Status">
                                         <ItemTemplate>
                                             <telerik:RadDropDownList ID="ddlStatus" runat="server" AutoPostBack="true" 
@@ -1335,107 +1201,209 @@
                                             </telerik:RadDropDownList>
                                         </ItemTemplate>
                                         <FilterTemplate>
-                                            <telerik:RadComboBox ID="RadComboBoxStatus" Width="90px" Height="150px" 
-                                                AppendDataBoundItems="true" 
-                                                SelectedValue='<%# ((GridItem)Container).OwnerTableView.GetColumn("Status").CurrentFilterValue %>'
-                                                runat="server" OnClientSelectedIndexChanged="StatusFilterIndexChanged">
-                                                <Items>
-                                                    <telerik:RadComboBoxItem Text="All" Value="" />
-                                                    <telerik:RadComboBoxItem Text="Active" Value="Active" />
-                                                    <telerik:RadComboBoxItem Text="Inactive" Value="Inactive" />
-                                                </Items>
-                                            </telerik:RadComboBox>
-                                            <telerik:RadScriptBlock ID="RadScriptBlockStatus" runat="server">
-                                                <script type="text/javascript">
-                                                    function StatusFilterIndexChanged(sender, args) {
-                                                        var tableView = $find('<%# ((GridItem)Container).OwnerTableView.ClientID %>');
-                                                        tableView.filter("Status", args.get_item().get_value(), "EqualTo");
-                                                    }
-                                                </script>
-                                            </telerik:RadScriptBlock>
+                                            <div style="text-align:center">
+                                                <telerik:RadComboBox ID="RadComboBoxStatus" Width="90px" Height="150px" 
+                                                    AppendDataBoundItems="true" 
+                                                    SelectedValue='<%# ((GridItem)Container).OwnerTableView.GetColumn("Status").CurrentFilterValue %>'
+                                                    runat="server" OnClientSelectedIndexChanged="StatusFilterIndexChanged">
+                                                    <Items>
+                                                        <telerik:RadComboBoxItem Text="All" Value="" />
+                                                        <telerik:RadComboBoxItem Text="Active" Value="Active" />
+                                                        <telerik:RadComboBoxItem Text="Inactive" Value="Inactive" />
+                                                    </Items>
+                                                </telerik:RadComboBox>
+                                                <telerik:RadScriptBlock ID="RadScriptBlockStatus" runat="server">
+                                                    <script type="text/javascript">
+                                                        function StatusFilterIndexChanged(sender, args) {
+                                                            var tableView = $find('<%# ((GridItem)Container).OwnerTableView.ClientID %>');
+                                                            tableView.filter("Status", args.get_item().get_value(), "EqualTo");
+                                                        }
+                                                    </script>
+                                                </telerik:RadScriptBlock>
+                                            </div>
                                         </FilterTemplate>
                                     </telerik:GridTemplateColumn>
                                     <telerik:GridDateTimeColumn ReadOnly="true" DataField="Updated" DataType="System.DateTime" FilterControlAltText="Filter Updated column" HeaderText="Updated" SortExpression="Updated" UniqueName="Updated" DataFormatString="{0:M/d/yy}" AutoPostBackOnFilter="true" PickerType="DatePicker" FilterControlWidth="120px" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" HeaderStyle-Width="80px" HeaderStyle-Font-Bold="true" CurrentFilterFunction="EqualTo" ShowFilterIcon="false">
                                         <ItemStyle HorizontalAlign="Center" />
                                     </telerik:GridDateTimeColumn>
-                                    <telerik:GridBoundColumn DataField="UserName" FilterControlAltText="Filter UserName column" HeaderText="Username" SortExpression="UserName" UniqueName="UserName" CurrentFilterFunction="Contains" AutoPostBackOnFilter="true" ReadOnly="true" FilterControlWidth="70px" HeaderStyle-Width="90px" ShowFilterIcon="false">
+                                    <telerik:GridBoundColumn DataField="UserName" FilterControlAltText="Filter UserName column" HeaderText="User Name" SortExpression="UserName" UniqueName="UserName" CurrentFilterFunction="Contains" AutoPostBackOnFilter="true" ReadOnly="true" FilterControlWidth="50px" HeaderStyle-Width="70px" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" ShowFilterIcon="false">
                                     </telerik:GridBoundColumn>
-                                    <telerik:GridBoundColumn DataField="FullName" FilterControlAltText="Filter Name column" HeaderText="Name" SortExpression="FullName" UniqueName="FullName" CurrentFilterFunction="Contains" AutoPostBackOnFilter="true" ReadOnly="true" FilterControlWidth="100px" HeaderStyle-Width="120px" ShowFilterIcon="false">
+                                    <telerik:GridBoundColumn DataField="FullName" FilterControlAltText="Filter Name column" HeaderText="Name" SortExpression="FullName" UniqueName="FullName" CurrentFilterFunction="Contains" AutoPostBackOnFilter="true" ReadOnly="true" FilterControlWidth="100px" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" HeaderStyle-Width="120px" ShowFilterIcon="false">
                                     </telerik:GridBoundColumn>
-                                    <telerik:GridBoundColumn DataField="Email" FilterControlAltText="Filter Email column" HeaderText="Email" SortExpression="Email" UniqueName="Email" CurrentFilterFunction="Contains" AutoPostBackOnFilter="true" HeaderStyle-Width="150px" ReadOnly="true" FilterControlWidth="120px" ShowFilterIcon="false">
+                                    <telerik:GridBoundColumn DataField="Email" FilterControlAltText="Filter Email column" HeaderText="Email" SortExpression="Email" UniqueName="Email" CurrentFilterFunction="Contains" AutoPostBackOnFilter="true" HeaderStyle-Width="150px" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" ReadOnly="true" FilterControlWidth="120px" ShowFilterIcon="false">
                                     </telerik:GridBoundColumn>
-                                    <telerik:GridBoundColumn DataField="Title" FilterControlAltText="Filter Title column" HeaderText="Title" SortExpression="Title" UniqueName="Title" CurrentFilterFunction="Contains" AutoPostBackOnFilter="true" ReadOnly="true" FilterControlWidth="100px" HeaderStyle-Width="120px" ShowFilterIcon="false">
+                                    <telerik:GridBoundColumn DataField="Title" FilterControlAltText="Filter Title column" HeaderText="Title" SortExpression="Title" UniqueName="Title" CurrentFilterFunction="Contains" AutoPostBackOnFilter="true" ReadOnly="true" FilterControlWidth="100px" HeaderStyle-Width="120px" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" ShowFilterIcon="false">
                                     </telerik:GridBoundColumn>
                                     <telerik:GridTemplateColumn HeaderText="College Roles" UniqueName="CollegeRoles" 
                                         CurrentFilterFunction="Contains" AutoPostBackOnFilter="true" Exportable="true" 
-                                        HeaderStyle-Width="120px" FilterControlWidth="100px" DataField="CollegeRoles">
+                                        HeaderStyle-Width="120px" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center"  FilterControlWidth="100px" DataField="CollegeRoles">
                                         <ItemTemplate>
                                             <div class="role-bubbles-container">
                                                 <%# FormatCollegeRolesAsBubbles(Eval("CollegeRoles")) %>
                                             </div>
                                         </ItemTemplate>
                                         <FilterTemplate>
-                                            <telerik:RadTextBox ID="txtCollegeRolesFilter" runat="server" 
-                                                Text='<%# ((GridItem)Container).OwnerTableView.GetColumn("CollegeRoles").CurrentFilterValue %>'
-                                                AutoPostBack="true" OnTextChanged="CollegeRolesFilter_TextChanged"
-                                                Width="100px" />
+                                            <div style="text-align:center">
+                                                <telerik:RadComboBox ID="RadComboBoxCollegeRoles" DataSourceID="sqlCollegeRoles" DataTextField="RoleText"
+                                                    DataValueField="RoleValue" Height="200px" Width="120px" AppendDataBoundItems="true" 
+                                                    SelectedValue='<%# ((GridItem)Container).OwnerTableView.GetColumn("CollegeRoles").CurrentFilterValue %>'
+                                                    runat="server" OnClientSelectedIndexChanged="CollegeRoleFilterIndexChanged">
+                                                    <Items>
+                                                        <telerik:RadComboBoxItem Text="All" Value="" />
+                                                    </Items>
+                                                </telerik:RadComboBox>
+                                                <telerik:RadScriptBlock ID="RadScriptBlockCollegeRoles" runat="server">
+                                                    <script type="text/javascript">
+                                                        function CollegeRoleFilterIndexChanged(sender, args) {
+                                                            var tableView = $find('<%# ((GridItem)Container).OwnerTableView.ClientID %>');
+                                                            var selectedValue = args.get_item().get_value();
+                                                            var selectedText = args.get_item().get_text();
+
+                                                            if (selectedValue === "") {
+                                                                tableView.filter("CollegeRoles", "", "NoFilter");
+                                                            } else {
+                                                                // Map display text back to stored value for filtering
+                                                                var valueToFilter = mapDisplayTextToStoredValue(selectedText);
+                                                                tableView.filter("CollegeRoles", valueToFilter, "Contains");
+                                                            }
+                                                        }
+
+                                                        // Helper function to map display text to stored values
+                                                        function mapDisplayTextToStoredValue(displayText) {
+                                                            var mapping = {
+                                                                "Primary Contact": "CONTACT",
+                                                                "Primary Ambassador": "AMBASSADOR", 
+                                                                "Ambassador": "AMBASSADOR",
+                                                                "Faculty Lead": "FACULTY",
+                                                                "Department Chair": "DEPARTMENT_CHAIR",
+                                                                "Faculty": "FACULTY_MEMBER",
+                                                                "Initiator": "INITIATOR",
+                                                                "Lead CPL Counselor": "CPL_COUNSELOR",
+                                                                "CPL Counselor": "CPL_COUNSELOR_MEMBER",
+                                                                "CPL Coordinator": "CPL_COORDINATOR",
+                                                                "Articulation Officer": "ARTICULATION",
+                                                                "Evaluator": "EVALUATOR",
+                                                                "School Certifying Official": "SCO",
+                                                                "Veteran Rep/Counselor": "VETERAN_COUNSELOR",
+                                                                "Curriculum Specialist": "CURRICULUM",
+                                                                "Registrar": "REGISTRAR",
+                                                                "Academic Senate President": "SENATE",
+                                                                "VP, Academic Affairs": "VPAA",
+                                                                "VP, Student Services": "VPSS",
+                                                                "College President": "COLLEGE_PRESIDENT",
+                                                                "Other": "OTHER"
+                                                            };
+            
+                                                            return mapping[displayText] || displayText;
+                                                        }
+                                                    </script>
+                                                </telerik:RadScriptBlock>
+                                            </div>
                                         </FilterTemplate>
                                     </telerik:GridTemplateColumn>
                                     <telerik:GridDropDownColumn UniqueName="RoleID" DataField="RoleID" HeaderText="Primary Role"
-                                        HeaderStyle-Width="110px" DataSourceID="sqlRoles" ListTextField="RoleName" ListValueField="RoleID">
+                                        HeaderStyle-Width="110px" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" DataSourceID="sqlRoles" ListTextField="RoleName" ListValueField="RoleID">
                                         <FilterTemplate>
-                                            <telerik:RadComboBox ID="RadComboBoxRoles" DataSourceID="sqlRoles" DataTextField="RoleName"
-                                                DataValueField="RoleID" Height="150px" Width="150px" AppendDataBoundItems="true" SelectedValue='<%# ((GridItem)Container).OwnerTableView.GetColumn("RoleID").CurrentFilterValue %>'
-                                                runat="server" OnClientSelectedIndexChanged="RoleIndexChanged">
-                                                <Items>
-                                                    <telerik:RadComboBoxItem Text="All" />
-                                                </Items>
-                                            </telerik:RadComboBox>
-                                            <telerik:RadScriptBlock ID="RadScriptBlock1" runat="server">
-                                                <script type="text/javascript">
-                                                    function RoleIndexChanged(sender, args) {
-                                                        var tableView = $find('<%# ((GridItem)Container).OwnerTableView.ClientID %>');
-                                                        tableView.filter("RoleID", args.get_item().get_value(), "EqualTo");
-                                                    }
-                                                </script>
-                                            </telerik:RadScriptBlock>
+                                            <div style="text-align:center">
+                                                <telerik:RadComboBox ID="RadComboBoxRoles" DataSourceID="sqlRoles" DataTextField="RoleName"
+                                                    DataValueField="RoleID" Height="150px" Width="150px" AppendDataBoundItems="true" SelectedValue='<%# ((GridItem)Container).OwnerTableView.GetColumn("RoleID").CurrentFilterValue %>'
+                                                    runat="server" OnClientSelectedIndexChanged="RoleIndexChanged">
+                                                    <Items>
+                                                        <telerik:RadComboBoxItem Text="All" />
+                                                    </Items>
+                                                </telerik:RadComboBox>
+                                                <telerik:RadScriptBlock ID="RadScriptBlock1" runat="server">
+                                                    <script type="text/javascript">
+                                                        function RoleIndexChanged(sender, args) {
+                                                            var tableView = $find('<%# ((GridItem)Container).OwnerTableView.ClientID %>');
+                                                            tableView.filter("RoleID", args.get_item().get_value(), "EqualTo");
+                                                        }
+                                                    </script>
+                                                </telerik:RadScriptBlock>
+                                            </div>
                                         </FilterTemplate>
                                     </telerik:GridDropDownColumn>
                                     <telerik:GridTemplateColumn HeaderText="Additional Role(s)" UniqueName="AdditionalRoles" 
                                         CurrentFilterFunction="Contains" AutoPostBackOnFilter="true" Exportable="true" 
-                                        HeaderStyle-Width="100px" FilterControlWidth="80px" DataField="Roles">
+                                        HeaderStyle-Width="100px" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" FilterControlWidth="150px" DataField="Roles">
                                         <ItemTemplate>
                                             <div class="additional-role-bubbles-container">
                                                 <%# FormatAdditionalRolesAsBubbles(Eval("Roles")) %>
                                             </div>
                                         </ItemTemplate>
                                         <FilterTemplate>
-                                            <telerik:RadTextBox ID="txtAdditionalRolesFilter" runat="server" 
-                                                Text='<%# ((GridItem)Container).OwnerTableView.GetColumn("AdditionalRoles").CurrentFilterValue %>'
-                                                AutoPostBack="true" OnTextChanged="AdditionalRolesFilter_TextChanged"
-                                                Width="80px" />
+                                            <div style="text-align:center">
+                                                <telerik:RadComboBox ID="RadComboBoxAdditionalRoles" DataSourceID="sqlAdditionalRoles" DataTextField="RoleName"
+                                                    DataValueField="RoleID" Height="200px" Width="180px" AppendDataBoundItems="true" 
+                                                    runat="server" OnClientSelectedIndexChanged="AdditionalRoleIndexChanged"
+                                                    OnDataBound="RadComboBoxAdditionalRoles_DataBound">
+                                                    <Items>
+                                                        <telerik:RadComboBoxItem Text="All" Value="" />
+                                                    </Items>
+                                                </telerik:RadComboBox>
+                                                <telerik:RadScriptBlock ID="RadScriptBlockAdditionalRoles" runat="server">
+                                                    <script type="text/javascript">
+                                                        function AdditionalRoleIndexChanged(sender, args) {
+                                                            var tableView = $find('<%# ((GridItem)Container).OwnerTableView.ClientID %>');
+                                                            var selectedValue = args.get_item().get_value(); // This is Role ID
+                                                            var selectedText = args.get_item().get_text();   // This is Role Name
+
+                                                            console.log('Selected ID:', selectedValue, 'Selected Text:', selectedText);
+
+                                                            if (selectedValue === "") {
+                                                                tableView.filter("AdditionalRoles", "", "NoFilter");
+                                                            } else {
+                                                                // Use the role NAME for filtering, not the ID
+                                                                tableView.filter("AdditionalRoles", selectedText, "Contains");
+                                                            }
+                                                        }
+                                                    </script>
+                                                </telerik:RadScriptBlock>
+                                            </div>
                                         </FilterTemplate>
                                     </telerik:GridTemplateColumn>
                                     <telerik:GridTemplateColumn HeaderText="Subject(s)" UniqueName="Subjects" 
                                         CurrentFilterFunction="Contains" AutoPostBackOnFilter="true" Exportable="true" 
-                                        HeaderStyle-Width="100px" FilterControlWidth="80px" DataField="Subjects">
+                                        HeaderStyle-Width="100px" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" FilterControlWidth="80px" DataField="Subjects">
                                         <ItemTemplate>
                                             <div class="subject-bubbles-container">
                                                 <%# FormatSubjectsAsBubbles(Eval("Subjects")) %>
                                             </div>
                                         </ItemTemplate>
                                         <FilterTemplate>
-                                            <telerik:RadTextBox ID="txtSubjectsFilter" runat="server" 
-                                                Text='<%# ((GridItem)Container).OwnerTableView.GetColumn("Subjects").CurrentFilterValue %>'
-                                                AutoPostBack="true" OnTextChanged="SubjectsFilter_TextChanged"
-                                                Width="80px" />
+                                            <div style="text-align:center">
+                                                <telerik:RadComboBox ID="RadComboBoxSubjects" DataSourceID="sqlSubjects" DataTextField="subject"
+                                                    DataValueField="subject" Height="200px" Width="120px" AppendDataBoundItems="true" 
+                                                    runat="server" OnClientSelectedIndexChanged="SubjectFilterIndexChanged"
+                                                    SelectedValue='<%# ((GridItem)Container).OwnerTableView.GetColumn("Subjects").CurrentFilterValue %>'>
+                                                    <Items>
+                                                        <telerik:RadComboBoxItem Text="All" Value="" />
+                                                    </Items>
+                                                </telerik:RadComboBox>
+                                                <telerik:RadScriptBlock ID="RadScriptBlockSubjects" runat="server">
+                                                    <script type="text/javascript">
+                                                        function SubjectFilterIndexChanged(sender, args) {
+                                                            var tableView = $find('<%# ((GridItem)Container).OwnerTableView.ClientID %>');
+                                                            var selectedValue = args.get_item().get_value();
+                                                            var selectedText = args.get_item().get_text();
+
+                                                            if (selectedValue === "") {
+                                                                tableView.filter("Subjects", "", "NoFilter");
+                                                            } else {
+                                                                tableView.filter("Subjects", selectedText, "Contains");
+                                                            }
+                                                        }
+                                                    </script>
+                                                </telerik:RadScriptBlock>
+                                            </div>
                                         </FilterTemplate>
                                     </telerik:GridTemplateColumn>
-                                    <telerik:GridCheckBoxColumn DataField="StudentInquiry" HeaderText="Student Inquiry Recipient" UniqueName="StudentInquiry" HeaderStyle-Width="70px" ItemStyle-HorizontalAlign="Center" HeaderStyle-HorizontalAlign="Center" ShowFilterIcon="false">
+                                    <telerik:GridCheckBoxColumn DataField="StudentInquiry" HeaderText="Student Contact" UniqueName="StudentInquiry" HeaderStyle-Width="70px" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" AllowFiltering="false" ShowFilterIcon="false">
                                     </telerik:GridCheckBoxColumn>
-                                    <telerik:GridCheckBoxColumn DataField="MAPInitiative" HeaderText="MAP Initiative Outreach Contact" UniqueName="MAPInitiative" HeaderStyle-Width="60px" ItemStyle-HorizontalAlign="Center" HeaderStyle-HorizontalAlign="Center" ShowFilterIcon="false">
+                                    <telerik:GridCheckBoxColumn DataField="MAPInitiative" HeaderText="MAP Contact" UniqueName="MAPInitiative" HeaderStyle-Width="60px" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" AllowFiltering="false" ShowFilterIcon="false">
+
                                     </telerik:GridCheckBoxColumn>
-                                    <telerik:GridCheckBoxColumn DataField="AllowNotifications" HeaderText="Articulation Email Notifications" UniqueName="AllowNotifications" HeaderStyle-Width="60px" ItemStyle-HorizontalAlign="Center" HeaderStyle-HorizontalAlign="Center" ShowFilterIcon="false">
+                                    <telerik:GridCheckBoxColumn DataField="AllowNotifications" HeaderText="Articulation Notifications" UniqueName="AllowNotifications" HeaderStyle-Width="60px" HeaderStyle-HorizontalAlign="Center" AllowFiltering="false" ShowFilterIcon="false">
                                     </telerik:GridCheckBoxColumn>
                                     <telerik:GridBoundColumn DataField="UserID" DataType="System.Int32" FilterControlAltText="Filter UserID column" HeaderText="User ID" ReadOnly="True" SortExpression="UserID" UniqueName="UserID" Display="false" Exportable="false">
                                     </telerik:GridBoundColumn>
@@ -1446,7 +1414,8 @@
                     <br />
                 </div>
             </div>
-        </div>        
+        </div>
+        <asp:Panel ID="pnlContactLog" runat="server" Visible="false">
         <!-- Contact Log Tab Content -->
         <div id="contactlog-tab" class="tab-content">
             <!-- Search and Role Descriptions toolbar -->
@@ -1750,6 +1719,175 @@
                 </div>
             </div>
         </div> <!-- End Contact Log Tab -->
+            <!-- Contact Edit Modal -->
+        <div id="contactEditModal" class="contact-edit-modal-overlay">
+            <div class="contact-edit-modal-content">
+                <div class="contact-edit-modal-header">
+                    <h4 id="contactModalTitle">Edit Institution Contacts</h4>
+                    <button type="button" class="contact-edit-modal-close" onclick="closeContactEditModal()">&times;</button>
+                </div>
+                <div class="contact-edit-modal-body">
+                    <asp:Panel ID="pnlContactEdit" runat="server" DefaultButton="btnSaveContacts">
+                        <!-- MAP Workflow Contacts -->
+                        <h5 style="color: #203864; margin-bottom: 15px;">MAP Workflow</h5>
+        
+                        <div class="contact-form-group">
+                            <label>MAP Ambassador</label>
+                            <telerik:RadTextBox ID="rtbEditLeadManager" runat="server" Width="100%"></telerik:RadTextBox>
+                        </div>
+        
+                        <div class="contact-form-group">
+                            <label>MAP Ambassador Email</label>
+                            <telerik:RadTextBox ID="rtbEditLeadManagerEmail" runat="server" Width="100%"></telerik:RadTextBox>
+                        </div>
+        
+                        <div class="contact-form-group">
+                            <label>Lead Initiator</label>
+                            <telerik:RadTextBox ID="rtbEditLeadInitiator" runat="server" Width="100%"></telerik:RadTextBox>
+                        </div>
+        
+                        <div class="contact-form-group">
+                            <label>Lead Initiator Email</label>
+                            <telerik:RadTextBox ID="rtbEditLeadInitiatorEmail" runat="server" Width="100%"></telerik:RadTextBox>
+                        </div>
+        
+                        <div class="contact-form-group">
+                            <label>Faculty Lead</label>
+                            <telerik:RadTextBox ID="rtbEditFacultyLead" runat="server" Width="100%"></telerik:RadTextBox>
+                        </div>
+        
+                        <div class="contact-form-group">
+                            <label>Faculty Lead Email</label>
+                            <telerik:RadTextBox ID="rtbEditFacultyLeadEmail" runat="server" Width="100%"></telerik:RadTextBox>
+                        </div>
+        
+                        <div class="contact-form-group">
+                            <label>Articulation Officer</label>
+                            <telerik:RadTextBox ID="rtbEditArticulationOfficer" runat="server" Width="100%"></telerik:RadTextBox>
+                        </div>
+        
+                        <div class="contact-form-group">
+                            <label>Articulation Officer Email</label>
+                            <telerik:RadTextBox ID="rtbEditArticulationOfficerEmail" runat="server" Width="100%"></telerik:RadTextBox>
+                        </div>
+
+                        <!-- Veterans Resource Contacts -->
+                        <h5 style="color: #203864; margin-bottom: 15px; margin-top: 25px;">Veterans Resource</h5>
+        
+                        <div class="contact-form-group">
+                            <label>School Certifying Official</label>
+                            <telerik:RadTextBox ID="rtbEditSchoolCertifyingOfficial" runat="server" Width="100%"></telerik:RadTextBox>
+                        </div>
+        
+                        <div class="contact-form-group">
+                            <label>School Certifying Official Email</label>
+                            <telerik:RadTextBox ID="rtbEditSchoolCertifyingOfficialEmail" runat="server" Width="100%"></telerik:RadTextBox>
+                        </div>
+        
+                        <div class="contact-form-group">
+                            <label>Veteran Rep/Counselor</label>
+                            <telerik:RadTextBox ID="rtbEditVeteranRepCounselor" runat="server" Width="100%"></telerik:RadTextBox>
+                        </div>
+        
+                        <div class="contact-form-group">
+                            <label>Veteran Rep/Counselor Email</label>
+                            <telerik:RadTextBox ID="rtbEditVeteranRepCounselorEmail" runat="server" Width="100%"></telerik:RadTextBox>
+                        </div>
+
+                        <!-- Institution Contacts -->
+                        <h5 style="color: #203864; margin-bottom: 15px; margin-top: 25px;">Institution Contacts</h5>
+        
+                        <div class="contact-form-group">
+                            <label>Primary Contact</label>
+                            <telerik:RadTextBox ID="rtbEditPrimaryContact" runat="server" Width="100%"></telerik:RadTextBox>
+                        </div>
+        
+                        <div class="contact-form-group">
+                            <label>Primary Contact Email</label>
+                            <telerik:RadTextBox ID="rtbEditPrimaryContactEmail" runat="server" Width="100%"></telerik:RadTextBox>
+                        </div>
+        
+                        <div class="contact-form-group">
+                            <label>CPL Counselor Contact</label>
+                            <telerik:RadTextBox ID="rtbEditCPLCounselorContact" runat="server" Width="100%"></telerik:RadTextBox>
+                        </div>
+        
+                        <div class="contact-form-group">
+                            <label>CPL Counselor Contact Email</label>
+                            <telerik:RadTextBox ID="rtbEditCPLCounselorContactEmail" runat="server" Width="100%"></telerik:RadTextBox>
+                        </div>
+        
+                        <div class="contact-form-group">
+                            <label>CPL Coordinator</label>
+                            <telerik:RadTextBox ID="rtbEditCPLCoordinator" runat="server" Width="100%"></telerik:RadTextBox>
+                        </div>
+        
+                        <div class="contact-form-group">
+                            <label>CPL Coordinator Email</label>
+                            <telerik:RadTextBox ID="rtbEditCPLCoordinatorEmail" runat="server" Width="100%"></telerik:RadTextBox>
+                        </div>
+        
+                        <div class="contact-form-group">
+                            <label>Academic Senate President</label>
+                            <telerik:RadTextBox ID="rtbEditAcademicSenatePresident" runat="server" Width="100%"></telerik:RadTextBox>
+                        </div>
+        
+                        <div class="contact-form-group">
+                            <label>Academic Senate President Email</label>
+                            <telerik:RadTextBox ID="rtbEditAcademicSenatePrezEmail" runat="server" Width="100%"></telerik:RadTextBox>
+                        </div>
+        
+                        <div class="contact-form-group">
+                            <label>College President</label>
+                            <telerik:RadTextBox ID="rtbEditCollegePresident" runat="server" Width="100%"></telerik:RadTextBox>
+                        </div>
+        
+                        <div class="contact-form-group">
+                            <label>College President Email</label>
+                            <telerik:RadTextBox ID="rtbEditCollegePrezEmail" runat="server" Width="100%"></telerik:RadTextBox>
+                        </div>
+        
+                        <div class="contact-form-group">
+                            <label>Curriculum Specialist</label>
+                            <telerik:RadTextBox ID="rtbEditCurriculumSpecialist" runat="server" Width="100%"></telerik:RadTextBox>
+                        </div>
+        
+                        <div class="contact-form-group">
+                            <label>Curriculum Specialist Email</label>
+                            <telerik:RadTextBox ID="rtbEditCurriculumSpecialistEmail" runat="server" Width="100%"></telerik:RadTextBox>
+                        </div>
+        
+                        <div class="contact-form-group">
+                            <label>VPAA</label>
+                            <telerik:RadTextBox ID="rtbEditVPAA" runat="server" Width="100%"></telerik:RadTextBox>
+                        </div>
+        
+                        <div class="contact-form-group">
+                            <label>VPAA Email</label>
+                            <telerik:RadTextBox ID="rtbEditVPAAEmail" runat="server" Width="100%"></telerik:RadTextBox>
+                        </div>
+        
+                        <div class="contact-form-group">
+                            <label>VPSS</label>
+                            <telerik:RadTextBox ID="rtbEditVPSS" runat="server" Width="100%"></telerik:RadTextBox>
+                        </div>
+        
+                        <div class="contact-form-group">
+                            <label>VPSS Email</label>
+                            <telerik:RadTextBox ID="rtbEditVPSSEmail" runat="server" Width="100%"></telerik:RadTextBox>
+                        </div>
+
+                        <div class="contact-form-buttons">
+                            <button type="button" class="btn-contact-cancel" onclick="closeContactEditModal()">Cancel</button>
+                            <telerik:RadButton ID="btnSaveContacts" CssClass="btn-contact-save" runat="server" 
+                                OnClick="btnSaveContacts_Click" Text="Save Changes" ValidationGroup="ContactData" Primary="true">
+                            </telerik:RadButton>
+                        </div>
+                    </asp:Panel>
+                </div>
+            </div>
+        </div>
+        </asp:Panel>
         <!-- User Form Modal -->
         <div id="userModal" class="user-modal-overlay">
             <div class="user-modal-content">
@@ -1758,6 +1896,10 @@
                     <button type="button" class="user-modal-close" onclick="closeUserModal()">&times;</button>
                 </div>
                 <div class="user-modal-body">
+                    <div id="newUserExplanation" runat="server" class="alert alert-info" style="margin-bottom: 15px; display: none;">
+                        <i class="fa fa-info-circle" style="margin-right: 8px;"></i>
+                        The user's table lists all users for your college that either access MAP or have a role in the CPL process. Users without a username will not have access to MAP.
+                    </div>
                     <telerik:RadTabStrip RenderMode="Lightweight" ID="RadTabStrip1" runat="server" EnableDragToReorder="true" MultiPageID="RadMultiPage1" SelectedIndex="0">
                         <Tabs>
                             <telerik:RadTab ID="rtUserInfoTab" Text="User Information"></telerik:RadTab>
@@ -1789,20 +1931,23 @@
 
                                     <div class="row" style="margin-top: 10px;">
                                         <div class="col-sm-4">
-                                            <label style="font-weight: bold;">Username *</label>
+                                            <label style="font-weight: bold;">Username</label>
                                         </div>
                                         <div class="col-sm-8">
                                             <telerik:RadTextBox ID="rtUserName" runat="server" Width="100%"></telerik:RadTextBox>
-                                            <asp:RequiredFieldValidator ID="rfvUserName" runat="server" ControlToValidate="rtUserName" ErrorMessage="* Required Field" ValidationGroup="UserData" CssClass="text-danger" Display="Dynamic" />
+                                            <%--<asp:RequiredFieldValidator ID="rfvUserName" runat="server" ControlToValidate="rtUserName" ErrorMessage="* Required Field" ValidationGroup="UserData" CssClass="text-danger" Display="Dynamic" />--%>
                                         </div>
                                     </div>
 
-                                    <div class="row" style="margin-top: 10px;">
+                                    <div class="row" id="passwordRow" style="margin-top: 10px; display: none;">
                                         <div class="col-sm-4">
                                             <label style="font-weight: bold;">Password</label>
                                         </div>
                                         <div class="col-sm-8">
                                             <telerik:RadTextBox ID="rtPassword" runat="server" Width="100%" MaxLength="15" ReadOnly="true"></telerik:RadTextBox>
+                                            <div id="autoPasswordDisplay" style="margin-top: 5px; font-size: 12px; color: #666; display: none;">
+                                                <i class="fa fa-key"></i> <span id="autoPasswordText">Auto-generated password will appear here</span>
+                                            </div>
                                         </div>
                                     </div>
 
@@ -1822,11 +1967,11 @@
 
                                     <div class="row" style="margin-top: 10px;">
                                         <div class="col-sm-4">
-                                            <label style="font-weight: bold;">Email *</label>
+                                            <label style="font-weight: bold;">Email</label>
                                         </div>
                                         <div class="col-sm-8">
                                             <telerik:RadTextBox ID="rtbEmail" InputType="Email" runat="server" Width="100%"></telerik:RadTextBox>
-                                            <asp:RequiredFieldValidator ID="RequiredFieldValidator1" runat="server" ControlToValidate="rtbEmail" ErrorMessage="* Required Field" ValidationGroup="UserData" CssClass="text-danger" Display="Dynamic" />
+                                            <%--<asp:RequiredFieldValidator ID="RequiredFieldValidator1" runat="server" ControlToValidate="rtbEmail" ErrorMessage="* Required Field" ValidationGroup="UserData" CssClass="text-danger" Display="Dynamic" />--%>
                                         </div>
                                     </div>
 
@@ -1847,32 +1992,27 @@
                                         <div class="col-sm-8">
                                             <telerik:RadComboBox ID="rcbCollegeRoles" runat="server" Width="100%" Culture="es-ES" EmptyMessage="Select college roles" CheckBoxes="true" EnableCheckAllItemsCheckBox="true" Filter="Contains">
                                                 <Items>
-                                                    <telerik:RadComboBoxItem Text="Primary Ambassador" Value="AMBASSADOR" />
-                                                    <telerik:RadComboBoxItem Text="Lead Initiator" Value="INITIATOR" />
-                                                    <telerik:RadComboBoxItem Text="Faculty" Value="FACULTY_MEMBER" />
-                                                    <telerik:RadComboBoxItem Text="Faculty Lead" Value="FACULTY" />
-                                                    <telerik:RadComboBoxItem Text="Lead Articulation Officer" Value="ARTICULATION" />
-                                                    <telerik:RadComboBoxItem Text="Lead Evaluator" Value="EVALUATOR" />
-                                                    <telerik:RadComboBoxItem Text="VPAA" Value="VPAA" />
-                                                    <telerik:RadComboBoxItem Text="VPSS" Value="VPSS" />
-                                                    <telerik:RadComboBoxItem Text="School Certifying Official" Value="SCO" />
-                                                    <telerik:RadComboBoxItem Text="Primary SCO" Value="SCO" />
-                                                    <telerik:RadComboBoxItem Text="SCO" Value="SCO" />
-                                                    <telerik:RadComboBoxItem Text="Veteran Rep/Counselor" Value="VETERAN_COUNSELOR" />
-                                                    <telerik:RadComboBoxItem Text="Lead Veteran Rep/Counselor" Value="VETERAN_COUNSELOR" />
                                                     <telerik:RadComboBoxItem Text="Primary Contact" Value="CONTACT" />
-                                                    <telerik:RadComboBoxItem Text="CPL Counselor" Value="CPL_COUNSELOR_MEMBER" />
-                                                    <telerik:RadComboBoxItem Text="Lead CPL Counselor" Value="CPL_COUNSELOR" />
-                                                    <telerik:RadComboBoxItem Text="CPL Counselor Contact" Value="CPL_COUNSELOR_MEMBER" />
-                                                    <telerik:RadComboBoxItem Text="CPL Coordinator" Value="CPL_COORDINATOR" />
-                                                    <telerik:RadComboBoxItem Text="Lead CPL Coordinator" Value="CPL_COORDINATOR" />
-                                                    <telerik:RadComboBoxItem Text="Academic Senate President" Value="SENATE" />
-                                                    <telerik:RadComboBoxItem Text="College President" Value="COLLEGE_PRESIDENT" />
-                                                    <telerik:RadComboBoxItem Text="Lead Curriculum Specialist" Value="CURRICULUM" />
-                                                    <telerik:RadComboBoxItem Text="Registrar" Value="REGISTRAR" />
-                                                    <telerik:RadComboBoxItem Text="Lead Student Services Coordinator" Value="STUDENT_SERVICES" />
-                                                    <telerik:RadComboBoxItem Text="Associate Dean" Value="ASSOCIATE_DEAN" />
+                                                    <telerik:RadComboBoxItem Text="Primary Ambassador" Value="AMBASSADOR" />
+                                                    <telerik:RadComboBoxItem Text="Ambassador" Value="AMBASSADOR" />
+                                                    <telerik:RadComboBoxItem Text="Faculty Lead" Value="FACULTY" />
                                                     <telerik:RadComboBoxItem Text="Department Chair" Value="DEPARTMENT_CHAIR" />
+                                                    <telerik:RadComboBoxItem Text="Faculty" Value="FACULTY_MEMBER" />
+                                                    <telerik:RadComboBoxItem Text="Initiator" Value="INITIATOR" />
+                                                    <telerik:RadComboBoxItem Text="Lead CPL Counselor" Value="CPL_COUNSELOR" />
+                                                    <telerik:RadComboBoxItem Text="CPL Counselor" Value="CPL_COUNSELOR_MEMBER" />
+                                                    <telerik:RadComboBoxItem Text="CPL Coordinator" Value="CPL_COORDINATOR" />
+                                                    <telerik:RadComboBoxItem Text="Articulation Officer" Value="ARTICULATION" />
+                                                    <telerik:RadComboBoxItem Text="Evaluator" Value="EVALUATOR" />
+                                                    <telerik:RadComboBoxItem Text="School Certifying Official" Value="SCO" />
+                                                    <telerik:RadComboBoxItem Text="Veteran Rep/Counselor" Value="VETERAN_COUNSELOR" />
+                                                    <telerik:RadComboBoxItem Text="Curriculum Specialist" Value="CURRICULUM" />
+                                                    <telerik:RadComboBoxItem Text="Registrar" Value="REGISTRAR" />
+                                                    <telerik:RadComboBoxItem Text="Academic Senate President" Value="SENATE" />
+                                                    <telerik:RadComboBoxItem Text="VP, Academic Affairs" Value="VPAA" />
+                                                    <telerik:RadComboBoxItem Text="VP, Student Services" Value="VPSS" />
+                                                    <telerik:RadComboBoxItem Text="College President" Value="COLLEGE_PRESIDENT" />
+                                                    <telerik:RadComboBoxItem Text="Other" Value="OTHER" />
                                                 </Items>
                                             </telerik:RadComboBox>
                                         </div>
@@ -1880,7 +2020,7 @@
 
                                     <div class="row" style="margin-top: 10px;">
                                         <div class="col-sm-4">
-                                            <label style="font-weight: bold;">Primary Role *</label>
+                                            <label style="font-weight: bold;">Primary Role</label>
                                         </div>
                                         <div class="col-sm-8">
                                             <telerik:RadComboBox ID="rcbRoles" runat="server" Width="100%" Culture="es-ES" 
@@ -1888,9 +2028,13 @@
                                                 DataTextField="RoleName" DataValueField="RoleID" 
                                                 OnClientSelectedIndexChanged="onPrimaryRoleChanged">
                                             </telerik:RadComboBox>
-                                            <asp:RequiredFieldValidator ID="rfvPrimaryRole" runat="server" 
-                                                ControlToValidate="rcbRoles" ErrorMessage="* Required Field" 
-                                                ValidationGroup="UserData" CssClass="text-danger" Display="Dynamic" InitialValue="" />
+                                            <asp:RequiredFieldValidator ID="rfvPrimaryRole" runat="server"
+                                                ControlToValidate="rcbRoles"
+                                                ErrorMessage="* Primary role required when a username is provided"
+                                                ValidationGroup="UserData"
+                                                CssClass="text-danger"
+                                                Display="Dynamic"
+                                                InitialValue="" />
                                         </div>
                                     </div>
 
@@ -1914,19 +2058,19 @@
 
                                     <div class="row" style="margin-top: 15px;">
                                         <div class="col-sm-12">
-                                            <telerik:RadCheckBox ID="rchkStudentInquiry" runat="server" Text="Student inquiry recipient (for public upload and CPL landing page)" AutoPostBack="false" CausesValidation="false" />
+                                            <telerik:RadCheckBox ID="rchkStudentInquiry" runat="server" Text="Student Contact (for public upload and CPL landing page)" AutoPostBack="false" CausesValidation="false" />
                                         </div>
                                     </div>
 
                                     <div class="row" style="margin-top: 10px;">
                                         <div class="col-sm-12">
-                                            <telerik:RadCheckBox ID="rchkMAPInitiative" runat="server" Text="MAP initiative outreach contact" AutoPostBack="false" CausesValidation="false" />
+                                            <telerik:RadCheckBox ID="rchkMAPInitiative" runat="server" Text="MAP Contact" AutoPostBack="false" CausesValidation="false" />
                                         </div>
                                     </div>
 
                                     <div class="row" style="margin-top: 10px;">
                                         <div class="col-sm-12">
-                                            <telerik:RadCheckBox ID="rchkAutomaticNotification" AutoPostBack="false" runat="server" CausesValidation="false" Text="Allow articulation email notifications" />
+                                            <telerik:RadCheckBox ID="rchkAutomaticNotification" AutoPostBack="false" runat="server" CausesValidation="false" Text="Allow Articulation Notifications" />
                                         </div>
                                     </div>
 
@@ -1964,14 +2108,14 @@
                                     <telerik:RadGrid ID="RadGrid2" runat="server" AllowAutomaticDeletes="True" AllowAutomaticInserts="True" AllowAutomaticUpdates="True" AllowSorting="True" AutoGenerateColumns="False" AutoGenerateEditColumn="True" DataSourceID="sqlUserSubjects" GroupPanelPosition="Top" MasterTableView-EditFormSettings-EditColumn-HeaderStyle-Width="50px" MasterTableView-NoMasterRecordsText="No subjects" OnItemInserted="rgUserSubjects_ItemInserted" OnItemDeleted="rgUserSubjects_ItemDeleted" OnPreRender="rgUserSubjects_PreRender" Visible="false">
                                     </telerik:RadGrid>
                                 </asp:Panel>
-
+                                
                                 <!-- Hidden legacy buttons -->
                                 <div style="display: none;">
                                     <telerik:RadButton ID="rbResetPassword" CssClass="btn btn-default" Font-Size="10px" Visible="false" runat="server" OnClick="rbResetPassword_Click" Text="Reset Password"></telerik:RadButton>
                                 </div>
                             </asp:Panel>
 
-                            <asp:Panel ID="pnlUserRoles" runat="server" Visible="false">
+                            <asp:Panel ID="pnlUserRoles" runat="server" Visible="false" style="display: none;">
                                 <h3 style="text-align: center">Additional Roles assigned to this user :</h3>
                                 <telerik:RadGrid ID="rgUserRoles" runat="server" AllowAutomaticDeletes="True" AllowAutomaticInserts="True" AllowSorting="True" AutoGenerateColumns="False" DataSourceID="sqlUserRoles" GroupPanelPosition="Top" MasterTableView-EditFormSettings-EditColumn-HeaderStyle-Width="50px" MasterTableView-NoMasterRecordsText="No additional roles" OnItemInserted="rgUserRoles_ItemInserted" OnItemDeleted="rgUserRoles_ItemDeleted">
                                     <MasterTableView CommandItemDisplay="Top" DataKeyNames="RoleUserID" DataSourceID="sqlUserRoles" CommandItemSettings-ShowRefreshButton="false" CommandItemSettings-CancelChangesText="Cancel" CommandItemSettings-SaveChangesText="Save" CommandItemSettings-AddNewRecordText="Add">
@@ -1988,7 +2132,7 @@
                                 </telerik:RadGrid>
                                 <br />
                             </asp:Panel>
-                            <asp:Panel ID="pnlUserSubjects" runat="server" Visible="false">
+                            <asp:Panel ID="pnlUserSubjects" runat="server" Visible="false" style="display: none;">
                                 <h3 style="text-align: center">Assigned subjects for faculty users</h3>
                                 <telerik:RadGrid ID="rgUserSubjects" runat="server" AllowAutomaticDeletes="True" AllowAutomaticInserts="True" AllowAutomaticUpdates="True" AllowSorting="True" AutoGenerateColumns="False" AutoGenerateEditColumn="True" DataSourceID="sqlUserSubjects" GroupPanelPosition="Top" MasterTableView-EditFormSettings-EditColumn-HeaderStyle-Width="50px" MasterTableView-NoMasterRecordsText="No subjects" OnItemInserted="rgUserSubjects_ItemInserted" OnItemDeleted="rgUserSubjects_ItemDeleted" OnPreRender="rgUserSubjects_PreRender">
                                     <MasterTableView CommandItemDisplay="Top" DataKeyNames="id" DataSourceID="sqlUserSubjects" EditMode="Batch" CommandItemSettings-ShowRefreshButton="false" CommandItemSettings-CancelChangesText="Cancel" CommandItemSettings-SaveChangesText="Save" CommandItemSettings-AddNewRecordText="Add">
@@ -2018,174 +2162,7 @@
                 </div>
             </div>
         </div>
-        <!-- Contact Edit Modal -->
-        <div id="contactEditModal" class="contact-edit-modal-overlay">
-            <div class="contact-edit-modal-content">
-                <div class="contact-edit-modal-header">
-                    <h4 id="contactModalTitle">Edit Institution Contacts</h4>
-                    <button type="button" class="contact-edit-modal-close" onclick="closeContactEditModal()">&times;</button>
-                </div>
-                <div class="contact-edit-modal-body">
-                    <asp:Panel ID="pnlContactEdit" runat="server" DefaultButton="btnSaveContacts">
-                        <!-- MAP Workflow Contacts -->
-                        <h5 style="color: #007bff; margin-bottom: 15px;">MAP Workflow</h5>
-                
-                        <div class="contact-form-group">
-                            <label>MAP Ambassador</label>
-                            <telerik:RadTextBox ID="rtbEditLeadManager" runat="server" Width="100%"></telerik:RadTextBox>
-                        </div>
-                
-                        <div class="contact-form-group">
-                            <label>MAP Ambassador Email</label>
-                            <telerik:RadTextBox ID="rtbEditLeadManagerEmail" runat="server" Width="100%"></telerik:RadTextBox>
-                        </div>
-                
-                        <div class="contact-form-group">
-                            <label>Lead Initiator</label>
-                            <telerik:RadTextBox ID="rtbEditLeadInitiator" runat="server" Width="100%"></telerik:RadTextBox>
-                        </div>
-                
-                        <div class="contact-form-group">
-                            <label>Lead Initiator Email</label>
-                            <telerik:RadTextBox ID="rtbEditLeadInitiatorEmail" runat="server" Width="100%"></telerik:RadTextBox>
-                        </div>
-                
-                        <div class="contact-form-group">
-                            <label>Faculty Lead</label>
-                            <telerik:RadTextBox ID="rtbEditFacultyLead" runat="server" Width="100%"></telerik:RadTextBox>
-                        </div>
-                
-                        <div class="contact-form-group">
-                            <label>Faculty Lead Email</label>
-                            <telerik:RadTextBox ID="rtbEditFacultyLeadEmail" runat="server" Width="100%"></telerik:RadTextBox>
-                        </div>
-                
-                        <div class="contact-form-group">
-                            <label>Articulation Officer</label>
-                            <telerik:RadTextBox ID="rtbEditArticulationOfficer" runat="server" Width="100%"></telerik:RadTextBox>
-                        </div>
-                
-                        <div class="contact-form-group">
-                            <label>Articulation Officer Email</label>
-                            <telerik:RadTextBox ID="rtbEditArticulationOfficerEmail" runat="server" Width="100%"></telerik:RadTextBox>
-                        </div>
-
-                        <!-- Veterans Resource Contacts -->
-                        <h5 style="color: #007bff; margin-bottom: 15px; margin-top: 25px;">Veterans Resource</h5>
-                
-                        <div class="contact-form-group">
-                            <label>School Certifying Official</label>
-                            <telerik:RadTextBox ID="rtbEditSchoolCertifyingOfficial" runat="server" Width="100%"></telerik:RadTextBox>
-                        </div>
-                
-                        <div class="contact-form-group">
-                            <label>School Certifying Official Email</label>
-                            <telerik:RadTextBox ID="rtbEditSchoolCertifyingOfficialEmail" runat="server" Width="100%"></telerik:RadTextBox>
-                        </div>
-                
-                        <div class="contact-form-group">
-                            <label>Veteran Rep/Counselor</label>
-                            <telerik:RadTextBox ID="rtbEditVeteranRepCounselor" runat="server" Width="100%"></telerik:RadTextBox>
-                        </div>
-                
-                        <div class="contact-form-group">
-                            <label>Veteran Rep/Counselor Email</label>
-                            <telerik:RadTextBox ID="rtbEditVeteranRepCounselorEmail" runat="server" Width="100%"></telerik:RadTextBox>
-                        </div>
-
-                        <!-- Institution Contacts -->
-                        <h5 style="color: #007bff; margin-bottom: 15px; margin-top: 25px;">Institution Contacts</h5>
-                
-                        <div class="contact-form-group">
-                            <label>Primary Contact</label>
-                            <telerik:RadTextBox ID="rtbEditPrimaryContact" runat="server" Width="100%"></telerik:RadTextBox>
-                        </div>
-                
-                        <div class="contact-form-group">
-                            <label>Primary Contact Email</label>
-                            <telerik:RadTextBox ID="rtbEditPrimaryContactEmail" runat="server" Width="100%"></telerik:RadTextBox>
-                        </div>
-                
-                        <div class="contact-form-group">
-                            <label>CPL Counselor Contact</label>
-                            <telerik:RadTextBox ID="rtbEditCPLCounselorContact" runat="server" Width="100%"></telerik:RadTextBox>
-                        </div>
-                
-                        <div class="contact-form-group">
-                            <label>CPL Counselor Contact Email</label>
-                            <telerik:RadTextBox ID="rtbEditCPLCounselorContactEmail" runat="server" Width="100%"></telerik:RadTextBox>
-                        </div>
-                
-                        <div class="contact-form-group">
-                            <label>CPL Coordinator</label>
-                            <telerik:RadTextBox ID="rtbEditCPLCoordinator" runat="server" Width="100%"></telerik:RadTextBox>
-                        </div>
-                
-                        <div class="contact-form-group">
-                            <label>CPL Coordinator Email</label>
-                            <telerik:RadTextBox ID="rtbEditCPLCoordinatorEmail" runat="server" Width="100%"></telerik:RadTextBox>
-                        </div>
-                
-                        <div class="contact-form-group">
-                            <label>Academic Senate President</label>
-                            <telerik:RadTextBox ID="rtbEditAcademicSenatePresident" runat="server" Width="100%"></telerik:RadTextBox>
-                        </div>
-                
-                        <div class="contact-form-group">
-                            <label>Academic Senate President Email</label>
-                            <telerik:RadTextBox ID="rtbEditAcademicSenatePrezEmail" runat="server" Width="100%"></telerik:RadTextBox>
-                        </div>
-                
-                        <div class="contact-form-group">
-                            <label>College President</label>
-                            <telerik:RadTextBox ID="rtbEditCollegePresident" runat="server" Width="100%"></telerik:RadTextBox>
-                        </div>
-                
-                        <div class="contact-form-group">
-                            <label>College President Email</label>
-                            <telerik:RadTextBox ID="rtbEditCollegePrezEmail" runat="server" Width="100%"></telerik:RadTextBox>
-                        </div>
-                
-                        <div class="contact-form-group">
-                            <label>Curriculum Specialist</label>
-                            <telerik:RadTextBox ID="rtbEditCurriculumSpecialist" runat="server" Width="100%"></telerik:RadTextBox>
-                        </div>
-                
-                        <div class="contact-form-group">
-                            <label>Curriculum Specialist Email</label>
-                            <telerik:RadTextBox ID="rtbEditCurriculumSpecialistEmail" runat="server" Width="100%"></telerik:RadTextBox>
-                        </div>
-                
-                        <div class="contact-form-group">
-                            <label>VPAA</label>
-                            <telerik:RadTextBox ID="rtbEditVPAA" runat="server" Width="100%"></telerik:RadTextBox>
-                        </div>
-                
-                        <div class="contact-form-group">
-                            <label>VPAA Email</label>
-                            <telerik:RadTextBox ID="rtbEditVPAAEmail" runat="server" Width="100%"></telerik:RadTextBox>
-                        </div>
-                
-                        <div class="contact-form-group">
-                            <label>VPSS</label>
-                            <telerik:RadTextBox ID="rtbEditVPSS" runat="server" Width="100%"></telerik:RadTextBox>
-                        </div>
-                
-                        <div class="contact-form-group">
-                            <label>VPSS Email</label>
-                            <telerik:RadTextBox ID="rtbEditVPSSEmail" runat="server" Width="100%"></telerik:RadTextBox>
-                        </div>
-
-                        <div class="contact-form-buttons">
-                            <button type="button" class="btn-contact-cancel" onclick="closeContactEditModal()">Cancel</button>
-                            <telerik:RadButton ID="btnSaveContacts" CssClass="btn-contact-save" runat="server" 
-                                OnClick="btnSaveContacts_Click" Text="Save Changes" ValidationGroup="ContactData" Primary="true">
-                            </telerik:RadButton>
-                        </div>
-                    </asp:Panel>
-                </div>
-            </div>
-        </div>
+        
     </telerik:RadAjaxPanel>
     
     <telerik:RadAjaxLoadingPanel ID="RadAjaxLoadingPanel1" runat="server"></telerik:RadAjaxLoadingPanel>
@@ -2228,6 +2205,13 @@
             passwordChangedIndicator = true;
         }
 
+        function conditionalPostback(sender, args) {
+            // Allow export to bypass AJAX
+            if (args.get_eventTarget().indexOf("btnExportToExcel") !== -1) {
+                args.set_enableAjax(false);
+            }
+        }
+
 
         // Search functionality for contact log
         function filterContacts() {
@@ -2251,15 +2235,29 @@
             });
         }
 
+        function onRequestStart(sender, args) {
+            // Check if it's an export request
+            if (args.get_eventTarget().indexOf("RadButton1") >= 0 || 
+                args.get_eventTarget().indexOf("btnExportToExcel") >= 0 ||
+                args.get_eventTarget().indexOf("ExportToExcel") >= 0) {
+                args.set_enableAjax(false);
+                document.forms[0].target = "_blank";
+            }
+        }
+
         function openUserModal(title) {
             document.getElementById('modalTitle').textContent = title || 'User Information';
             document.getElementById('userModal').style.display = 'block';
-            document.body.style.overflow = 'hidden'; // Prevent background scrolling
+            document.body.style.overflow = 'hidden';
 
             setTimeout(function () {
                 initializeSubjectsDropdown();
+                // Re-run after Telerik finishes async rendering
                 setTimeout(function () {
                     initializeSubjectsDropdown();
+                    // Ensure username gating logic executes after controls are ready
+                    updatePasswordFieldVisibility();
+                    initUsernameRoleAccess();
                 }, 200);
             }, 100);
         }
@@ -2336,35 +2334,6 @@
             }
         }
 
-        $(document).ready(function () {
-            $(".alert").fadeOut(3000);
-            $('#searchUsers').on('input', filterContacts);
-    
-            // Restore active tab after postback
-            var activeTab = sessionStorage.getItem('activeTab');
-            if (activeTab && activeTab === 'contactlog') {
-                switchToContactLogTab();
-            }
-        });
-
-        // Close modal when clicking outside
-        document.addEventListener('click', function (event) {
-            var modal = document.getElementById('contactEditModal');
-            if (event.target === modal) {
-                closeContactEditModal();
-            }
-        });
-
-        // Close modal with Escape key
-        document.addEventListener('keydown', function (event) {
-            if (event.key === 'Escape') {
-                var modal = document.getElementById('contactEditModal');
-                if (modal.style.display === 'block') {
-                    closeContactEditModal();
-                }
-            }
-        });
-
         function onPrimaryRoleChanged(sender, args) {
             var selectedItem = args.get_item();
             var selectedText = selectedItem ? selectedItem.get_text() : '';
@@ -2373,7 +2342,6 @@
 
             if (subjectsCombo) {
                 var hasFacultyRole = selectedText === 'Faculty';
-
 
                 if (!hasFacultyRole && additionalRolesCombo) {
                     var additionalItems = additionalRolesCombo.get_checkedItems();
@@ -2388,10 +2356,12 @@
                 if (hasFacultyRole) {
                     subjectsCombo.set_enabled(true);
                     subjectsCombo.get_element().style.opacity = '1';
+                    subjectsCombo.get_element().classList.remove('username-dependent-disabled'); // NEW
                 } else {
                     subjectsCombo.set_enabled(false);
                     subjectsCombo.get_element().style.opacity = '0.5';
                     subjectsCombo.clearSelection();
+                    subjectsCombo.get_element().classList.add('username-dependent-disabled'); // NEW
                 }
             }
         }
@@ -2430,11 +2400,13 @@
                 if (hasFacultyRole) {
                     subjectsCombo.set_enabled(true);
                     subjectsCombo.get_element().style.opacity = '1';
-                    console.log('Subjects dropdown enabled - Faculty role detected (Primary: ' + (selectedText === 'Faculty') + ')');
+                    subjectsCombo.get_element().classList.remove('username-dependent-disabled'); // NEW
+                    console.log('Subjects dropdown enabled - Faculty role detected');
                 } else {
                     subjectsCombo.set_enabled(false);
                     subjectsCombo.get_element().style.opacity = '0.5';
                     subjectsCombo.clearSelection();
+                    subjectsCombo.get_element().classList.add('username-dependent-disabled'); // NEW
                     console.log('Subjects dropdown disabled - No Faculty role detected');
                 }
             }
@@ -2455,7 +2427,179 @@
             }
         });
 
-        
+        var usernameRoleAccessInitialized = false;
+        var usernameHandlerAttached = false;
+
+        function getUsernameRawValue() {
+            var rad = $find('<%= rtUserName.ClientID %>');
+            if (rad && typeof rad.get_value === 'function') {
+                return rad.get_value() || '';
+            }
+            // Fallbacks (should rarely execute)
+            var wrapper = document.getElementById('<%= rtUserName.ClientID %>');
+            if (wrapper) {
+                if (wrapper.tagName === 'INPUT') return wrapper.value;
+                var inner = wrapper.querySelector('input[type="text"]');
+                if (inner) return inner.value;
+            }
+            return '';
+        }
+
+        function togglePrimaryRoleValidator(hasUsername) {
+            var validator = document.getElementById('<%= rfvPrimaryRole.ClientID %>');
+            if (validator && typeof ValidatorEnable === 'function') {
+                ValidatorEnable(validator, hasUsername); // Only require primary role when username exists
+            }
+        }
+
+        function applyComboEnabledState(comboObj, enabled) {
+            if (!comboObj) return;
+            comboObj.set_enabled(enabled);
+            var el = comboObj.get_element();
+            if (enabled) {
+                el.classList.remove('username-dependent-disabled');
+            } else {
+                el.classList.add('username-dependent-disabled');
+            }
+        }
+
+        function clearIfDisabled(comboObj) {
+            if (!comboObj) return;
+            comboObj.clearSelection();
+            // For multi-select (CheckBoxes) ensure items unchecked
+            if (comboObj.get_items) {
+                var items = comboObj.get_items();
+                for (var i = 0; i < items.get_count(); i++) {
+                    var it = items.getItem(i);
+                    if (it.set_checked) it.set_checked(false);
+                }
+            }
+        }
+
+        function updatePasswordFieldVisibility() {
+            var hasUsername = getUsernameRawValue().trim().length > 0;
+            var passwordRow = document.getElementById('passwordRow');
+
+            if (passwordRow) {
+                if (hasUsername) {
+                    // Show password field with animation
+                    passwordRow.classList.remove('password-field-hidden');
+                    passwordRow.classList.add('password-field-visible');
+                    passwordRow.style.display = 'block';
+            
+                    // IMPORTANT: Ensure the password value is populated when showing the field
+                    var passwordTextBox = $find('<%= rtPassword.ClientID %>');
+                    if (passwordTextBox) {
+                        var currentValue = passwordTextBox.get_value();
+                        // If the password field is empty but we should have an auto-generated password, request it
+                        if (!currentValue || currentValue.trim() === '') {
+                            // Trigger server-side auto-generation by calling the existing method
+                            // This ensures the password gets generated when the field becomes visible
+                            console.log('Password field shown but empty - may need server-side generation');
+                        }
+                    }
+                } else {
+                    // Hide password field
+                    passwordRow.classList.remove('password-field-visible');
+                    passwordRow.classList.add('password-field-hidden');
+                    passwordRow.style.display = 'none';
+    
+                    // Clear the password when hiding
+                    <%--var passwordTextBox = $find('<%= rtPassword.ClientID %>');
+                    if (passwordTextBox) {
+                        passwordTextBox.set_value('');
+                    }--%>
+                }
+            }
+        }
+
+        function updateRoleDropdownAccess() {
+            var hasUsername = getUsernameRawValue().trim().length > 0;
+
+            var primaryRoleCombo      = $find('<%= rcbRoles.ClientID %>');
+            var additionalRolesCombo  = $find('<%= rcbAdditionalRoles.ClientID %>');
+            var subjectsCombo         = $find('<%= rcbUserSubjects.ClientID %>');
+
+            applyComboEnabledState(primaryRoleCombo, hasUsername);
+            applyComboEnabledState(additionalRolesCombo, hasUsername);
+
+            if (!hasUsername) {
+                clearIfDisabled(primaryRoleCombo);
+                clearIfDisabled(additionalRolesCombo);
+                clearIfDisabled(subjectsCombo);
+                applyComboEnabledState(subjectsCombo, false);
+            } else {
+                // Username present – re-evaluate subjects enablement based on faculty logic
+                initializeSubjectsDropdown();
+            }
+
+            togglePrimaryRoleValidator(hasUsername);
+            updatePasswordFieldVisibility();
+
+            var emailRow = document.querySelector('#<%= rtbEmail.ClientID %>').closest('.row');
+            if (emailRow) {
+                emailRow.style.display = 'block';
+                emailRow.style.visibility = 'visible';
+                var emailTextBox = $find('<%= rtbEmail.ClientID %>');
+                if (emailTextBox) {
+                    emailTextBox.set_enabled(true);
+                }
+            } 
+        }
+
+        function attachUsernameHandler() {
+            if (usernameHandlerAttached) return;
+
+            var rad = $find('<%= rtUserName.ClientID %>');
+            if (!rad) return;
+
+            var inputEl = rad.get_inputElement ? rad.get_inputElement() : null;
+            if (inputEl) {
+                ['input', 'keyup', 'change', 'paste', 'blur'].forEach(function (evt) {
+                    inputEl.addEventListener(evt, updateRoleDropdownAccess);
+                });
+            }
+
+            // Telerik client-side event (safe-guard)
+            try {
+                if (rad.add_valueChanged) {
+                    rad.add_valueChanged(updateRoleDropdownAccess);
+                }
+            } catch (e) {
+                // ignore if not supported
+            }
+
+            // Final safety polling (handles programmatic value set with no events)
+            var lastVal = getUsernameRawValue();
+            setInterval(function () {
+                var current = getUsernameRawValue();
+                if (current !== lastVal) {
+                    lastVal = current;
+                    updateRoleDropdownAccess();
+                }
+            }, 700);
+
+            usernameHandlerAttached = true;
+        }
+
+        function initUsernameRoleAccess() {
+            attachUsernameHandler();
+            // Run after short delay to ensure RadComboBox objects exist
+            setTimeout(function() {
+                updateRoleDropdownAccess();
+                updatePasswordFieldVisibility();
+            }, 50);
+        }
+
+        if (window.Sys && Sys.Application) {
+            Sys.Application.add_load(function() {
+                initUsernameRoleAccess();
+            });
+        } else {
+            document.addEventListener('DOMContentLoaded', function() {
+                initUsernameRoleAccess();
+            });
+        }
 
         $(document).ready(function () {
             $(".alert").fadeOut(3000);

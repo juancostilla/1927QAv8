@@ -20,7 +20,7 @@ namespace ems_app.modules.popups
 {
     public partial class CreditRecommendations : System.Web.UI.Page
     {
-        NORCODataContext db = new NORCODataContext(); 
+        NORCODataContext db = new NORCODataContext();
         private int SourceVal = 0;
         protected void Page_Load(object sender, EventArgs e)
         {
@@ -80,13 +80,7 @@ namespace ems_app.modules.popups
                 hfAdvancedSarch.Value = Session["SelectedCriteria"] != null ? Session["SelectedCriteria"].ToString() : string.Empty;
                 hfACECourseAdvancedSearch.Value = Session["SelectedCriteria"] != null ? Session["SelectedCriteria"].ToString() : string.Empty;
                 //hfAceExhibitID.Value = Session["SelectedAceExhibitID"].ToString() ; //Added on 10/18/23 to use proper exhibit version number when highlighting in lightblue  ** PC **
-                string selectedCourseText = Session["SelectedCourseText"] != null ? Session["SelectedCourseText"].ToString() : string.Empty;
-                string[] courseTitleArr = selectedCourseText.Split(':');
-                if (!courseTitleArr[courseTitleArr.Length - 1].Contains(" - "))
-                    CheckCriteriaHaveArticulations();
-                else
-                    CheckCriteriaHaveArticulationsVariableUnits();
-                    rlExclude.Text += string.Format(" {0} years.", GlobalUtil.ReadSetting("ExcludeArticulationOverYears"));
+                rlExclude.Text += string.Format(" {0} years.", GlobalUtil.ReadSetting("ExcludeArticulationOverYears"));
                 hfExcludeArticulationOverYears.Value = "200";
                 toggleCourse();
                 // Added on 03-13-23 to check for null value (coming from student intake where value will always be a single cr)
@@ -147,7 +141,8 @@ namespace ems_app.modules.popups
                 }
                 // User has Initiator role, proceed without role switching popup
             }
-            else {
+            else
+            {
                 int SourceNum = Convert.ToInt32(Request.QueryString["ExhibitSourceID"]);
                 SourceVal = SourceNum;
                 if (!(bool)Session["FirstTime"])
@@ -171,7 +166,16 @@ namespace ems_app.modules.popups
             // #1255 - wire up event handlers for events raised from ConfirmCreateArticulation user control
             ucConfirmCreateArticulation.UserConfirmed += new EventHandler(ucConfirmCreateArticulation_UserConfirmed);
             ucConfirmCreateArticulation.UserCancelled += new EventHandler(ucConfirmCreateArticulation_UserCancelled);
-            
+
+        }
+        protected void Page_PreRender(object sender, EventArgs e)
+        {
+            string selectedCourseText = Session["SelectedCourseText"] != null ? Session["SelectedCourseText"].ToString() : string.Empty;
+            string[] courseTitleArr = selectedCourseText.Split(':');
+            if (!courseTitleArr[courseTitleArr.Length - 1].Contains(" - "))
+                CheckCriteriaHaveArticulations();
+            else
+                CheckCriteriaHaveArticulationsVariableUnits();
         }
         protected void Page_Init(object sender, EventArgs e)
         {
@@ -247,8 +251,8 @@ namespace ems_app.modules.popups
                     foreach (var outline_id in outline_ids_array)
                     {
                         var criteriaHasArticulations = Criteria.CheckCriteriaHasArticulations(outline_id.Split('-')[0], value, Convert.ToInt32(Session["CollegeID"]));
-                    
-                    
+
+
                         if (criteriaHasArticulations > 0)
                         {
                             HtmlGenericControl divAlert = new HtmlGenericControl("div");
@@ -272,7 +276,7 @@ namespace ems_app.modules.popups
                     }
 
 
-                    
+
                 }
             }
         }
@@ -482,6 +486,9 @@ namespace ems_app.modules.popups
                                                 aceType, userID, collegeID, false, sourceID, false, exhibitID, criteriaID, criteria,
                                                 file_name, file_description, bytes, roleID, signature, combinedCourse, unit_id_selected
                                             );
+
+
+                                            Controllers.Articulation.CreateArticulationLog(articulation_id, userID, "Articulation created by [name] ([role])", "", roleID, false);
                                         }
                                         catch (Exception ex)
                                         {
@@ -631,7 +638,7 @@ ORDER BY c.outline_id DESC;";
                 else
                 {
                     courseText[courseText.Length - 2] = " Units : " + unitsValue;
-                } 
+                }
 
                 criteriaPackageCourses = string.Join("-", courseText);
             }
@@ -703,7 +710,7 @@ ORDER BY c.outline_id DESC;";
                     HyperLink hp = (HyperLink)item.FindControl("hlExhibit");
                     hp.NavigateUrl = $"javascript:showExhibitInfo('{item["ExhibitID"].Text}','{item["SelectedCriteria"].Text}', '{item["CriteriaID"].Text}', 'noshow')";
                     hp.Text = item["Title"].Text;
-                    
+
                     if (Session["SelectedCriteriaID"] != null && Session["SelectedCriteriaID"].ToString() != string.Empty)
                     {
                         if (item["CriteriaID"].Text == Session["SelectedCriteriaID"].ToString() && aceIDs.Count == 1)
@@ -804,7 +811,8 @@ ORDER BY c.outline_id DESC;";
                 sqlCriteriaDetails.SelectParameters["Source"].DefaultValue = "1";  // Only ACE exhibits
                 Session["FirstTime"] = false;
             }
-            if (SourceVal == 4) {
+            if (SourceVal == 4)
+            {
                 sqlCriteriaDetails.SelectParameters["Source"].DefaultValue = SourceVal.ToString();
             }
 
@@ -968,7 +976,7 @@ ORDER BY c.outline_id DESC;";
             }
 
             return subjectId;
-        }      
+        }
 
         private int GetUnitID(string unit)
         {
@@ -1001,7 +1009,7 @@ ORDER BY c.outline_id DESC;";
                 ORDER BY cif1.outline_id";
 
             var results = new List<string>();
-            
+
             using (SqlConnection connection = new SqlConnection(connectionString))
             {
                 using (SqlCommand command = new SqlCommand(query, connection))
