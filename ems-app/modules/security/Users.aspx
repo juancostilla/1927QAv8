@@ -583,6 +583,53 @@
             z-index: 1001;
         }
 
+        .user-modal-body .alert {
+            margin-bottom: 15px;
+        }
+
+        .user-modal-body .alert-warning {
+            background-color: #fff3cd;
+            border-color: #ffecb5;
+            color: #856404;
+            padding: 12px 15px;
+            border-radius: 6px;
+            border: 1px solid transparent;
+            font-size: 14px;
+            line-height: 1.4;
+        }
+
+        .user-modal-body .alert-success {
+            background-color: #d4edda;
+            border-color: #c3e6cb;
+            color: #155724;
+            padding: 12px 15px;
+            border-radius: 6px;
+            border: 1px solid transparent;
+            font-size: 14px;
+            line-height: 1.4;
+        }
+
+        .user-modal-body .alert-danger {
+            background-color: #f8d7da;
+            border-color: #f5c6cb;
+            color: #721c24;
+            padding: 12px 15px;
+            border-radius: 6px;
+            border: 1px solid transparent;
+            font-size: 14px;
+            line-height: 1.4;
+        }
+
+        /* Ensure error message is visible and properly formatted */
+        .user-modal-body #lblUserMessage {
+            display: block;
+            font-weight: 500;
+        }
+
+        .user-modal-body #lblUserMessage:empty {
+            display: none;
+        }
+
         .user-modal-body #Panel1,
         .user-modal-body #Panel2,
         .user-modal-body #pnlUserRoles,
@@ -1153,11 +1200,6 @@
                                 <Icon PrimaryIconCssClass="fa fa-plus"></Icon>
                             </telerik:RadButton>
                         </div>
-                    </div>
-
-                    <!-- User Message Display -->
-                    <div style="margin-bottom: 10px;">
-                        <asp:Label ID="lblUserMessage" runat="server" />
                     </div>
                     <div style="width: 100%; overflow-x: auto; overflow-y: hidden;">
                         <telerik:RadGrid ID="rgUsers" runat="server" AllowFilteringByColumn="True" AllowPaging="True" AllowSorting="True" Culture="es-ES" DataSourceID="sqlUsers" OnItemCommand="rgUsers_ItemCommand" OnPreRender="rgUsers_PreRender" OnItemDataBound="rgUsers_ItemDataBound" Width="100%">
@@ -1896,6 +1938,10 @@
                     <button type="button" class="user-modal-close" onclick="closeUserModal()">&times;</button>
                 </div>
                 <div class="user-modal-body">
+                    <!-- User Message Display -->
+                    <div style="margin-bottom: 10px;">
+                        <asp:Label ID="lblUserMessage" runat="server" />
+                    </div>
                     <div id="newUserExplanation" runat="server" class="alert alert-info" style="margin-bottom: 15px; display: none;">
                         <i class="fa fa-info-circle" style="margin-right: 8px;"></i>
                         The user's table lists all users for your college that either access MAP or have a role in the CPL process. Users without a username will not have access to MAP.
@@ -2030,11 +2076,12 @@
                                             </telerik:RadComboBox>
                                             <asp:RequiredFieldValidator ID="rfvPrimaryRole" runat="server"
                                                 ControlToValidate="rcbRoles"
-                                                ErrorMessage="* Primary role required when a username is provided"
+                                                ErrorMessage="If username is filled in, a primary role must be selected"
                                                 ValidationGroup="UserData"
                                                 CssClass="text-danger"
                                                 Display="Dynamic"
-                                                InitialValue="" />
+                                                InitialValue=""
+                                                ClientValidationFunction="validatePrimaryRole" />
                                         </div>
                                     </div>
 
@@ -2250,6 +2297,12 @@
             document.getElementById('userModal').style.display = 'block';
             document.body.style.overflow = 'hidden';
 
+            var errorLabel = document.getElementById('<%= lblUserMessage.ClientID %>');
+            if (errorLabel) {
+                errorLabel.innerHTML = '';
+                errorLabel.className = '';
+            }
+
             setTimeout(function () {
                 initializeSubjectsDropdown();
                 // Re-run after Telerik finishes async rendering
@@ -2274,6 +2327,36 @@
                 }
             }, 300);
             return false; 
+        }
+
+        function validatePrimaryRole(sender, args) {
+            var usernameTextBox = $find('<%= rtUserName.ClientID %>');
+            var primaryRoleCombo = $find('<%= rcbRoles.ClientID %>');
+
+            if (!usernameTextBox || !primaryRoleCombo) {
+                args.IsValid = true;
+                return;
+            }
+
+            var usernameValue = usernameTextBox.get_value();
+            var hasUsername = usernameValue && usernameValue.trim().length > 0;
+
+            if (!hasUsername) {
+                // No username provided, primary role not required
+                args.IsValid = true;
+                return;
+            }
+
+            // Username is provided, check if primary role is selected
+            var selectedValue = primaryRoleCombo.get_selectedItem() ?
+                primaryRoleCombo.get_selectedItem().get_value() : '';
+
+            args.IsValid = selectedValue && selectedValue !== '' && selectedValue !== '0';
+
+            if (!args.IsValid) {
+                // Prevent form submission but let server-side validation handle the message
+                console.log('Client-side validation failed - primary role required');
+            }
         }
 
         function forceSubjectsDropdownUpdate() {

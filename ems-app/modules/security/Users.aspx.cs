@@ -872,17 +872,43 @@ namespace ems_app.modules.security
             }
         }
 
-        
+
 
         protected void rbUpdate_Click(object sender, EventArgs e)
         {
-            try { 
+            try
+            {
+                // Clear any previous error messages
+                lblUserMessage.Text = "";
+                lblUserMessage.CssClass = "";
+
+                if (unselectedMailRole())
+                {
+                    // Validation failed - modal should stay open
+                    return;
+                }
+
                 updateUserData();
                 RefreshUsersGrid();
+
+                // Success - clear messages and close modal
+                lblUserMessage.Text = "";
+                lblUserMessage.CssClass = "";
+
+                ScriptManager.RegisterStartupScript(this, this.GetType(), "updateCompleteAndClose",
+                    "closeUserModal();", true);
             }
             catch (Exception ex)
             {
                 Logger.LogException_Page(ex, "Update user button", Logger.GetStandardErrorMessageEnding().ToString(), Response, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
+
+                lblUserMessage.CssClass = "alert alert-warning";
+                lblUserMessage.Text = "Error Message: " + ex.Message;
+
+                // Keep modal open on exception
+                ScriptManager.RegisterStartupScript(this, this.GetType(), "keepModalOpenUpdateError",
+                    "document.getElementById('userModal').style.display = 'block';", true);
+                return;
             }
         }
 
@@ -1692,8 +1718,13 @@ namespace ems_app.modules.security
         {
             try
             {
+                // Clear any previous error messages first
+                lblUserMessage.Text = "";
+                lblUserMessage.CssClass = "";
+
                 if (unselectedMailRole())
                 {
+                    // Validation failed - modal should stay open
                     return;
                 }
 
@@ -1701,6 +1732,11 @@ namespace ems_app.modules.security
                 {
                     lblUserMessage.CssClass = "alert alert-warning";
                     lblUserMessage.Text = "There was a problem creating a new user. Please log out of MAP and back in before trying again.";
+
+                    // Keep modal open for session errors
+                    ScriptManager.RegisterStartupScript(this, this.GetType(), "keepModalOpenSession",
+                        "document.getElementById('userModal').style.display = 'block';", true);
+                    return;
                 }
                 else
                 {
@@ -1732,6 +1768,10 @@ namespace ems_app.modules.security
 
                     if (insertUser > 0)
                     {
+                        // SUCCESS - Clear messages and close modal
+                        lblUserMessage.Text = "";
+                        lblUserMessage.CssClass = "";
+
                         hfUserID.Value = insertUser.ToString();
 
                         if (roleId > 0)
@@ -1745,13 +1785,18 @@ namespace ems_app.modules.security
                         {
                             sendCredentialsEmail("User Credentials");
                         }
+
+                        // Show success message briefly before closing
                         lblUserMessage.CssClass = "alert alert-success";
                         lblUserMessage.Text = Resources.Messages.UserInserted;
+
                         ClearInputs();
                         rtPassword.Text = autoGeneratePassword();
 
                         RefreshUsersGrid();
                         RefreshContactLogData();
+
+                        // ONLY close modal on successful save
                         ScriptManager.RegisterStartupScript(this, this.GetType(), "saveCompleteAndRefresh",
                             @"setTimeout(function() { 
                         closeUserModal(); 
@@ -1761,16 +1806,27 @@ namespace ems_app.modules.security
                     }
                     else
                     {
+                        // User already exists - show error and keep modal open
                         lblUserMessage.CssClass = "alert alert-warning";
                         lblUserMessage.Text = Resources.Messages.UserExist;
+
+                        ScriptManager.RegisterStartupScript(this, this.GetType(), "keepModalOpenUserExists",
+                            "document.getElementById('userModal').style.display = 'block';", true);
+                        return;
                     }
                 }
             }
             catch (Exception ex)
             {
                 Logger.LogException_Page(ex, "Save new student button", Logger.GetStandardErrorMessageEnding().ToString(), Response, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
+
                 lblUserMessage.CssClass = "alert alert-warning";
                 lblUserMessage.Text = "Error Message: " + ex.Message;
+
+                // Keep modal open for exceptions
+                ScriptManager.RegisterStartupScript(this, this.GetType(), "keepModalOpenException",
+                    "document.getElementById('userModal').style.display = 'block';", true);
+                return;
             }
         }
 
@@ -1783,18 +1839,26 @@ namespace ems_app.modules.security
             if (!IsPrimaryRoleRequired())
                 return false;
 
-            if (string.IsNullOrWhiteSpace(rcbRoles.SelectedValue))
+            bool hasValidRole = false;
+
+            // Check if a valid role is selected
+            if (!string.IsNullOrWhiteSpace(rcbRoles.SelectedValue) && rcbRoles.SelectedValue != "0")
+            {
+                hasValidRole = true;
+            }
+
+            if (!hasValidRole)
             {
                 lblUserMessage.CssClass = "alert alert-warning";
-                lblUserMessage.Text = "Error Message: Primary Role not selected";
+                lblUserMessage.Text = "If username is filled in, a primary role must be selected";
+
+                // Force the modal to stay open by registering a script
+                ScriptManager.RegisterStartupScript(this, this.GetType(), "keepModalOpen",
+                    "document.getElementById('userModal').style.display = 'block';", true);
+
                 return true;
             }
-            if (rcbRoles.SelectedValue == "0")
-            {
-                lblUserMessage.CssClass = "alert alert-warning";
-                lblUserMessage.Text = "Error Message: Primary Role not selected";
-                return true;
-            }
+
             return false;
         }
         protected void rbNewUser_Click(object sender, EventArgs e)

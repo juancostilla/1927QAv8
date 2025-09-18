@@ -186,15 +186,6 @@ namespace ems_app.modules.security
         protected global::Telerik.Web.UI.RadButton btnAddNewUser;
 
         /// <summary>
-        /// lblUserMessage control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.WebControls.Label lblUserMessage;
-
-        /// <summary>
         /// rgUsers control.
         /// </summary>
         /// <remarks>
@@ -625,6 +616,15 @@ namespace ems_app.modules.security
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
         protected global::Telerik.Web.UI.RadButton btnSaveContacts;
+
+        /// <summary>
+        /// lblUserMessage control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Label lblUserMessage;
 
         /// <summary>
         /// newUserExplanation control.
