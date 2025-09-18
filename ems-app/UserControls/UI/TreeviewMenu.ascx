@@ -13,6 +13,26 @@
         padding-left: 10px;  /* Add some left padding */
     }
 
+    /* Menu Icon Styling */
+    .menu-icon {
+        color: #203864 !important;
+        margin-right: 8px;
+        font-size: 14px;
+        width: 16px;
+        text-align: center;
+        display: inline-block;
+    }
+
+    /* Hover effect for icons */
+    .rtIn:hover .menu-icon {
+        color: #203864 !important;
+    }
+
+    /* Selected state for icons */
+    .rtSelected .rtIn .menu-icon {
+        color: #203864 !important;
+    }
+
     /* Loading Animation - Updated */
     .lds-ellipsis,
     .lds-ellipsis div {
@@ -367,38 +387,38 @@
     function addMenuIcon(node) {
         var text = node.get_text().toLowerCase();
         var icon = '';
-        
+
         // Determine icon based on menu item text
         if (text.includes('home') || text.includes('dashboard')) {
-            icon = '🏠 ';
+            icon = '<i class="fa fa-home menu-icon"></i>';
         } else if (text.includes('articulation') && !text.includes('search')) {
-            icon = '🔗 ';
+            icon = '<i class="fa fa-link menu-icon"></i>';
         } else if (text.includes('articulations search') || text.includes('articulation search')) {
-            icon = '🔍 ';
+            icon = '<i class="fa fa-search menu-icon"></i>';
         } else if (text.includes('map exhibits management') || text.includes('exhibit')) {
-            icon = '📝 ';
+            icon = '<i class="fa fa-file-text menu-icon"></i>';
         } else if (text.includes('student')) {
-            icon = '👥 ';
+            icon = '<i class="fa fa-users menu-icon"></i>';
         } else if (text.includes('program')) {
-            icon = '📚 ';
+            icon = '<i class="fa fa-book menu-icon"></i>';
         } else if (text.includes('setting') || text.includes('configuration')) {
-            icon = '⚙️ ';
+            icon = '<i class="fa fa-cog menu-icon"></i>';
         } else if (text.includes('search') && !text.includes('articulation')) {
-            icon = '🔍 ';
+            icon = '<i class="fa fa-search menu-icon"></i>';
         } else if (text.includes('report')) {
-            icon = '📊 ';
+            icon = '<i class="fa fa-bar-chart menu-icon"></i>';
         } else if (text.includes('user')) {
-            icon = '👤 ';
+            icon = '<i class="fa fa-user menu-icon"></i>';
         } else if (text.includes('profile')) {
-            icon = '👤 ';
+            icon = '<i class="fa fa-user menu-icon"></i>';
         } else if (text.includes('ambassador')) {
-            icon = '🎖️ ';
+            icon = '<i class="fa fa-star menu-icon"></i>';
         }
-        
+
         // Apply icon if found
         if (icon && node.get_textElement()) {
             var currentText = node.get_text();
-            node.get_textElement().innerHTML = icon + currentText;
+            node.get_textElement().innerHTML = icon + ' ' + currentText;
         }
     }
     
