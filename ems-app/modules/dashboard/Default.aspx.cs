@@ -80,7 +80,7 @@ namespace ems_app
 
                 // CRITICAL FIX: Hide articulation creation UI for users without Initiator role
                 var userRoles = Session["UserRoles"] as List<string>;
-                bool canCreateArticulation = userRoles != null && userRoles.Contains("Initiator");
+                bool canCreateArticulation = userRoles != null && (userRoles.Contains("Initiator") || userRoles.Contains("Ambassador") || userRoles.Contains("Superuser"));
 
                 if (canCreateArticulation)
                 {
@@ -1352,14 +1352,31 @@ namespace ems_app
         private int GetRoleIdForAction(int userId, int collegeId, string action)
         {
             var userRoles = (List<string>)Session["UserRoles"];
-            if (action.ToLower().Contains("create") && userRoles.Contains("Initiator"))
-                return GetRoleIdByName("Initiator", userId, collegeId);
+            
+            // CRITICAL FIX: For articulation creation, ALWAYS use Initiator role ID if user has it
+            if (action.ToLower().Contains("create") || action.ToLower().Contains("submit") || action.ToLower().Contains("initiat"))
+            {
+                if (userRoles.Contains("Initiator"))
+                    return GetRoleIdByName("Initiator", userId, collegeId);
+                else if (userRoles.Contains("Ambassador"))
+                    return GetRoleIdByName("Initiator", userId, collegeId); // Ambassador acts as Initiator for creation
+                else if (userRoles.Contains("Superuser"))
+                    return GetRoleIdByName("Initiator", userId, collegeId); // Superuser acts as Initiator for creation
+            }
+            
             return Convert.ToInt32(Session["RoleID"]);
         }
 
         private string GetRoleGrantingPermission(List<string> userRoles, string action)
         {
-            if (action.ToLower().Contains("create") && userRoles.Contains("Initiator")) return "Initiator";
+            // CRITICAL FIX: For articulation creation, ALWAYS return Initiator if user can create
+            if (action.ToLower().Contains("create") || action.ToLower().Contains("submit") || action.ToLower().Contains("initiat"))
+            {
+                if (userRoles.Contains("Initiator")) return "Initiator";
+                if (userRoles.Contains("Ambassador")) return "Initiator"; // Ambassador acts as Initiator
+                if (userRoles.Contains("Superuser")) return "Initiator"; // Superuser acts as Initiator
+            }
+            
             if (userRoles.Contains("Ambassador")) return "Ambassador";
             if (userRoles.Contains("Superuser")) return "Superuser";
             return Session["RoleName"].ToString();

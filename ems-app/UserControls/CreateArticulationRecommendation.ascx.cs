@@ -76,9 +76,14 @@ namespace ems_app.UserControls
         protected void rbCreate_Click(object sender, EventArgs e)
         {
             Session["VeteranEligibleCredits"] = null;
-            if (db.GetStageOrderByRoleId(Convert.ToInt32(Session["CollegeID"].ToString()),Convert.ToInt32(Session["RoleID"].ToString())) > 1)
+            
+            // CRITICAL FIX: Check if user has Initiator role or roles that can act as Initiator
+            var userRoles = Session["UserRoles"] as List<string>;
+            bool canCreateArticulation = userRoles != null && (userRoles.Contains("Initiator") || userRoles.Contains("Ambassador") || userRoles.Contains("Superuser"));
+            
+            if (!canCreateArticulation)
             {
-                rnCreateCreditRecommendation.Text = string.Format("Oops! It looks like you are trying to create an articulation in the {0} stage. To move forward, please toggle your role to Initiator or contact your MAP Ambassador to further adjust your assigned role(s).",Session["RoleName"].ToString());
+                rnCreateCreditRecommendation.Text = "You do not have permission to create articulations. Only users with the Initiator role can create articulations.";
                 rnCreateCreditRecommendation.Show();
             }
             else

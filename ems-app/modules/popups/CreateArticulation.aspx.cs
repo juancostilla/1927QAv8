@@ -66,22 +66,13 @@ namespace ems_app.modules.popups
                     var userRoles = Session["UserRoles"] as List<string>;
                     if (userRoles == null)
                     {
-                        System.Diagnostics.Debug.WriteLine("WARNING: UserRoles not found in session, attempting to reload");
-                        // Try to reload user roles
-                        if (int.TryParse(userId, out int userIdInt))
-                        {
-                            userRoles = RolePermissions.GetUserRoles(userIdInt);
-                            Session["UserRoles"] = userRoles;
-                            // Update session with union-of-roles data
-                            if (int.TryParse(collegeId, out int collegeIdInt))
-                            {
-                                RolePermissions.UpdateSessionWithUnionRoles(userIdInt, collegeIdInt);
-                            }
-                        }
+                        System.Diagnostics.Debug.WriteLine("WARNING: UserRoles not found in session");
+                        userRoles = new List<string>();
                     }
 
-                    // Use union-of-roles model - check if user has Initiator role among their roles
-                    if (userRoles == null || !RolePermissions.CanCreateArticulation(int.Parse(userId)))
+                    // CRITICAL FIX: Check if user has Initiator role or roles that can act as Initiator
+                    bool canCreateArticulation = userRoles.Contains("Initiator") || userRoles.Contains("Ambassador") || userRoles.Contains("Superuser");
+                    if (!canCreateArticulation)
                     {
                         System.Diagnostics.Debug.WriteLine($"WARNING: User does not have permission to create articulations. Roles: {(userRoles != null ? string.Join(", ", userRoles) : "null")}");
                         rnMessage.Text = "You do not have permission to create articulations. Only users with the Initiator role can create articulations.";
@@ -170,11 +161,12 @@ namespace ems_app.modules.popups
         {
             try
             {
-                // Check if user has Initiator role using union-of-roles model
+                // CRITICAL FIX: Check if user has Initiator role using union-of-roles model
                 var userRoles = Session["UserRoles"] as List<string>;
                 var userId = Session["UserID"];
 
-                if (userId == null || !RolePermissions.CanCreateArticulation(Convert.ToInt32(userId)))
+                bool canCreateArticulation = userRoles != null && (userRoles.Contains("Initiator") || userRoles.Contains("Ambassador") || userRoles.Contains("Superuser"));
+                if (userId == null || !canCreateArticulation)
                 {
                     rnMessage.Text = "You do not have permission to create articulations. Only users with the Initiator role can create articulations.";
                     rnMessage.Show();
@@ -227,8 +219,8 @@ namespace ems_app.modules.popups
                         }
                     }
 
-                    // Log the action with the role that grants permission for audit purposes
-                    RolePermissions.LogActionWithRole(Convert.ToInt32(hvUserID.Value), "create", $"Articulation for {title ?? "Unknown"}");
+                    // CRITICAL FIX: Log the action as Initiator role for audit purposes
+                    LogArticulationCreationAction(Convert.ToInt32(hvUserID.Value), "create", $"Articulation for {title ?? "Unknown"}");
 
                     // Get criteria and criteriaID with null checking
                     var criteria = Session["Criteria"]?.ToString() ?? "";
@@ -265,6 +257,48 @@ namespace ems_app.modules.popups
                 System.Diagnostics.Debug.WriteLine($"ERROR in CreateArticulation rbCreate_Click: {ex.Message}");
                 rnMessage.Text = $"Error creating articulation: {ex.Message}";
                 rnMessage.Show();
+            }
+        }
+
+        /// <summary>
+        /// CRITICAL FIX: Logs articulation creation actions with Initiator role
+        /// This ensures all creation actions are logged as Initiator regardless of user's active role
+        /// </summary>
+        private void LogArticulationCreationAction(int userId, string action, string details)
+        {
+            try
+            {
+                var collegeId = Convert.ToInt32(Session["CollegeID"]);
+                var userRoles = Session["UserRoles"] as List<string>;
+                
+                // CRITICAL FIX: Always log creation actions as Initiator role
+                var initiatorRoleId = GetInitiatorRoleId(userId, collegeId);
+                
+                // Store the Initiator role ID in session for ArticulationLog table usage
+                Session["ArticulationActionRoleID"] = initiatorRoleId;
+                Session["CurrentActiveRoleID"] = initiatorRoleId;
+                Session["CurrentActiveRoleName"] = "Initiator";
+                
+                System.Diagnostics.Debug.WriteLine($"ARTICULATION_CREATION_LOG: Action '{action}' by user {userId} logged with Initiator role (ID: {initiatorRoleId}): {details}");
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"Error logging articulation creation action: {ex.Message}");
+            }
+        }
+
+        /// <summary>
+        /// Gets the Initiator role ID for logging purposes
+        /// </summary>
+        private int GetInitiatorRoleId(int userId, int collegeId)
+        {
+            using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+            {
+                var cmd = new SqlCommand(@"SELECT TOP 1 r.RoleID FROM ROLES r WHERE r.RoleName = 'Initiator' AND r.CollegeID = @CollegeID", connection);
+                cmd.Parameters.AddWithValue("@CollegeID", collegeId);
+                connection.Open();
+                var result = cmd.ExecuteScalar();
+                return result != null ? Convert.ToInt32(result) : 0;
             }
         }
     }
