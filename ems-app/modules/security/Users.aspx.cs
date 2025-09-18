@@ -2208,17 +2208,6 @@ namespace ems_app.modules.security
             }
         }
 
-<<<<<<< HEAD
-=======
-        private void SyncPrimaryRoleValidator()
-        {
-            bool hasUsername = !string.IsNullOrWhiteSpace(rtUserName.Text);
-            rfvPrimaryRole.Enabled = hasUsername;
-            rfvPrimaryRole.Visible = hasUsername; 
-        }
-
->>>>>>> QA
-
         protected void sqlUserRoles_Inserted(object sender, SqlDataSourceStatusEventArgs e)
         {
             if (e.Exception == null && e.AffectedRows > 0)

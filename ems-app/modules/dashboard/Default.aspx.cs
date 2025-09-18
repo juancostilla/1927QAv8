@@ -668,7 +668,6 @@ namespace ems_app
                     groupHeader.DataCell.Text = groupHeader.DataCell.Text.Split(':')[1].ToString();
                 }
             }
-<<<<<<< HEAD
             if (e.Item is GridDataItem && 
                 e.Item.OwnerTableView.Name.Equals("GrandchildGrid", StringComparison.OrdinalIgnoreCase))
             {
@@ -807,8 +806,6 @@ namespace ems_app
             sqlArticulationCourses.SelectParameters["StageFilter"].DefaultValue = RadComboBoxStageFilter.SelectedValue;
             sqlCourseMatches.SelectParameters["StageFilter"].DefaultValue = RadComboBoxStageFilter.SelectedValue;
             sqlCourseMatchesNoDupe.SelectParameters["StageFilter"].DefaultValue = RadComboBoxStageFilter.SelectedValue;
-<<<<<<< HEAD
-            
 
             sqlArticulationCourses.DataBind();
             rgArticulationCourses.DataBind();
@@ -835,7 +832,6 @@ namespace ems_app
             
             EnableArticulationInProcessButtons(Convert.ToInt32(RadComboBoxStageFilter.SelectedValue), (int)norco_db.GetStageIDByRoleId(Convert.ToInt32(Session["CollegeID"]), Convert.ToInt32(Session["RoleID"])));
 
-<<<<<<< HEAD
             GridCommandItem cmdItem = (GridCommandItem)rgArticulationCourses.MasterTableView.GetItems(GridItemType.CommandItem)[0];
             RadButton btnDelete = (RadButton)cmdItem.FindControl("rbDelete");
             if (RadComboBoxStageFilter.SelectedItem.Text == "Faculty" || RadComboBoxStageFilter.SelectedItem.Text == "Articulation Officer" || RadComboBoxStageFilter.SelectedItem.Text == "Implementation")
@@ -866,8 +862,6 @@ namespace ems_app
             {
                 btnDelete.Visible = false;
             }
-
->>>>>>> QA
         }
 
         private void EnableArticulationInProcessButtons(int selectedStage, int userStageID)
