@@ -619,10 +619,10 @@
                              <div>Elective Subject:</div>
                              <telerik:RadComboBox ID="ddlElectiveSubject" runat="server"
                                 DataSourceID="sqlElectiveSubjectsDropdown"
-                                DataTextField="SubjectName"
-                                DataValueField="subject_id"
+                                DataTextField="course"
+                                DataValueField="outline_id"
                                 AppendDataBoundItems="true"
-                                EmptyMessage="-- Select Subject --"
+                                EmptyMessage="-- Select Elective Course --"
                                 EnableLoadOnDemand="false"
                                 MarkFirstMatch="true"
                                 AllowCustomText="false"
@@ -647,7 +647,7 @@
                     </div>
                         <asp:SqlDataSource ID="sqlElectiveSubjectsDropdown" runat="server"
                             ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>"
-                            SelectCommand="select s.subject_id, s.subjectname from tblSubjects s where s.college_id = @CollegeID AND (iselective=1) and s.subject_id in (select subject_id from Course_IssuedForm where college_id = @CollegeID and coursetype = 3) ORDER BY s.subject">
+                            SelectCommand="select c.outline_id, concat(concat(c.course_number,' '),c.course_title) as course from course_issuedform c  inner join tblsubjects s on s.subject_id = c.subject_id  where c.college_id = @CollegeID and c.coursetype = 3 and c.unit_id = 4 order by 2">
                             <SelectParameters>
                                 <asp:SessionParameter Name="CollegeID" SessionField="CollegeID" Type="Int32" />
                             </SelectParameters>

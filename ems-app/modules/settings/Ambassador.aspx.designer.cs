@@ -195,7 +195,7 @@ namespace ems_app.modules.settings
         protected global::Telerik.Web.UI.RadGrid RadGrid2;
 
         /// <summary>
-        /// chkSelectAll control.
+        /// RadNotification1 control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
@@ -213,7 +213,7 @@ namespace ems_app.modules.settings
         protected global::Telerik.Web.UI.RadGrid rgWorkflow;
 
         /// <summary>
-        /// btnClear control.
+        /// sqlStudentCount control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
@@ -312,7 +312,7 @@ namespace ems_app.modules.settings
         protected global::Telerik.Web.UI.RadGrid rgCourses;
 
         /// <summary>
-        /// Control sqlCourses1.
+        /// sqlCourses1 control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
@@ -447,7 +447,7 @@ namespace ems_app.modules.settings
         protected global::Telerik.Web.UI.RadGrid rgDefaultAreaEGlobalCredit;
 
         /// <summary>
-        /// Control RadGrid1.
+        /// RadGrid1 control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
@@ -456,7 +456,7 @@ namespace ems_app.modules.settings
         protected global::Telerik.Web.UI.RadGrid RadGrid1;
 
         /// <summary>
-        /// Control sqlExistingArticulations.
+        /// sqlExistingArticulations control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
