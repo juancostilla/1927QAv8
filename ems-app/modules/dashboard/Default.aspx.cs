@@ -324,7 +324,8 @@ namespace ems_app
 
                             rgArticulationCourses.DataBind();
                             DisplayMessage(false, "Articulation successfully deleted");
-                            Response.Redirect(Request.RawUrl);
+                            Response.Redirect(Request.RawUrl, false);
+                            Context.ApplicationInstance.CompleteRequest();
                         }
 
                         Session["articulationList"] = articulations;
