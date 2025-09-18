@@ -99,7 +99,7 @@ namespace ems_app.UserControls
                 // if not, then just send the user
                 else
                 {
-                    action = action + $" {user}";
+                    if(!action.Contains("Auto Created")) action = action + $" {user}";
                 }
                     string displayText = action;
 
