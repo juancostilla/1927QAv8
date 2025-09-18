@@ -768,6 +768,18 @@ namespace ems_app
             }
         }
 
+        protected void chkShowMyQueue_CheckedChanged(object sender, EventArgs e)
+        {
+            // CRITICAL FIX: Update SQL parameters for queue filtering
+            UpdateSqlParametersForQueueFiltering();
+            
+            // CRITICAL FIX: Update approval buttons based on new state
+            UpdateApprovalButtons();
+            
+            // Refresh the grid with new filtering
+            RefreshArticulationInprocess();
+        }
+
         private bool ShouldEnableApprovalButtons(List<string> userRoles, int userId, int collegeId, bool isSuperUser, string selectedStage, bool showQueue)
         {
             // CRITICAL FIX: For superusers accessing other colleges, disable all approval buttons

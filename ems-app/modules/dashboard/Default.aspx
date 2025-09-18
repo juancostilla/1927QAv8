@@ -343,13 +343,6 @@
                                     <asp:CheckBox ID="chkShowMyQueue" runat="server" Text="Show items in my queue" 
                                                   AutoPostBack="true" OnCheckedChanged="chkShowMyQueue_CheckedChanged" 
                                                   CssClass="form-check-input" />
-                                    <small class="form-text text-muted d-block mt-1">
-                                        <strong>CRITICAL:</strong> Check this box to see only items you can take action on. 
-                                        <br/>• Approve and Deny buttons will only be enabled when this is checked AND a specific stage is selected (not "All").
-                                        <br/>• Faculty users will only see items in their assigned subjects when checked.
-                                        <br/>• Superusers in other colleges will not see any queue items.
-                                        <br/>• Sister college workflow items already acted upon will be excluded.
-                                    </small>
                                 </div>
                             </div>
                         </div>
