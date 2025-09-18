@@ -165,24 +165,19 @@ namespace ems_app
                     RadComboBoxStageFilter.DataBind();
                     sqlArticulationCourses.SelectParameters["ShowDenied"].DefaultValue = hfShowDenied.Value;
                     //if ( Convert.ToBoolean(Session["isAdministrator"]) == true || Convert.ToBoolean(Session["SuperUser"]) == true)
-                    // CRITICAL FIX: Set default stage filter based on user's highest permission role
-                    var currentSessionUserRoles = (List<string>)Session["UserRoles"];
-                    var defaultStageFilter = GetDefaultStageFilter(currentSessionUserRoles);
-                    if (defaultStageFilter == "All")
+                    if (Session["RoleName"].ToString() == "Ambassador")
                     {
                         RadComboBoxStageFilter.SelectedValue = "0";
-                        sqlArticulationCourses.SelectParameters["StageFilter"].DefaultValue = "0";
-                        sqlCourseMatches.SelectParameters["StageFilter"].DefaultValue = "0";
+                        sqlArticulationCourses.SelectParameters["StageFilter"].DefaultValue = firstStage.ToString();
+                        sqlCourseMatches.SelectParameters["StageFilter"].DefaultValue = firstStage.ToString();
+                        sqlCourseMatchesNoDupe.SelectParameters["StageFilter"].DefaultValue = firstStage.ToString();
                     }
                     else
                     {
-                        var stageItem = RadComboBoxStageFilter.Items.Cast<Telerik.Web.UI.RadComboBoxItem>().FirstOrDefault(item => item.Text == defaultStageFilter);
-                        if (stageItem != null)
-                        {
-                            RadComboBoxStageFilter.SelectedValue = stageItem.Value;
-                            sqlArticulationCourses.SelectParameters["StageFilter"].DefaultValue = stageItem.Value;
-                            sqlCourseMatches.SelectParameters["StageFilter"].DefaultValue = stageItem.Value;
-                        }
+                        RadComboBoxStageFilter.SelectedValue = userStageID.ToString();
+                        sqlArticulationCourses.SelectParameters["StageFilter"].DefaultValue = userStageID.ToString();
+                        sqlCourseMatches.SelectParameters["StageFilter"].DefaultValue = userStageID.ToString();
+                        sqlCourseMatchesNoDupe.SelectParameters["StageFilter"].DefaultValue = userStageID.ToString();
                     }
 
                     // CRITICAL FIX: Initialize "Show items in my queue" checkbox state - unchecked by default
@@ -197,14 +192,39 @@ namespace ems_app
                     //rlbAdopt.Enabled = false;
                     //rlbAdopt.Primary = false;
 
-                    // 1799 - Set default stage filter based on user roles
-                    rpbMyArticulations.Visible = currentSessionUserRoles.Contains("Initiator") ||
-                                                currentSessionUserRoles.Contains("Ambassador") ||
-                                                currentSessionUserRoles.Contains("Superuser");
-
-                    rlbStudentIntake.Visible = currentSessionUserRoles.Contains("Ambassador") ||
-                                              currentSessionUserRoles.Contains("Initiator") ||
-                                              currentSessionUserRoles.Contains("Student Intake Aide");
+                    rpbMyArticulations.Visible = false;
+                    if (Convert.ToBoolean(Session["isAdministrator"]) == true || Convert.ToBoolean(Session["SuperUser"]) == true || Session["RoleName"].ToString() == "Ambassador")
+                    {
+                        if (norco_db.GetStageIDByRoleId(Convert.ToInt32(Session["CollegeID"]), Convert.ToInt32(Session["RoleID"])) == firstStage || Convert.ToBoolean(Session["SuperUser"]) == true || Session["RoleName"].ToString() == "Ambassador")
+                        {
+                            //rlbAdopt.Enabled = true;
+                            //rlbAdopt.Primary = true;
+                            rpbMyArticulations.Visible = true;
+                            //rlbAdopt.Visible = true;
+                            rlbStudentIntake.Enabled = true;
+                        }
+                        else
+                        {
+                            rpbMyArticulations.Visible = false;
+                            //rlbAdopt.Visible = false;
+                            rlbStudentIntake.Visible = false;
+                        }
+                    }
+                    // Check if active user role is the first role, then grant access to Adopt Articulations and Student/CPL Intake buttons
+                    else if (norco_db.GetStageOrderByRoleId(Convert.ToInt32(Session["CollegeID"]), Convert.ToInt32(Session["RoleID"])) == 1)
+                    {
+                        //rlbAdopt.Enabled = true;
+                        //rlbAdopt.Primary = true;
+                        rpbMyArticulations.Visible = true;
+                        //rlbAdopt.Visible = true;
+                        rlbStudentIntake.Visible = true;
+                    }
+                    else
+                    {
+                        rpbMyArticulations.Visible = false;
+                        //rlbAdopt.Visible = false;
+                        rlbStudentIntake.Visible = false;
+                    }
                     sqlArticulationCourses.DataBind();
                     rgArticulationCourses.DataBind();
                     if (userStageID == lastStage)
@@ -508,7 +528,7 @@ namespace ems_app
                              "ViewDetails Articulation");
                 }
             }
-
+            
             if (e.CommandName == "DontArticulate")
             {
                 if (e.Item.OwnerTableView.Name == "GrandchildGrid")
@@ -566,7 +586,7 @@ namespace ems_app
                         TeamRevd = itemDetail["TeamRevd"].Text;
                         if (e.CommandName == "Audit")
                         {
-                            RadWindowManager1.Windows.Add(GlobalUtil.CreateRadWindow($"../popups/Audit.aspx?ArticulationID={itemDetail["id"].Text}", true, true, false, 900, 600));
+                             RadWindowManager1.Windows.Add(GlobalUtil.CreateRadWindow($"../popups/Audit.aspx?ArticulationID={itemDetail["id"].Text}", true, true, false, 900, 600));
                         }
                     }
                 }
@@ -648,7 +668,8 @@ namespace ems_app
                     groupHeader.DataCell.Text = groupHeader.DataCell.Text.Split(':')[1].ToString();
                 }
             }
-            if (e.Item is GridDataItem &&
+<<<<<<< HEAD
+            if (e.Item is GridDataItem && 
                 e.Item.OwnerTableView.Name.Equals("GrandchildGrid", StringComparison.OrdinalIgnoreCase))
             {
                 GridDataItem dataBoundItem = (GridDataItem)e.Item;
@@ -786,10 +807,9 @@ namespace ems_app
             sqlArticulationCourses.SelectParameters["StageFilter"].DefaultValue = RadComboBoxStageFilter.SelectedValue;
             sqlCourseMatches.SelectParameters["StageFilter"].DefaultValue = RadComboBoxStageFilter.SelectedValue;
             sqlCourseMatchesNoDupe.SelectParameters["StageFilter"].DefaultValue = RadComboBoxStageFilter.SelectedValue;
+<<<<<<< HEAD
             
-            // CRITICAL FIX: Update SQL parameters for queue filtering
-            UpdateSqlParametersForQueueFiltering();
-            
+
             sqlArticulationCourses.DataBind();
             rgArticulationCourses.DataBind();
             
@@ -815,23 +835,21 @@ namespace ems_app
             
             EnableArticulationInProcessButtons(Convert.ToInt32(RadComboBoxStageFilter.SelectedValue), (int)norco_db.GetStageIDByRoleId(Convert.ToInt32(Session["CollegeID"]), Convert.ToInt32(Session["RoleID"])));
 
-            // Delete button management
-            try
+<<<<<<< HEAD
+            GridCommandItem cmdItem = (GridCommandItem)rgArticulationCourses.MasterTableView.GetItems(GridItemType.CommandItem)[0];
+            RadButton btnDelete = (RadButton)cmdItem.FindControl("rbDelete");
+            if (RadComboBoxStageFilter.SelectedItem.Text == "Faculty" || RadComboBoxStageFilter.SelectedItem.Text == "Articulation Officer" || RadComboBoxStageFilter.SelectedItem.Text == "Implementation")
             {
-                GridCommandItem cmdItem = (GridCommandItem)rgArticulationCourses.MasterTableView.GetItems(GridItemType.CommandItem)[0];
-                RadButton btnDelete = (RadButton)cmdItem.FindControl("rbDelete");
-                
-                if (RadComboBoxStageFilter.SelectedItem.Text == "Faculty" || RadComboBoxStageFilter.SelectedItem.Text == "Articulation Officer" || RadComboBoxStageFilter.SelectedItem.Text == "Implementation")
-                {
-                    btnDelete.Enabled = false;
+                // GridCommandItem cmdItem = (GridCommandItem)rgArticulationCourses.MasterTableView.GetItems(GridItemType.CommandItem)[0];
+                //RadButton btnDelete = (RadButton)cmdItem.FindControl("rbDelete");
+                btnDelete.Enabled = false;
 
-                    if ((Convert.ToBoolean(Session["isAdministrator"]) == true || Convert.ToBoolean(Session["SuperUser"]) == true) ||
-                            Session["RoleName"].ToString() == "Initiator" ||
-                            Convert.ToBoolean(Session["SuperUser"]) == true ||
-                            Session["RoleName"].ToString() == "Ambassador")
-                    {
-                        btnDelete.Enabled = true;
-                    }
+                if ((Convert.ToBoolean(Session["isAdministrator"]) == true || Convert.ToBoolean(Session["SuperUser"]) == true) ||
+                        Session["RoleName"].ToString() == "Initiator" ||
+                        Convert.ToBoolean(Session["SuperUser"]) == true ||
+                        Session["RoleName"].ToString() == "Ambassador")
+                {
+                    btnDelete.Enabled = true;
                 }
 
                 if (IsFacultyOrAO())
@@ -844,10 +862,12 @@ namespace ems_app
                     btnDelete.Visible = false;
                 }
             }
-            catch
+            else
             {
-                // Ignore errors during grid initialization
+                btnDelete.Visible = false;
             }
+
+>>>>>>> QA
         }
 
         private void EnableArticulationInProcessButtons(int selectedStage, int userStageID)

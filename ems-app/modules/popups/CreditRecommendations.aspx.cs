@@ -80,12 +80,6 @@ namespace ems_app.modules.popups
                 hfAdvancedSarch.Value = Session["SelectedCriteria"] != null ? Session["SelectedCriteria"].ToString() : string.Empty;
                 hfACECourseAdvancedSearch.Value = Session["SelectedCriteria"] != null ? Session["SelectedCriteria"].ToString() : string.Empty;
                 //hfAceExhibitID.Value = Session["SelectedAceExhibitID"].ToString() ; //Added on 10/18/23 to use proper exhibit version number when highlighting in lightblue  ** PC **
-                string selectedCourseText = Session["SelectedCourseText"] != null ? Session["SelectedCourseText"].ToString() : string.Empty;
-                string[] courseTitleArr = selectedCourseText.Split(':');
-                if (!courseTitleArr[courseTitleArr.Length - 1].Contains(" - "))
-                    CheckCriteriaHaveArticulations();
-                else
-                    CheckCriteriaHaveArticulationsVariableUnits();
                 rlExclude.Text += string.Format(" {0} years.", GlobalUtil.ReadSetting("ExcludeArticulationOverYears"));
                 hfExcludeArticulationOverYears.Value = "200";
                 toggleCourse();
@@ -173,6 +167,15 @@ namespace ems_app.modules.popups
             ucConfirmCreateArticulation.UserConfirmed += new EventHandler(ucConfirmCreateArticulation_UserConfirmed);
             ucConfirmCreateArticulation.UserCancelled += new EventHandler(ucConfirmCreateArticulation_UserCancelled);
 
+        }
+        protected void Page_PreRender(object sender, EventArgs e)
+        {
+            string selectedCourseText = Session["SelectedCourseText"] != null ? Session["SelectedCourseText"].ToString() : string.Empty;
+            string[] courseTitleArr = selectedCourseText.Split(':');
+            if (!courseTitleArr[courseTitleArr.Length - 1].Contains(" - "))
+                CheckCriteriaHaveArticulations();
+            else
+                CheckCriteriaHaveArticulationsVariableUnits();
         }
         protected void Page_Init(object sender, EventArgs e)
         {
@@ -483,6 +486,9 @@ namespace ems_app.modules.popups
                                                 aceType, userID, collegeID, false, sourceID, false, exhibitID, criteriaID, criteria,
                                                 file_name, file_description, bytes, roleID, signature, combinedCourse, unit_id_selected
                                             );
+
+
+                                            Controllers.Articulation.CreateArticulationLog(articulation_id, userID, "Articulation created by [name] ([role])", "", roleID, false);
                                         }
                                         catch (Exception ex)
                                         {
