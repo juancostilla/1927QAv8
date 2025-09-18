@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Configuration;
 using System.Data;
@@ -35,18 +35,6 @@ namespace ems_app.UserControls
         {
             divAdvancedSearch.Visible = true;
             modalPopup.Modal = true;
-            
-            // Check if user has permission to create articulations
-            var userRoles = Session["UserRoles"] as List<string>;
-            bool canCreateArticulation = userRoles != null && RolePermissions.HasRole(userRoles, "Initiator");
-            
-            if (!canCreateArticulation)
-            {
-                // Hide the entire control for users without Initiator role
-                this.Visible = false;
-                return;
-            }
-            
             if (!IsPostBack)
             {
                 sqlCourses.SelectParameters["CollegeID"].DefaultValue = CollegeID.ToString();
@@ -88,69 +76,65 @@ namespace ems_app.UserControls
         protected void rbCreate_Click(object sender, EventArgs e)
         {
             Session["VeteranEligibleCredits"] = null;
-            
-            // Check if user has Initiator role using union-of-roles model
-            var userRoles = Session["UserRoles"] as List<string>;
-            if (userRoles == null || !RolePermissions.HasRole(userRoles, "Initiator"))
+            if (db.GetStageOrderByRoleId(Convert.ToInt32(Session["CollegeID"].ToString()),Convert.ToInt32(Session["RoleID"].ToString())) > 1)
             {
-                rnCreateCreditRecommendation.Text = "You do not have permission to create articulations. Only users with the Initiator role can create articulations.";
+                rnCreateCreditRecommendation.Text = string.Format("Oops! It looks like you are trying to create an articulation in the {0} stage. To move forward, please toggle your role to Initiator or contact your MAP Ambassador to further adjust your assigned role(s).",Session["RoleName"].ToString());
                 rnCreateCreditRecommendation.Show();
-                return; // Prevent further execution
-            }
-            
-            // Log the action with Initiator role for audit purposes
-            RolePermissions.LogActionWithRole(Convert.ToInt32(Session["UserID"]), "create", "Credit recommendation articulation");
-            //divAdvancedSearch.Visible = (bool)rchkkAdvancedSearch.Checked;
-            validationMessages(false);
-            if (rcbCourses.SelectedValue == "" || (racbCriteria.Entries.Count == 0 && racbAdvancedSearch.Entries.Count == 0))
-            {
-                if (rcbCourses.SelectedValue == "")
-                {
-                    lblCourse.Visible = true;
-                }
-                if (racbCriteria.Entries.Count == 0 || racbAdvancedSearch.Entries.Count == 0)
-                {
-                    if (racbCriteria.Entries.Count == 0)
-                    {
-                        lblCreditRecommendation.Visible = true;
-                    }
-                    if (racbAdvancedSearch.Entries.Count == 0)
-                    {
-                        lblAdvancedSearch.Visible = true;
-                    }
-                }
-                //if (racbAdvancedSearch.Entries.Count == 0 && rchkkAdvancedSearch.Checked == true)
-                //{
-                // lblAdvancedSearch.Visible = true;
-                //}
             }
             else
             {
-                updateCriteriaList();
-                Session["SelectedCourse"] = rcbCourses.SelectedValue;
-                Session["SelectedCourseText"] = rcbCourses.SelectedItem.Text;
-                Session["SelectedCriteria"] = string.Join("|", criteria);
-                Session["SelectedCriteriaText"] = string.Join("|", criteriaBadges);
-                Session["SelectedAceID"] = string.Join(",", aceIDs);
-                Session["SelectedCriteriaID"] = null;
-                Session["SelectedConditionText"] = rcbCondition.SelectedItem.Text;
-                if (racbCriteria.Entries.Count > 1)
+                //divAdvancedSearch.Visible = (bool)rchkkAdvancedSearch.Checked;
+                validationMessages(false);
+                if (rcbCourses.SelectedValue == "" || (racbCriteria.Entries.Count == 0 && racbAdvancedSearch.Entries.Count == 0))
                 {
-                    Session["CreditRecommendationsCount"] = racbCriteria.Entries.Count;
-                    Session["SelectedCondition"] = rcbCondition.SelectedValue;
+                    if (rcbCourses.SelectedValue == "")
+                    {
+                        lblCourse.Visible = true;
+                    }
+                    if (racbCriteria.Entries.Count == 0 || racbAdvancedSearch.Entries.Count == 0)
+                    {
+                        if (racbCriteria.Entries.Count == 0)
+                        {
+                            lblCreditRecommendation.Visible = true;
+                        }
+                        if (racbAdvancedSearch.Entries.Count == 0)
+                        {
+                            lblAdvancedSearch.Visible = true;
+                        }
+                    }
+                    //if (racbAdvancedSearch.Entries.Count == 0 && rchkkAdvancedSearch.Checked == true)
+                    //{
+                    // lblAdvancedSearch.Visible = true;
+                    //}
                 }
                 else
                 {
-                    Session["CreditRecommendationsCount"] = 1 ;
-                    Session["SelectedCondition"] = "1";
+                    updateCriteriaList();
+                    Session["SelectedCourse"] = rcbCourses.SelectedValue;
+                    Session["SelectedCourseText"] = rcbCourses.SelectedItem.Text;
+                    Session["SelectedCriteria"] = string.Join("|", criteria);
+                    Session["SelectedCriteriaText"] = string.Join("|", criteriaBadges);
+                    Session["SelectedAceID"] = string.Join(",", aceIDs);
+                    Session["SelectedCriteriaID"] = null;
+                    Session["SelectedConditionText"] = rcbCondition.SelectedItem.Text;
+                    if (racbCriteria.Entries.Count > 1)
+                    {
+                        Session["CreditRecommendationsCount"] = racbCriteria.Entries.Count;
+                        Session["SelectedCondition"] = rcbCondition.SelectedValue;
+                    }
+                    else
+                    {
+                        Session["CreditRecommendationsCount"] = 1 ;
+                        Session["SelectedCondition"] = "1";
+                    }
+                    modalPopup.NavigateUrl = "~/modules/popups/CreditRecommendations.aspx?SourceID=3";
+                    if (rcbSources.SelectedValue != "")
+                    {
+                        modalPopup.NavigateUrl += $"&ExhibitSourceID={rcbSources.SelectedValue}";
+                    }
+                    string script = "function f(){$find(\"" + modalPopup.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
+                    ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
                 }
-                modalPopup.NavigateUrl = "~/modules/popups/CreditRecommendations.aspx?SourceID=3";
-                if (rcbSources.SelectedValue != "")
-                {
-                    modalPopup.NavigateUrl += $"&ExhibitSourceID={rcbSources.SelectedValue}";
-                }
-                string script = "function f(){$find(\"" + modalPopup.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
-                ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
             }
         }
 

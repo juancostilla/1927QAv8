@@ -15,6 +15,8 @@ using System.Web.UI;
 using System.Web.UI.WebControls;
 using Telerik.Web.UI;
 using SDDataTable = System.Data.DataTable;
+
+
 namespace ems_app
 {
     public partial class Default1 : System.Web.UI.Page
@@ -30,18 +32,18 @@ namespace ems_app
         {
             // Initialize union-of-roles session data
             Common.RoleAccessControl.UpdateSessionRoles();
-            
+
             MyMessages.UserName = Session["UserName"].ToString();
             MyMessages.CollegeID = Convert.ToInt32(Session["CollegeID"]);
             MyMessages.UserID = Convert.ToInt32(Session["UserID"]);
             MyMessages.UserStageID = Convert.ToInt32(Session["UserStageID"]);
             MyMessages.FirstStage = (int)norco_db.GetMinimumStageId(Convert.ToInt32(Session["CollegeID"].ToString()));
             MyMessages.LastStage = (int)norco_db.GetMaximumStageId(Convert.ToInt32(Session["CollegeID"].ToString()));
-            
+
             // Use union-of-roles for faculty check
             var sessionRoles = Session["UserRoles"] as List<string>;
             MyMessages.IsFaculty = sessionRoles != null && Controllers.RolePermissions.HasRole(sessionRoles, "Faculty");
-            
+
             // Show active role in notifications header
             var activeRole = Session["ActiveRole"] != null ? Session["ActiveRole"].ToString() : "Unknown";
             lblMyNotifications.Text = string.Format("{0} Notifications", activeRole);
@@ -75,11 +77,11 @@ namespace ems_app
             {
                 //User Information
                 SystemTitle.InnerText = GlobalUtil.ReadSetting("AppName");
-                
+
                 // CRITICAL FIX: Hide articulation creation UI for users without Initiator role
                 var userRoles = Session["UserRoles"] as List<string>;
                 bool canCreateArticulation = userRoles != null && Controllers.RolePermissions.HasRole(userRoles, "Initiator");
-                
+
                 if (canCreateArticulation)
                 {
                     CreateArticulationByCriteria.CollegeID = Convert.ToInt32(Session["CollegeID"]);
@@ -171,18 +173,6 @@ namespace ems_app
                         RadComboBoxStageFilter.SelectedValue = "0";
                         sqlArticulationCourses.SelectParameters["StageFilter"].DefaultValue = "0";
                         sqlCourseMatches.SelectParameters["StageFilter"].DefaultValue = "0";
-                        sqlCourseMatchesNoDupe.SelectParameters["StageFilter"].DefaultValue = "0";
-                    }
-                    else
-                    {
-                        var stageItem = RadComboBoxStageFilter.Items.Cast<Telerik.Web.UI.RadComboBoxItem>().FirstOrDefault(item => item.Text == defaultStageFilter);
-                        if (stageItem != null)
-                        {
-                            RadComboBoxStageFilter.SelectedValue = stageItem.Value;
-                            sqlArticulationCourses.SelectParameters["StageFilter"].DefaultValue = stageItem.Value;
-                            sqlCourseMatches.SelectParameters["StageFilter"].DefaultValue = stageItem.Value;
-                            sqlCourseMatchesNoDupe.SelectParameters["StageFilter"].DefaultValue = stageItem.Value;
-                        }
                     }
                     else
                     {
@@ -194,7 +184,7 @@ namespace ems_app
                             sqlCourseMatches.SelectParameters["StageFilter"].DefaultValue = stageItem.Value;
                         }
                     }
-                    
+
                     // Initialize "Show items in my queue" checkbox state
                     chkShowMyQueue.Checked = false;
                     sqlArticulationCourses.SelectParameters["ShowMyQueue"].DefaultValue = "False";
@@ -206,12 +196,12 @@ namespace ems_app
                     //rlbAdopt.Primary = false;
 
                     // 1799 - Set default stage filter based on user roles
-                    rpbMyArticulations.Visible = ems_app.Controllers.RolePermissions.HasRole(currentSessionUserRoles, "Initiator") || 
-                                                ems_app.Controllers.RolePermissions.HasRole(currentSessionUserRoles, "Ambassador") || 
+                    rpbMyArticulations.Visible = ems_app.Controllers.RolePermissions.HasRole(currentSessionUserRoles, "Initiator") ||
+                                                ems_app.Controllers.RolePermissions.HasRole(currentSessionUserRoles, "Ambassador") ||
                                                 ems_app.Controllers.RolePermissions.HasRole(currentSessionUserRoles, "Superuser");
-                    
-                    rlbStudentIntake.Visible = ems_app.Controllers.RolePermissions.HasRole(currentSessionUserRoles, "Ambassador") || 
-                                              ems_app.Controllers.RolePermissions.HasRole(currentSessionUserRoles, "Initiator") || 
+
+                    rlbStudentIntake.Visible = ems_app.Controllers.RolePermissions.HasRole(currentSessionUserRoles, "Ambassador") ||
+                                              ems_app.Controllers.RolePermissions.HasRole(currentSessionUserRoles, "Initiator") ||
                                               ems_app.Controllers.RolePermissions.HasRole(currentSessionUserRoles, "Student Intake Aide");
                     sqlArticulationCourses.DataBind();
                     rgArticulationCourses.DataBind();
@@ -516,7 +506,7 @@ namespace ems_app
                              "ViewDetails Articulation");
                 }
             }
-            
+
             if (e.CommandName == "DontArticulate")
             {
                 if (e.Item.OwnerTableView.Name == "GrandchildGrid")
@@ -574,7 +564,7 @@ namespace ems_app
                         TeamRevd = itemDetail["TeamRevd"].Text;
                         if (e.CommandName == "Audit")
                         {
-                             RadWindowManager1.Windows.Add(GlobalUtil.CreateRadWindow($"../popups/Audit.aspx?ArticulationID={itemDetail["id"].Text}", true, true, false, 900, 600));
+                            RadWindowManager1.Windows.Add(GlobalUtil.CreateRadWindow($"../popups/Audit.aspx?ArticulationID={itemDetail["id"].Text}", true, true, false, 900, 600));
                         }
                     }
                 }
@@ -656,7 +646,7 @@ namespace ems_app
                     groupHeader.DataCell.Text = groupHeader.DataCell.Text.Split(':')[1].ToString();
                 }
             }
-            if (e.Item is GridDataItem && 
+            if (e.Item is GridDataItem &&
                 e.Item.OwnerTableView.Name.Equals("GrandchildGrid", StringComparison.OrdinalIgnoreCase))
             {
                 GridDataItem dataBoundItem = (GridDataItem)e.Item;
@@ -714,20 +704,20 @@ namespace ems_app
             {
                 var userRoles = (List<string>)Session["UserRoles"];
                 if (userRoles == null) return;
-                
+
                 var selectedStage = RadComboBoxStageFilter.SelectedItem?.Text ?? "All";
                 var showQueue = chkShowMyQueue.Checked;
                 var userId = Convert.ToInt32(Session["UserID"]);
                 var collegeId = Convert.ToInt32(Session["CollegeID"]);
                 var isSuperUser = Convert.ToBoolean(Session["SuperUser"] ?? false);
-                
+
                 var commandItems = rgArticulationCourses.MasterTableView.GetItems(GridItemType.CommandItem);
                 if (commandItems.Length == 0) return;
-                
+
                 GridCommandItem cmdItem = (GridCommandItem)commandItems[0];
                 RadButton btnMoveForward = (RadButton)cmdItem.FindControl("btnMoveForward");
                 RadButton btnDenied = (RadButton)cmdItem.FindControl("btnDenied");
-                
+
                 if (btnMoveForward != null && btnDenied != null)
                 {
                     // Buttons should only be enabled if:
@@ -735,9 +725,9 @@ namespace ems_app
                     // 2. Show items in my queue is checked
                     // 3. User has permission for the selected stage
                     // 4. For superusers in other colleges, disable all buttons
-                    
+
                     bool shouldEnableButtons = ShouldEnableApprovalButtons(userRoles, userId, collegeId, isSuperUser, selectedStage, showQueue);
-                    
+
                     btnMoveForward.Enabled = shouldEnableButtons;
                     btnDenied.Enabled = shouldEnableButtons;
                     btnMoveForward.Visible = true;
@@ -749,7 +739,7 @@ namespace ems_app
                 // Ignore errors during grid initialization
             }
         }
-        
+
         private bool ShouldEnableApprovalButtons(List<string> userRoles, int userId, int collegeId, bool isSuperUser, string selectedStage, bool showQueue)
         {
             // For superusers accessing other colleges, disable all approval buttons
@@ -757,11 +747,11 @@ namespace ems_app
             {
                 return false;
             }
-            
+
             // CRITICAL FIX: Use RolePermissions.ShowApprovalButtons for consistent logic
             return Controllers.RolePermissions.ShowApprovalButtons(userRoles, selectedStage, showQueue);
         }
-        
+
         private int GetUserHomeCollegeId(int userId)
         {
             // Get user's home college - placeholder implementation
@@ -1126,7 +1116,7 @@ namespace ems_app
         protected void sqlArticulationCourses_Selecting(object sender, SqlDataSourceSelectingEventArgs e)
         {
             e.Command.CommandTimeout = 720;
-            
+
             // Handle ShowMyQueue parameter - remove it if the stored procedure doesn't support it
             try
             {
@@ -1134,7 +1124,7 @@ namespace ems_app
                 // If not, remove it from the parameters to prevent SQL exception
                 var showMyQueueParam = e.Command.Parameters.Cast<System.Data.SqlClient.SqlParameter>()
                     .FirstOrDefault(p => p.ParameterName == "@ShowMyQueue");
-                
+
                 if (showMyQueueParam != null)
                 {
                     // Try to determine if the parameter is supported by checking the stored procedure
@@ -1142,7 +1132,7 @@ namespace ems_app
                     // The filtering logic can be handled in the WHERE clause of the stored procedure
                     // or through other existing parameters
                     e.Command.Parameters.Remove(showMyQueueParam);
-                    
+
                     // Log the parameter removal for debugging
                     System.Diagnostics.Debug.WriteLine($"Removed @ShowMyQueue parameter to prevent SQL exception. Value was: {showMyQueueParam.Value}");
                 }
@@ -1187,7 +1177,7 @@ namespace ems_app
             {
                 // ENHANCED: Use the new Logger methods for comprehensive role-based logging
                 Logger.ApplicationLogType logType = Logger.ApplicationLogType.None;
-                
+
                 // Map action types to appropriate log types
                 switch (action.ToLower())
                 {
@@ -1204,23 +1194,23 @@ namespace ems_app
                         logType = Logger.ApplicationLogType.None;
                         break;
                 }
-                
+
                 // ENHANCED: Log with composite role information for comprehensive audit trail
                 Logger.LogCompositeRoleAction(action, $"Articulation {action}", details, logType, _MenuID, userId, action);
-                
+
                 // CRITICAL FIX: For articulation-specific actions, also log to ArticulationLog table with correct role ID
                 if (action.ToLower().Contains("approv") || action.ToLower().Contains("deny") || action.ToLower().Contains("return") || action.ToLower().Contains("create"))
                 {
                     var collegeId = Convert.ToInt32(Session["CollegeID"]);
                     var correctRoleId = Controllers.RolePermissions.GetRoleIdForArticulationLogging(userId, collegeId, action);
-                    
+
                     // Store the correct role ID in session for ArticulationLog table usage
                     Session["ArticulationActionRoleID"] = correctRoleId;
                     Session["CurrentActiveRoleID"] = correctRoleId;
-                    
+
                     System.Diagnostics.Debug.WriteLine($"ARTICULATION_LOG: Action '{action}' by user {userId} will be logged with role ID {correctRoleId}");
                 }
-                
+
                 // Also use RolePermissions logging for additional audit trail
                 Controllers.RolePermissions.LogActionWithRole(userId, action, details);
             }
@@ -1228,7 +1218,7 @@ namespace ems_app
             {
                 // Log error but don't fail the operation
                 System.Diagnostics.Debug.WriteLine($"Error logging articulation action: {ex.Message}");
-                
+
                 // Fallback to basic logging
                 try
                 {
@@ -1241,7 +1231,7 @@ namespace ems_app
                 }
             }
         }
-        
+
         private static string DecryptDB(string encText)
         {
             string cipherText = "";

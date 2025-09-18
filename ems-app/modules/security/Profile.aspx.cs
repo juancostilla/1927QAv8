@@ -17,7 +17,8 @@ namespace ems_app.modules.security
         static int _MenuID = 19;
         protected void Page_Load(object sender, EventArgs e)
         {
-            try { 
+            try
+            {
                 if (!IsPostBack)
                 {
                     String userName = User.Identity.Name;
@@ -63,7 +64,7 @@ namespace ems_app.modules.security
                     }
 
                     hfOnBoarding.Value = Session["OnBoarding"].ToString();
-                    
+
                     // Display all assigned roles
                     DisplayUserRoles(p.UserID);
                 }
@@ -76,7 +77,8 @@ namespace ems_app.modules.security
 
         protected void ChangePassword1_ChangingPassword(object sender, LoginCancelEventArgs e)
         {
-            try { 
+            try
+            {
                 if (!ChangePassword1.CurrentPassword.Equals(ChangePassword1.NewPassword, StringComparison.CurrentCultureIgnoreCase))
                 {
                     String userName = User.Identity.Name;
@@ -120,7 +122,8 @@ namespace ems_app.modules.security
 
         protected void rbUpdate_Click(object sender, EventArgs e)
         {
-            try {    
+            try
+            {
                 var updUser = Controllers.User.UpdateUser(rtUserName.Text, hfCryptPwd.Value, rtFirstName.Text, rtLastName.Text, rtbEmail.Text, Convert.ToInt32(rcbRoles.SelectedValue), Convert.ToInt32(hfUserID.Value), rchkAutomaticNotification.Checked, rchkWelcome.Checked, (bool?)Session["SuperUser"], (bool?)Session["DistrictAdministrator"], null);
                 Session["OnBoarding"] = rchkWelcome.Checked;
                 lblUserMessage.CssClass = "text-success";
@@ -160,19 +163,19 @@ namespace ems_app.modules.security
                 {
                     // Enhanced role display with explanations
                     var roleDisplay = BuildRoleDisplayText(userRoles);
-                    lblAssignedRoles.Text = roleDisplay;
-                    
+                    // lblAssignedRoles.Text = roleDisplay; // Removed since control no longer exists
+
                     // Show role management section for normal users
                     DisplayRoleManagementInfo(userRoles);
                 }
                 else
                 {
-                    lblAssignedRoles.Text = "No roles assigned";
+                    // lblAssignedRoles.Text = "No roles assigned"; // Removed since control no longer exists
                 }
             }
             catch (Exception ex)
             {
-                lblAssignedRoles.Text = "Unable to load role information";
+                // lblAssignedRoles.Text = "Unable to load role information"; // Removed since control no longer exists
                 Logger.LogException_Page(ex, "DisplayUserRoles", "Error loading user roles", Response, 1, _MenuID, userId, null);
             }
         }
@@ -196,28 +199,28 @@ namespace ems_app.modules.security
             var displayText = "<div class='role-info'>";
             displayText += "<h5>Your Assigned Roles:</h5>";
             displayText += "<ul class='list-unstyled'>";
-            
+
             // FIXED: Group roles by priority and show hierarchy
             var sortedRoles = userRoles.OrderByDescending(r => GetRolePriority(r)).ToList();
             var highestRole = sortedRoles.FirstOrDefault();
-            
+
             foreach (var role in sortedRoles)
             {
                 var description = roleDescriptions.ContainsKey(role) ? roleDescriptions[role] : "Standard role permissions";
                 var isHighest = role == highestRole;
                 var roleClass = isHighest ? "text-primary" : "text-muted";
                 var indicator = isHighest ? " (Primary)" : "";
-                
+
                 displayText += $"<li class='{roleClass}'><strong>{role}{indicator}</strong>: {description}</li>";
             }
-            
+
             displayText += "</ul>";
-            
+
             // FIXED: Only show contextual role info if it's different from primary role and not redundant
             var currentPage = HttpContext.Current?.Request.Url.AbsolutePath ?? "";
             var activeRole = RolePermissions.GetMostPermissiveRoleForPage(userRoles, currentPage);
             var pageType = GetPageTypeName(currentPage);
-            
+
             // Only show if the active role is different from the highest role or if it provides useful context
             if (activeRole != highestRole || pageType != "User Profile")
             {
@@ -225,11 +228,11 @@ namespace ems_app.modules.security
                 displayText += $"<small><strong>Note:</strong> The system automatically uses your most appropriate role ({activeRole}) for {pageType} functions.</small>";
                 displayText += "</div>";
             }
-            
+
             displayText += "</div>";
             return displayText;
         }
-        
+
         /// <summary>
         /// Gets the page type name for display purposes
         /// </summary>
@@ -253,7 +256,7 @@ namespace ems_app.modules.security
             // This method provides role management information that normal users can access
             var managementInfo = "<div class='role-management-info mt-3'>";
             managementInfo += "<h6>Role Management Information:</h6>";
-            
+
             // Show permissions summary
             var permissions = GetUserPermissionsSummary(userRoles);
             managementInfo += "<div class='permissions-summary'>";
@@ -265,7 +268,7 @@ namespace ems_app.modules.security
             }
             managementInfo += "</ul>";
             managementInfo += "</div>";
-            
+
             // Show contextual role information
             managementInfo += "<div class='contextual-info mt-2'>";
             managementInfo += "<small class='text-muted'>";
@@ -273,9 +276,9 @@ namespace ems_app.modules.security
             managementInfo += "You don't need to manually switch roles - all your permissions are always available.";
             managementInfo += "</small>";
             managementInfo += "</div>";
-            
+
             managementInfo += "</div>";
-            
+
             // Add this to a literal control or label (you may need to add this control to the ASPX page)
             if (Page.FindControl("litRoleManagement") is System.Web.UI.WebControls.Literal litControl)
             {
@@ -289,31 +292,31 @@ namespace ems_app.modules.security
         private List<string> GetUserPermissionsSummary(List<string> userRoles)
         {
             var permissions = new List<string>();
-            
+
             if (RolePermissions.CanCreateArticulation(Convert.ToInt32(Session["UserID"])))
                 permissions.Add("Create and initiate articulations");
-                
+
             if (RolePermissions.HasRole(userRoles, "Faculty"))
                 permissions.Add("Review articulations at Faculty stage");
-                
+
             if (RolePermissions.HasRole(userRoles, "Articulation Officer"))
                 permissions.Add("Review articulations at Articulation Officer stage");
-                
+
             if (RolePermissions.CanAccessAmbassadorModule(userRoles))
                 permissions.Add("Access Ambassador module and Implementation stage");
-                
+
             if (RolePermissions.CanAccessStudentIntake(userRoles))
                 permissions.Add("Manage student intake processes");
-                
+
             if (RolePermissions.CanDelete(userRoles))
                 permissions.Add("Delete articulations");
-                
+
             if (RolePermissions.CanSeeErrorTracking(userRoles))
                 permissions.Add("View error tracking and system logs");
-                
+
             if (permissions.Count == 0)
                 permissions.Add("Basic system access");
-                
+
             return permissions;
         }
 
@@ -331,10 +334,10 @@ namespace ems_app.modules.security
                 {"Faculty", 2},
                 {"Student Intake Aide", 1}
             };
-            
+
             return priorities.ContainsKey(role) ? priorities[role] : 0;
         }
 
-        protected global::System.Web.UI.WebControls.Label lblAssignedRoles;
+        // protected global::System.Web.UI.WebControls.Label lblAssignedRoles; // Removed since control no longer exists
     }
 }

@@ -71,14 +71,7 @@ namespace ems_app.Common
             return userId != null ? Convert.ToInt32(userId) : 0;
         }
 
-        public static void CheckFacultyAccess()
-        {
-            var userRoles = GetUserRolesFromSession();
-            if (userRoles == null || !RolePermissions.HasRole(userRoles, "Faculty"))
-            {
-                HttpContext.Current.Response.Redirect("~/AccessDenied.aspx");
-            }
-        }
+
 
         public static void CheckArticulationOfficerAccess()
         {
@@ -338,7 +331,7 @@ namespace ems_app.Common
             return new Dictionary<string, bool>
             {
                 {"Articulation", RolePermissions.HasRole(userRoles, "Initiator") || RolePermissions.HasRole(userRoles, "Superuser")},
-                {"Faculty", RolePermissions.HasRole(userRoles, "Faculty") || RolePermissions.HasRole(userRoles, "Superuser")},
+
                 {"ArticulationOfficer", RolePermissions.HasRole(userRoles, "Articulation Officer") || RolePermissions.HasRole(userRoles, "Superuser")},
                 {"Ambassador", RolePermissions.HasRole(userRoles, "Ambassador") || RolePermissions.HasRole(userRoles, "Superuser")},
                 {"StudentIntake", RolePermissions.CanAccessStudentIntake(userRoles)},
@@ -426,8 +419,7 @@ namespace ems_app.Common
                 return "Ambassador";
             else if (currentPage.Contains("Student") || currentPage.Contains("student"))
                 return "Student Intake";
-            else if (currentPage.Contains("Faculty") || currentPage.Contains("faculty"))
-                return "Faculty";
+
             else if (currentPage.Contains("Error") || currentPage.Contains("error"))
                 return "Error Tracking";
             else

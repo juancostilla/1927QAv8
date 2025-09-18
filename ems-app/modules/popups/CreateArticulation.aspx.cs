@@ -21,11 +21,11 @@ namespace ems_app.modules.popups
                 {
                     // Debug logging for troubleshooting
                     System.Diagnostics.Debug.WriteLine("CreateArticulation Page_Load started");
-                    
+
                     // Validate session variables
                     var collegeId = Session["CollegeID"]?.ToString();
                     var userId = Session["UserID"]?.ToString();
-                    
+
                     if (string.IsNullOrEmpty(collegeId) || collegeId == "0")
                     {
                         System.Diagnostics.Debug.WriteLine("WARNING: CollegeID is missing or invalid");
@@ -33,7 +33,7 @@ namespace ems_app.modules.popups
                         rnMessage.Show();
                         return;
                     }
-                    
+
                     if (string.IsNullOrEmpty(userId) || userId == "0")
                     {
                         System.Diagnostics.Debug.WriteLine("WARNING: UserID is missing or invalid");
@@ -41,17 +41,17 @@ namespace ems_app.modules.popups
                         rnMessage.Show();
                         return;
                     }
-                    
+
                     // Set session values with validation
                     hvCollegeID.Value = collegeId;
                     hvUserID.Value = userId;
-                    
+
                     System.Diagnostics.Debug.WriteLine($"Session values set - CollegeID: {collegeId}, UserID: {userId}");
-                    
+
                     // Validate required query parameters
                     var aceId = Request["AceID"];
                     var teamRevd = Request["TeamRevd"];
-                    
+
                     if (string.IsNullOrEmpty(aceId) || string.IsNullOrEmpty(teamRevd))
                     {
                         System.Diagnostics.Debug.WriteLine($"WARNING: Missing required parameters - AceID: {aceId}, TeamRevd: {teamRevd}");
@@ -59,9 +59,9 @@ namespace ems_app.modules.popups
                         rnMessage.Show();
                         return;
                     }
-                    
+
                     System.Diagnostics.Debug.WriteLine($"Query parameters - AceID: {aceId}, TeamRevd: {teamRevd}");
-                    
+
                     // Check user roles for access using union-of-roles model
                     var userRoles = Session["UserRoles"] as List<string>;
                     if (userRoles == null)
@@ -79,7 +79,7 @@ namespace ems_app.modules.popups
                             }
                         }
                     }
-                    
+
                     // Use union-of-roles model - check if user has Initiator role among their roles
                     if (userRoles == null || !RolePermissions.CanCreateArticulation(int.Parse(userId)))
                     {
@@ -88,9 +88,9 @@ namespace ems_app.modules.popups
                         rnMessage.Show();
                         return;
                     }
-                    
+
                     System.Diagnostics.Debug.WriteLine($"User has Initiator role access. Roles: {string.Join(", ", userRoles)}");
-                    
+
                     // Handle OutlineID parameter with null checking
                     var outlineId = Request["OutlineID"];
                     if (!string.IsNullOrEmpty(outlineId) && outlineId != "0")
@@ -99,7 +99,7 @@ namespace ems_app.modules.popups
                         rcbCourses.SelectedValue = outlineId;
                         System.Diagnostics.Debug.WriteLine($"OutlineID set: {outlineId}");
                     }
-                    
+
                     // Handle AreaCredit parameter
                     if (Request["AreaCredit"] != null)
                     {
@@ -111,7 +111,7 @@ namespace ems_app.modules.popups
                         rcbCourses.DataBind();
                         pnlDisclaimer.Visible = true;
                     }
-                    
+
                     // Force data binding to ensure controls are populated
                     try
                     {
@@ -126,7 +126,7 @@ namespace ems_app.modules.popups
                         rnMessage.Show();
                         return;
                     }
-                    
+
                     System.Diagnostics.Debug.WriteLine("CreateArticulation Page_Load completed successfully");
                 }
                 catch (Exception ex)
@@ -173,7 +173,7 @@ namespace ems_app.modules.popups
                 // Check if user has Initiator role using union-of-roles model
                 var userRoles = Session["UserRoles"] as List<string>;
                 var userId = Session["UserID"];
-                
+
                 if (userId == null || !RolePermissions.CanCreateArticulation(Convert.ToInt32(userId)))
                 {
                     rnMessage.Text = "You do not have permission to create articulations. Only users with the Initiator role can create articulations.";
@@ -195,7 +195,7 @@ namespace ems_app.modules.popups
                 var articulationType = Request["ArticulationType"];
                 var sourceId = Request["SourceID"];
 
-                if (string.IsNullOrEmpty(aceId) || string.IsNullOrEmpty(teamRevd) || 
+                if (string.IsNullOrEmpty(aceId) || string.IsNullOrEmpty(teamRevd) ||
                     string.IsNullOrEmpty(articulationType) || string.IsNullOrEmpty(sourceId))
                 {
                     rnMessage.Text = "Missing required parameters. Please try again.";
@@ -206,7 +206,7 @@ namespace ems_app.modules.popups
                 int articulation_id = 0;
                 int exhibit = 99;
                 string outline = hvOutlineID.Value == String.Empty ? rcbCourses.SelectedValue : hvOutlineID.Value;
-                
+
                 DateTime teamRevdDate;
                 if (!DateTime.TryParse(teamRevd, out teamRevdDate))
                 {
@@ -226,30 +226,30 @@ namespace ems_app.modules.popups
                             exhibit = exhibitId;
                         }
                     }
-                    
+
                     // Log the action with the role that grants permission for audit purposes
                     RolePermissions.LogActionWithRole(Convert.ToInt32(hvUserID.Value), "create", $"Articulation for {title ?? "Unknown"}");
-                    
+
                     // Get criteria and criteriaID with null checking
                     var criteria = Session["Criteria"]?.ToString() ?? "";
                     var criteriaId = Session["CriteriaID"]?.ToString() ?? "";
-                    
+
                     articulation_id = Controllers.Articulation.AddArticulation(
-                        Convert.ToInt32(rcbCourses.SelectedValue), 
-                        aceId, 
-                        teamRevdDate, 
-                        title ?? "", 
-                        "", "", "", "", 
-                        Convert.ToInt32(articulationType), 
-                        Convert.ToInt32(hvUserID.Value), 
-                        Convert.ToInt32(hvCollegeID.Value), 
-                        false, 
-                        Convert.ToInt32(sourceId), 
-                        false, 
-                        exhibit, 
-                        criteria, 
+                        Convert.ToInt32(rcbCourses.SelectedValue),
+                        aceId,
+                        teamRevdDate,
+                        title ?? "",
+                        "", "", "", "",
+                        Convert.ToInt32(articulationType),
+                        Convert.ToInt32(hvUserID.Value),
+                        Convert.ToInt32(hvCollegeID.Value),
+                        false,
+                        Convert.ToInt32(sourceId),
+                        false,
+                        exhibit,
+                        criteria,
                         criteriaId);
-                        
+
                     rnMessage.Text = "Articulation has been created successfully.";
                     rnMessage.Show();
                     ScriptManager.RegisterStartupScript(this, GetType(), "close", "CloseModal();", true);

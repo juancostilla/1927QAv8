@@ -33,10 +33,10 @@ namespace ems_app.modules.dashboard
                 {
                     url = $"{host}/modules/military/CPLSummaryReport.aspx";
                 }
-               
+
                 href = $"{url}";
                 Response.Redirect(href);
-            
+
             }
 
             if (!Page.IsPostBack)
@@ -49,7 +49,7 @@ namespace ems_app.modules.dashboard
                     Response.Redirect("~/Login.aspx");
                     return;
                 }
-                
+
                 // reset user session variables back to configured college - we use LastOrDefault because on the login screen it loops through all users with the same username so it would always be set to the last record returned.
                 UserData userData = Controllers.User.GetUserDataByUserName(Session["UserName"].ToString(), Convert.ToInt32(GlobalUtil.ReadSetting("AppID")));
                 // #1752 - clear sesssion variables when user switches colleges to prevent page-specific settings from carrying over to the new college
@@ -59,7 +59,7 @@ namespace ems_app.modules.dashboard
                 Session["CollegeID"] = userData.CollegeID;
                 Session["College"] = userData.College;
                 Session["CollegeLogo"] = userData.CollegeLogo;
-                
+
                 // Fix for missing menu: Initialize role permissions for the new college context
                 // This ensures UserRoles session variable and related permissions are properly set
                 try
@@ -144,7 +144,7 @@ namespace ems_app.modules.dashboard
                 tmpRoleID = GetRoleByCollege(newCollegeID, (string)Session["RoleName"]);
             }
 
-            if(tmpRoleID > 0)
+            if (tmpRoleID > 0)
             {
                 // Update all session variables for the new college
                 Session["RoleID"] = tmpRoleID;
@@ -154,7 +154,7 @@ namespace ems_app.modules.dashboard
                 Session["College"] = item.GetDataKeyValue("College").ToString();
                 Session["CollegeLogo"] = item.GetDataKeyValue("CollegeLogo").ToString();
                 Session["isTestCollege"] = item.GetDataKeyValue("isTestCollege").ToString();
-                
+
                 // CRITICAL FIX: Clear and reinitialize user session for the new college
                 // This ensures all role-related session data is properly updated
                 try
@@ -162,16 +162,16 @@ namespace ems_app.modules.dashboard
                     // Get the role name for the new role ID
                     string newRoleName = GetRoleNameById(tmpRoleID);
                     Session["RoleName"] = newRoleName;
-                    
+
                     // Update union-of-roles session data for the new college context
                     ems_app.Common.RoleAccessControl.UpdateSessionRoles();
-                    
+
                     // Force update of role permissions for the new college
                     Controllers.RolePermissions.UpdateSessionWithUnionRoles(
-                        Convert.ToInt32(Session["UserID"]), 
+                        Convert.ToInt32(Session["UserID"]),
                         newCollegeID
                     );
-                    
+
                     System.Diagnostics.Debug.WriteLine($"SuperUser college switch via button: Successfully updated all session data for user {Session["UserID"]} in college {newCollegeID} with role {newRoleName} (ID: {tmpRoleID})");
                 }
                 catch (Exception ex)
@@ -179,7 +179,7 @@ namespace ems_app.modules.dashboard
                     System.Diagnostics.Debug.WriteLine($"ERROR updating session roles during college switch via button: {ex.Message}");
                     // Continue execution - the menu might still work with fallback logic
                 }
-                
+
                 Response.Redirect("~/modules/dashboard/Default.aspx", false);
             }
             else
@@ -204,7 +204,7 @@ namespace ems_app.modules.dashboard
             {
                 // Priority order for superuser roles (highest privilege first)
                 string[] preferredRoles = { "Ambassador", "Initiator", "Articulation Officer", "Faculty", "Student Intake Aide" };
-                
+
                 foreach (string roleName in preferredRoles)
                 {
                     myDataTable.Clear();
@@ -215,7 +215,7 @@ namespace ems_app.modules.dashboard
                     cmd.CommandType = CommandType.StoredProcedure;
                     SqlDataAdapter adp = new SqlDataAdapter(cmd);
                     adp.Fill(myDataTable);
-                    
+
                     if (myDataTable.Rows.Count > 0)
                     {
                         DataRow row = myDataTable.Rows[0];
@@ -224,7 +224,7 @@ namespace ems_app.modules.dashboard
                         break;
                     }
                 }
-                
+
                 // If no standard roles found, try to find any role for this college
                 if (retRoleID == 0)
                 {
@@ -237,7 +237,7 @@ namespace ems_app.modules.dashboard
                     cmd.Parameters.Add("@CollegeID", SqlDbType.Int).Value = collegeID;
                     SqlDataAdapter adp = new SqlDataAdapter(cmd);
                     adp.Fill(myDataTable);
-                    
+
                     if (myDataTable.Rows.Count > 0)
                     {
                         DataRow row = myDataTable.Rows[0];
@@ -304,11 +304,11 @@ namespace ems_app.modules.dashboard
                 cmd.CommandType = CommandType.StoredProcedure;
                 SqlDataAdapter adp = new SqlDataAdapter(cmd);
                 adp.Fill(myDataTable);
-                if(myDataTable.Rows.Count > 0)
+                if (myDataTable.Rows.Count > 0)
                 {
                     DataRow row = myDataTable.Rows[0];
-                    retRoleID = (int)row["RoleID"];                   
-                }  
+                    retRoleID = (int)row["RoleID"];
+                }
             }
             finally
             {
