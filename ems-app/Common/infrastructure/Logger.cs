@@ -378,11 +378,17 @@ namespace ems_app.Common.infrastructure
                 if (session != null)
                 {
                     var userRoles = session["UserRoles"] as System.Collections.Generic.List<string>;
-                    if (userRoles != null && userRoles.Count > 1)
+                    if (userRoles != null)
                     {
-                        // Log composite role information for audit purposes
-                        var compositeInfo = $"Composite Roles: [{string.Join(", ", userRoles)}] | Primary Action Role: {Controllers.RolePermissions.GetRoleGrantingPermission(userRoles, actionType)}";
+                        // ENHANCED: Always include granting role information for explicit audit trail
+                        var grantingRole = Controllers.RolePermissions.GetRoleGrantingPermission(userRoles, actionType);
+                        var compositeInfo = $"Granting Role: {grantingRole} | All User Roles: [{string.Join(", ", userRoles)}]";
+
+                        // Add composite role information to the log message
                         additionalInfo = string.IsNullOrEmpty(additionalInfo) ? compositeInfo : $"{additionalInfo} | {compositeInfo}";
+
+                        // Debug output for development
+                        System.Diagnostics.Debug.WriteLine($"COMPOSITE_ROLE_LOG: Action '{actionType}' granted by role '{grantingRole}' from composite roles [{string.Join(", ", userRoles)}]");
                     }
                 }
 
