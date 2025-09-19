@@ -555,7 +555,6 @@ namespace ems_app.modules.security
             sqlRoles.DataBind();
             rcbRoles.DataBind();
 
-            //tbUserID.Text = p.UserID.ToString();
             rtFirstName.Text = p.FirstName;
             rtLastName.Text = p.LastName;
             if (IsNoLoginUsername(p.UserName))
@@ -575,7 +574,7 @@ namespace ems_app.modules.security
             rtPassword.Text = getUserPassword(GlobalUtil.Decrypt(p.Password));
 
             string userRoleID = GetUserPrimaryRole(userID, p.RoleID);
-            
+
             sqlAdditionalRoles.DataBind();
             sqlUserSubjects.DataBind();
             rcbAdditionalRoles.DataBind();
@@ -626,7 +625,15 @@ namespace ems_app.modules.security
             lblUserMessage.CssClass = string.Empty;
 
             rbResetPassword.Visible = (bool)Session["SuperUser"] == true ? false : true;
+
+            // FIXED: Properly set Resend Credentials button visibility
             btnResendCredentials.Visible = !string.IsNullOrEmpty(hfUserID.Value) && hfUserID.Value != "0";
+            if (btnResendCredentials.Visible)
+            {
+                btnResendCredentials.Style.Remove("display");
+                btnResendCredentials.Style["display"] = "inline-flex";
+            }
+
             rtPassword.Enabled = (bool)Session["SuperUser"];
             rgUserSubjects.DataBind();
 
@@ -645,12 +652,14 @@ namespace ems_app.modules.security
             string initializeScript = @"
                 setTimeout(function() {
                     initializeSubjectsDropdown();
+                    // FIXED: Ensure all fields are properly initialized without conflicts
+                    initUsernameRoleAccess();
                     setTimeout(function() {
                         initializeSubjectsDropdown();
+                        initUsernameRoleAccess();
                     }, 100);
                 }, 300);";
             ScriptManager.RegisterStartupScript(this, this.GetType(), "initSubjectsAfterLoad", initializeScript, true);
-
         }
 
         private string GetUserPrimaryRole(int userID, int? userDataRoleID)
@@ -1951,6 +1960,7 @@ namespace ems_app.modules.security
             rcbUserSubjects.ClearSelection();
             rcbCollegeRoles.ClearSelection();
             rbUpdate.Visible = false;
+            btnResendCredentials.Style["display"] = "none";
             btnResendCredentials.Visible = false;
             rbSave.Visible = true;
             pnlUserSubjects.Visible = false;

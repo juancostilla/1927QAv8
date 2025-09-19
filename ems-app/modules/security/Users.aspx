@@ -664,6 +664,54 @@
             opacity: 0.65;
         }
 
+        /* More specific targeting to avoid affecting other fields */
+        .username-dependent-disabled {
+            opacity: .5 !important;
+            pointer-events: none !important; /* prevent opening */
+        }
+
+        /* Ensure college roles are never affected by username logic */
+        #<%= rcbCollegeRoles.ClientID %> {
+            opacity: 1 !important;
+            pointer-events: auto !important;
+        }
+
+        #<%= rcbCollegeRoles.ClientID %> .rcbInput {
+            opacity: 1 !important;
+            pointer-events: auto !important;
+        }
+
+        /* Ensure email field is never affected */
+        #<%= rtbEmail.ClientID %> {
+            opacity: 1 !important;
+            pointer-events: auto !important;
+        }
+
+        /* Ensure resend credentials button visibility is independent */
+        #<%= btnResendCredentials.ClientID %> {
+            /* Don't let other CSS rules interfere */
+            position: relative !important;
+            z-index: 1 !important;
+        }
+
+        /* Password field specific visibility control */
+        #passwordRow.password-field-hidden {
+            display: none !important;
+            opacity: 0 !important;
+        }
+
+        #passwordRow.password-field-visible {
+            display: block !important;
+            opacity: 1 !important;
+            animation: fadeInDown 0.3s ease-in-out;
+        }
+
+        /* Ensure other form fields are not affected by password field logic */
+        .user-modal-body .row:not(#passwordRow) {
+            display: block !important;
+            visibility: visible !important;
+        }
+
         .btn-export {
             background: #17a2b8;
             color: white;
@@ -2382,6 +2430,31 @@
             }
         }
 
+        function ensureResendCredentialsVisible() {
+            var resendButton = document.getElementById('<%= btnResendCredentials.ClientID %>');
+            var userIdField = document.getElementById('<%= hfUserID.ClientID %>');
+
+            if (resendButton && userIdField) {
+                var userIdValue = userIdField.value;
+                var shouldBeVisible = userIdValue && userIdValue !== '' && userIdValue !== '0';
+
+                if (shouldBeVisible) {
+                    resendButton.style.display = 'inline-flex';
+                    resendButton.style.visibility = 'visible';
+
+                    var buttonRow = resendButton.closest('.row');
+                    if (buttonRow) {
+                        buttonRow.style.display = 'block';
+                        buttonRow.style.visibility = 'visible';
+                    }
+
+                    console.log('Resend Credentials button made visible for existing user');
+                } else {
+                    resendButton.style.display = 'none';
+                }
+            }
+        }
+
         function forceSubjectsDropdownUpdate() {
             setTimeout(function () {
                 initializeSubjectsDropdown();
@@ -2571,10 +2644,14 @@
             if (!comboObj) return;
             comboObj.set_enabled(enabled);
             var el = comboObj.get_element();
-            if (enabled) {
-                el.classList.remove('username-dependent-disabled');
-            } else {
-                el.classList.add('username-dependent-disabled');
+            if (el) {
+                if (enabled) {
+                    el.classList.remove('username-dependent-disabled');
+                    el.style.opacity = '1';
+                } else {
+                    el.classList.add('username-dependent-disabled');
+                    el.style.opacity = '0.5';
+                }
             }
         }
 
@@ -2597,51 +2674,47 @@
 
             if (passwordRow) {
                 if (hasUsername) {
-                    // Show password field with animation
                     passwordRow.classList.remove('password-field-hidden');
                     passwordRow.classList.add('password-field-visible');
                     passwordRow.style.display = 'block';
-            
-                    // IMPORTANT: Ensure the password value is populated when showing the field
+
                     var passwordTextBox = $find('<%= rtPassword.ClientID %>');
                     if (passwordTextBox) {
                         var currentValue = passwordTextBox.get_value();
-                        // If the password field is empty but we should have an auto-generated password, request it
                         if (!currentValue || currentValue.trim() === '') {
-                            // Trigger server-side auto-generation by calling the existing method
-                            // This ensures the password gets generated when the field becomes visible
                             console.log('Password field shown but empty - may need server-side generation');
                         }
                     }
                 } else {
-                    // Hide password field
                     passwordRow.classList.remove('password-field-visible');
                     passwordRow.classList.add('password-field-hidden');
                     passwordRow.style.display = 'none';
-    
-                    // Clear the password when hiding
-                    <%--var passwordTextBox = $find('<%= rtPassword.ClientID %>');
-                    if (passwordTextBox) {
-                        passwordTextBox.set_value('');
-                    }--%>
                 }
             }
+
+            setTimeout(function () {
+                ensureResendCredentialsVisible();
+            }, 50);
         }
 
         function updateRoleDropdownAccess() {
             var hasUsername = getUsernameRawValue().trim().length > 0;
 
-            var primaryRoleCombo      = $find('<%= rcbRoles.ClientID %>');
-            var additionalRolesCombo  = $find('<%= rcbAdditionalRoles.ClientID %>');
-            var subjectsCombo         = $find('<%= rcbUserSubjects.ClientID %>');
+            var primaryRoleCombo = $find('<%= rcbRoles.ClientID %>');
+            var additionalRolesCombo = $find('<%= rcbAdditionalRoles.ClientID %>');
+            var subjectsCombo = $find('<%= rcbUserSubjects.ClientID %>');
+            // FIXED: Don't control college roles here - they should always be accessible
+            // var collegeRolesCombo     = $find('<%= rcbCollegeRoles.ClientID %>');
 
+            // Primary role depends on username
             applyComboEnabledState(primaryRoleCombo, hasUsername);
-            // Additional roles are now controlled by primary role selection, not just username
+    
+            // Additional roles depend on primary role selection
             if (!hasUsername) {
                 applyComboEnabledState(additionalRolesCombo, false);
+                clearIfDisabled(additionalRolesCombo);
             } else {
                 // Check if primary role is selected to determine additional roles access
-                var primaryRoleCombo = $find('<%= rcbRoles.ClientID %>');
                 var hasPrimaryRole = false;
                 if (primaryRoleCombo && primaryRoleCombo.get_selectedItem()) {
                     var selectedValue = primaryRoleCombo.get_selectedItem().get_value();
@@ -2649,6 +2722,8 @@
                 }
                 applyComboEnabledState(additionalRolesCombo, hasPrimaryRole);
             }
+    
+            // Clear fields when username is removed, but don't affect college roles
             if (!hasUsername) {
                 clearIfDisabled(primaryRoleCombo);
                 clearIfDisabled(additionalRolesCombo);
@@ -2658,9 +2733,24 @@
                 initializeSubjectsDropdown();
             }
 
+            // Validator depends on username
             togglePrimaryRoleValidator(hasUsername);
+    
+            // Password field depends on username
             updatePasswordFieldVisibility();
 
+            // FIXED: College roles should ALWAYS remain accessible and unaffected
+            var collegeRolesCombo = $find('<%= rcbCollegeRoles.ClientID %>');
+            if (collegeRolesCombo) {
+                collegeRolesCombo.set_enabled(true);
+                var collegeRolesElement = collegeRolesCombo.get_element();
+                if (collegeRolesElement) {
+                    collegeRolesElement.classList.remove('username-dependent-disabled');
+                    collegeRolesElement.style.opacity = '1';
+                }
+            }
+
+            // Email should always be accessible
             var emailRow = document.querySelector('#<%= rtbEmail.ClientID %>').closest('.row');
             if (emailRow) {
                 emailRow.style.display = 'block';
@@ -2669,7 +2759,12 @@
                 if (emailTextBox) {
                     emailTextBox.set_enabled(true);
                 }
-            } 
+            }
+
+            // FIXED: Ensure Resend Credentials button is handled independently
+            setTimeout(function () {
+                ensureResendCredentialsVisible();
+            }, 100);
         }
 
         function attachUsernameHandler() {
@@ -2711,7 +2806,19 @@
         function initUsernameRoleAccess() {
             attachUsernameHandler();
             // Run after short delay to ensure RadComboBox objects exist
-            setTimeout(function() {
+            setTimeout(function () {
+                // FIXED: Always ensure college roles are enabled first
+                var collegeRolesCombo = $find('<%= rcbCollegeRoles.ClientID %>');
+                if (collegeRolesCombo) {
+                    collegeRolesCombo.set_enabled(true);
+                    var collegeRolesElement = collegeRolesCombo.get_element();
+                    if (collegeRolesElement) {
+                        collegeRolesElement.classList.remove('username-dependent-disabled');
+                        collegeRolesElement.style.opacity = '1';
+                    }
+                }
+
+                // Then run the role dropdown access logic
                 updateRoleDropdownAccess();
                 updatePasswordFieldVisibility();
 
@@ -2730,6 +2837,9 @@
                         clearIfDisabled(additionalRolesCombo);
                     }
                 }
+
+                // FIXED: Always ensure resend credentials button is properly handled
+                ensureResendCredentialsVisible();
             }, 50);
         }
 
