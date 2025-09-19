@@ -637,6 +637,73 @@
             display: none !important;
         }
 
+        .platform-toggle-container {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin: 10px 0;
+            padding: 10px;
+            background: white;
+        }
+
+        .platform-toggle-label {
+            font-weight: bold;
+            color: #495057;
+            margin: 0;
+        }
+
+        .platform-toggle-switch {
+            position: relative;
+            width: 60px;
+            height: 30px;
+            background: #ccc;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .platform-toggle-switch.active {
+            background: #203864;
+        }
+
+        .platform-toggle-slider {
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            width: 26px;
+            height: 26px;
+            background: white;
+            border-radius: 50%;
+            transition: transform 0.3s;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .platform-toggle-switch.active .platform-toggle-slider {
+            transform: translateX(30px);
+        }
+
+        .platform-toggle-text {
+            margin-left: 10px;
+            margin-right: 10px;
+            font-weight: 500;
+            color: #666;
+        }
+
+        /* Hide platform-dependent fields by default */
+        .platform-dependent-fields {
+            display: none;
+            animation: fadeIn 0.3s ease-in-out;
+        }
+
+        .platform-dependent-fields.show {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
         .btn-resend-credentials {
             background: #17a2b8;
             color: white;
@@ -1217,6 +1284,7 @@
         <asp:HiddenField runat="server" ID="hfUserID" />
         <asp:HiddenField runat="server" ID="hvFilterByFacultySubject" />
         <asp:HiddenField runat="server" ID="hvSelectedSubjects" />
+        <asp:HiddenField runat="server" ID="hfPlatformToggle" Value="false" />
          <!-- User Management Tab Slider -->
         <div class="user-management-tabs">
             <div class="tab-button active">Users</div>
@@ -2003,6 +2071,7 @@
                         <telerik:RadPageView ID="RadPageView1" runat="server" Style="overflow: hidden">
                             <asp:Panel ID="pnlUser" runat="server" DefaultButton="rbUpdate">
                                 <div class="form-group" style="margin-top: 10px;">
+                                    <!-- Basic Contact Information (Always Visible) -->
                                     <div class="row">
                                         <div class="col-sm-4">
                                             <label style="font-weight: bold;">First Name *</label>
@@ -2025,42 +2094,6 @@
 
                                     <div class="row" style="margin-top: 10px;">
                                         <div class="col-sm-4">
-                                            <label style="font-weight: bold;">Username</label>
-                                        </div>
-                                        <div class="col-sm-8">
-                                            <telerik:RadTextBox ID="rtUserName" runat="server" Width="100%"></telerik:RadTextBox>
-                                            <%--<asp:RequiredFieldValidator ID="rfvUserName" runat="server" ControlToValidate="rtUserName" ErrorMessage="* Required Field" ValidationGroup="UserData" CssClass="text-danger" Display="Dynamic" />--%>
-                                        </div>
-                                    </div>
-
-                                    <div class="row" id="passwordRow" style="margin-top: 10px; display: none;">
-                                        <div class="col-sm-4">
-                                            <label style="font-weight: bold;">Password</label>
-                                        </div>
-                                        <div class="col-sm-8">
-                                            <telerik:RadTextBox ID="rtPassword" runat="server" Width="100%" MaxLength="15" ReadOnly="true"></telerik:RadTextBox>
-                                            <div id="autoPasswordDisplay" style="margin-top: 5px; font-size: 12px; color: #666; display: none;">
-                                                <i class="fa fa-key"></i> <span id="autoPasswordText">Auto-generated password will appear here</span>
-                                            </div>
-                                        </div>
-                                    </div>
-
-                                    <div class="row" style="margin-top: 10px;">
-                                        <div class="col-sm-4">
-                                            
-                                        </div>
-                                        <div class="col-sm-8">
-                                            <telerik:RadButton ID="btnResendCredentials" CssClass="btn btn-info btn-sm" runat="server" 
-                                                OnClick="rbResend_Click" Text="Resend Credentials" 
-                                                AutoPostBack="true" CausesValidation="false"
-                                                ToolTip="Send login credentials to user's email address">
-                                                <Icon PrimaryIconCssClass="fa fa-envelope"></Icon>
-                                            </telerik:RadButton>
-                                        </div>
-                                    </div>
-
-                                    <div class="row" style="margin-top: 10px;">
-                                        <div class="col-sm-4">
                                             <label style="font-weight: bold;">Email *</label>
                                         </div>
                                         <div class="col-sm-8">
@@ -2075,7 +2108,6 @@
                                         </div>
                                         <div class="col-sm-8">
                                             <telerik:RadTextBox ID="rtTitle" runat="server" Width="100%"></telerik:RadTextBox>
-                                            <%--<asp:RequiredFieldValidator ID="rfvTitle" runat="server" ControlToValidate="rtTitle" ErrorMessage="* Required Field" ValidationGroup="UserData" CssClass="text-danger" Display="Dynamic" />--%>
                                         </div>
                                     </div>
 
@@ -2119,45 +2151,6 @@
                                         </div>
                                     </div>
 
-                                    <div class="row" style="margin-top: 10px;">
-                                        <div class="col-sm-4">
-                                            <label style="font-weight: bold;">Primary Role</label>
-                                        </div>
-                                        <div class="col-sm-8">
-                                            <telerik:RadComboBox ID="rcbRoles" runat="server" Width="100%" Culture="es-ES" 
-                                                EmptyMessage="Select primary role" DataSourceID="sqlRoles" 
-                                                DataTextField="RoleName" DataValueField="RoleID" 
-                                                OnClientSelectedIndexChanged="onPrimaryRoleChanged">
-                                            </telerik:RadComboBox>
-                                            <asp:RequiredFieldValidator ID="rfvPrimaryRole" runat="server"
-                                                ControlToValidate="rcbRoles"
-                                                ErrorMessage="If username is filled in, a primary role must be selected"
-                                                ValidationGroup="UserData"
-                                                CssClass="text-danger"
-                                                Display="Dynamic"
-                                                InitialValue=""
-                                                ClientValidationFunction="validatePrimaryRole" />
-                                        </div>
-                                    </div>
-
-                                    <div class="row" style="margin-top: 10px;">
-                                        <div class="col-sm-4">
-                                            <label style="font-weight: bold;">Additional Roles</label>
-                                        </div>
-                                        <div class="col-sm-8">
-                                            <telerik:RadComboBox ID="rcbAdditionalRoles" runat="server" Width="100%" Culture="es-ES" EmptyMessage="Select additional roles" DataSourceID="sqlAdditionalRoles" DataTextField="RoleName" DataValueField="RoleID" CheckBoxes="true" EnableCheckAllItemsCheckBox="true" Filter="Contains" OnClientItemChecked="onAdditionalRolesChanged"></telerik:RadComboBox>
-                                        </div>
-                                    </div>
-
-                                    <div class="row" style="margin-top: 10px;">
-                                        <div class="col-sm-4">
-                                            <label style="font-weight: bold;">Subjects</label>
-                                        </div>
-                                        <div class="col-sm-8">
-                                            <telerik:RadComboBox ID="rcbUserSubjects" runat="server" Width="100%" Culture="es-ES" EmptyMessage="Select subjects" DataSourceID="sqlSubjects" DataTextField="subject" DataValueField="subject_id" CheckBoxes="true" EnableCheckAllItemsCheckBox="true" Filter="Contains"></telerik:RadComboBox>
-                                        </div>
-                                    </div>
-
                                     <div class="row" style="margin-top: 15px;">
                                         <div class="col-sm-12">
                                             <telerik:RadCheckBox ID="rchkStudentInquiry" runat="server" Text="Student Contact (for public upload and CPL landing page)" AutoPostBack="false" CausesValidation="false" />
@@ -2170,15 +2163,104 @@
                                         </div>
                                     </div>
 
-                                    <div class="row" style="margin-top: 10px;">
-                                        <div class="col-sm-12">
-                                            <telerik:RadCheckBox ID="rchkAutomaticNotification" AutoPostBack="false" runat="server" CausesValidation="false" Text="Allow Articulation Notifications" />
+                                    <!-- Platform Toggle Switch -->
+                                    <div class="platform-toggle-container">
+                                        <label class="platform-toggle-label">Will this contact be utilizing the platform?</label>
+                                        <div style="display: flex; align-items: center;">
+                                            <span class="platform-toggle-text">No</span>
+                                            <div class="platform-toggle-switch" id="platformToggle" onclick="togglePlatformAccess()">
+                                                <div class="platform-toggle-slider"></div>
+                                            </div>
+                                            <span class="platform-toggle-text">Yes</span>
                                         </div>
                                     </div>
 
-                                    <div class="row" style="margin-top: 10px;">
-                                        <div class="col-sm-12">
-                                            <telerik:RadCheckBox ID="rchkActive" AutoPostBack="false" runat="server" CausesValidation="false" Text="Active user" />
+                                    <!-- Platform-Dependent Fields (Initially Hidden) -->
+                                    <div class="platform-dependent-fields" id="platformFields">
+                                        <div class="row" style="margin-top: 10px;">
+                                            <div class="col-sm-4">
+                                                <label style="font-weight: bold;">Username</label>
+                                            </div>
+                                            <div class="col-sm-8">
+                                                <telerik:RadTextBox ID="rtUserName" runat="server" Width="100%"></telerik:RadTextBox>
+                                            </div>
+                                        </div>
+
+                                        <div class="row" id="passwordRow" style="margin-top: 10px; display: none;">
+                                            <div class="col-sm-4">
+                                                <label style="font-weight: bold;">Password</label>
+                                            </div>
+                                            <div class="col-sm-8">
+                                                <telerik:RadTextBox ID="rtPassword" runat="server" Width="100%" MaxLength="15" ReadOnly="true"></telerik:RadTextBox>
+                                                <div id="autoPasswordDisplay" style="margin-top: 5px; font-size: 12px; color: #666; display: none;">
+                                                    <i class="fa fa-key"></i> <span id="autoPasswordText">Auto-generated password will appear here</span>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div class="row" style="margin-top: 10px;">
+                                            <div class="col-sm-4">
+                
+                                            </div>
+                                            <div class="col-sm-8">
+                                                <telerik:RadButton ID="btnResendCredentials" CssClass="btn btn-info btn-sm" runat="server" 
+                                                    OnClick="rbResend_Click" Text="Resend Credentials" 
+                                                    AutoPostBack="true" CausesValidation="false"
+                                                    ToolTip="Send login credentials to user's email address">
+                                                    <Icon PrimaryIconCssClass="fa fa-envelope"></Icon>
+                                                </telerik:RadButton>
+                                            </div>
+                                        </div>
+
+                                        <div class="row" style="margin-top: 10px;">
+                                            <div class="col-sm-4">
+                                                <label style="font-weight: bold;">Primary Role</label>
+                                            </div>
+                                            <div class="col-sm-8">
+                                                <telerik:RadComboBox ID="rcbRoles" runat="server" Width="100%" Culture="es-ES" 
+                                                    EmptyMessage="Select primary role" DataSourceID="sqlRoles" 
+                                                    DataTextField="RoleName" DataValueField="RoleID" 
+                                                    OnClientSelectedIndexChanged="onPrimaryRoleChanged">
+                                                </telerik:RadComboBox>
+                                                <asp:RequiredFieldValidator ID="rfvPrimaryRole" runat="server"
+                                                    ControlToValidate="rcbRoles"
+                                                    ErrorMessage="If username is filled in, a primary role must be selected"
+                                                    ValidationGroup="UserData"
+                                                    CssClass="text-danger"
+                                                    Display="Dynamic"
+                                                    InitialValue=""
+                                                    ClientValidationFunction="validatePrimaryRole" />
+                                            </div>
+                                        </div>
+
+                                        <div class="row" style="margin-top: 10px;">
+                                            <div class="col-sm-4">
+                                                <label style="font-weight: bold;">Additional Roles</label>
+                                            </div>
+                                            <div class="col-sm-8">
+                                                <telerik:RadComboBox ID="rcbAdditionalRoles" runat="server" Width="100%" Culture="es-ES" EmptyMessage="Select additional roles" DataSourceID="sqlAdditionalRoles" DataTextField="RoleName" DataValueField="RoleID" CheckBoxes="true" EnableCheckAllItemsCheckBox="true" Filter="Contains" OnClientItemChecked="onAdditionalRolesChanged"></telerik:RadComboBox>
+                                            </div>
+                                        </div>
+
+                                        <div class="row" style="margin-top: 10px;">
+                                            <div class="col-sm-4">
+                                                <label style="font-weight: bold;">Subjects</label>
+                                            </div>
+                                            <div class="col-sm-8">
+                                                <telerik:RadComboBox ID="rcbUserSubjects" runat="server" Width="100%" Culture="es-ES" EmptyMessage="Select subjects" DataSourceID="sqlSubjects" DataTextField="subject" DataValueField="subject_id" CheckBoxes="true" EnableCheckAllItemsCheckBox="true" Filter="Contains"></telerik:RadComboBox>
+                                            </div>
+                                        </div>
+
+                                        <div class="row" style="margin-top: 10px;">
+                                            <div class="col-sm-12">
+                                                <telerik:RadCheckBox ID="rchkAutomaticNotification" AutoPostBack="false" runat="server" CausesValidation="false" Text="Allow Articulation Notifications" />
+                                            </div>
+                                        </div>
+
+                                        <div class="row" style="margin-top: 10px;">
+                                            <div class="col-sm-12">
+                                                <telerik:RadCheckBox ID="rchkActive" AutoPostBack="false" runat="server" CausesValidation="false" Text="Active user" />
+                                            </div>
                                         </div>
                                     </div>
 
@@ -2359,6 +2441,7 @@
             }
 
             setTimeout(function () {
+                initializePlatformToggle();
                 initializeSubjectsDropdown();
                 // Re-run after Telerik finishes async rendering
                 setTimeout(function () {
@@ -2382,6 +2465,66 @@
                 }
             }, 300);
             return false; 
+        }
+
+        function togglePlatformAccess() {
+            var toggle = document.getElementById('platformToggle');
+            var fields = document.getElementById('platformFields');
+            var hiddenField = document.getElementById('<%= hfPlatformToggle.ClientID %>');
+    
+            toggle.classList.toggle('active');
+    
+            if (toggle.classList.contains('active')) {
+                fields.classList.add('show');
+                hiddenField.value = 'true';
+                console.log('Platform access enabled');
+            } else {
+                fields.classList.remove('show');
+                hiddenField.value = 'false';
+                console.log('Platform access disabled');
+                // Clear platform-dependent fields when disabled
+                clearPlatformFields();
+            }
+        }
+
+        function clearPlatformFields() {
+            var usernameTextBox = $find('<%= rtUserName.ClientID %>');
+            var primaryRoleCombo = $find('<%= rcbRoles.ClientID %>');
+            var additionalRolesCombo = $find('<%= rcbAdditionalRoles.ClientID %>');
+            var subjectsCombo = $find('<%= rcbUserSubjects.ClientID %>');
+            var articulationCheckbox = $find('<%= rchkAutomaticNotification.ClientID %>');
+            var activeCheckbox = $find('<%= rchkActive.ClientID %>');
+    
+            if (usernameTextBox) usernameTextBox.set_value('');
+            if (primaryRoleCombo) primaryRoleCombo.clearSelection();
+            if (additionalRolesCombo) additionalRolesCombo.clearSelection();
+            if (subjectsCombo) subjectsCombo.clearSelection();
+            if (articulationCheckbox) articulationCheckbox.set_checked(false);
+            if (activeCheckbox) activeCheckbox.set_checked(false);
+        }
+
+        function initializePlatformToggle() {
+            var hiddenField = document.getElementById('<%= hfPlatformToggle.ClientID %>');
+            var toggle = document.getElementById('platformToggle');
+            var fields = document.getElementById('platformFields');
+            var usernameTextBox = $find('<%= rtUserName.ClientID %>');
+
+            if (usernameTextBox && usernameTextBox.get_value() && usernameTextBox.get_value().trim() !== '') {
+                toggle.classList.add('active');
+                fields.classList.add('show');
+                hiddenField.value = 'true';
+                console.log('Platform access enabled (existing user with username)');
+            } else {
+                // For new users or users without username: check hidden field value
+                var shouldEnable = hiddenField.value === 'true';
+                if (shouldEnable) {
+                    toggle.classList.add('active');
+                    fields.classList.add('show');
+                } else {
+                    toggle.classList.remove('active');
+                    fields.classList.remove('show');
+                }
+            }
         }
 
         function validatePrimaryRole(sender, args) {

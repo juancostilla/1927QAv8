@@ -150,6 +150,15 @@ namespace ems_app.modules.security
         protected global::System.Web.UI.WebControls.HiddenField hvSelectedSubjects;
 
         /// <summary>
+        /// hfPlatformToggle control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.HiddenField hfPlatformToggle;
+
+        /// <summary>
         /// rcbFilterBySubject control.
         /// </summary>
         /// <remarks>
@@ -717,33 +726,6 @@ namespace ems_app.modules.security
         protected global::System.Web.UI.WebControls.RequiredFieldValidator rfvLastName;
 
         /// <summary>
-        /// rtUserName control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::Telerik.Web.UI.RadTextBox rtUserName;
-
-        /// <summary>
-        /// rtPassword control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::Telerik.Web.UI.RadTextBox rtPassword;
-
-        /// <summary>
-        /// btnResendCredentials control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::Telerik.Web.UI.RadButton btnResendCredentials;
-
-        /// <summary>
         /// rtbEmail control.
         /// </summary>
         /// <remarks>
@@ -789,6 +771,51 @@ namespace ems_app.modules.security
         protected global::System.Web.UI.WebControls.CustomValidator cvCollegeRoles;
 
         /// <summary>
+        /// rchkStudentInquiry control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::Telerik.Web.UI.RadCheckBox rchkStudentInquiry;
+
+        /// <summary>
+        /// rchkMAPInitiative control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::Telerik.Web.UI.RadCheckBox rchkMAPInitiative;
+
+        /// <summary>
+        /// rtUserName control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::Telerik.Web.UI.RadTextBox rtUserName;
+
+        /// <summary>
+        /// rtPassword control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::Telerik.Web.UI.RadTextBox rtPassword;
+
+        /// <summary>
+        /// btnResendCredentials control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::Telerik.Web.UI.RadButton btnResendCredentials;
+
+        /// <summary>
         /// rcbRoles control.
         /// </summary>
         /// <remarks>
@@ -823,24 +850,6 @@ namespace ems_app.modules.security
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
         protected global::Telerik.Web.UI.RadComboBox rcbUserSubjects;
-
-        /// <summary>
-        /// rchkStudentInquiry control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::Telerik.Web.UI.RadCheckBox rchkStudentInquiry;
-
-        /// <summary>
-        /// rchkMAPInitiative control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::Telerik.Web.UI.RadCheckBox rchkMAPInitiative;
 
         /// <summary>
         /// rchkAutomaticNotification control.
