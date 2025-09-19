@@ -105,6 +105,15 @@ namespace ems_app
         protected global::System.Web.UI.WebControls.SqlDataSource sqlCourseMatches;
 
         /// <summary>
+        /// sqlCourseMatchesNoDupe control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.SqlDataSource sqlCourseMatchesNoDupe;
+
+        /// <summary>
         /// sqlStatus control.
         /// </summary>
         /// <remarks>
