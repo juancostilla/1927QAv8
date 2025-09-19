@@ -2013,11 +2013,11 @@
 
                                     <div class="row" style="margin-top: 10px;">
                                         <div class="col-sm-4">
-                                            <label style="font-weight: bold;">Email</label>
+                                            <label style="font-weight: bold;">Email *</label>
                                         </div>
                                         <div class="col-sm-8">
                                             <telerik:RadTextBox ID="rtbEmail" InputType="Email" runat="server" Width="100%"></telerik:RadTextBox>
-                                            <%--<asp:RequiredFieldValidator ID="RequiredFieldValidator1" runat="server" ControlToValidate="rtbEmail" ErrorMessage="* Required Field" ValidationGroup="UserData" CssClass="text-danger" Display="Dynamic" />--%>
+                                            <asp:RequiredFieldValidator ID="rfvEmail" runat="server" ControlToValidate="rtbEmail" ErrorMessage="* Required Field" ValidationGroup="UserData" CssClass="text-danger" Display="Dynamic" />
                                         </div>
                                     </div>
 
@@ -2033,7 +2033,7 @@
 
                                     <div class="row" style="margin-top: 10px;">
                                         <div class="col-sm-4">
-                                            <label style="font-weight: bold;">College Roles</label>
+                                            <label style="font-weight: bold;">College Roles *</label>
                                         </div>
                                         <div class="col-sm-8">
                                             <telerik:RadComboBox ID="rcbCollegeRoles" runat="server" Width="100%" Culture="es-ES" EmptyMessage="Select college roles" CheckBoxes="true" EnableCheckAllItemsCheckBox="true" Filter="Contains">
@@ -2061,6 +2061,13 @@
                                                     <telerik:RadComboBoxItem Text="Other" Value="OTHER" />
                                                 </Items>
                                             </telerik:RadComboBox>
+                                            <asp:CustomValidator ID="cvCollegeRoles" runat="server" 
+                                                ErrorMessage="* At least one College Role must be selected" 
+                                                ValidationGroup="UserData" 
+                                                CssClass="text-danger" 
+                                                Display="Dynamic"
+                                                ClientValidationFunction="validateCollegeRoles"
+                                                OnServerValidate="cvCollegeRoles_ServerValidate" />
                                         </div>
                                     </div>
 
@@ -2356,6 +2363,22 @@
             if (!args.IsValid) {
                 // Prevent form submission but let server-side validation handle the message
                 console.log('Client-side validation failed - primary role required');
+            }
+        }
+
+        function validateCollegeRoles(sender, args) {
+            var collegeRolesCombo = $find('<%= rcbCollegeRoles.ClientID %>');
+
+            if (!collegeRolesCombo) {
+                args.IsValid = false;
+                return;
+            }
+
+            var checkedItems = collegeRolesCombo.get_checkedItems();
+            args.IsValid = checkedItems && checkedItems.length > 0;
+
+            if (!args.IsValid) {
+                console.log('Client-side validation failed - no college roles selected');
             }
         }
 

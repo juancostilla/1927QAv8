@@ -948,6 +948,27 @@ namespace ems_app.modules.security
             }
         }
 
+        protected void cvCollegeRoles_ServerValidate(object source, ServerValidateEventArgs args)
+        {
+            try
+            {
+                // Check if any college roles are selected
+                var checkedItems = rcbCollegeRoles.CheckedItems;
+                args.IsValid = checkedItems != null && checkedItems.Count > 0;
+
+                if (!args.IsValid)
+                {
+                    cvCollegeRoles.ErrorMessage = "* At least one College Role must be selected";
+                }
+            }
+            catch (Exception ex)
+            {
+                Logger.LogException(ex, "Error validating college roles", ex.Message, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
+                args.IsValid = false;
+                cvCollegeRoles.ErrorMessage = "* Validation error occurred";
+            }
+        }
+
         private void PopulateAdditionalRoles(int userID)
         {
             rcbAdditionalRoles.ClearSelection();
