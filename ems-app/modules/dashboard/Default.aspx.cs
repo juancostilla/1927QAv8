@@ -254,7 +254,10 @@ namespace ems_app
                 {
                     if (grid.SelectedItems.Count <= 0)
                     {
-                        DisplayMessage(false, "Select an Articulation.");
+                        DisplayMessage(false, "Please select an articulation.");
+
+                        e.Canceled = true;
+                        return;
                     }
                     else
                     {
@@ -275,40 +278,54 @@ namespace ems_app
                             var pageSize = rgArticulationCourses.PageSize;
                             var selectedRows = rgArticulationCourses.SelectedItems.Count;
 
-                            if (pageSize == selectedRows)
+                            //if (pageSize == selectedRows)
+                            //{
+                            //    foreach (GridDataItem item in grid.SelectedItems)
+                            //    {
+                            //        if (Session["RoleName"].ToString() == "Initiator" || Convert.ToBoolean(Session["SuperUser"]) == true ||
+                            //            Convert.ToBoolean(Session["isAdministrator"]) == true || Session["RoleName"].ToString() == "Ambassador")
+                            //        {
+                            //            GlobalUtil.DeleteCourseArticulations(Convert.ToInt32(item["outline_id"].Text),
+                            //                Convert.ToInt32(Session["UserID"]), Convert.ToInt32(RadComboBoxStageFilter.SelectedValue));
+                            //            break;
+                            //        }
+                            //    }
+                            //}
+                            //else
+                            //{
+                            //    foreach (GridDataItem item in grid.SelectedItems)
+                            //    {
+                            //        if (Session["RoleName"].ToString() == "Initiator" || Convert.ToBoolean(Session["SuperUser"]) == true ||
+                            //            Convert.ToBoolean(Session["isAdministrator"]) == true || Session["RoleName"].ToString() == "Ambassador")
+                            //        {
+                            //            GlobalUtil.DeleteArticulation(Convert.ToInt32(item["id"].Text), Convert.ToInt32(Session["UserID"]));
+                            //        }
+                            //    }
+                            //}
+
+                            foreach (GridDataItem item in grid.SelectedItems)
                             {
-                                foreach (GridDataItem item in grid.SelectedItems)
+                                if (Session["RoleName"].ToString() == "Initiator" || Convert.ToBoolean(Session["SuperUser"]) == true ||
+                                    Convert.ToBoolean(Session["isAdministrator"]) == true || Session["RoleName"].ToString() == "Ambassador")
                                 {
-                                    if (Session["RoleName"].ToString() == "Initiator" || Convert.ToBoolean(Session["SuperUser"]) == true || Convert.ToBoolean(Session["isAdministrator"]) == true || Session["RoleName"].ToString() == "Ambassador")
-                                    {
-                                        GlobalUtil.DeleteCourseArticulations(Convert.ToInt32(item["outline_id"].Text), Convert.ToInt32(Session["UserID"]), Convert.ToInt32(RadComboBoxStageFilter.SelectedValue
-                                            ));
-                                        break;
-                                    }
-                                }
-                            }
-                            else
-                            {
-                                foreach (GridDataItem item in grid.SelectedItems)
-                                {
-                                    if (Session["RoleName"].ToString() == "Initiator" || Convert.ToBoolean(Session["SuperUser"]) == true || Convert.ToBoolean(Session["isAdministrator"]) == true || Session["RoleName"].ToString() == "Ambassador")
-                                    {
-                                        GlobalUtil.DeleteArticulation(Convert.ToInt32(item["id"].Text), Convert.ToInt32(Session["UserID"]));
-                                    }
+                                    GlobalUtil.DeleteArticulation(Convert.ToInt32(item["id"].Text), Convert.ToInt32(Session["UserID"]));
                                 }
                             }
 
-                            Logger.LogTrackingEvent(null,
-                                 "Delete Articulations",
-                                 null,
-                                 Logger.ApplicationLogType.DeleteArticulation,
-                                 _MenuID,
-                                 Int32.Parse(Session["UserID"].ToString()),
-                                 "Delete Articulations");
+                            Logger.LogTrackingEvent(
+                                null,
+                                "Delete Articulations",
+                                null,
+                                Logger.ApplicationLogType.DeleteArticulation,
+                                _MenuID,
+                                Int32.Parse(Session["UserID"].ToString()),
+                                "Delete Articulations"
+                            );
 
                             rgArticulationCourses.DataBind();
                             DisplayMessage(false, "Articulation successfully deleted");
-                            Response.Redirect(Request.RawUrl);
+                            Response.Redirect(Request.RawUrl, false);
+                            Context.ApplicationInstance.CompleteRequest();
                         }
 
                         Session["articulationList"] = articulations;
@@ -570,9 +587,7 @@ namespace ems_app
                     GlobalUtil.DeleteArticulation(Convert.ToInt32(item["id"].Text), Convert.ToInt32(Session["UserID"]));
                 }
             }
-            rgArticulationCourses.DataBind();
-            DisplayMessage(false, "Articulation successfully deleted");
-            rgArticulationCourses.DataBind();
+            //DisplayMessage(false, "Articulation successfully deleted");
         }
 
         public void showAssignArticulation(int id, Int32 outline_id, String AceID, String Title, DateTime TeamRevd, bool isReadOnly, int ExhibitID)
