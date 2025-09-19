@@ -21,7 +21,7 @@
             display:block !important;
             width:max-content !important;
         }
-        .fa-circle-info {
+        /*.fa-circle-info {
             cursor: pointer;
         }
         .exhibit-id-container {
@@ -31,7 +31,7 @@
 
         .exhibit-id-container label {
             margin-right: 4px;
-        }
+        }*/
         .simple-loading {
             position: fixed;
             top: 0;
@@ -460,10 +460,13 @@
                                                 <telerik:GridBoundColumn DataField="ArticulationID" UniqueName="ArticulationID" Display="false" Exportable="false"/>
                                                 <telerik:GridBoundColumn DataField="id" UniqueName="id" Display="false" Exportable="false"/>
                                                 <telerik:GridBoundColumn DataField="ExhibitID" UniqueName="ExhibitID" Display="false" Exportable="false"/>
+                                                <telerik:GridBoundColumn DataField="CourseNumber" UniqueName="CourseNumber" Display="false" Exportable="false"/>
+                                                <telerik:GridBoundColumn DataField="SkillLevel" UniqueName="SkillLevel" Display="false" Exportable="false"/>
+                                                <telerik:GridBoundColumn DataField="Level" UniqueName="Level" Display="false" Exportable="false"/>
                                                 <telerik:GridCheckBoxColumn DataField="checkUpdatedCurrentUser" DataType="System.Boolean" HeaderText="Revised" UniqueName="checkUpdatedCurrentUser" AllowFiltering="true" HeaderStyle-Width="75px" HeaderStyle-Font-Bold="true" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" AutoPostBackOnFilter="true" CurrentFilterFunction="EqualTo" EnableHeaderContextMenu="false" Display="false"/>
                                                 <telerik:GridBoundColumn DataField="Document" UniqueName="Document" Display="false" Exportable="false"/>
                                                 <telerik:GridBoundColumn DataField="id" UniqueName="id" Display="false" Exportable="false"/>
-                                                <telerik:GridDropDownColumn DataField="ArticulationType" FilterControlAltText="Filter ArticulationType column" HeaderText="Type" SortExpression="ArticulationType" UniqueName="ArticulationType" DataSourceID="sqlArticulationType" ListTextField="description" ListValueField="id" HeaderStyle-Width="75px" ItemStyle-HorizontalAlign="Center" AllowFiltering="false" EnableHeaderContextMenu="false"/>
+                                                <telerik:GridDropDownColumn DataField="ArticulationType" FilterControlAltText="Filter ArticulationType column" HeaderText="Type" HeaderStyle-HorizontalAlign="Center" SortExpression="ArticulationType" UniqueName="ArticulationType" DataSourceID="sqlArticulationType" ListTextField="description" ListValueField="id" HeaderStyle-Width="75px" ItemStyle-HorizontalAlign="Center" AllowFiltering="false" EnableHeaderContextMenu="false"/>
                                                 <telerik:GridBoundColumn DataField="articulation_type" UniqueName="articulation_type" Display="false" Exportable="false" EnableHeaderContextMenu="false"/>
                                                 <telerik:GridBoundColumn DataField="ArticulationStatus" UniqueName="ArticulationStatus" Display="false" Exportable="false" EnableHeaderContextMenu="false"/>
                                                 <telerik:GridBoundColumn DataField="ArticulationStage" UniqueName="ArticulationStage" Display="false" Exportable="false" EnableHeaderContextMenu="false"/>
@@ -507,21 +510,20 @@
                                                     </FilterTemplate>
                                                 </telerik:GridDropDownColumn>
                                                 <telerik:GridBoundColumn FilterCheckListEnableLoadOnDemand="true" SortExpression="ArtRole" HeaderText="Stage" DataField="ArtRole" UniqueName="ArtRole" HeaderStyle-Width="100px" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" EnableHeaderContextMenu="false"/>
-                                                <telerik:GridTemplateColumn SortExpression="AceID" HeaderText="Exhibit<br/>ID" DataField="AceID" UniqueName="AceID" AllowFiltering="false" HeaderStyle-Width="120px" AutoPostBackOnFilter="true" HeaderStyle-HorizontalAlign="Center" CurrentFilterFunction="Contains" EnableHeaderContextMenu="false">
+                                                <telerik:GridBoundColumn SortExpression="AceID" HeaderText="Exhibit<br/>ID" DataField="AceID" UniqueName="AceID" AllowFiltering="false" HeaderStyle-Width="120px" AutoPostBackOnFilter="true" HeaderStyle-HorizontalAlign="Center" CurrentFilterFunction="Contains" EnableHeaderContextMenu="false" ItemStyle-HorizontalAlign="Center"/>
+                                                <telerik:GridTemplateColumn SortExpression="CourseSkillLevel" HeaderText="ACE Course &<br/>Skill Level" UniqueName="CourseSkillLevel" AllowFiltering="false" HeaderStyle-Width="180px" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" EnableHeaderContextMenu="false">
                                                     <ItemTemplate>
-                                                        <div class="exhibit-id-container">
-                                                            <label><%# Eval("AceID") %></label>
-                                                            <asp:Label runat="server" ID="iconInitiator" Text="<i class='fa-regular fa-circle-info'></i>" data-field1='<%# Eval("CourseNumber") %>' data-field2='<%# Eval("SkillLevel") %>' data-field3='<%# Eval("Level") %>'/>
-                                                            <telerik:RadToolTip ManualClose="false" ID="rttExhibitID" TargetControlID="iconInitiator" runat="server" Text="." Width="300px" Position="MiddleRight" OnClientShow="bindExhibitPopup"></telerik:RadToolTip>
+                                                        <div style="text-align: center; line-height: 1.3; font-size: 11px;">
+                                                            <asp:Label runat="server" ID="lblCourseSkillInfo" />
                                                         </div>
                                                     </ItemTemplate>
                                                 </telerik:GridTemplateColumn>
                                                 <telerik:GridDateTimeColumn DataField="TeamRevd" DataType="System.DateTime" FilterControlAltText="Filter TeamRevd column" HeaderText="Team<br/>Revd" SortExpression="TeamRevd" UniqueName="TeamRevd" DataFormatString="{0:MM/dd/yyyy}" AutoPostBackOnFilter="true" PickerType="DatePicker" FilterControlWidth="80px" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" HeaderStyle-Width="120px" HeaderStyle-Font-Bold="true" CurrentFilterFunction="Between" EnableRangeFiltering="true" EnableHeaderContextMenu="false">
                                                     <ItemStyle HorizontalAlign="Center" />
                                                 </telerik:GridDateTimeColumn>
-                                                <telerik:GridBoundColumn DataField="ExhibitDate" HeaderStyle-Width="90px" HeaderText="Exhibit<br/>Date" AllowFiltering="false" SortExpression="ExhibitDate" UniqueName="ExhibitDate" ItemStyle-Wrap="false" EnableHeaderContextMenu="false"/>
-                                                <telerik:GridBoundColumn SortExpression="Occupation" HeaderText="Occupation" DataField="Occupation" UniqueName="Occupation" AllowFiltering="True" FilterControlWidth="70px" ReadOnly="true" HeaderStyle-Width="110px" ItemStyle-HorizontalAlign="Center" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains" EnableHeaderContextMenu="false"/>
-                                                <telerik:GridBoundColumn SortExpression="Title" HeaderText="Title" DataField="Title" UniqueName="Title" AllowFiltering="false" ReadOnly="true"  EnableHeaderContextMenu="false" ItemStyle-Wrap="true"/>
+                                                <telerik:GridBoundColumn DataField="ExhibitDate" HeaderStyle-Width="90px" HeaderStyle-HorizontalAlign="Center" HeaderText="Exhibit<br/>Date" ItemStyle-HorizontalAlign="Center" AllowFiltering="false" SortExpression="ExhibitDate" UniqueName="ExhibitDate" ItemStyle-Wrap="false" EnableHeaderContextMenu="false"/>
+                                                <telerik:GridBoundColumn SortExpression="Occupation" HeaderText="Occupation" DataField="Occupation" UniqueName="Occupation" AllowFiltering="True" FilterControlWidth="70px" ReadOnly="true" HeaderStyle-Width="110px" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains" EnableHeaderContextMenu="false"/>
+                                                <telerik:GridBoundColumn SortExpression="Title" HeaderStyle-Width="130px" HeaderStyle-HorizontalAlign="Center" HeaderText="Title" ItemStyle-HorizontalAlign="Center" DataField="Title" UniqueName="Title" AllowFiltering="false"  ReadOnly="true"  EnableHeaderContextMenu="false" ItemStyle-Wrap="true"/>
                                                 <telerik:GridBoundColumn SortExpression="ArticulationNotes" HeaderText="Notes" DataField="ArticulationNotes" UniqueName="ArticulationNotes" AllowFiltering="false" ReadOnly="true" Display="false" EnableHeaderContextMenu="false"/>
                                                 <telerik:GridTemplateColumn AllowFiltering="false" HeaderText="Notes" HeaderStyle-Width="60px" EnableHeaderContextMenu="false">
                                                     <ItemTemplate>
@@ -534,7 +536,7 @@
                                                 <telerik:GridBoundColumn SortExpression="ArtCriteria" HeaderText="Credit Recommendation" DataField="ArtCriteria" UniqueName="ArtCriteria" AllowFiltering="false" ReadOnly="true" Display="false"/>
                                                 <telerik:GridBoundColumn SortExpression="FullName" HeaderText="Articulated<br/>by" DataField="FullName" UniqueName="FullName" AllowFiltering="false" ReadOnly="true" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" HeaderStyle-Wrap="true" EnableHeaderContextMenu="false" HeaderStyle-Width="120px"/>
                                                 <telerik:GridBoundColumn SortExpression="Source" HeaderText="Source" DataField="Source" UniqueName="Source" AllowFiltering="false" ReadOnly="true" HeaderStyle-Width="80px" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" HeaderStyle-Wrap="false" EnableHeaderContextMenu="false"/>
-                                                <telerik:GridBoundColumn SortExpression="LastSubmmited" HeaderText="Last<br/>Submitted<br/>By" DataField="LastSubmmited" UniqueName="LastSubmmited" AllowFiltering="false" ReadOnly="true" HeaderStyle-Wrap="true" ItemStyle-Wrap="true" HeaderStyle-Width="100px" EnableHeaderContextMenu="false" ItemStyle-HorizontalAlign="Center"/>
+                                                <telerik:GridBoundColumn SortExpression="LastSubmmited" HeaderText="Last<br/>Submitted<br/>By" DataField="LastSubmmited" UniqueName="LastSubmmited" AllowFiltering="false" ReadOnly="true" HeaderStyle-Wrap="true" HeaderStyle-HorizontalAlign="Center" ItemStyle-Wrap="true" HeaderStyle-Width="100px" EnableHeaderContextMenu="false" ItemStyle-HorizontalAlign="Center"/>
                                                 <telerik:GridDateTimeColumn DataField="LastSubmittedOn" DataType="System.DateTime" FilterControlAltText="Filter LastSubmmitedOn column" HeaderText="Last Submitted On" SortExpression="LastSubmittedOn" UniqueName="LastSubmittedOn" DataFormatString="{0:MM/dd/yyyy}" AutoPostBackOnFilter="true" PickerType="DatePicker" FilterControlWidth="110px" ItemStyle-HorizontalAlign="Center" HeaderStyle-Width="110px" HeaderStyle-Font-Bold="true" CurrentFilterFunction="EqualTo" EnableHeaderContextMenu="false" HeaderStyle-HorizontalAlign="Center">
                                                     <ItemStyle HorizontalAlign="Center" />
                                                 </telerik:GridDateTimeColumn>
@@ -643,49 +645,6 @@
                     }
                 }
             }, false);
-
-        function bindExhibitPopup(sender, args) {
-            var label = sender.get_targetControl();
-            var courseNumber = label.getAttribute('data-field1');
-            var skillLevel = label.getAttribute('data-field2');
-            var level = label.getAttribute('data-field3');
-
-            var greatestLength = 0;
-
-            var tooltipText = '';
-            if (courseNumber !== 'null' && courseNumber !== '') {
-                var temp = `Military Course Number: ${courseNumber}\n`;
-                if (greatestLength <= temp.length) {
-                    greatestLength = temp.length;
-                }
-                tooltipText += temp;
-            }
-            if (skillLevel !== 'null' && skillLevel !== '')
-            {
-                var temp = `Skill Level: ${skillLevel}\n`;
-                if (greatestLength <= temp.length) {
-                    greatestLength = temp.length;
-                }
-                tooltipText += temp;
-            }
-            if (level !== 'null' && level !== '')
-            {
-                var temp = `Level: ${level}`;
-                if (greatestLength <= temp.length) {
-                    greatestLength = temp.length;
-                }
-                tooltipText += temp;
-            }
-            // dynamically change width
-            sender.set_width(`${greatestLength * 6.75}px`);
-            sender.set_text(tooltipText);
-
-            if (!tooltipText || tooltipText.trim() === "") {
-                // Cancel showing the tooltip if there is nothing to display
-                sender.hide();
-                return false;
-            }
-        }
 
         function closeRadWindow() {
             $find("<%= RadAjaxPanel1.ClientID %>").ajaxRequest();
