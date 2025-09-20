@@ -361,6 +361,12 @@
         var nodes = tree.get_allNodes();
         for (var i = 0; i < nodes.length; i++) {
             var node = nodes[i];
+
+            var nodeText = node.get_text();
+            if (nodeText === "Programs of Study") {
+                node.get_element().style.display = "none";
+                continue; // Skip processing for hidden node
+            }
             
             // Apply existing functionality
             if (node.get_level() == 0) {
