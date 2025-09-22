@@ -111,6 +111,7 @@ namespace ems_app.modules.dashboard
                 return string.Empty;
             }
         }
+
         protected void lbtnGoToCollege_Click(object sender, EventArgs e)
         {
             var lbtn = sender as LinkButton;
@@ -127,6 +128,7 @@ namespace ems_app.modules.dashboard
                 Session["College"] = item.GetDataKeyValue("College").ToString();
                 Session["CollegeLogo"] = item.GetDataKeyValue("CollegeLogo").ToString();
                 Session["isTestCollege"] = item.GetDataKeyValue("isTestCollege").ToString();
+                UserToken.UpdateSessionCollege((int)Session["UserID"], UserToken.TokenPurpose.SessionId, (string)Session["EncryptedSessionID"], (int)Session["CollegeID"]);
                 Response.Redirect("~/modules/dashboard/Default.aspx", false);
             }
             else
