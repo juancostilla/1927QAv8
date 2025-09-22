@@ -1022,10 +1022,20 @@ namespace ems_app.modules.notifications
                 }
                 else
                 {
-                    foreach (GridDataItem item in rgFacultyReviewArticulations.MasterTableView.Items)
+                    //foreach (GridDataItem item in rgFacultyReviewArticulations.MasterTableView.Items)
+                    //{
+                    //    articulations.Add(Convert.ToInt32(item["id"].Text), 0);
+                    //}
+
+                    DataView dv = (DataView)sqlFacultyReviewArticulations.Select(DataSourceSelectArguments.Empty);
+                    DataTable dt = dv.ToTable();
+
+                    foreach (DataRow row in dt.Rows)
                     {
-                        articulations.Add(Convert.ToInt32(item["id"].Text), 0);
+                        articulations.Add(Convert.ToInt32(row["id"].ToString()), 0);
                     }
+
+
                     Session["articulationList"] = articulations;
 
                     setPopupValues("Approved");
@@ -1065,13 +1075,24 @@ namespace ems_app.modules.notifications
                 }
                 else
                 {
-                    foreach (GridDataItem item in rgFacultyReviewArticulations.MasterTableView.Items)
+                    //foreach (GridDataItem item in rgFacultyReviewArticulations.MasterTableView.Items)
+                    //{
+                    //    if (item["ArticulationStatus"].Text != "2")
+                    //    {
+                    //        articulations.Add(Convert.ToInt32(item["id"].Text), 0);
+                    //    }
+                    //}
+
+                    DataView dv = (DataView)sqlFacultyReviewArticulations.Select(DataSourceSelectArguments.Empty);
+                    DataTable dt = dv.ToTable();
+
+                    foreach (DataRow row in dt.Rows)
                     {
-                        if (item["ArticulationStatus"].Text != "2")
-                        {
-                            articulations.Add(Convert.ToInt32(item["id"].Text), 0);
-                        }
+                        if (row["ArticulationStatus"].ToString() != "2") {
+                            articulations.Add(Convert.ToInt32(row["id"].ToString()), 0);
+                        }   
                     }
+
                     Session["articulationList"] = articulations;
 
                     setPopupValues("Denied");
