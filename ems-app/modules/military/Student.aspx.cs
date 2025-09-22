@@ -767,20 +767,18 @@ namespace ems_app.modules.military
                 //Validate if it's update or new veteran
                 bool updated = !IsNewStudent();
                 bool validated = ValidateStudentInformation();
-                if (ValidateStudentInformation())
+
+                if (validated == false && updated) { 
+
+                    var scriptArticulate = "function f(){$find(\"" + modalDuplicateUpdating.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
+                    ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", scriptArticulate, true);
+                    return;
+                 }
+                if (validated)
                 {
                     if (updated)
                     {
                         Update();
-                        Session["Saved"] = true;
-                        Logger.LogException(null,
-                        "Student Updated",
-                        "VeteranID= " + hfVeteranID.Value,
-                        6,
-                        _MenuID,
-                        Int32.Parse(Session["UserID"].ToString()),
-                        null);
-
                     }
                     else
                     {
@@ -833,6 +831,11 @@ namespace ems_app.modules.military
             args.IsValid = ValidateStudentInformation(false);
         }
 
+        protected void btnConfirmStudentUpdate_Click(object sender, EventArgs e)
+        {
+            Update();
+        }
+
         private void showDuplicateStudentPopup()
         {
             modalDuplicateStudents.NavigateUrl += string.Format("?VeteranID={0}", Request["VeteranID"]);
@@ -867,6 +870,10 @@ namespace ems_app.modules.military
 
                 if (ExistName(txtFirstName.Text.Trim(), txtLastName.Text.Trim(), updated))
                 {
+                    if (updated)
+                    {
+                        return false;
+                    }
 
                     if (hfExistVeteran.Value == "")
                     {
@@ -1178,6 +1185,14 @@ namespace ems_app.modules.military
 
                 }
 
+                Session["Saved"] = true;
+                Logger.LogException(null,
+                "Student Updated",
+                "VeteranID= " + hfVeteranID.Value,
+                6,
+                _MenuID,
+                Int32.Parse(Session["UserID"].ToString()),
+                null);
                 //if (allowPopups)
                 //{
                 //    SaveNotification("Student updated successfully<br><br>", exists, false, true);
@@ -2774,7 +2789,14 @@ namespace ems_app.modules.military
                                 hfCriteriaId.Value = item["CriteriaID"].Text;
                                 hfExhibitID.Value = item["AceExhibitID"].Text;
                                 hfExhibitText.Value = item["AceExhibit"].Text;
-                                hfUnits.Value = new String(item["Criteria"].Text.TakeWhile(Char.IsDigit).ToArray());
+                                string criteriaText = item["Criteria"].Text ?? string.Empty;
+
+                                // get the first number (integer or decimal) at the start
+                                string numberPart = new string(criteriaText
+                                    .TakeWhile(c => char.IsDigit(c) || c == '.')
+                                    .ToArray());
+
+                                hfUnits.Value = numberPart;
                                 txtManualUnits.Text = hfUnits.Value;
                                 hfCourseType.Value = item["CourseType"].Text;
                                 //rbcUnits.DataBind();
@@ -2953,7 +2975,7 @@ namespace ems_app.modules.military
 
             Session["SelectedCourse"] = "";
             Session["SelectedCourseText"] = "";
-            Session["SelectedCriteria"] = item["CreditRecommendationNormalized"].Text;
+            Session["SelectedCriteria"] = item["CriteriaList"].Text;
             Session["SelectedCriteriaText"] = item["CreditRecommendationNormalized"].Text;
             Session["SelectedAceID"] = item["AceID"].Text;
             Session["SelectedAceExhibitID"] = item["AceExhibitID"].Text;        // Added on 10/18/23 to Capture selected ExhibitID - Version Number ** PC **
@@ -3783,20 +3805,22 @@ namespace ems_app.modules.military
         protected void btnElectiveUnits_Click(object sender, EventArgs e)
         {
             // Using the entire value of hfCriteria.Value
-            string creditRecommendation = hfCriteria.Value.ToString();
-
-            // Extract the numeric part at the beginning of the string for units
-            var unitsPart = new String(creditRecommendation.TakeWhile(Char.IsDigit).ToArray());
-
             int subject_id = 0;
             if (!string.IsNullOrEmpty(ddlElectiveSubject.SelectedValue))
             {
                 int.TryParse(ddlElectiveSubject.SelectedValue, out subject_id);
             }
 
-            if (GlobalUtil.IsNumeric(unitsPart) && int.TryParse(unitsPart, out int units))
-            {
-                var outline_id = Controllers.Course.GetCourseIDByUnits(hfManualUnits.Value, Convert.ToInt32(Session["CollegeID"]), Convert.ToInt32(ddlElectiveSubject.SelectedValue));
+           string creditRecommendation = hfCriteria.Value.ToString();
+
+           string units = creditRecommendation.Split(' ')[0];
+
+           string manualUnitText = string.IsNullOrWhiteSpace(hfManualUnits.Value)
+           ? units
+           : hfManualUnits.Value.Trim();
+
+
+           var outline_id = Controllers.Course.GetCourseIDByUnits(manualUnitText, Convert.ToInt32(Session["CollegeID"]), Convert.ToInt32(ddlElectiveSubject.SelectedValue));
 
                 if (Controllers.Course.CheckCourseIsElective(outline_id) != 1)
                 {
@@ -3807,9 +3831,7 @@ namespace ems_app.modules.military
                 {
                     string unit_id = "0";
                     string note = radTextBoxNotes.Text;
-                    string manualUnitText = string.IsNullOrWhiteSpace(hfManualUnits.Value)
-                    ? unitsPart
-                    : hfManualUnits.Value.Trim();
+                   
 
 
                     if (double.TryParse(manualUnitText, out double manualUnits))
@@ -3858,9 +3880,7 @@ namespace ems_app.modules.military
 
 
 
-                    string manualUnitsStr = manualUnits.ToString("0.##", CultureInfo.InvariantCulture);
-                    outline_id = Controllers.Course.GetCourseIDByUnits(hfManualUnits.Value, Convert.ToInt32(Session["CollegeID"]), Convert.ToInt32(ddlElectiveSubject.SelectedValue));
-
+                    
 
 
                     _ = int.TryParse(hfCriteriaId.Value, out var criteriaId);
@@ -3898,14 +3918,8 @@ namespace ems_app.modules.military
                     }
                     radTextBoxNotes.Text = "";
                 }
-            }
-            else
-            {
-                // Handle the case where the numeric part could not be extracted or is not valid
-                rnElegibleCredits.Text = "Invalid credit recommendation format";
-                rnElegibleCredits.Show();
-                radTextBoxNotes.Text = "";
-            }
+            
+           
         }
         #endregion
 
