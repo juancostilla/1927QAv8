@@ -51,6 +51,7 @@ namespace ems_app.modules.security
                     hvSelectedSubjects.Value = SetSelectedIndexChange("rcbSubjectsFilter").ToString();
                     sqlUsers.DataBind();
                     rgUsers.DataBind();
+                    rgUsers.PageSizeChanged += new GridPageSizeChangedEventHandler(rgUsers_PageSizeChanged);
                     //BindContactLogData();
                     //LoadContactDataSilently();
                     toggleUserRoles(Convert.ToInt32(Session["UserID"]));
@@ -1290,8 +1291,22 @@ namespace ems_app.modules.security
         {
             try
             {
+                // Store current page size to preserve "All" selection
+                int currentPageSize = rgUsers.PageSize;
+
                 sqlUsers.DataBind();
                 rgUsers.DataBind();
+
+                // Restore page size if it was set to "All" (large number)
+                if (currentPageSize > 1000) // Assume values > 1000 indicate "All" was selected
+                {
+                    var data = sqlUsers.Select(DataSourceSelectArguments.Empty) as DataView;
+                    if (data != null && data.Count > 0)
+                    {
+                        rgUsers.PageSize = data.Count;
+                    }
+                }
+
                 rgUsers.Rebind();
 
                 RefreshContactLogData();
@@ -2242,6 +2257,44 @@ namespace ems_app.modules.security
                 }
             }
         }
+
+        protected void rgUsers_PageSizeChanged(object source, GridPageSizeChangedEventArgs e)
+        {
+            try
+            {
+                if (e.NewPageSize >= 99999) // "All" option selected (large number)
+                {
+                    // Get total record count
+                    sqlUsers.DataBind();
+                    var data = sqlUsers.Select(DataSourceSelectArguments.Empty) as DataView;
+                    int totalRecords = data?.Count ?? 100;
+
+                    // Set page size to total records (effectively shows all)
+                    rgUsers.PageSize = Math.Max(totalRecords, 100);
+                }
+                else if (e.NewPageSize > 0)
+                {
+                    rgUsers.PageSize = e.NewPageSize;
+                }
+                else
+                {
+                    rgUsers.PageSize = 10; // fallback
+                }
+
+                rgUsers.CurrentPageIndex = 0;
+                rgUsers.Rebind();
+            }
+            catch (Exception ex)
+            {
+                Logger.LogException_Page(ex, "Page size change", Logger.GetStandardErrorMessageEnding().ToString(), Response, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
+
+                rgUsers.PageSize = 10;
+                rgUsers.CurrentPageIndex = 0;
+                rgUsers.Rebind();
+            }
+        }
+
+
 
         protected void ddlStatus_SelectedIndexChanged(object sender, EventArgs e)
         {

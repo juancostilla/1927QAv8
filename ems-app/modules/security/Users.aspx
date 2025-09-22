@@ -474,7 +474,7 @@
             text-align: center !important;
             padding: 8px 12px !important;
         }
-
+ 
         .status-dropdown {
             min-width: 120px !important;
             width: 120px !important;
@@ -1327,7 +1327,17 @@
                             <ExportSettings HideStructureColumns="false" ExportOnlyData="True" OpenInNewWindow="True" IgnorePaging="True" Excel-AutoFitColumnWidth="AutoFitAll" FileName="Users" Excel-WorksheetName="Users" Excel-Format="Xlsx">
                             </ExportSettings>
                             <GroupingSettings CaseSensitive="false" />
-                            <MasterTableView AutoGenerateColumns="False" DataKeyNames="UserID" DataSourceID="sqlUsers" PageSize="10" AllowSorting="true" AllowPaging="true" AllowMultiColumnSorting="true" EnableHeaderContextMenu="true" HeaderStyle-Font-Bold="true" CommandItemSettings-ShowExportToExcelButton="true" CommandItemSettings-ExportToExcelText="Export to Excel" CommandItemSettings-ShowAddNewRecordButton="false" CommandItemSettings-ShowRefreshButton="false" CommandItemDisplay="Top">
+                            <MasterTableView AutoGenerateColumns="False" DataKeyNames="UserID" DataSourceID="sqlUsers" 
+                                PageSize="10" AllowPaging="true" AllowSorting="true" AllowMultiColumnSorting="true" 
+                                EnableHeaderContextMenu="true" HeaderStyle-Font-Bold="true" 
+                                CommandItemSettings-ShowExportToExcelButton="true" 
+                                CommandItemSettings-ExportToExcelText="Export to Excel" 
+                                CommandItemSettings-ShowAddNewRecordButton="false" 
+                                CommandItemSettings-ShowRefreshButton="false" 
+                                CommandItemDisplay="Top"
+                                PagerStyle-EnablePageSizeSelector="true"
+                                PagerStyle-PageSizes="10,20,50, 999999"
+                                PagerStyle-PageSizeLabelText="Page size: ">
                                 <SortExpressions>
                                     <telerik:GridSortExpression FieldName="Status" SortOrder="Ascending" />
                                 </SortExpressions>
@@ -2527,6 +2537,21 @@
             }
         }
 
+        function customizePageSizeDropdown() {
+            // Find all select elements in the grid pager
+            var pagerSelects = document.querySelectorAll('#<%= rgUsers.ClientID %> .rgPager select');
+
+            pagerSelects.forEach(function (select) {
+                // Look through all options and replace "999999" text with "All"
+                for (var i = 0; i < select.options.length; i++) {
+                    if (select.options[i].value === '999999') {
+                        select.options[i].text = 'All';
+                        break;
+                    }
+                }
+            });
+        }
+
         function validatePrimaryRole(sender, args) {
             var usernameTextBox = $find('<%= rtUserName.ClientID %>');
             var primaryRoleCombo = $find('<%= rcbRoles.ClientID %>');
@@ -3006,6 +3031,16 @@
                 console.log('Restoring contact log tab...');
                 switchToContactLogTab();
             }
+
+            setInterval(function () {
+                var pagerSelects = document.querySelectorAll('#<%= rgUsers.ClientID %> .rgPager select option[value="999999"]');
+                pagerSelects.forEach(function (option) {
+                    if (option.text !== 'All') {
+                        option.text = 'All';
+                        option.innerHTML = 'All';
+                    }
+                });
+            }, 1000); // Check every second
         });
     </script>
 </asp:Content>
