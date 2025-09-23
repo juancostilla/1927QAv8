@@ -15,7 +15,8 @@
         <Columns>
             <telerik:GridBoundColumn DataField="Id" DataType="System.Int32" ReadOnly="True" SortExpression="Id" UniqueName="Id" Display="false" AllowFiltering="false">
             </telerik:GridBoundColumn>
-
+            <telerik:GridBoundColumn DataField="Event" UniqueName="Event" HeaderText="Action Summary"" HeaderStyle-Font-Bold="true" AllowFiltering="false">
+            </telerik:GridBoundColumn>
 
             <%--<telerik:GridBoundColumn DataField="Event" HeaderText="Action" UniqueName="Action" HeaderStyle-Font-Bold="true" AllowFiltering="false">
             </telerik:GridBoundColumn>
@@ -24,11 +25,11 @@
             <telerik:GridBoundColumn DataField="Role" HeaderText="Role" UniqueName="Role" HeaderStyle-Font-Bold="true" AllowFiltering="false">
             </telerik:GridBoundColumn>--%>
 
-            <telerik:GridTemplateColumn HeaderText="Action Summary" UniqueName="ActionSummary" HeaderStyle-Font-Bold="true" AllowFiltering="false">
+            <%--<telerik:GridTemplateColumn HeaderText="Action Summary" UniqueName="ActionSummary" HeaderStyle-Font-Bold="true" AllowFiltering="false">
                 <ItemTemplate>
                     <%# "" %>
                 </ItemTemplate>
-            </telerik:GridTemplateColumn>
+            </telerik:GridTemplateColumn>--%>
 
             <telerik:GridBoundColumn DataField="College" UniqueName="College" HeaderText="College" HeaderStyle-Font-Bold="true" AllowFiltering="false">
             </telerik:GridBoundColumn>

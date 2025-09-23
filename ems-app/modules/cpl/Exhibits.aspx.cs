@@ -1447,7 +1447,7 @@ namespace ems_app.modules.cpl
                                 {
                                     info = "Articulation created by [name] ([role])";
                                     stage = rcbRoles.SelectedItem.Text;
-                                    switch (stage.ToLower())
+                                    switch (stage)
                                     {
                                         case "Faculty":
                                             info = info + ", Initiator stage bypassed";
@@ -1470,7 +1470,7 @@ namespace ems_app.modules.cpl
                                 {
                                     info = "Articulation created by [name] ([role])";
                                     stage = rcbRoles.SelectedItem.Text;
-                                    switch (stage.ToLower())
+                                    switch (stage)
                                     {
                                         case "faculty":
                                             info = info + ", Initiator stage bypassed";
@@ -1558,7 +1558,7 @@ namespace ems_app.modules.cpl
                 {
                     info = "Articulation created by [name] ([role])";
 
-                    switch (stage.ToLower()){
+                    switch (stage){
                         case "faculty":
                             info = info + ", Initiator stage bypassed";
                             break;
