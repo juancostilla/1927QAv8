@@ -42,6 +42,7 @@ namespace ems_app.modules.security
 
                     RadTabStrip1.Visible = false;
                     RadMultiPage1.Visible = false;
+                    SyncPrimaryRoleValidator();
 
                     foreach (RadComboBoxItem itm in rcbSubjectsFilter.Items)
                     {
@@ -50,7 +51,8 @@ namespace ems_app.modules.security
                     hvSelectedSubjects.Value = SetSelectedIndexChange("rcbSubjectsFilter").ToString();
                     sqlUsers.DataBind();
                     rgUsers.DataBind();
-                    BindContactLogData();
+                    //BindContactLogData();
+                    //LoadContactDataSilently();
                     toggleUserRoles(Convert.ToInt32(Session["UserID"]));
 
                 
@@ -95,6 +97,98 @@ namespace ems_app.modules.security
             }
         }
 
+        protected void btnExportToExcel_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                // Store original settings
+                int originalPageSize = rgUsers.PageSize;
+                bool originalAllowPaging = rgUsers.AllowPaging;
+
+                // Disable paging to export all data
+                rgUsers.AllowPaging = false;
+                rgUsers.PageSize = int.MaxValue;
+
+                // Configure export settings
+                rgUsers.ExportSettings.ExportOnlyData = true;
+                rgUsers.ExportSettings.IgnorePaging = true;
+                rgUsers.ExportSettings.OpenInNewWindow = true;
+                rgUsers.ExportSettings.HideStructureColumns = true;
+                rgUsers.ExportSettings.Excel.Format = GridExcelExportFormat.Xlsx;
+                rgUsers.ExportSettings.FileName = "Users_Export_" + DateTime.Now.ToString("yyyyMMdd_HHmmss");
+
+                // Force data rebind without paging
+                rgUsers.DataBind();
+                rgUsers.Rebind();
+
+                // Perform the export
+                rgUsers.MasterTableView.ExportToExcel();
+
+                // Restore original settings
+                rgUsers.AllowPaging = originalAllowPaging;
+                rgUsers.PageSize = originalPageSize;
+                rgUsers.DataBind();
+            }
+            catch (Exception ex)
+            {
+                Logger.LogException_Page(ex, "Export to Excel", Logger.GetStandardErrorMessageEnding().ToString(), Response, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
+
+                lblUserMessage.CssClass = "alert alert-danger";
+                lblUserMessage.Text = "Error exporting to Excel: " + ex.Message;
+            }
+        }
+
+        private void LoadContactDataSilently()
+        {
+            try
+            {
+                DataTable dtMAPCohortContacts = GetMAPCohortContactData();
+
+                if (dtMAPCohortContacts != null && dtMAPCohortContacts.Rows.Count > 0)
+                {
+                    DataRow dr = dtMAPCohortContacts.Rows[0];
+
+                    // Load MAP Workflow contacts
+                    rtbEditLeadManager.Text = dr["LEAD_MANAGER"]?.ToString() ?? "";
+                    rtbEditLeadManagerEmail.Text = dr["LEAD_MANAGER_EMAIL"]?.ToString() ?? "";
+                    rtbEditLeadInitiator.Text = dr["LEAD_INITIATOR"]?.ToString() ?? "";
+                    rtbEditLeadInitiatorEmail.Text = dr["LEAD_INITIATOR_EMAIL"]?.ToString() ?? "";
+                    rtbEditFacultyLead.Text = dr["FACULTY_LEAD"]?.ToString() ?? "";
+                    rtbEditFacultyLeadEmail.Text = dr["FACULTY_LEAD_EMAIL"]?.ToString() ?? "";
+                    rtbEditArticulationOfficer.Text = dr["ARTICULATION_OFFICER"]?.ToString() ?? "";
+                    rtbEditArticulationOfficerEmail.Text = dr["ARTICULATION_OFFICER_EMAIL"]?.ToString() ?? "";
+
+                    // Load Veterans Resource contacts
+                    rtbEditSchoolCertifyingOfficial.Text = dr["SCHOOL_CERTIFYING_OFFICIAL"]?.ToString() ?? "";
+                    rtbEditSchoolCertifyingOfficialEmail.Text = dr["VETERAN_SCHOOL_CERTIFYING_OFFICIAL_EMAIL"]?.ToString() ?? "";
+                    rtbEditVeteranRepCounselor.Text = dr["VRC_OFFICIAL_FROM_MAP_COHOERT_APPLICATION"]?.ToString() ?? "";
+                    rtbEditVeteranRepCounselorEmail.Text = dr["VRC_OFFICIAL_FROM_MAP_COHOERT_APPLICATION_EMAIL"]?.ToString() ?? "";
+
+                    // Load Institution contacts
+                    rtbEditPrimaryContact.Text = dr["PRIMARY_CONTACT"]?.ToString() ?? "";
+                    rtbEditPrimaryContactEmail.Text = dr["PRIMARY_CONTACT_EMAIL"]?.ToString() ?? "";
+                    rtbEditCPLCounselorContact.Text = dr["CPL_COUNCELOR_CONTACT"]?.ToString() ?? "";
+                    rtbEditCPLCounselorContactEmail.Text = dr["CPL_COUNCELOR_CONTACT_EMAIL"]?.ToString() ?? "";
+                    rtbEditCPLCoordinator.Text = dr["CPL_COORDINATOR"]?.ToString() ?? "";
+                    rtbEditCPLCoordinatorEmail.Text = dr["CPL_COORDINATOR_EMAIL"]?.ToString() ?? "";
+                    rtbEditAcademicSenatePresident.Text = dr["ACADEMIC_SENATE_PRESIDENT"]?.ToString() ?? "";
+                    rtbEditAcademicSenatePrezEmail.Text = dr["ACADEMIC_SENATE_PRESIDENT_EMAIL"]?.ToString() ?? "";
+                    rtbEditCollegePresident.Text = dr["CEO"]?.ToString() ?? "";
+                    rtbEditCollegePrezEmail.Text = dr["CEO_EMAIL"]?.ToString() ?? "";
+                    rtbEditCurriculumSpecialist.Text = dr["IT_CONTACT"]?.ToString() ?? "";
+                    rtbEditCurriculumSpecialistEmail.Text = dr["IT_CONTACT_EMAIL"]?.ToString() ?? "";
+                    rtbEditVPAA.Text = dr["VPAA"]?.ToString() ?? "";
+                    rtbEditVPAAEmail.Text = dr["VPAA_EMAIL"]?.ToString() ?? "";
+                    rtbEditVPSS.Text = dr["VPSS"]?.ToString() ?? "";
+                    rtbEditVPSSEmail.Text = dr["VPSS_EMAIL"]?.ToString() ?? "";
+                }
+            }
+            catch (Exception ex)
+            {
+                // Log error but don't show to user during page load
+                Logger.LogException(ex, "Error pre-loading contact data", ex.Message, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
+            }
+        }
         private void BindContactLogData()
         {
             try
@@ -103,6 +197,8 @@ namespace ems_app.modules.security
                 sqlStudentInquiryContacts.DataBind();
                 rptMAPInitiativeContacts.DataBind();
                 rptStudentInquiryContacts.DataBind();
+
+                BindMAPCohortContactData();
             }
             catch (Exception ex)
             {
@@ -110,9 +206,111 @@ namespace ems_app.modules.security
             }
         }
 
+        private void BindMAPCohortContactData()
+        {
+            try
+            {
+                DataTable dtMAPCohortContacts = GetMAPCohortContactData();
+
+                if (dtMAPCohortContacts != null && dtMAPCohortContacts.Rows.Count > 0)
+                {
+                    // Bind to all the new repeaters with MAPCohort data
+                    rptMAPAmbassador.DataSource = dtMAPCohortContacts;
+                    rptMAPAmbassador.DataBind();
+
+                    rptLeadInitiator.DataSource = dtMAPCohortContacts;
+                    rptLeadInitiator.DataBind();
+
+                    rptFacultyLead.DataSource = dtMAPCohortContacts;
+                    rptFacultyLead.DataBind();
+
+                    rptArticulationOfficer.DataSource = dtMAPCohortContacts;
+                    rptArticulationOfficer.DataBind();
+
+                    rptSchoolCertifyingOfficial.DataSource = dtMAPCohortContacts;
+                    rptSchoolCertifyingOfficial.DataBind();
+
+                    rptVeteranRepCounselor.DataSource = dtMAPCohortContacts;
+                    rptVeteranRepCounselor.DataBind();
+
+                    rptVPAAContact.DataSource = dtMAPCohortContacts;
+                    rptVPAAContact.DataBind();
+
+                    rptPrimaryContactMAPCohort.DataSource = dtMAPCohortContacts;
+                    rptPrimaryContactMAPCohort.DataBind();
+
+                    rptCPLCounselorContact.DataSource = dtMAPCohortContacts;
+                    rptCPLCounselorContact.DataBind();
+
+                    rptCPLCoordinatorContact.DataSource = dtMAPCohortContacts;
+                    rptCPLCoordinatorContact.DataBind();
+
+                    rptAcademicSenatePresident.DataSource = dtMAPCohortContacts;
+                    rptAcademicSenatePresident.DataBind();
+
+                    rptCollegePresident.DataSource = dtMAPCohortContacts;
+                    rptCollegePresident.DataBind();
+
+                    rptCurriculumSpecialist.DataSource = dtMAPCohortContacts;
+                    rptCurriculumSpecialist.DataBind();
+
+                    rptVPSSContact.DataSource = dtMAPCohortContacts;
+                    rptVPSSContact.DataBind();
+                }
+            }
+            catch (Exception ex)
+            {
+                Logger.LogException(ex, "Error binding MAPCohort contact data", ex.Message, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
+            }
+        }
+
+        private DataTable GetMAPCohortContactData()
+        {
+            try
+            {
+                return GlobalUtil.GetAdditionalInformation(Session["College"].ToString());
+            }
+            catch (Exception ex)
+            {
+                Logger.LogException(ex, "Error getting MAPCohort contact data", ex.Message, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
+                return null;
+            }
+        }
+
+        protected string FormatContactDisplay(object name, object email)
+        {
+            string nameStr = name as string;
+            string emailStr = email as string;
+
+            // Check if both name and email are null/empty
+            if (string.IsNullOrEmpty(nameStr) && string.IsNullOrEmpty(emailStr))
+            {
+                return "<span class=\"institution-not-assigned\">Not assigned</span>";
+            }
+
+            // If both name and email exist
+            if (!string.IsNullOrEmpty(nameStr) && !string.IsNullOrEmpty(emailStr))
+            {
+                return $"<a href=\"mailto:{emailStr}\" class=\"institution-contact-person\">{nameStr} | {emailStr}</a>";
+            }
+            // If only name exists
+            else if (!string.IsNullOrEmpty(nameStr))
+            {
+                return $"<span class=\"institution-contact-person\">{nameStr}</span>";
+            }
+            // If only email exists
+            else if (!string.IsNullOrEmpty(emailStr))
+            {
+                return $"<a href=\"mailto:{emailStr}\" class=\"institution-contact-person\">{emailStr}</a>";
+            }
+
+            return "<span class=\"institution-not-assigned\">Not assigned</span>";
+        }
+
+        // Update the RefreshContactLogData method
         private void RefreshContactLogData()
         {
-            BindContactLogData();
+            //BindContactLogData();
         }
 
         protected string FormatContactInfo(object name, object email)
@@ -139,6 +337,148 @@ namespace ems_app.modules.security
             else
             {
                 return string.Empty;
+            }
+        }
+
+        protected void btnSaveContacts_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                // Save the contact information
+                UpdateAllContactFields();
+
+                // Refresh ONLY the contact displays without full page refresh
+                BindMAPCohortContactData();
+
+                // Show success message
+                lblUserMessage.CssClass = "alert alert-success";
+                lblUserMessage.Text = "Institution contacts updated successfully.";
+
+                // Close the modal and stay on Contact Log tab
+                ScriptManager.RegisterStartupScript(this, this.GetType(), "closeContactModal",
+                    @"closeContactEditModal(); 
+                      // Ensure we stay on Contact Log tab
+                      if (typeof switchToContactLogTab === 'function') {
+                          switchToContactLogTab();
+                      }", true);
+            }
+            catch (Exception ex)
+            {
+                lblUserMessage.CssClass = "alert alert-danger";
+                lblUserMessage.Text = "Error updating contacts: " + ex.Message;
+            }
+        }
+
+        private void LoadContactData()
+        {
+            try
+            {
+                DataTable dtMAPCohortContacts = GetMAPCohortContactData();
+        
+                if (dtMAPCohortContacts != null && dtMAPCohortContacts.Rows.Count > 0)
+                {
+                    DataRow dr = dtMAPCohortContacts.Rows[0];
+            
+                    // Load MAP Workflow contacts
+                    rtbEditLeadManager.Text = dr["LEAD_MANAGER"]?.ToString() ?? "";
+                    rtbEditLeadManagerEmail.Text = dr["LEAD_MANAGER_EMAIL"]?.ToString() ?? "";
+                    rtbEditLeadInitiator.Text = dr["LEAD_INITIATOR"]?.ToString() ?? "";
+                    rtbEditLeadInitiatorEmail.Text = dr["LEAD_INITIATOR_EMAIL"]?.ToString() ?? "";
+                    rtbEditFacultyLead.Text = dr["FACULTY_LEAD"]?.ToString() ?? "";
+                    rtbEditFacultyLeadEmail.Text = dr["FACULTY_LEAD_EMAIL"]?.ToString() ?? "";
+                    rtbEditArticulationOfficer.Text = dr["ARTICULATION_OFFICER"]?.ToString() ?? "";
+                    rtbEditArticulationOfficerEmail.Text = dr["ARTICULATION_OFFICER_EMAIL"]?.ToString() ?? "";
+            
+                    // Load Veterans Resource contacts
+                    rtbEditSchoolCertifyingOfficial.Text = dr["SCHOOL_CERTIFYING_OFFICIAL"]?.ToString() ?? "";
+                    rtbEditSchoolCertifyingOfficialEmail.Text = dr["VETERAN_SCHOOL_CERTIFYING_OFFICIAL_EMAIL"]?.ToString() ?? "";
+                    rtbEditVeteranRepCounselor.Text = dr["VRC_OFFICIAL_FROM_MAP_COHOERT_APPLICATION"]?.ToString() ?? "";
+                    rtbEditVeteranRepCounselorEmail.Text = dr["VRC_OFFICIAL_FROM_MAP_COHOERT_APPLICATION_EMAIL"]?.ToString() ?? "";
+            
+                    // Load Institution contacts
+                    rtbEditPrimaryContact.Text = dr["PRIMARY_CONTACT"]?.ToString() ?? "";
+                    rtbEditPrimaryContactEmail.Text = dr["PRIMARY_CONTACT_EMAIL"]?.ToString() ?? "";
+                    rtbEditCPLCounselorContact.Text = dr["CPL_COUNCELOR_CONTACT"]?.ToString() ?? "";
+                    rtbEditCPLCounselorContactEmail.Text = dr["CPL_COUNCELOR_CONTACT_EMAIL"]?.ToString() ?? "";
+                    rtbEditCPLCoordinator.Text = dr["CPL_COORDINATOR"]?.ToString() ?? "";
+                    rtbEditCPLCoordinatorEmail.Text = dr["CPL_COORDINATOR_EMAIL"]?.ToString() ?? "";
+                    rtbEditAcademicSenatePresident.Text = dr["ACADEMIC_SENATE_PRESIDENT"]?.ToString() ?? "";
+                    rtbEditAcademicSenatePrezEmail.Text = dr["ACADEMIC_SENATE_PRESIDENT_EMAIL"]?.ToString() ?? "";
+                    rtbEditCollegePresident.Text = dr["CEO"]?.ToString() ?? "";
+                    rtbEditCollegePrezEmail.Text = dr["CEO_EMAIL"]?.ToString() ?? "";
+                    rtbEditCurriculumSpecialist.Text = dr["IT_CONTACT"]?.ToString() ?? "";
+                    rtbEditCurriculumSpecialistEmail.Text = dr["IT_CONTACT_EMAIL"]?.ToString() ?? "";
+                    rtbEditVPAA.Text = dr["VPAA"]?.ToString() ?? "";
+                    rtbEditVPAAEmail.Text = dr["VPAA_EMAIL"]?.ToString() ?? "";
+                    rtbEditVPSS.Text = dr["VPSS"]?.ToString() ?? "";
+                    rtbEditVPSSEmail.Text = dr["VPSS_EMAIL"]?.ToString() ?? "";
+                }
+
+                ScriptManager.RegisterStartupScript(this, this.GetType(), "ensureModalVisible",
+                    @"
+                    if (document.getElementById('contactEditModal').style.display !== 'block') {
+                        document.getElementById('contactEditModal').style.display = 'block';
+                        document.body.style.overflow = 'hidden';
+                    }
+                    ", true);
+            }
+            catch (Exception ex)
+            {
+                lblUserMessage.CssClass = "alert alert-danger";
+                lblUserMessage.Text = "Error loading contact data: " + ex.Message;
+            }
+        }
+
+
+        private void UpdateAllContactFields()
+        {
+            // Update MAP Workflow fields
+            UpdateMAPCohortByField("LEAD_MANAGER", rtbEditLeadManager.Text);
+            UpdateMAPCohortByField("LEAD_MANAGER_EMAIL", rtbEditLeadManagerEmail.Text);
+            UpdateMAPCohortByField("LEAD_INITIATOR", rtbEditLeadInitiator.Text);
+            UpdateMAPCohortByField("LEAD_INITIATOR_EMAIL", rtbEditLeadInitiatorEmail.Text);
+            UpdateMAPCohortByField("FACULTY_LEAD", rtbEditFacultyLead.Text);
+            UpdateMAPCohortByField("FACULTY_LEAD_EMAIL", rtbEditFacultyLeadEmail.Text);
+            UpdateMAPCohortByField("ARTICULATION_OFFICER", rtbEditArticulationOfficer.Text);
+            UpdateMAPCohortByField("ARTICULATION_OFFICER_EMAIL", rtbEditArticulationOfficerEmail.Text);
+
+            // Update Veterans Resource fields
+            UpdateMAPCohortByField("SCHOOL_CERTIFYING_OFFICIAL", rtbEditSchoolCertifyingOfficial.Text);
+            UpdateMAPCohortByField("VETERAN_SCHOOL_CERTIFYING_OFFICIAL_EMAIL", rtbEditSchoolCertifyingOfficialEmail.Text);
+            UpdateMAPCohortByField("VRC_OFFICIAL_FROM_MAP_COHOERT_APPLICATION", rtbEditVeteranRepCounselor.Text);
+            UpdateMAPCohortByField("VRC_OFFICIAL_FROM_MAP_COHOERT_APPLICATION_EMAIL", rtbEditVeteranRepCounselorEmail.Text);
+
+            // Update Institution Contact fields
+            UpdateMAPCohortByField("PRIMARY_CONTACT", rtbEditPrimaryContact.Text);
+            UpdateMAPCohortByField("PRIMARY_CONTACT_EMAIL", rtbEditPrimaryContactEmail.Text);
+            UpdateMAPCohortByField("CPL_COUNCELOR_CONTACT", rtbEditCPLCounselorContact.Text);
+            UpdateMAPCohortByField("CPL_COUNCELOR_CONTACT_EMAIL", rtbEditCPLCounselorContactEmail.Text);
+            UpdateMAPCohortByField("CPL_COORDINATOR", rtbEditCPLCoordinator.Text);
+            UpdateMAPCohortByField("CPL_COORDINATOR_EMAIL", rtbEditCPLCoordinatorEmail.Text);
+            UpdateMAPCohortByField("ACADEMIC_SENATE_PRESIDENT", rtbEditAcademicSenatePresident.Text);
+            UpdateMAPCohortByField("ACADEMIC_SENATE_PRESIDENT_EMAIL", rtbEditAcademicSenatePrezEmail.Text);
+            UpdateMAPCohortByField("CEO", rtbEditCollegePresident.Text);
+            UpdateMAPCohortByField("CEO_EMAIL", rtbEditCollegePrezEmail.Text);
+            UpdateMAPCohortByField("IT_CONTACT", rtbEditCurriculumSpecialist.Text);
+            UpdateMAPCohortByField("IT_CONTACT_EMAIL", rtbEditCurriculumSpecialistEmail.Text);
+            UpdateMAPCohortByField("VPAA", rtbEditVPAA.Text);
+            UpdateMAPCohortByField("VPAA_EMAIL", rtbEditVPAAEmail.Text);
+            UpdateMAPCohortByField("VPSS", rtbEditVPSS.Text);
+            UpdateMAPCohortByField("VPSS_EMAIL", rtbEditVPSSEmail.Text);
+        }
+
+        private void UpdateMAPCohortByField(string tableField, string valueToChange)
+        {
+            using (SqlConnection conn = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+            {
+                conn.Open();
+                SqlCommand cmd = new SqlCommand("UpdateMAPCohortByField", conn);
+                cmd.CommandType = CommandType.StoredProcedure;
+                cmd.Parameters.AddWithValue("CollegeName", Session["College"].ToString());
+                cmd.Parameters.AddWithValue("TableField", tableField);
+                cmd.Parameters.AddWithValue("NewTexttoChange", valueToChange);
+                cmd.ExecuteNonQuery();
+                conn.Close();
             }
         }
 
@@ -199,6 +539,7 @@ namespace ems_app.modules.security
 
         private void EditUser(GridDataItem item)
         {
+            ClearInputs();
             sqlAdditionalRoles.SelectParameters["HideImplementation"].DefaultValue = "false";
             Int32 userID = Convert.ToInt32(item["UserID"].Text);
             UserData p = Controllers.User.GetUserDataById(userID);
@@ -206,32 +547,48 @@ namespace ems_app.modules.security
 
             hfUserID.Value = userID.ToString();
 
+            if (newUserExplanation != null)
+            {
+                newUserExplanation.Style["display"] = "none";
+            }
+
             sqlRoles.DataBind();
             rcbRoles.DataBind();
 
             //tbUserID.Text = p.UserID.ToString();
             rtFirstName.Text = p.FirstName;
             rtLastName.Text = p.LastName;
-            rtUserName.Text = p.UserName;
+            if (IsNoLoginUsername(p.UserName))
+            {
+                rtUserName.Text = string.Empty; // show blank to user
+                rtUserName.Attributes["data-nologin-username"] = p.UserName; // keep original placeholder
+            }
+            else
+            {
+                rtUserName.Text = p.UserName;
+                rtUserName.Attributes.Remove("data-nologin-username");
+            }
             rtbEmail.Text = p.Email;
 
             rtTitle.Text = item["Title"].Text == "&nbsp;" ? "" : item["Title"].Text;
 
             rtPassword.Text = getUserPassword(GlobalUtil.Decrypt(p.Password));
 
-            rcbRoles.SelectedValue = item["RoleID"].Text == "&nbsp;" ? "0" : p.RoleID.ToString();
-
+            string userRoleID = GetUserPrimaryRole(userID, p.RoleID);
+            
             sqlAdditionalRoles.DataBind();
             sqlUserSubjects.DataBind();
             rcbAdditionalRoles.DataBind();
             rcbUserSubjects.DataBind();
+
+            rcbRoles.SelectedValue = userRoleID;
 
             //PopulateCollegeRoles(item["CollegeRoles"].Text);
             PopulateCollegeRolesFromDatabase(userID);
             PopulateAdditionalRoles(userID);
             PopulateUserSubjects(userID);
 
-            isFaculty = Convert.ToBoolean(p.ReviewArticulations);
+            isFaculty = UserHasFacultyRoleAnyType(userID);
             rchkAutomaticNotification.Checked = p.AutomaticNotify;
             rchkWelcome.Checked = p.Welcome;
             rchkSuperUser.Checked = p.SuperUser;
@@ -251,7 +608,7 @@ namespace ems_app.modules.security
                 rcbRoles.DataBind();
                 rcbAdditionalRoles.DataBind();
 
-                rcbRoles.SelectedValue = item["RoleID"].Text == "&nbsp;" ? "0" : p.RoleID.ToString();
+                rcbRoles.SelectedValue = userRoleID;
                 PopulateAdditionalRoles(userID);
             }
             rchkEnable2FAForTesting.Checked = p.Enable2FAForTesting;
@@ -269,7 +626,7 @@ namespace ems_app.modules.security
             lblUserMessage.CssClass = string.Empty;
 
             rbResetPassword.Visible = (bool)Session["SuperUser"] == true ? false : true;
-            rbResend.Visible = (bool)Session["SuperUser"];
+            btnResendCredentials.Visible = !string.IsNullOrEmpty(hfUserID.Value) && hfUserID.Value != "0";
             rtPassword.Enabled = (bool)Session["SuperUser"];
             rgUserSubjects.DataBind();
 
@@ -284,8 +641,51 @@ namespace ems_app.modules.security
 
             string showFormScript = @"openUserModal('Edit User');";
             ScriptManager.RegisterStartupScript(this, this.GetType(), "showUserForm", showFormScript, true);
+
+            string initializeScript = @"
+                setTimeout(function() {
+                    initializeSubjectsDropdown();
+                    setTimeout(function() {
+                        initializeSubjectsDropdown();
+                    }, 100);
+                }, 300);";
+            ScriptManager.RegisterStartupScript(this, this.GetType(), "initSubjectsAfterLoad", initializeScript, true);
+
         }
 
+        private string GetUserPrimaryRole(int userID, int? userDataRoleID)
+        {
+            if (userDataRoleID.HasValue && userDataRoleID.Value > 0)
+            {
+                return userDataRoleID.Value.ToString();
+            }
+
+            // If null or 0, check ROLES_USER table for default role
+            try
+            {
+                using (SqlConnection connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+                {
+                    string query = @"SELECT RoleID FROM ROLES_USER 
+                           WHERE UserID = @UserID AND DefaultRole = 1";
+                    SqlCommand cmd = new SqlCommand(query, connection);
+                    cmd.Parameters.AddWithValue("@UserID", userID);
+
+                    connection.Open();
+                    object result = cmd.ExecuteScalar();
+
+                    if (result != null && result != DBNull.Value)
+                    {
+                        return result.ToString();
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                Logger.LogException(ex, "Error getting user primary role", ex.Message, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
+            }
+
+            return "0"; 
+        }
         private void PopulateCollegeRolesFromDatabase(int userID)
         {
             rcbCollegeRoles.ClearSelection();
@@ -530,9 +930,11 @@ namespace ems_app.modules.security
                 using (SqlConnection connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
                 {
                     string query = @"SELECT R.RoleID, R.RoleName 
-                            FROM ROLES_USER RU 
-                            JOIN ROLES R ON RU.RoleID = R.RoleID 
-                            WHERE RU.UserID = @UserID AND R.IsAdditionalRole = 1";
+                    FROM ROLES_USER RU 
+                    JOIN ROLES R ON RU.RoleID = R.RoleID 
+                    WHERE RU.UserID = @UserID 
+                    AND R.IsAdditionalRole = 1 
+                    AND RU.DefaultRole = 0";
 
                     SqlCommand cmd = new SqlCommand(query, connection);
                     cmd.Parameters.AddWithValue("@UserID", userID);
@@ -645,6 +1047,50 @@ namespace ems_app.modules.security
             }
         }
 
+        private const string NoLoginPrefix = "__NOLOGIN__";
+
+        private bool IsNoLoginUsername(string userName)
+        {
+            return !string.IsNullOrEmpty(userName) &&
+                   userName.StartsWith(NoLoginPrefix, StringComparison.Ordinal);
+        }
+
+        private string GenerateNoLoginUsername()
+        {
+            // Short, unique, non-colliding placeholder
+            return NoLoginPrefix + Guid.NewGuid().ToString("N").Substring(0, 10);
+        }
+
+        /* Returns the value that should be persisted to DB:
+         * - Real username if provided
+         * - Existing placeholder (stored in attribute) if still blank
+         * - New placeholder if first time blank
+         * Also sets/maintains the attribute for subsequent edits.
+         */
+        private string ResolveUserNameForPersistence()
+        {
+            var typed = rtUserName.Text?.Trim();
+
+            if (!string.IsNullOrEmpty(typed))
+            {
+                // User provided a real username; clear any placeholder attribute
+                rtUserName.Attributes.Remove("data-nologin-username");
+                return typed;
+            }
+
+            // Still blank; see if we have a stored placeholder from a previous edit
+            var existingPlaceholder = rtUserName.Attributes["data-nologin-username"];
+            if (!string.IsNullOrEmpty(existingPlaceholder))
+            {
+                return existingPlaceholder;
+            }
+
+            // First creation with no username
+            var newPlaceholder = GenerateNoLoginUsername();
+            rtUserName.Attributes["data-nologin-username"] = newPlaceholder;
+            return newPlaceholder;
+        }
+
         private void updateUserData()
         {
             try
@@ -654,22 +1100,52 @@ namespace ems_app.modules.security
                     return;
                 }
 
+                int roleId = 0;
+                int.TryParse(rcbRoles.SelectedValue, out roleId);
+
+                string userNameToPersist = ResolveUserNameForPersistence();
+                bool hasRealUserName = !IsNoLoginUsername(userNameToPersist);
+
                 String oldPassword = userOldPassword;
                 userPasswordValue = rtPassword.Text;
                 int updUser = 0;
 
                 if (Session["SuperUser"].ToString() == "False")
                 {
-                    updUser = Controllers.User.UpdateNotSuperUser(rtUserName.Text, rtFirstName.Text, rtLastName.Text, rtbEmail.Text, Convert.ToInt32(rcbRoles.SelectedValue), Convert.ToInt32(hfUserID.Value), rchkAutomaticNotification.Checked, rchkWelcome.Checked, rchkSuperUser.Checked, rchkDistrictAdministrator.Checked, rchkEnable2FAForTesting.Checked);
+                    updUser = Controllers.User.UpdateNotSuperUser(
+                        userNameToPersist,
+                        rtFirstName.Text,
+                        rtLastName.Text,
+                        rtbEmail.Text,
+                        roleId,
+                        Convert.ToInt32(hfUserID.Value),
+                        rchkAutomaticNotification.Checked,
+                        rchkWelcome.Checked,
+                        rchkSuperUser.Checked,
+                        rchkDistrictAdministrator.Checked,
+                        rchkEnable2FAForTesting.Checked);
                 }
                 else
                 {
-                    updUser = Controllers.User.UpdateUser(rtUserName.Text, GlobalUtil.Encrypt(userPasswordValue), rtFirstName.Text, rtLastName.Text, rtbEmail.Text, Convert.ToInt32(rcbRoles.SelectedValue), Convert.ToInt32(hfUserID.Value), rchkAutomaticNotification.Checked, rchkWelcome.Checked, rchkSuperUser.Checked, rchkDistrictAdministrator.Checked, rchkEnable2FAForTesting.Checked);
+                    updUser = Controllers.User.UpdateUser(
+                        userNameToPersist,
+                        GlobalUtil.Encrypt(userPasswordValue),
+                        rtFirstName.Text,
+                        rtLastName.Text,
+                        rtbEmail.Text,
+                        roleId,
+                        Convert.ToInt32(hfUserID.Value),
+                        rchkAutomaticNotification.Checked,
+                        rchkWelcome.Checked,
+                        rchkSuperUser.Checked,
+                        rchkDistrictAdministrator.Checked,
+                        rchkEnable2FAForTesting.Checked);
                 }
 
                 if (updUser == 0)
                 {
                     UpdateAdditionalUserFields(Convert.ToInt32(hfUserID.Value));
+                    UpdateUserPrimaryRole(Convert.ToInt32(hfUserID.Value), Convert.ToInt32(rcbRoles.SelectedValue));
 
                     SetActiveUser(Convert.ToInt32(hfUserID.Value), (bool)rchkActive.Checked);
                     lblUserMessage.CssClass = "alert alert-success";
@@ -685,7 +1161,9 @@ namespace ems_app.modules.security
                     lblUserMessage.Text = Resources.Messages.UserExist;
                 }
 
-                bool isFaculty = rcbRoles.Text.Trim() == "Faculty" ? true : false;
+                bool isPrimaryFaculty = rcbRoles.Text.Trim() == "Faculty";
+                bool hasAdditionalFaculty = UserHasFacultyRoleAnyType(Convert.ToInt32(hfUserID.Value));
+                bool isFaculty = isPrimaryFaculty || hasAdditionalFaculty;
                 DeleteFacultySubjectsForNotFaculties(Convert.ToInt32(hfUserID.Value), isFaculty);
                 toggleUserRoles(Convert.ToInt32(hfUserID.Value), isFaculty);
                 rgUserRoles.DataBind();
@@ -701,6 +1179,54 @@ namespace ems_app.modules.security
             {
                 lblUserMessage.CssClass = "alert alert-warning";
                 lblUserMessage.Text = "Error Message: " + ex.Message;
+            }
+        }
+
+        private void UpdateUserPrimaryRole(int userID, int roleID)
+        {
+            try
+            {
+                using (SqlConnection connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+                {
+                    connection.Open();
+
+                    // First, remove any existing DefaultRole = true entries for this user
+                    string clearQuery = @"UPDATE ROLES_USER SET DefaultRole = 0 WHERE UserID = @UserID";
+                    SqlCommand clearCmd = new SqlCommand(clearQuery, connection);
+                    clearCmd.Parameters.AddWithValue("@UserID", userID);
+                    clearCmd.ExecuteNonQuery();
+
+                    // Check if this role already exists in ROLES_USER for this user
+                    string checkQuery = @"SELECT COUNT(*) FROM ROLES_USER WHERE UserID = @UserID AND RoleID = @RoleID";
+                    SqlCommand checkCmd = new SqlCommand(checkQuery, connection);
+                    checkCmd.Parameters.AddWithValue("@UserID", userID);
+                    checkCmd.Parameters.AddWithValue("@RoleID", roleID);
+                    int exists = (int)checkCmd.ExecuteScalar();
+
+                    if (exists > 0)
+                    {
+                        // Update existing entry to be the default role
+                        string updateQuery = @"UPDATE ROLES_USER SET DefaultRole = 1 WHERE UserID = @UserID AND RoleID = @RoleID";
+                        SqlCommand updateCmd = new SqlCommand(updateQuery, connection);
+                        updateCmd.Parameters.AddWithValue("@UserID", userID);
+                        updateCmd.Parameters.AddWithValue("@RoleID", roleID);
+                        updateCmd.ExecuteNonQuery();
+                    }
+                    else
+                    {
+                        // Insert new entry as default role
+                        string insertQuery = @"INSERT INTO ROLES_USER (UserID, RoleID, DefaultRole) VALUES (@UserID, @RoleID, 1)";
+                        SqlCommand insertCmd = new SqlCommand(insertQuery, connection);
+                        insertCmd.Parameters.AddWithValue("@UserID", userID);
+                        insertCmd.Parameters.AddWithValue("@RoleID", roleID);
+                        insertCmd.ExecuteNonQuery();
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                Logger.LogException(ex, "Error updating user primary role", ex.Message, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
+                throw;
             }
         }
 
@@ -806,9 +1332,11 @@ namespace ems_app.modules.security
         {
             using (SqlConnection connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
             {
+                // Delete only additional roles (not primary roles)
                 string deleteQuery = @"DELETE FROM ROLES_USER 
-                              WHERE UserID = @UserID 
-                              AND RoleID IN (SELECT RoleID FROM ROLES WHERE IsAdditionalRole = 1)";
+                                     WHERE UserID = @UserID 
+                                     AND RoleID IN (SELECT RoleID FROM ROLES WHERE IsAdditionalRole = 1)
+                                     AND DefaultRole = 0";
                 SqlCommand deleteCmd = new SqlCommand(deleteQuery, connection);
                 deleteCmd.Parameters.AddWithValue("@UserID", userID);
 
@@ -822,12 +1350,24 @@ namespace ems_app.modules.security
                     {
                         if (!string.IsNullOrEmpty(roleId.Trim()))
                         {
-                            string insertQuery = @"INSERT INTO ROLES_USER (UserID, RoleID, DefaultRole) 
-                                          VALUES (@UserID, @RoleID, 0)";
-                            SqlCommand insertCmd = new SqlCommand(insertQuery, connection);
-                            insertCmd.Parameters.AddWithValue("@UserID", userID);
-                            insertCmd.Parameters.AddWithValue("@RoleID", Convert.ToInt32(roleId.Trim()));
-                            insertCmd.ExecuteNonQuery();
+
+                            string checkPrimaryQuery = @"SELECT COUNT(*) FROM ROLES_USER 
+                                                       WHERE UserID = @UserID AND RoleID = @RoleID AND DefaultRole = 1";
+                            SqlCommand checkPrimaryCmd = new SqlCommand(checkPrimaryQuery, connection);
+                            checkPrimaryCmd.Parameters.AddWithValue("@UserID", userID);
+                            checkPrimaryCmd.Parameters.AddWithValue("@RoleID", Convert.ToInt32(roleId.Trim()));
+                            int primaryExists = (int)checkPrimaryCmd.ExecuteScalar();
+
+
+                            if (primaryExists == 0)
+                            {
+                                string insertQuery = @"INSERT INTO ROLES_USER (UserID, RoleID, DefaultRole) 
+                                                     VALUES (@UserID, @RoleID, 0)";
+                                SqlCommand insertCmd = new SqlCommand(insertQuery, connection);
+                                insertCmd.Parameters.AddWithValue("@UserID", userID);
+                                insertCmd.Parameters.AddWithValue("@RoleID", Convert.ToInt32(roleId.Trim()));
+                                insertCmd.ExecuteNonQuery();
+                            }
                         }
                     }
                 }
@@ -934,6 +1474,8 @@ namespace ems_app.modules.security
             return string.Join("", bubbles);
         }
 
+
+
         
         protected void SubjectsFilter_TextChanged(object sender, EventArgs e)
         {
@@ -1011,14 +1553,41 @@ namespace ems_app.modules.security
             return string.Join("", bubbles);
         }
 
-        // Add the filter event handler for additional roles
-        protected void AdditionalRolesFilter_TextChanged(object sender, EventArgs e)
+        protected void RadComboBoxAdditionalRoles_DataBound(object sender, EventArgs e)
         {
-            RadTextBox textBox = (RadTextBox)sender;
-            GridItem gridItem = (GridItem)textBox.NamingContainer;
+            try
+            {
+                RadComboBox combo = (RadComboBox)sender;
+                GridItem gridItem = (GridItem)combo.NamingContainer;
 
-            gridItem.OwnerTableView.GetColumn("AdditionalRoles").CurrentFilterValue = textBox.Text;
-            gridItem.OwnerTableView.Rebind();
+                // Get the current filter value safely
+                string currentFilterValue = gridItem.OwnerTableView.GetColumn("AdditionalRoles").CurrentFilterValue;
+
+                // Only try to set SelectedValue if we have a valid filter value and it exists in the combo
+                if (!string.IsNullOrEmpty(currentFilterValue))
+                {
+                    // Try to find the item by text (role name) since we're filtering by role names
+                    RadComboBoxItem matchingItem = combo.Items.FindItemByText(currentFilterValue);
+                    if (matchingItem != null)
+                    {
+                        matchingItem.Selected = true;
+                    }
+                    else
+                    {
+                        // If not found by text, try by value (role ID)
+                        matchingItem = combo.Items.FindItemByValue(currentFilterValue);
+                        if (matchingItem != null)
+                        {
+                            matchingItem.Selected = true;
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                // Log the exception but don't throw it to prevent breaking the grid
+                Logger.LogException(ex, "Error in RadComboBoxAdditionalRoles_DataBound", ex.Message, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
+            }
         }
 
         protected void rbResetPassword_Click(object sender, EventArgs e)
@@ -1121,7 +1690,6 @@ namespace ems_app.modules.security
 
         protected void rbSave_Click(object sender, EventArgs e)
         {
-
             try
             {
                 if (unselectedMailRole())
@@ -1129,12 +1697,7 @@ namespace ems_app.modules.security
                     return;
                 }
 
-                if (Session["CollegeID"] == null)
-                {
-                    lblUserMessage.CssClass = "alert alert-warning";
-                    lblUserMessage.Text = "There was a problem creating a new user. Please log out of MAP and back in before trying again.";
-                }
-                else if (Convert.ToInt32(Session["CollegeID"]) == 0)
+                if (Session["CollegeID"] == null || Convert.ToInt32(Session["CollegeID"]) == 0)
                 {
                     lblUserMessage.CssClass = "alert alert-warning";
                     lblUserMessage.Text = "There was a problem creating a new user. Please log out of MAP and back in before trying again.";
@@ -1145,16 +1708,43 @@ namespace ems_app.modules.security
                     {
                         userPasswordValue = rtPassword.Text.Trim() != "" ? rtPassword.Text.Trim() : userPasswordValue;
                     }
-                    var insertUser = Controllers.User.InsertUser(rtUserName.Text, GlobalUtil.Encrypt(userPasswordValue), rtFirstName.Text, rtLastName.Text, rtbEmail.Text, Convert.ToInt32(rcbRoles.SelectedValue), Convert.ToInt32(Session["CollegeID"]), rchkAutomaticNotification.Checked, rchkWelcome.Checked, rchkSuperUser.Checked, rchkDistrictAdministrator.Checked, rchkEnable2FAForTesting.Checked);
+
+                    int roleId = 0;
+                    int.TryParse(rcbRoles.SelectedValue, out roleId);
+
+                    string userNameToPersist = ResolveUserNameForPersistence();
+                    bool hasRealUserName = !IsNoLoginUsername(userNameToPersist);
+
+                    var insertUser = Controllers.User.InsertUser(
+                        userNameToPersist,
+                        GlobalUtil.Encrypt(userPasswordValue),
+                        rtFirstName.Text,
+                        rtLastName.Text,
+                        rtbEmail.Text,
+                        roleId,
+                        Convert.ToInt32(Session["CollegeID"]),
+                        rchkAutomaticNotification.Checked,
+                        rchkWelcome.Checked,
+                        rchkSuperUser.Checked,
+                        rchkDistrictAdministrator.Checked,
+                        rchkEnable2FAForTesting.Checked
+                    );
 
                     if (insertUser > 0)
                     {
-                        hfUserID.Value = insertUser.ToString(); 
+                        hfUserID.Value = insertUser.ToString();
 
+                        if (roleId > 0)
+                        {
+                            UpdateUserPrimaryRole(insertUser, roleId);
+                        }
                         UpdateAdditionalUserFields(insertUser);
 
                         hfUserID.Value = insertUser.ToString();
-                        sendCredentialsEmail("User Credentials");
+                        if (hasRealUserName)
+                        {
+                            sendCredentialsEmail("User Credentials");
+                        }
                         lblUserMessage.CssClass = "alert alert-success";
                         lblUserMessage.Text = Resources.Messages.UserInserted;
                         ClearInputs();
@@ -1164,14 +1754,10 @@ namespace ems_app.modules.security
                         RefreshContactLogData();
                         ScriptManager.RegisterStartupScript(this, this.GetType(), "saveCompleteAndRefresh",
                             @"setTimeout(function() { 
-                                closeUserModal(); 
-                                // Force grid refresh from client side
-                                var grid = $find('" + rgUsers.ClientID + @"');
-                                if (grid) {
-                                    grid.get_masterTableView().rebind();
-                                }
-                                console.log('User saved and grid force refreshed');
-                            }, 200);", true);
+                        closeUserModal(); 
+                        var grid = $find('" + rgUsers.ClientID + @"');
+                        if (grid) { grid.get_masterTableView().rebind(); }
+                    }, 200);", true);
                     }
                     else
                     {
@@ -1179,27 +1765,31 @@ namespace ems_app.modules.security
                         lblUserMessage.Text = Resources.Messages.UserExist;
                     }
                 }
-
             }
             catch (Exception ex)
             {
                 Logger.LogException_Page(ex, "Save new student button", Logger.GetStandardErrorMessageEnding().ToString(), Response, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
-
                 lblUserMessage.CssClass = "alert alert-warning";
                 lblUserMessage.Text = "Error Message: " + ex.Message;
             }
-
         }
 
+        private bool IsPrimaryRoleRequired()
+        {
+            return !string.IsNullOrWhiteSpace(rtUserName.Text);
+        }
         private bool unselectedMailRole()
         {
-            if (rcbRoles.SelectedValue.Trim() == "")
+            if (!IsPrimaryRoleRequired())
+                return false;
+
+            if (string.IsNullOrWhiteSpace(rcbRoles.SelectedValue))
             {
                 lblUserMessage.CssClass = "alert alert-warning";
                 lblUserMessage.Text = "Error Message: Primary Role not selected";
                 return true;
             }
-            if (Convert.ToInt32(rcbRoles.SelectedValue) == 0)
+            if (rcbRoles.SelectedValue == "0")
             {
                 lblUserMessage.CssClass = "alert alert-warning";
                 lblUserMessage.Text = "Error Message: Primary Role not selected";
@@ -1234,23 +1824,23 @@ namespace ems_app.modules.security
         {
             try
             {
-                sqlMAPWorkflowContacts.DataBind();
-                sqlVeteransResourceContacts.DataBind();
-                sqlInstitutionContacts.DataBind();
+                ////sqlMAPWorkflowContacts.DataBind();
+                ////sqlVeteransResourceContacts.DataBind();
+                ////sqlInstitutionContacts.DataBind();
 
-                rptMAPAmbassadors.DataBind();
-                rptLeadInitiators.DataBind();
-                rptFacultyLeads.DataBind();
-                rptArticulationOfficers.DataBind();
-                rptVPAA.DataBind();
-                rptVPSS.DataBind();
-                rptSCO.DataBind();
-                rptVeteranCounselors.DataBind();
-                rptPrimaryContacts.DataBind();
-                rptCPLCounselors.DataBind();
-                rptCPLCoordinators.DataBind();
-                rptSenatePresidents.DataBind();
-                rptCollegePresidents.DataBind();
+                //rptMAPAmbassadors.DataBind();
+                //rptLeadInitiators.DataBind();
+                //rptFacultyLeads.DataBind();
+                //rptArticulationOfficers.DataBind();
+                //rptVPAA.DataBind();
+                //rptVPSS.DataBind();
+                //rptSCO.DataBind();
+                //rptVeteranCounselors.DataBind();
+                //rptPrimaryContacts.DataBind();
+                //rptCPLCounselors.DataBind();
+                //rptCPLCoordinators.DataBind();
+                //rptSenatePresidents.DataBind();
+                //rptCollegePresidents.DataBind();
             }
             catch (Exception ex)
             {
@@ -1276,7 +1866,7 @@ namespace ems_app.modules.security
             rcbUserSubjects.ClearSelection();
             rcbCollegeRoles.ClearSelection();
             rbUpdate.Visible = false;
-            rbResend.Visible = false;
+            btnResendCredentials.Visible = false;
             rbSave.Visible = true;
             pnlUserSubjects.Visible = false;
             pnlUserRoles.Visible = false;
@@ -1286,12 +1876,28 @@ namespace ems_app.modules.security
             rtUserInfoTab.Text = "New User";
             pnlUser.Visible = true;
 
+            if (newUserExplanation != null)
+            {
+                newUserExplanation.Style["display"] = "block";
+            }
 
             RadTabStrip1.Visible = true;
             RadMultiPage1.Visible = true;
 
             string showFormScript = @"openUserModal('New User');";
             ScriptManager.RegisterStartupScript(this, this.GetType(), "showUserForm", showFormScript, true);
+
+            string initializeScript = @"
+                setTimeout(function() {
+                    initializeSubjectsDropdown();
+                    updatePasswordFieldVisibility();
+                    setTimeout(function() {
+                        initializeSubjectsDropdown();
+                        updatePasswordFieldVisibility();
+                    }, 100);
+                }, 300);";
+            ScriptManager.RegisterStartupScript(this, this.GetType(), "initSubjectsAfterLoad", initializeScript, true);
+
         }
 
         private void HideUserForm()
@@ -1312,7 +1918,7 @@ namespace ems_app.modules.security
             sqlAdditionalRoles.SelectParameters["HideImplementation"].DefaultValue = "true";
             rcbRoles.DataBind();
             rbUpdate.Visible = false;
-            rbResend.Visible = false;
+            btnResendCredentials.Visible = false;
             rbSave.Visible = true;
             pnlUserSubjects.Visible = false;
             pnlUserRoles.Visible = false;
@@ -1320,7 +1926,13 @@ namespace ems_app.modules.security
             rbResetPassword.Visible = false;
             rtPassword.Text = autoGeneratePassword();
             rtUserInfoTab.Text = "New User";
-            
+
+            string hidePasswordScript = @"
+                setTimeout(function() {
+                    updatePasswordFieldVisibility();
+                }, 100);";
+            ScriptManager.RegisterStartupScript(this, this.GetType(), "initPasswordVisibility", hidePasswordScript, true);
+
         }
 
         private string autoGeneratePassword()
@@ -1384,13 +1996,32 @@ namespace ems_app.modules.security
             pnlUserRoles.Visible = false;
             if (hfUserID.Value != "")
             {
-                if (GlobalUtil.CheckMultipleRoleIsFaculty(userID) == 1 || isFaculty==true)
+                if (UserHasFacultyRoleAnyType(userID) || isFaculty == true)
                 {
                     pnlUserSubjects.Visible = true;
                 }
                 pnlUserRoles.Visible = true;
             }
         }
+
+        //protected void UserNameFilter_TextChanged(object sender, EventArgs e)
+        //{
+        //    RadTextBox textBox = (TextBox)sender;
+        //    GridItem gridItem = (GridItem)textBox.NamingContainer;
+
+        //    if (string.IsNullOrEmpty(textBox.Text))
+        //    {
+        //        gridItem.OwnerTableView.GetColumn("UserName").CurrentFilterFunction = GridKnownFunction.NoFilter;
+        //        gridItem.OwnerTableView.GetColumn("UserName").CurrentFilterValue = string.Empty;
+        //    }
+        //    else
+        //    {
+        //        gridItem.OwnerTableView.GetColumn("UserName").CurrentFilterFunction = GridKnownFunction.Contains;
+        //        gridItem.OwnerTableView.GetColumn("UserName").CurrentFilterValue = textBox.Text;
+        //    }
+        //    gridItem.OwnerTableView.Rebind();
+        //}
+
 
         private string ConvertCollegeRolesToDisplayText(string collegeRolesValues)
         {
@@ -1553,6 +2184,44 @@ namespace ems_app.modules.security
                 return GetActive(id);
             }
             return false;
+        }
+
+        private bool UserHasFacultyRoleAnyType(int userID)
+        {
+            try
+            {
+                if (GlobalUtil.CheckMultipleRoleIsFaculty(userID) == 1)
+                {
+                    return true;
+                }
+
+                using (SqlConnection connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+                {
+                    string query = @"SELECT COUNT(*) FROM ROLES_USER RU 
+                           JOIN ROLES R ON RU.RoleID = R.RoleID 
+                           WHERE RU.UserID = @UserID 
+                           AND R.RoleName = 'Faculty'";
+
+                    SqlCommand cmd = new SqlCommand(query, connection);
+                    cmd.Parameters.AddWithValue("@UserID", userID);
+
+                    connection.Open();
+                    int facultyRoleCount = (int)cmd.ExecuteScalar();
+                    return facultyRoleCount > 0;
+                }
+            }
+            catch (Exception ex)
+            {
+                Logger.LogException(ex, "Error checking if user has faculty role", ex.Message, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
+                return false;
+            }
+        }
+
+        private void SyncPrimaryRoleValidator()
+        {
+            bool hasUsername = !string.IsNullOrWhiteSpace(rtUserName.Text);
+            rfvPrimaryRole.Enabled = hasUsername;
+            rfvPrimaryRole.Visible = hasUsername; 
         }
 
 

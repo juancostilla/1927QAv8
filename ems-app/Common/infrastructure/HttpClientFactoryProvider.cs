@@ -37,6 +37,7 @@ namespace ems_app.Common.infrastructure
             services.AddHttpClient("MapApi", client =>
             {
                 client.BaseAddress = new Uri(_mapApiUrl);
+                client.Timeout = TimeSpan.FromSeconds(900);
                 if (HttpContext.Current.Session != null)
                 {
                     if (HttpContext.Current.Session["UserID"] != null)

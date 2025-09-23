@@ -561,23 +561,26 @@ private void UpdateAutoCompleteBox(RadAutoCompleteBox racb, string value)
     {
         var rbExhibitArticulate = (RadButton)sender;
         var dataItem = (GridDataItem)rbExhibitArticulate.NamingContainer;
-        var exhibitName = dataItem["Title"].Text;
+        var exhibitAceID = dataItem["AceID"].Text;
+        var exhibitTitle = dataItem["Title"].Text;
         // Encodes the value to avoid problems with spaces and special characters
-        string encodedTitle = HttpUtility.JavaScriptStringEncode(HttpUtility.UrlEncode(exhibitName));
+        string encodedAceID = HttpUtility.JavaScriptStringEncode(HttpUtility.UrlEncode(exhibitAceID));
+        string encodedTitle = HttpUtility.JavaScriptStringEncode(HttpUtility.UrlEncode(exhibitTitle));
         // Redirect url
-        var url = $"StudentListOcupationExhibit.aspx?Title={encodedTitle}";
+        var url = $"StudentListOcupationExhibit.aspx?Title={encodedTitle}&AceID={encodedAceID}";
         string secureUrl = TamperProofUrl.CreateTamperProofUrl(TamperProofUrl.GetBaseUrl() + url);
         string script = $"window.open('{secureUrl}', '_blank');";
         ScriptManager.RegisterStartupScript(Page, Page.GetType(), "popup", script, true);
     }
 
-    protected string GetSecureUrl(object titleObj)
-    {
-        string exhibitName = Convert.ToString(titleObj);
-        string encodedTitle = HttpUtility.JavaScriptStringEncode(HttpUtility.UrlEncode(exhibitName));
-        var url = $"StudentListOcupationExhibit.aspx?Title={encodedTitle}";
-        return TamperProofUrl.CreateTamperProofUrl(TamperProofUrl.GetBaseUrl() + url);
-    }
+    // Function not being used. Not sure why it is still here 1949
+    //protected string GetSecureUrl(object titleObj)
+    //{
+    //    string exhibitTitle = Convert.ToString(titleObj);
+    //    string encodedTitle = HttpUtility.JavaScriptStringEncode(HttpUtility.UrlEncode(exhibitTitle));
+    //    var url = $"StudentListOcupationExhibit.aspx?Title={encodedTitle}";
+    //    return TamperProofUrl.CreateTamperProofUrl(TamperProofUrl.GetBaseUrl() + url);
+    //}
 
     protected void rrblToggleCreditRecommendation_SelectedIndexChanged(object sender, EventArgs e)
     {

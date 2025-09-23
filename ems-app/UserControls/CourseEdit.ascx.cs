@@ -182,7 +182,7 @@ namespace ems_app.UserControls
                         else
                         {
                             // courseType = 1 means mark it as elective course
-                            courseType = 1;
+                            courseType = 3;
                         }
                         InsertCourse(collegeId, userId, subjectId, courseNumber, courseTitle, unitId, comments, catalogDescription, topsCodeId, courseType);
                     }

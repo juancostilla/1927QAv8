@@ -676,9 +676,17 @@ namespace ems_app.modules.notifications
 
                 if (e.CommandName == "MoveForward" || e.CommandName == "Return" || e.CommandName == "Denied" || e.CommandName == "Archive" || e.CommandName == "Adopt")
                 {
-                    foreach (GridDataItem item in grid.Items)
+                    //foreach (GridDataItem item in grid.Items)
+                    //{
+                    //    articulations.Add(Convert.ToInt32(item["id"].Text), 0);
+                    //}
+
+                    DataView dv = (DataView)sqlFacultyReviewArticulations.Select(DataSourceSelectArguments.Empty);
+                    DataTable dt = dv.ToTable();
+
+                    foreach (DataRow row in dt.Rows)
                     {
-                        articulations.Add(Convert.ToInt32(item["id"].Text), 0);
+                        articulations.Add(Convert.ToInt32(row["id"].ToString()), 0);
                     }
 
                     Session["articulationList"] = articulations;

@@ -91,6 +91,9 @@
             padding-left: 10px;
           }
 
+         
+
+
     </style>
 </asp:Content>
 <asp:Content ID="Content2" ContentPlaceHolderID="ContentPlaceHolder2" runat="server">
@@ -108,300 +111,9 @@
             </ToggleStates>
         </telerik:RadSwitch>
     </div>
-    <telerik:RadWizard RenderMode="Lightweight" ID="RadWizard1" runat="server" Width="100%" Skin="Material"  OnActiveStepChanged="RadWizard1_ActiveStepChanged">
+    <telerik:RadWizard RenderMode="Lightweight" ID="RadWizard1" runat="server" Width="100%" Skin="Material">
         <WizardSteps>
-            <telerik:RadWizardStep Title="Contact Log" StepType="Start" CssClass="additional-information">
-                <asp:Panel runat="server" ID="pnlAdditionalContacts" CssClass="row">
-                    <div class="col-6 col-md-4">
-                        <fieldset class="map-workflow">
-                            <h2 id="legendMapWorkflow" style="font-size: 18px !important; padding: 10px 0;" runat="server">MAP Workflow <span style="font-size: 13px !important;"><i class='fa fa-question-circle'></i></span></h2>
-                            <telerik:RadToolTip ManualClose="true" ID="RadToolTip1" TargetControlID="legendMapWorkflow" runat="server" Text="The workflow consists of users who have an active role assignment within MAP.  This list can help keep record of the primary user in each role. There are 5 user types to which a person can be assigned: Ambassador, Initiator, Faculty, Articulation Officer, Implementation. Multiple people can be placed in each role. To assign user roles, visit the User module under Settings within the Main Menu." Width="500px"></telerik:RadToolTip>
-                            <div class="row">
-                                <div class="col-3 d-flex align-items-end">
-                                    <label>MAP Ambassador (Yourself)</label>
-                                </div>
-                                <div class="col-9">
-                                    <telerik:RadTextBox ID="rtbLeadManager" runat="server" Width="90%" CssClass="mt-1 mb-1" OnTextChanged="rtChangeManager_Changed" AutoPostBack="true"></telerik:RadTextBox>
-                                    <asp:Label runat="server" ID="iconMAPAmbassador" Text="<i class='fa fa-question-circle'></i>" />
-                                    <telerik:RadToolTip ManualClose="true" ID="rttMAPAMbassador" TargetControlID="iconMAPAmbassador" runat="server" Text="The MAP Ambassador is the lead for the college MAP team. This role serves as the main point of contact with the statewide MAP Initiative Team and coordinator for the local college team. This role develops general knowledge of all MAP designated roles and tasks. The MAP Ambassador stays in contact with MAP Initiative Team to discuss updates, plans, training opportunities, and generate new ideas to maximize CPL for students." Width="500px"></telerik:RadToolTip>
-                                </div>
-                            </div>
-                            <div class="row">
-                                <div class="col-3 d-flex align-items-end">
-                                    <label>MAP Ambassador Email</label>
-                                </div>
-                                <div class="col-9">
-                                    <telerik:RadTextBox ID="rtbLeadManagerEmail" runat="server" Width="90%" CssClass="mt-1 mb-1" OnTextChanged="rtChangeManager_Changed" AutoPostBack="true">
-                                        <ClientEvents OnBlur="validateEmail" />
-                                    </telerik:RadTextBox>
-                                    <asp:Label ID="lblEmailError" runat="server" Text="Please enter a valid email address." ForeColor="Red" Font-Size="Small" Style="display:none;"></asp:Label>
-                                </div>
-                            </div>
-                            <div class="row">
-                                <div class="col-3 d-flex align-items-end">
-                                    <label>Initiator</label>
-                                </div>
-                                <div class="col-9">
-                                    <telerik:RadTextBox ID="rtbLeadInitiator" runat="server" Width="90%" CssClass="mt-1 mb-1" OnTextChanged="rtChangeManager_Changed" AutoPostBack="true"></telerik:RadTextBox>
-                                    <asp:Label runat="server" ID="iconInitiator" Text="<i class='fa fa-question-circle'></i>" />
-                                    <telerik:RadToolTip ManualClose="true" ID="rttInitiator" TargetControlID="iconInitiator" runat="server" Text="Not all colleges have an Initiator assigned to this role. Some rely on a counselor, articulation officer, or A&R staff for this function. Whether it is an initiator or counselor or otherwise, the role plays a key part in the success of the MAP process. The Initiator relies on their expertise in creating equivalencies to use MAP to link (or map) college courses with the appropriate credit recommendations. In MAP, these linkages are called Articulation Recommendations (ARs). Once an AR is created, it is automatically forwarded in the approval queue to the next approver (faculty in most cases)." Width="500px"></telerik:RadToolTip>
-                                </div>
-                            </div>
-                            <div class="row">
-                                <div class="col-3 d-flex align-items-end">
-                                    <label>Initiator Email</label>
-                                </div>
-                                <div class="col-9">
-                                    <telerik:RadTextBox ID="rtbLeadInitiatorEmail" runat="server" Width="90%" CssClass="mt-1 mb-1" OnTextChanged="rtChangeManager_Changed" AutoPostBack="true"></telerik:RadTextBox>
-                                </div>
-                            </div>
-                            <div class="row">
-                                <div class="col-3 d-flex align-items-end">
-                                    <label>Faculty Lead</label>
-                                </div>
-                                <div class="col-9">
-                                    <telerik:RadTextBox ID="rtbFacultyLead" runat="server" Width="90%" CssClass="mt-1 mb-1" OnTextChanged="rtChangeManager_Changed" AutoPostBack="true"></telerik:RadTextBox>
-                                    <asp:Label runat="server" ID="iconFaculty" Text="<i class='fa fa-question-circle'></i>" />
-                                    <telerik:RadToolTip ManualClose="true" ID="rttFaculty" TargetControlID="iconFaculty" runat="server" Text="Not all colleges will have a MAP Faculty Lead assigned to this role. Instead, some colleges may divide the responsibilities among several Faculty Discipline Approvers.  Whether it is a MAP Faculty Lead or otherwise, the role is vitally important to ensure academic integrity of the approval process. The MAP Faculty Lead works with colleagues from a variety of disciplines to help them understand the MAP approval process for Military Credit for Prior Learning (MilCPL) and other Credit for Prior Learning (CPL). The overall goal is to build understanding and support for MilCPL and CPL while assisting faculty approvers to complete (or adopt) articulations for all possible courses at the college. " Width="500px">
-                                    </telerik:RadToolTip>
-                                </div>
-                            </div>
-                            <div class="row">
-                                <div class="col-3 d-flex align-items-end">
-                                    <label>Faculty Lead Email</label>
-                                </div>
-                                <div class="col-9">
-                                    <telerik:RadTextBox ID="rtbFacultyLeadEmail" runat="server" Width="90%" CssClass="mt-1 mb-1" OnTextChanged="rtChangeManager_Changed" AutoPostBack="true"></telerik:RadTextBox>
-                                </div>
-                            </div>
-                            <div class="row">
-                                <div class="col-3 d-flex align-items-end">
-                                    <label>Articulation Officer</label>
-                                </div>
-                                <div class="col-9">
-                                    <telerik:RadTextBox ID="rtbArticulationOfficer" runat="server" Width="90%" CssClass="mt-1 mb-1" OnTextChanged="rtChangeManager_Changed" AutoPostBack="true"></telerik:RadTextBox>
-                                    <asp:Label runat="server" ID="iconArticulationOfficer" Text="<i class='fa fa-question-circle'></i>" />
-                                    <telerik:RadToolTip ManualClose="true" ID="rttArticulationOffier" TargetControlID="iconArticulationOfficer" runat="server" Text="Not all colleges have an Articulation Officer assigned to this role. Some colleges may choose to bypass this step in the 4-tier approval process; others may assign a counselor to add notes to articulation decisions in MAP.  Whether it is an articulation officer or a counselor or otherwise, the role is important to ensure that all transfer considerations are noted on approved articulations. The Articulation Officer reviews faculty approved articulations and adds notes or considerations with respect to transferability of the articulated credit. These notes are available to counselors and initiators as they apply CPL to student records." Width="500px">
-                                    </telerik:RadToolTip>
-                                </div>
-                            </div>
-                            <div class="row">
-                                <div class="col-3 d-flex align-items-end">
-                                    <label>Articulation Officer Email</label>
-                                </div>
-                                <div class="col-9">
-                                    <telerik:RadTextBox ID="rtbArticulationOfficerEmail" runat="server" Width="90%" CssClass="mt-1 mb-1" OnTextChanged="rtChangeManager_Changed" AutoPostBack="true"></telerik:RadTextBox>
-                                </div>
-                            </div>
-                        </fieldset>
-                    </div>
-                    <div class="col-6 col-md-4">
-                        <fieldset class="veterans-resources">
-                            <h2 id="legendVeteranResource" style="font-size: 18px !important; padding: 10px 0;" runat="server">Veterans Resource <span style="font-size: 13px !important;"><i class='fa fa-question-circle'></i></span></h2>
-                            <telerik:RadToolTip ManualClose="true" ID="RadToolTip2" TargetControlID="legendVeteranResource" runat="server" Text="These representatives are the heart of military CPL at your campus. These contacts know the veteran student population and understand the skill sets they possess upon enrollment. Regarding articulation, these MAP team members are a vital resource in translating military learning to course credits." Width="500px"></telerik:RadToolTip>
-                            <div class="row">
-                                <div class="col-4 d-flex align-items-end">
-                                    <label>VPAA</label>
-                                </div>
-                                <div class="col-8">
-                                    <telerik:RadTextBox ID="rtbVPAA" runat="server" Width="90%" CssClass="mt-1 mb-1" OnTextChanged="rtChangeManager_Changed" AutoPostBack="true"></telerik:RadTextBox>
-                                    <asp:Label runat="server" ID="iconVPAA" Text="<i class='fa fa-question-circle'></i>" />
-                                    <telerik:RadToolTip ManualClose="true" ID="rttVPAA" TargetControlID="iconVPAA" runat="server" Text="The Vice President of Academic Affairs may or may not serve as the MAP Ambassador. Nevertheless, the VPAA plays a vital role in providing support and advocacy for CPL collegewide. If articulations are included in the Curriculum Committee consent agenda approval process, the VPAA may facilitate this. This role facilitates the appointment process for the various MAP roles and often makes determinations concerning funding from a variety of sources (SEA, SWF, HEERF, Grants, Foundation Grants) to support articulation activities." Width="500px"></telerik:RadToolTip>
-                                </div>
-                            </div>
-                            <div class="row">
-                                <div class="col-4 d-flex align-items-end">
-                                    <label>VPAA Email</label>
-                                </div>
-                                <div class="col-8">
-                                    <telerik:RadTextBox ID="rtbVPAAEmail" runat="server" Width="90%" CssClass="mt-1 mb-1" OnTextChanged="rtChangeManager_Changed" AutoPostBack="true"></telerik:RadTextBox>
-                                </div>
-                            </div>
-                            <div class="row">
-                                <div class="col-4 d-flex align-items-end">
-                                    <label>School Certifying Official</label>
-                                </div>
-                                <div class="col-8">
-                                    <telerik:RadTextBox ID="rtbSchoolCertifyngOfficial" runat="server" Width="90%" CssClass="mt-1 mb-1" OnTextChanged="rtChangeManager_Changed" AutoPostBack="true"></telerik:RadTextBox>
-                                    <asp:Label runat="server" ID="iconSchoolCert" Text="<i class='fa fa-question-circle'></i>" />
-                                    <telerik:RadToolTip ManualClose="true" ID="rttSchoolCert" TargetControlID="iconSchoolCert" runat="server" Text="The School Certifying Official (SCO) will be responsible for all VA related matters that include certifying veterans utilizing educational benefits. SCO will provide general information on educational benefits and Credit for Prior Learning (CPL). The overall goal is to recruit and retain veterans by introducing MAP and utilizing outreach methods. " Width="500px"></telerik:RadToolTip>
-                                </div>
-                            </div>
-                            <div class="row">
-                                <div class="col-4 d-flex align-items-end">
-                                    <label>School Certifying Official Email</label>
-                                </div>
-                                <div class="col-8">
-                                    <telerik:RadTextBox ID="rtbVeteranSchgoolCertifying" runat="server" Width="90%" CssClass="mt-1 mb-1" OnTextChanged="rtChangeManager_Changed" AutoPostBack="true"></telerik:RadTextBox>
-                                </div>
-                            </div>
-                            <div class="row">
-                                <div class="col-4 d-flex align-items-end">
-                                    <label>Veteran Rep/Counselor</label>
-                                </div>
-                                <div class="col-8">
-                                    <telerik:RadTextBox ID="rtbVRCOfficial" runat="server" Width="90%" CssClass="mt-1 mb-1" OnTextChanged="rtChangeManager_Changed" AutoPostBack="true"></telerik:RadTextBox>
-                                    <asp:Label runat="server" ID="iconVetRep" Text="<i class='fa fa-question-circle'></i>" />
-                                    <telerik:RadToolTip ManualClose="true" ID="rttVetRep" TargetControlID="iconVetRep" runat="server" Text="The JST Recipient will be notified when a potential student performs a search from the public <a href='https://veteransmapsearch.azurewebsites.net/default.aspx' target='_blank' style='text-decoration:underline;'>MAP Search Tool</a>. This user will require access to JST records within the Student/CPL Intake and should therefore be assigned the Ambassador or Initiator role. This person should work closely with the veteran population on your campus (i.e. Veterans Counselor or School Certifying Official)." Width="500px"></telerik:RadToolTip>
-                                </div>
-                            </div>
-                            <div class="row">
-                                <div class="col-4 d-flex align-items-end">
-                                    <label>Veteran Rep Email</label>
-                                </div>
-                                <div class="col-8">
-                                    <telerik:RadTextBox ID="rtbVRCOfficialEmail" runat="server" Width="90%" CssClass="mt-1 mb-1" OnTextChanged="rtChangeManager_Changed" AutoPostBack="true"></telerik:RadTextBox>
-                                </div>
-                            </div>
-                        </fieldset>
-
-                    </div>
-                    <div class="col-6 col-md-4">
-                        <fieldset class="institution-contacts">
-                            <h2 id="legendInstitutionContacts" style="font-size: 18px !important; padding: 10px 0;" runat="server">Institution Contacts <span style="font-size: 13px !important;"><i class='fa fa-question-circle'></i></span></h2>
-                            <telerik:RadToolTip ManualClose="true" ID="RadToolTip3" TargetControlID="legendInstitutionContacts" runat="server" Text="Individuals who may not necessarily have an active role in using the MAP Application but are part of the MAP Team at their college to promote CPL for their institution. Some roles within the institution contacts may need view access only to keep track of the CPL credits being awarded at their institutions." Width="500px"></telerik:RadToolTip>
-                            <div class="row">
-                                <div class="col-4 d-flex align-items-end">
-                                    <label>Primary Contact</label>
-                                </div>
-                                <div class="col-8">
-                                    <telerik:RadTextBox ID="rtbPrimaryContact" runat="server" Width="90%" CssClass="mt-1 mb-1" OnTextChanged="rtChangeManager_Changed" AutoPostBack="true"></telerik:RadTextBox>
-                                    <asp:Label runat="server" ID="iconPrimaryContact" Text="<i class='fa fa-question-circle'></i>" />
-                                    <telerik:RadToolTip ManualClose="true" ID="rttPrimaryContact" TargetControlID="iconPrimaryContact" runat="server" Text="This role serves as the primary point of contact with the MAP Leadership Team. Most often, the MAP Ambassador serves in this role. The primary contact forwards communications and information to college team members as needed and serves as a single point of contact between the colleges and the MAP." Width="500px"></telerik:RadToolTip>
-                                </div>
-                            </div>
-                            <div class="row">
-                                <div class="col-4 d-flex align-items-end">
-                                    <label>Primary Contact Email</label>
-                                </div>
-                                <div class="col-8">
-                                    <telerik:RadTextBox ID="rtbPrimaryContactEmail" runat="server" Width="90%" CssClass="mt-1 mb-1" OnTextChanged="rtChangeManager_Changed" AutoPostBack="true">
-                                        <ClientEvents OnBlur="validateEmail2" />
-                                    </telerik:RadTextBox>
-                                     <asp:Label ID="lblErrorPrimaryContactEmail" runat="server" Text="Please enter a valid email address." ForeColor="Red" Font-Size="Small" Style="display:none;"></asp:Label>
-                                </div>
-                            </div>
-
-
-                            <div class="row">
-                                <div class="col-4 d-flex align-items-end">
-                                    <label>CPL Counselor Contact</label>
-                                </div>
-                                <div class="col-8">
-                                    <telerik:RadTextBox ID="rtbCPLCouncelorContact" runat="server" Width="90%" CssClass="mt-1 mb-1" OnTextChanged="rtChangeManager_Changed" AutoPostBack="true"></telerik:RadTextBox>
-                                    <asp:Label runat="server" ID="iconCPLCouncelorContact" Text="<i class='fa fa-question-circle'></i>" />
-                                    <telerik:RadToolTip ManualClose="true" ID="rttCPLCouncelorContact" TargetControlID="iconCPLCouncelorContact" runat="server" Text="This role serves as the CPL Counselor contact with the MAP Leadership Team." Width="500px"></telerik:RadToolTip>
-                                </div>
-                            </div>
-                            <div class="row">
-                                <div class="col-4 d-flex align-items-end">
-                                    <label>CPL Counselor Contact Email</label>
-                                </div>
-                                <div class="col-8">
-                                    <telerik:RadTextBox ID="rtbCPLCouncelorContactEmail" runat="server" Width="90%" CssClass="mt-1 mb-1" OnTextChanged="rtChangeManager_Changed" AutoPostBack="true"></telerik:RadTextBox>
-                                </div>
-                            </div>
-
-                            
-                            <div class="row">
-                                <div class="col-4 d-flex align-items-end">
-                                    <label>CPL Coordinator</label>
-                                </div>
-                                <div class="col-8">
-                                    <telerik:RadTextBox ID="rtbCPLCoordinator" runat="server" Width="90%" CssClass="mt-1 mb-1" OnTextChanged="rtChangeManager_Changed" AutoPostBack="true"></telerik:RadTextBox>
-                                    <asp:Label runat="server" ID="iconCPLCoordinator" Text="<i class='fa fa-question-circle'></i>" />
-                                    <telerik:RadToolTip ManualClose="true" ID="RadToolTip4" TargetControlID="iconCPLCoordinator" runat="server" Text="A staff member who manages the Credit for Prior Learning (CPL) process, helping students earn college credit for skills and knowledge gained outside traditional classrooms through work experience, military training, or industry certifications." Width="500px"></telerik:RadToolTip>
-                                </div>
-                            </div>
-                            <div class="row">
-                                <div class="col-4 d-flex align-items-end">
-                                    <label>CPL Coordinator Email</label>
-                                </div>
-                                <div class="col-8">
-                                    <telerik:RadTextBox ID="rtbCPLCoordinatorEmail" runat="server" Width="90%" CssClass="mt-1 mb-1" OnTextChanged="rtChangeManager_Changed" AutoPostBack="true"></telerik:RadTextBox>
-                                </div>
-                            </div>
-
-                            <div class="row">
-                                <div class="col-4 d-flex align-items-end">
-                                    <label>Academic Senate President</label>
-                                </div>
-                                <div class="col-8">
-                                    <telerik:RadTextBox ID="rtbAcademicSenatePresident" runat="server" Width="90%" CssClass="mt-1 mb-1" OnTextChanged="rtChangeManager_Changed" AutoPostBack="true"></telerik:RadTextBox>
-                                    <asp:Label runat="server" ID="iconAcademicSenate" Text="<i class='fa fa-question-circle'></i>" />
-                                    <telerik:RadToolTip ManualClose="true" ID="rttAcademicSenate" TargetControlID="iconAcademicSenate" runat="server" Text="The Academic Senate President plays a critical role in ensuring that policies and procedures associated with CPL are maintained at the college and district. MAP is unique in that it fundamentally relies on faculty for support and approval of CPL at the college. This is in alignment with participatory governance and 10+1. The Senate President sets the campus tone concerning the equitable acceptance of CPL at the college. Because not all faculty are familiar with the benefits of CPL for adult learners, nor the positive equity impact of CPL, we rely on the Senate leadership to educate and advocate for CPL among faculty colleagues." Width="500px"></telerik:RadToolTip>
-                                </div>
-                            </div>
-                            <div class="row">
-                                <div class="col-4 d-flex align-items-end">
-                                    <label>Academic Senate President Email</label>
-                                </div>
-                                <div class="col-8">
-                                    <telerik:RadTextBox ID="rtbAcademicSenatePresidentEmail" runat="server" Width="90%" CssClass="mt-1 mb-1" OnTextChanged="rtChangeManager_Changed" AutoPostBack="true"></telerik:RadTextBox>
-                                </div>
-                            </div>
-                            <div class="row">
-                                <div class="col-4 d-flex align-items-end">
-                                    <label>College President</label>
-                                </div>
-                                <div class="col-8">
-                                    <telerik:RadTextBox ID="rtbCEO" runat="server" Width="90%" CssClass="mt-1 mb-1" OnTextChanged="rtChangeManager_Changed" AutoPostBack="true"></telerik:RadTextBox>
-                                    <asp:Label runat="server" ID="iconCollegePresident" Text="<i class='fa fa-question-circle'></i>" />
-                                    <telerik:RadToolTip ManualClose="true" ID="rttCollegePresident" TargetControlID="iconCollegePresident" runat="server" Text="The President/CEO supports the MAP Initiative vision to maximize CPL for veteran and other students by facilitating policy and procedure changes needed to advance CPL both locally and statewide." Width="500px"></telerik:RadToolTip>
-                                </div>
-                            </div>
-                            <div class="row">
-                                <div class="col-4 d-flex align-items-end">
-                                    <label>College President Email</label>
-                                </div>
-                                <div class="col-8">
-                                    <telerik:RadTextBox ID="rtbCEOEmail" runat="server" Width="90%" CssClass="mt-1 mb-1" OnTextChanged="rtChangeManager_Changed" AutoPostBack="true"></telerik:RadTextBox>
-                                </div>
-                            </div>
-                            <div class="row">
-                                <div class="col-4 d-flex align-items-end">
-                                    <label>Curriculum Specialist</label>
-                                </div>
-                                <div class="col-8">
-                                    <telerik:RadTextBox ID="rtbITContact" runat="server" Width="90%" CssClass="mt-1 mb-1" OnTextChanged="rtChangeManager_Changed" AutoPostBack="true"></telerik:RadTextBox>
-                                    <asp:Label runat="server" ID="iconCurriculumSpecialist" Text="<i class='fa fa-question-circle'></i>" />
-                                    <telerik:RadToolTip ManualClose="true" ID="rttCurriculumSpecialist" TargetControlID="iconCurriculumSpecialist" runat="server" Text="The IT Contact is important during the initial configuration of MAP at the college. Because MAP can be used without additional course and program data (in vanilla form), the IT Contact may not be needed. For colleges that wish to include more complete course and program data (Course descriptions, SLOs, Courses in Programs, Cross Listed Course data, etc.), the It Contact will provide institution’s API integration or upload flat (csv) files directly into MAP.  Beyond providing periodic updates, IT Contact will have little to no responsibilities.  " Width="500px"></telerik:RadToolTip>
-                                </div>
-                            </div>
-                            <div class="row">
-                                <div class="col-4 d-flex align-items-end">
-                                    <label>Curriculum Specialist Email</label>
-                                </div>
-                                <div class="col-8">
-                                    <telerik:RadTextBox ID="rtbITContactEmail" runat="server" Width="90%" CssClass="mt-1 mb-1" OnTextChanged="rtChangeManager_Changed" AutoPostBack="true"></telerik:RadTextBox>
-                                </div>
-                            </div>
-                            <div class="row">
-                                <div class="col-4 d-flex align-items-end">
-                                    <label>VPSS</label>
-                                </div>
-                                <div class="col-8">
-                                    <telerik:RadTextBox ID="rtbVPSS" runat="server" Width="90%" CssClass="mt-1 mb-1" OnTextChanged="rtChangeManager_Changed" AutoPostBack="true"></telerik:RadTextBox>
-                                    <asp:Label runat="server" ID="iconVPSS" Text="<i class='fa fa-question-circle'></i>" />
-                                    <telerik:RadToolTip ManualClose="true" ID="rttVPSS" TargetControlID="iconVPSS" runat="server" Text="The Vice President of Student Services (VPSS) plays a vital role in providing support and advocacy for CPL collegewide. The VPSS often oversees important CPL areas such as the Veterans Resource Center, Counseling, A&amp;R, and outreach. This role facilitates the appointment process for the various MAP roles (initiator, counselor, articulation officer) and often makes determinations concerning funding from a variety of sources to support CPL activities." Width="500px"></telerik:RadToolTip>
-                                </div>
-                            </div>
-                            <div class="row">
-                                <div class="col-4 d-flex align-items-end">
-                                    <label>VPSS Email</label>
-                                </div>
-                                <div class="col-8">
-                                    <telerik:RadTextBox ID="rtbVPSSEmail" runat="server" Width="90%" CssClass="mt-1 mb-1" OnTextChanged="rtChangeManager_Changed" AutoPostBack="true"></telerik:RadTextBox>
-                                </div>
-                            </div>
-                            <telerik:RadTextBox ID="rtbStatus" runat="server" Visible="false" Label="Status" Width="90%" CssClass="mt-1 mb-1" Display="false"></telerik:RadTextBox>
-                            <telerik:RadTextBox ID="rtbVeterans" runat="server" Visible="false" Label="Veterans" Width="90%" CssClass="mt-1 mb-1" Display="false"></telerik:RadTextBox>
-                        </fieldset>
-
-                    </div>
-                </asp:Panel>
-            </telerik:RadWizardStep>
-            <telerik:RadWizardStep Title="Set Up Workflow/Users" CssClass="workflow-configuration">
+            <telerik:RadWizardStep Title="Set Up Workflow/Users" StepType="Start" CssClass="workflow-configuration">
                 <div class="row">
                     <div class="col-12">
                         <asp:SqlDataSource ID="sqlWorkflow" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="select s.id, r.RoleName, s.BypassStage, r.RoleDescription, s.AutoApprovalNumberOfDays, sat.ApprovalTypeDescription from Stages s left outer join ROLES r on s.RoleId = r.RoleID left outer join StageApprovalType sat on s.EnforceApproval = sat.EnforceApproval and isnull(s.AutoApprovalNumberOfDays, 0) = isnull(sat.AutoApprovalNumberOfDays, 0) where s.CollegeId = @CollegeID and s.[Order] < 4 order by s.[Order]" UpdateCommand="UPDATE Stages SET BypassStage = @BypassStage, EnforceApproval = case when @AutoApprovalNumberOfDays > 0 then 0 else 1 end, AutoApprovalNumberOfDays = @AutoApprovalNumberOfDays WHERE id=@id">
@@ -651,7 +363,7 @@
                                                             <telerik:GridEditCommandColumn UniqueName="StudentCountGridEdit" ItemStyle-HorizontalAlign="Left" HeaderStyle-Width="30px" ItemStyle-Width="30px" HeaderStyle-CssClass="edit-column" ItemStyle-CssClass="edit-column"/>
                                                             <telerik:GridBoundColumn HeaderText="Catalog Year" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" HeaderStyle-Width="200px" HeaderStyle-Font-Bold="true" DataField="CatalogYear" UniqueName="CatalogYear" ReadOnly="true">
                                                             </telerik:GridBoundColumn>
-                                                            <telerik:GridNumericColumn HeaderText="Total service members enrolled" HeaderTooltip="Total number of service members enrolled at your college according to the VA Benefits" DataFormatString="{0:#,#}" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" HeaderStyle-Width="150px" HeaderStyle-Font-Bold="true" DataField="StudentHeadCount" UniqueName="StudentHeadCount" MaxLength="10">
+                                                            <telerik:GridNumericColumn HeaderText="Total service members enrolled" HeaderTooltip="Military enrollments based on the Chancellor's Office Datamart Special Populations report (https://datamart.cccco.edu/). To correct any errors, please use the MIS data submission process and notify our team to update your data in MAP" DataFormatString="{0:#,#}" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" HeaderStyle-Width="150px" HeaderStyle-Font-Bold="true" DataField="StudentHeadCount" UniqueName="StudentHeadCount" MaxLength="10">
                                                             </telerik:GridNumericColumn>
                                                             <telerik:GridNumericColumn HeaderText="Total service members in MAP" DataFormatString="{0:#,#}" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" HeaderStyle-Width="150px" HeaderStyle-Font-Bold="true" DataField="StudentCPLtypeMilitaryCount" UniqueName="StudentCPLtypeMilitaryCount" MaxLength="10" ReadOnly="true">
                                                             </telerik:GridNumericColumn>
@@ -727,7 +439,7 @@
                                               <asp:SqlDataSource ID="sqlSubjects" runat="server"
                                                 ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>"
                                                 SelectCommand="
-                                                  SELECT subject_id, subject
+                                                  SELECT subject_id, subject, ISNULL(subjectname,'') AS subjectname      
                                                   FROM dbo.tblSubjects
                                                   WHERE college_id = @CollegeID
                                                     AND (iselective = 1 OR isareacredit = 1)
@@ -748,7 +460,7 @@
                                                 AllowSorting="true"
                                                 >
                                               <MasterTableView AutoGenerateColumns="false" DataKeyNames="outline_id,subject_id, IssuedFormID" CommandItemDisplay="Top" EditMode="InPlace" InsertItemDisplay="Top">
-                                                  <CommandItemSettings ShowAddNewRecordButton="true" AddNewRecordText="Add new course" />
+                                                  <CommandItemSettings ShowAddNewRecordButton="true" AddNewRecordText="Add new record" />
                                                 <Columns>
                                                   <telerik:GridEditCommandColumn UniqueName="EditCol" />
 
@@ -758,8 +470,10 @@
                                                         RenderMode="Lightweight" Width="180px"
                                                         EmptyMessage="Select type"
                                                         AutoPostBack="true"
-                                                        OnSelectedIndexChanged="rcbType_SelectedIndexChanged"
-                                                        OnClientSelectedIndexChanged="onTypeChanged" OnClientLoad="onTypeChanged">
+                                                        CausesValidation="false"
+                                                        OnClientLoad="onTypeLoad"
+                                                        OnClientSelectedIndexChanged="onTypeChanged"
+                                                        OnSelectedIndexChanged="rcbType_SelectedIndexChanged">
                                                       <Items>
                                                         <telerik:RadComboBoxItem Text="Area"     Value="Area" />
                                                         <telerik:RadComboBoxItem Text="Elective" Value="Elective" />
@@ -769,50 +483,104 @@
                                                   <ItemTemplate>
                                                     <%# (Eval("isareacredit") != DBNull.Value && Convert.ToInt32(Eval("isareacredit")) == 1) ? "Area" : "Elective" %>
                                                   </ItemTemplate>
+                                                  <ItemStyle CssClass="reqCell" />
                                                 </telerik:GridTemplateColumn>
+
 
 
                                                  
                                                     <telerik:GridTemplateColumn HeaderText="Subject" UniqueName="Subject" AllowSorting="true" SortExpression="subject">
-                                                    <EditItemTemplate>
-                                                    <telerik:RadComboBox ID="rcbSubject" runat="server"
-                                                        DataTextField="subject" DataValueField="subject_id"
-                                                        AllowCustomText="true" Filter="Contains" Width="220px"
-                                                        EmptyMessage="Type to create a new subject"
-                                                        OnClientLoad="toggleSubjectName"
-                                                        OnClientKeyPressing="toggleSubjectName"
-                                                        OnClientBlur="toggleSubjectName"
-                                                        OnClientSelectedIndexChanged="toggleSubjectName"
-                                                        OnClientDropDownClosed="toggleSubjectName" />
-                                                    </EditItemTemplate>
-                                                    <ItemTemplate><%# Eval("subject") %></ItemTemplate>
-                                                    <ItemStyle CssClass="reqCell" />
-                                                    </telerik:GridTemplateColumn>
+                                                      <ItemTemplate>
+                                                        <%# Eval("subject") %>
+                                                      </ItemTemplate>
 
-                                                    <telerik:GridTemplateColumn HeaderText="Subject Name" UniqueName="SubjectName" AllowSorting="true" SortExpression="subjectname">
                                                       <EditItemTemplate>
-                                                        <asp:TextBox ID="txtSubjectName" runat="server"
-                                                            Width="220px" Placeholder="Subject Name (for new)" Style="display:none;"/>
+                                                        <telerik:RadComboBox ID="rcbSubject" runat="server"
+                                                        Width="220px"
+                                                        DataTextField="subject"
+                                                        DataValueField="subject_id"
+                                                        AppendDataBoundItems="true"
+                                                        MarkFirstMatch="false"
+                                                        AllowCustomText="false">
+                                                      <Items>
+                                                        
+                                                        <telerik:RadComboBoxItem Text="Select Subject" Value="" />
+                                                      </Items>
+                                                    </telerik:RadComboBox>
+
+
+
+                                                        <br />
+                                                        <asp:RequiredFieldValidator ID="rfvSubject" runat="server"
+                                                        ControlToValidate="rcbSubject"
+                                                        ErrorMessage="Required field."
+                                                        Display="Dynamic"
+                                                        InitialValue=""
+                                                        ValidationGroup="CourseSave" />
                                                       </EditItemTemplate>
-                                                      <ItemTemplate><%# Eval("subjectname") %></ItemTemplate>
+
+                                                      <ItemStyle CssClass="reqCell" />
                                                     </telerik:GridTemplateColumn>
 
-                                                    <telerik:GridBoundColumn DataField="course_number"
-                                                        HeaderText="Course Number" UniqueName="course_number" AllowSorting="true" MaxLength="10">
+
+
+
+                                                    <telerik:GridTemplateColumn HeaderText="Subject Number" UniqueName="course_number" SortExpression="course_number">
+                                                      <ItemTemplate>
+                                                        <%# Eval("course_number") %>
+                                                      </ItemTemplate>
+
+                                                      <EditItemTemplate>
+                                                        <asp:TextBox ID="txtCourseNumber" runat="server" Text='<%# Bind("course_number") %>' MaxLength="10"></asp:TextBox>
+                                                          <br />
+                                                        <asp:RequiredFieldValidator 
+                                                            ID="rfvCourseNumber" runat="server"
+                                                            ControlToValidate="txtCourseNumber"
+                                                            Display="Dynamic"
+                                                            CssClass="text-danger"
+                                                            ErrorMessage="Required field." ValidationGroup="CourseSave" >
+                                                        </asp:RequiredFieldValidator>
+                                                      </EditItemTemplate>
+
                                                       <ItemStyle CssClass="reqCell" />
+                                                    </telerik:GridTemplateColumn>
+
+                                                   <telerik:GridTemplateColumn HeaderText="Title" UniqueName="course_title" SortExpression="course_title">
+                                                      <ItemTemplate>
+                                                        <%# Eval("course_title") %>
+                                                      </ItemTemplate>
+
+                                                      <EditItemTemplate>
+                                                        <asp:TextBox ID="txtCourseTitle" runat="server" 
+                                                                     Text='<%# Bind("course_title") %>' 
+                                                                     ></asp:TextBox>
+                                                          <br />
+                                                        <asp:RequiredFieldValidator 
+                                                            ID="rfvCourseTitle" runat="server"
+                                                            ControlToValidate="txtCourseTitle"
+                                                            Display="Dynamic"
+                                                            CssClass="text-danger"
+                                                            ErrorMessage="Required field." ValidationGroup="CourseSave" >
+                                                        </asp:RequiredFieldValidator>
+                                                      </EditItemTemplate>
+
+                                                      <ItemStyle CssClass="reqCell" />
+                                                    </telerik:GridTemplateColumn>
+
+
+                                                    <telerik:GridBoundColumn DataField="catalogdescription"
+                                                        HeaderText="Description" UniqueName="catalogdescription" AllowSorting="true">
+                                                      
                                                     </telerik:GridBoundColumn>
 
-                                                   <telerik:GridBoundColumn DataField="course_title"
-                                                    HeaderText="Course Title" UniqueName="course_title" AllowSorting="true">
-                                                  <ItemStyle CssClass="reqCell" />
-                                                </telerik:GridBoundColumn>
+
                                                     <telerik:GridButtonColumn UniqueName="DeleteColumn"
                                                         HeaderText="Delete"
                                                         ButtonType="FontIconButton"
                                                         CommandName="Delete"
                                                         ConfirmDialogType="RadWindow"
                                                         ConfirmTitle="Confirm delete"
-                                                        ConfirmText="Are you sure you want to delete this course?" />
+                                                        ConfirmText="Are you sure you want to delete this record?" />
 
                                                  
                                                 </Columns>
@@ -839,12 +607,13 @@
                             s.subjectname,
                             s.isareacredit,
                             s.iselective,
-                            s.college_id
+                            s.college_id,
+                            c.catalogdescription 
                           FROM dbo.course_issuedform c
                           LEFT JOIN dbo.tblSubjects s
                             ON s.subject_id = c.subject_id
                            AND s.college_id = c.college_id
-                          WHERE s.college_id = @CollegeID AND (ISNULL(s.isareacredit,0)=1 OR ISNULL(s.iselective,0)=1) and unit_id = 4
+                          WHERE s.college_id = @CollegeID AND (ISNULL(s.isareacredit,0)=1 OR ISNULL(s.iselective,0)=1) and unit_id = 4 and coursetype in (2,3)
                           ORDER BY c.outline_id DESC"
                     >
                       <SelectParameters>
@@ -1007,9 +776,9 @@
                                             <asp:SessionParameter Name="CollegeID" SessionField="CollegeID" Type="Int32" />
                                         </SelectParameters>
                                     </asp:SqlDataSource>
-                                    <asp:SqlDataSource ID="sqlUnits" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="SELECT unit_id, TRY_CONVERT(DECIMAL(10,1), unit) unit, default_value, college_id, secondary_key FROM tblLookupUnits WHERE college_id = 1 AND TRY_CONVERT(DECIMAL(10,2), unit) > 0 AND TRY_CONVERT(DECIMAL(10,2), unit) * 2 = FLOOR(TRY_CONVERT(DECIMAL(10,2), unit) * 2) AND CHARINDEX('.', unit) > 0 AND unit_id <> 6 ORDER BY TRY_CONVERT(FLOAT, unit)"></asp:SqlDataSource>
+                                    <asp:SqlDataSource ID="sqlUnits" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="SELECT unit_id, unit, default_value, college_id, secondary_key FROM tblLookupUnits WHERE college_id = 1 AND isvalid = 1 order by cast(unit as decimal(18,2))"></asp:SqlDataSource>
                                     <asp:SqlDataSource ID="sqlAreaCreditType" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="select * from AreaCreditType"></asp:SqlDataSource>
-                                    <asp:SqlDataSource ID="sqlDefaultAreaEGlobalCredit" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="select ac.ID, ac.CollegeID, ac.Area, ac.Min_Unit_id, ac.Max_Unit_id, ac.WaiveAreaERequirement, ac.AreaCreditTypeID, ac.Title, ac.TranscriptCode, ac.Link, ac.Notes, ac.CPLUnitLimit, ac.Outline_id, act.AreaCreditType, concat(s.subject,'-',c.course_number,' ',c.course_title) 'CourseName',dbo.fn_GetCatalogYearDescription(ac.ID) as CatalogYear,dbo.fn_GetCatalogYearDescriptionToolTip(ac.ID) as CatalogYearToolTip from DefaultAreaEGlobalCredit ac left outer join AreaCreditType act on ac.AreaCreditTypeID = act.AreaCreditTypeID left outer join Course_IssuedForm c on ac.Outline_id = c.outline_id left outer join tblSubjects s on c.subject_id = s.subject_id where CollegeID = @CollegeID" DeleteCommand="DELETE FROM DefaultAreaEGlobalCredit WHERE ID = @ID" UpdateCommand="UPDATE [dbo].[DefaultAreaEGlobalCredit] SET [Area] = @Area ,[Min_Unit_id] = @Min_Unit_id ,[Max_Unit_id] = @Max_Unit_id ,[WaiveAreaERequirement] = @WaiveAreaERequirement ,[AreaCreditTypeID] = @AreaCreditTypeID ,[Title] = @Title ,[TranscriptCode] = @TranscriptCode ,[Link] = @Link ,[Notes] = @Notes ,[CPLUnitLimit] = @CPLUnitLimit ,[Outline_id] = @Outline_id WHERE ID = @ID" InsertCommand="INSERT INTO [dbo].[DefaultAreaEGlobalCredit] ([CollegeID] ,[Area] ,[Min_Unit_id] ,[Max_Unit_id] ,[WaiveAreaERequirement] ,[AreaCreditTypeID] ,[Title] ,[TranscriptCode] ,[Link] ,[Notes] ,[CPLUnitLimit] ,[Outline_id]) VALUES (@CollegeID ,@Area ,@Min_Unit_id ,@Max_Unit_id ,@WaiveAreaERequirement ,@AreaCreditTypeID ,@Title ,@TranscriptCode ,@Link ,@Notes ,@CPLUnitLimit ,@Outline_id)">
+                                    <asp:SqlDataSource ID="sqlDefaultAreaEGlobalCredit" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="select ac.ID, ac.CollegeID, ac.Area, ac.Min_Unit_id, ac.Max_Unit_id,u.unit, ac.WaiveAreaERequirement, ac.AreaCreditTypeID, ac.Title, ac.TranscriptCode, ac.Link, ac.Notes, ac.CPLUnitLimit, ac.Outline_id, act.AreaCreditType, concat(s.subject,'-',c.course_number,' ',c.course_title) 'CourseName',dbo.fn_GetCatalogYearDescription(ac.ID) as CatalogYear,dbo.fn_GetCatalogYearDescriptionToolTip(ac.ID) as CatalogYearToolTip from DefaultAreaEGlobalCredit ac left outer join AreaCreditType act on ac.AreaCreditTypeID = act.AreaCreditTypeID left outer join Course_IssuedForm c on ac.Outline_id = c.outline_id left outer join tblSubjects s on c.subject_id = s.subject_id inner join tblLookupUnits u on u.unit_id=ac.Max_Unit_id where CollegeID = @CollegeID" DeleteCommand="DELETE FROM DefaultAreaEGlobalCredit WHERE ID = @ID" UpdateCommand="UPDATE [dbo].[DefaultAreaEGlobalCredit] SET [Area] = @Area ,[Min_Unit_id] = @Min_Unit_id ,[Max_Unit_id] = @Max_Unit_id ,[WaiveAreaERequirement] = @WaiveAreaERequirement ,[AreaCreditTypeID] = @AreaCreditTypeID ,[Title] = @Title ,[TranscriptCode] = @TranscriptCode ,[Link] = @Link ,[Notes] = @Notes ,[CPLUnitLimit] = @CPLUnitLimit ,[Outline_id] = @Outline_id WHERE ID = @ID" InsertCommand="INSERT INTO [dbo].[DefaultAreaEGlobalCredit] ([CollegeID] ,[Area] ,[Min_Unit_id] ,[Max_Unit_id] ,[WaiveAreaERequirement] ,[AreaCreditTypeID] ,[Title] ,[TranscriptCode] ,[Link] ,[Notes] ,[CPLUnitLimit] ,[Outline_id]) VALUES (@CollegeID ,@Area ,@Min_Unit_id ,@Max_Unit_id ,@WaiveAreaERequirement ,@AreaCreditTypeID ,@Title ,@TranscriptCode ,@Link ,@Notes ,@CPLUnitLimit ,@Outline_id)">
                                         <SelectParameters>
                                             <asp:SessionParameter Name="CollegeID" SessionField="CollegeID" Type="Int32" />
                                         </SelectParameters>
@@ -1142,6 +911,9 @@
                                                                   OnDataBound="rcbCPLPlanYear_DataBound"
                                                                   >
                                                                </telerik:RadComboBox> 
+                                                                <asp:CompareValidator runat="server" ID="rcbCPLPlanYearValidator" ValueToCompare="Select CPL Plan Year(s)"
+                                                                Operator="NotEqual" ControlToValidate="rcbCPLPlanYear" ErrorMessage="CPL Plan Year is required"
+                                                                Display="Dynamic" ForeColor="Red" />
                                                          </EditItemTemplate>
                                                      </telerik:GridTemplateColumn>
                                                     <telerik:GridTemplateColumn DataField="AreaCreditType" HeaderText="Area Credit Type*" UniqueName="AreaCreditType">
@@ -1174,7 +946,11 @@
                                                             <telerik:RadComboBox ID="rcbCourses" Width="600px" DropDownAutoWidth="Enabled" AppendDataBoundItems="true"
                                                                 runat="server"
                                                                 DataTextField="Description"
-                                                                DataValueField="outline_id">
+                                                                DataValueField="outline_id"
+                                                                OnItemDataBound="rcbCourses_ItemDataBound"
+                                                                OnSelectedIndexChanged="rcbCourses_SelectedIndexChanged"
+                                                                AutoPostBack="true"
+                                                                >
                                                                 <Items>
                                                                     <telerik:RadComboBoxItem Text="Select College Course" Value="0" />
                                                                 </Items>
@@ -1183,9 +959,27 @@
                                                             InitialValue="0" ErrorMessage="Course is required" Display="Dynamic" ForeColor="Red"></asp:RequiredFieldValidator>
                                                         </EditItemTemplate>
                                                     </telerik:GridTemplateColumn>
-                                                    <telerik:GridDropDownColumn DataSourceID="sqlUnits" ListTextField="unit" ListValueField="unit_id" UniqueName="Max_Unit_id" SortExpression="Max_Unit_id" HeaderText="Units" DataField="Max_Unit_id" AllowFiltering="true" HeaderStyle-Width="120px" ItemStyle-HorizontalAlign="Center">
-                                                    </telerik:GridDropDownColumn>
-                                                    
+
+
+                                                     <telerik:GridTemplateColumn DataField="Max_Unit_id" HeaderText="Units" UniqueName="Max_Unit_id">
+                                                      <ItemTemplate>
+                                                          <asp:Label ID="lblMaxUnit" runat="server" Text='<%# Eval("unit") %>'></asp:Label>
+                                                      </ItemTemplate>
+                                                      <EditItemTemplate>
+                                                          <telerik:RadComboBox ID="rcbMaxUnit" Width="200px" DropDownAutoWidth="Enabled" AppendDataBoundItems="true"
+                                                              runat="server"
+                                                              DataSourceID="sqlUnits"
+                                                              DataTextField="unit"
+                                                              DataValueField="unit_id"
+                                                              SelectedValue='<%# Eval("Max_Unit_id") %>'
+                                                              >
+                                                              <Items>
+                                                                  <telerik:RadComboBoxItem Text="Select Unit" Value="" />
+                                                              </Items>
+                                                          </telerik:RadComboBox>
+                                                      </EditItemTemplate>
+                                                  </telerik:GridTemplateColumn>
+
                                                     <telerik:GridBoundColumn SortExpression="Notes" HeaderText="Notes" UniqueName="Notes" DataField="Notes" AutoPostBackOnFilter="true" CurrentFilterFunction="Contains" FilterControlWidth="100px" HeaderStyle-Width="80px">
                                                     </telerik:GridBoundColumn>                                                    
                                                     <telerik:GridEditCommandColumn UniqueName="EditCommandColumn" HeaderText="Edit" FilterControlWidth="100px" HeaderStyle-Width="80px" HeaderStyle-HorizontalAlign="Left">
@@ -1464,9 +1258,8 @@
                <div class="row">
                    <div class="col" style="text-align: center">
                        <p>
-                           <h5>there are transcribed veterans with</h5>
-                           <h5>this default area credits.</h5>
-                           <h5>It is not possible to change values.</h5>
+                           <h5>This record cannot be modified because </h5>
+                           <h5>there are students transcribed with this credit.</h5>
                        </p>
                    </div>
                </div>
@@ -1535,7 +1328,7 @@
                 }
         }
 
-        function validateEmail() {
+        <%--function validateEmail() {
             var emailField = document.getElementById('<%= rtbLeadManagerEmail.ClientID %>');
             var email = emailField.value;
             var regex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -1566,7 +1359,7 @@
             var errorLabel = document.getElementById('<%= lblErrorPrimaryContactEmail.ClientID %>');
             emailField.style.backgroundColor = 'white';
             errorLabel.style.display = 'none';
-        }
+        }--%>
 
         document.addEventListener('keydown', function (event) {
             if (event.key === 'Enter' || event.keyCode === 13) {
@@ -1574,35 +1367,97 @@
             }
         });
 
-        function toggleSubjectName(sender) {
-            var row = sender.get_element().closest('tr');
-            var box = row && row.querySelector('input[id$="txtSubjectName"]');
-            var cell = box && box.closest('td');
-            if (!box || !cell) return;
+        
 
-            var hasSelection = !!sender.get_value();
-            var typed = (sender.get_text && sender.get_text().trim()) || '';
-            var needs = (!hasSelection && typed.length > 0);
-
-            box.style.display = needs ? '' : 'none';
-            if (needs) cell.classList.add('reqCell'); else cell.classList.remove('reqCell');
+        function onTypeLoad(sender) {
+            // Remember starting type so just entering edit mode doesn't clear anything
+            const item = sender.get_selectedItem && sender.get_selectedItem();
+            sender.get_element().dataset.prevTypeText = item ? item.get_text() : "";
         }
 
         function onTypeChanged(sender) {
-            var row = sender.get_element().closest('tr');
-            // GridBoundColumn editor renders as <input ... id="...course_number">
-            var tb = row && row.querySelector('input[id$="course_number"]');
-            if (!tb) return;
+            const row = sender.get_element().closest('tr');
+            const item = sender.get_selectedItem && sender.get_selectedItem();
+            const newTypeText = item ? item.get_text() : "";
+            const prevTypeText = sender.get_element().dataset.prevTypeText || "";
 
-            var type = sender.get_value ? sender.get_value() : (sender.get_text && sender.get_text());
-            if (type === "Elective") {
-                tb.value = "00";
-                tb.readOnly = true;      // keep consistent with the rule
-            } else { // Area
-                if (tb.value === "00") tb.value = "";
-                tb.readOnly = false;
+            const tbNum = row.querySelector('input[id$="course_number"]');
+            const tbTitle = row.querySelector('input[id$="course_title"],input[id$="Title"]');
+            const tbDesc = row.querySelector('input[id$="catalogdescription"],input[id$="Description"]');
+
+            const isElective = /elective/i.test(newTypeText);
+            const isArea = /area/i.test(newTypeText);
+            const wasElective = /elective/i.test(prevTypeText);
+
+            if (isArea && wasElective) {
+                // Elective -> Area : clear everything except the Type itself
+                [tbNum, tbTitle, tbDesc].forEach(el => { if (el) el.value = ""; });
+
+                // Clear any other combos in the row (e.g., Subject) except this Type combo
+                if (window.$find) {
+                    row.querySelectorAll('.RadComboBox').forEach(div => {
+                        const c = $find(div.id);
+                        if (!c || c.get_id() === sender.get_id()) return;
+                        if (c.clearSelection) c.clearSelection();
+                        if (c.set_text) c.set_text("");
+                        if (c.set_value) c.set_value("");
+                    });
+                }
+            }
+
+            if (isElective) {
+                // Area -> Elective (or Elective reselected): enforce "00" for Course Number
+                if (tbNum) tbNum.value = "00";
+            }
+
+            sender.get_element().dataset.prevTypeText = newTypeText;
+        }
+
+        function addDefaultItems(sender, args) {
+            // Prevent duplicates
+            if (sender.get_items().get_count() > 0 &&
+                sender.get_items().getItem(0).get_text() === "Select Subject") {
+                return;
+            }
+
+            // Insert "Select Subject"
+            var selectItem = new Telerik.Web.UI.RadComboBoxItem();
+            selectItem.set_text("Select Subject");
+            selectItem.set_value("");  // empty so validator works
+            sender.get_items().insert(0, selectItem);
+
+            // Insert "+ Add New Subject"
+            var addItem = new Telerik.Web.UI.RadComboBoxItem();
+            addItem.set_text("+ Add New Subject");
+            addItem.set_value("NEW");
+            sender.get_items().insert(1, addItem);
+
+            // Default selection = "Select Subject"
+            sender.get_items().getItem(0).select();
+        }
+
+        function onSubjectChanged(sender, eventArgs) {
+            var item = eventArgs.get_item();
+            if (item && item.get_value() === "NEW") {
+                // Clear the text so user can type
+                sender.clearSelection();
+                sender.set_text("");
             }
         }
+
+        function removeSelectSubject(sender, args) {
+            var items = sender.get_items();
+            if (items.get_count() > 0 && items.getItem(0).get_text() === "Select Subject") {
+                items.remove(items.getItem(0));
+            }
+        }
+
+
+
+
+
+        
+
 
        
 

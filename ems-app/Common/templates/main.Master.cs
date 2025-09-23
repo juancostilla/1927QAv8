@@ -67,6 +67,12 @@ namespace ems_app.Common.templates
             return result;
         }
 
+        protected void RadScriptManager1_AsyncPostBackError(object sender, AsyncPostBackErrorEventArgs e)
+        {
+            var userMessage = "An error has occurred. " + Logger.GetStandardErrorMessageEnding().ToString();
+            Logger.LogException_Page(e.Exception, "Ajax Timeout", userMessage, Response, 1, 0, Convert.ToInt32(Session["UserID"]), null);
+            RadScriptManager1.AsyncPostBackErrorMessage = userMessage;
+        }
 
         protected void Page_Load(object sender, EventArgs e)
         {

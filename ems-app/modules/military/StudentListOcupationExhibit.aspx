@@ -78,9 +78,10 @@
     <telerik:RadWindow RenderMode="Lightweight" ID="createAreaCreditRecommendationArticulation" runat="server" Title="Search Articulations" Width="1000px" Height="720px" Modal="true" VisibleStatusbar="false" CenterIfModal="true" KeepInScreenBounds="true" NavigateUrl="~/modules/popups/CreditRecommendations.aspx?Source=MAP&AreaCredit=true" OnClientShow="OnClientShowCreateArticulationCr" OnClientClose="OnClientCloseCreateArticulationCr">
     </telerik:RadWindow>
     <telerik:RadAjaxPanel ID="RadAjaxPanelStudentList" runat="server" Width="100%" LoadingPanelID="RadAjaxLoadingPanel1">
-        <asp:SqlDataSource ID="sqlVeteranExhibitByTitle" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" ProviderName="System.Data.SqlClient" SelectCommand="GetVeteranExhibitByTitle" SelectCommandType="StoredProcedure">
+        <asp:SqlDataSource ID="sqlVeteranExhibitByTitleAndAceID" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" ProviderName="System.Data.SqlClient" SelectCommand="GetVeteranExhibitByTitle" SelectCommandType="StoredProcedure">
             <SelectParameters>
                 <asp:Parameter Name="Title" Type="String" />
+                <asp:Parameter Name="AceID" Type="String" />
                 <asp:SessionParameter Name="CollegeID" SessionField="CollegeID" Type="Int32" />
             </SelectParameters>
         </asp:SqlDataSource>
@@ -94,12 +95,12 @@
         </div>
         <div class="row">
             <div class="col-lg-7 col-md-7 col-sm-7 col-12 col-xs-12">
-                <telerik:RadGrid ID="rgExhibits" runat="server" CellSpacing="-1" DataSourceID="sqlVeteranExhibitByTitle" AllowPaging="True" AllowSorting="True" AutoGenerateColumns="False" Width="100%" 
+                <telerik:RadGrid ID="rgExhibits" runat="server" CellSpacing="-1" DataSourceID="sqlVeteranExhibitByTitleAndAceID" AllowPaging="True" AllowSorting="True" AutoGenerateColumns="False" Width="100%" 
                     ActiveItemStyle-BackColor="#99ccff" OnPreRender="rgExhibits_PreRender">
                     <GroupingSettings CaseSensitive="false" />
                     <ClientSettings AllowColumnsReorder="false" ReorderColumnsOnClient="true" EnableRowHoverStyle="true">
                     </ClientSettings>
-                    <MasterTableView DataSourceID="sqlVeteranExhibitByTitle" DataKeyNames="ExhibitID" CommandItemDisplay="None" PageSize="10" AllowMultiColumnSorting="true" EnableHeaderContextMenu="true" HeaderStyle-Font-Bold="true">
+                    <MasterTableView DataSourceID="sqlVeteranExhibitByTitleAndAceID" DataKeyNames="ExhibitID" CommandItemDisplay="None" PageSize="10" AllowMultiColumnSorting="true" EnableHeaderContextMenu="true" HeaderStyle-Font-Bold="true">
 
                         <CommandItemTemplate>                            
                         </CommandItemTemplate>
