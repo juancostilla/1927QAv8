@@ -156,6 +156,7 @@
             <asp:SessionParameter Name="SelectedCollegeID" SessionField="CollegeID" Type="Int32" />
             <asp:ControlParameter Name="ShowDenied" ControlID="hvShowDenied" PropertyName="Value" Type="Boolean" DefaultValue="False" />
             <asp:ControlParameter Name="AceIDs" ControlID="hfAceIDs" PropertyName="Value" Type="String" ConvertEmptyStringToNull="true" />
+
         </SelectParameters>
     </asp:SqlDataSource>
 
@@ -343,13 +344,6 @@
                                     <asp:CheckBox ID="chkShowMyQueue" runat="server" Text="Show items in my queue" 
                                                   AutoPostBack="true" OnCheckedChanged="chkShowMyQueue_CheckedChanged" 
                                                   CssClass="form-check-input" />
-                                    <small class="form-text text-muted d-block mt-1">
-                                        <strong>CRITICAL:</strong> Check this box to see only items you can take action on. 
-                                        <br/>• Approve and Deny buttons will only be enabled when this is checked AND a specific stage is selected (not "All").
-                                        <br/>• Faculty users will only see items in their assigned subjects when checked.
-                                        <br/>• Superusers in other colleges will not see any queue items.
-                                        <br/>• Sister college workflow items already acted upon will be excluded.
-                                    </small>
                                 </div>
                             </div>
                         </div>
@@ -863,14 +857,25 @@
             setTimeout(updateApprovalButtonFeedback, 100);
         }
         
+        // CRITICAL FIX: Enhanced stage filter change handler
+        function onRadComboBoxStageFilterChanged(sender, args) {
+            setTimeout(updateApprovalButtonFeedback, 200);
+        }
+        
         // Initialize feedback on page load
         window.addEventListener('load', function() {
             setTimeout(updateApprovalButtonFeedback, 500);
             
-            // Add event listeners
+            // CRITICAL FIX: Add event listeners for both checkbox and stage filter
             var showMyQueue = document.getElementById('<%=chkShowMyQueue.ClientID %>');
             if (showMyQueue) {
                 showMyQueue.addEventListener('change', onQueueCheckboxChanged);
+            }
+            
+            // CRITICAL FIX: Add stage filter change listener
+            var stageFilter = $find('<%=RadComboBoxStageFilter.ClientID %>');
+            if (stageFilter) {
+                stageFilter.add_selectedIndexChanged(onRadComboBoxStageFilterChanged);
             }
         });
     </script>
@@ -902,6 +907,16 @@
         function FilteringMenu(sender, args) {
             // Existing filtering menu logic
             setTimeout(updateApprovalButtonFeedback, 200);
+        }
+        
+        // CRITICAL FIX: Add postback handling for approval button updates
+        function pageLoad() {
+            setTimeout(updateApprovalButtonFeedback, 300);
+        }
+        
+        // CRITICAL FIX: Handle postback completion
+        function onPostbackComplete() {
+            setTimeout(updateApprovalButtonFeedback, 100);
         }
     </script>
 </asp:Content>

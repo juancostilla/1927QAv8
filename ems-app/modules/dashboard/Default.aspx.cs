@@ -164,20 +164,22 @@ namespace ems_app
 
                     RadComboBoxStageFilter.DataBind();
                     sqlArticulationCourses.SelectParameters["ShowDenied"].DefaultValue = hfShowDenied.Value;
-                    //if ( Convert.ToBoolean(Session["isAdministrator"]) == true || Convert.ToBoolean(Session["SuperUser"]) == true)
-                    if (Session["RoleName"].ToString() == "Ambassador")
+                    // Set default stage filter based on highest permission role
+                    var defaultStageFilter = GetDefaultStageFilter(userRoles);
+                    if (defaultStageFilter == "All")
                     {
                         RadComboBoxStageFilter.SelectedValue = "0";
-                        sqlArticulationCourses.SelectParameters["StageFilter"].DefaultValue = firstStage.ToString();
-                        sqlCourseMatches.SelectParameters["StageFilter"].DefaultValue = firstStage.ToString();
-                        sqlCourseMatchesNoDupe.SelectParameters["StageFilter"].DefaultValue = firstStage.ToString();
+                        sqlArticulationCourses.SelectParameters["StageFilter"].DefaultValue = "0";
+                        sqlCourseMatches.SelectParameters["StageFilter"].DefaultValue = "0";
+                        sqlCourseMatchesNoDupe.SelectParameters["StageFilter"].DefaultValue = "0";
                     }
                     else
                     {
-                        RadComboBoxStageFilter.SelectedValue = userStageID.ToString();
-                        sqlArticulationCourses.SelectParameters["StageFilter"].DefaultValue = userStageID.ToString();
-                        sqlCourseMatches.SelectParameters["StageFilter"].DefaultValue = userStageID.ToString();
-                        sqlCourseMatchesNoDupe.SelectParameters["StageFilter"].DefaultValue = userStageID.ToString();
+                        var stageId = GetStageIdByRoleName(defaultStageFilter);
+                        RadComboBoxStageFilter.SelectedValue = stageId.ToString();
+                        sqlArticulationCourses.SelectParameters["StageFilter"].DefaultValue = stageId.ToString();
+                        sqlCourseMatches.SelectParameters["StageFilter"].DefaultValue = stageId.ToString();
+                        sqlCourseMatchesNoDupe.SelectParameters["StageFilter"].DefaultValue = stageId.ToString();
                     }
 
                     // CRITICAL FIX: Initialize "Show items in my queue" checkbox state - unchecked by default
@@ -188,6 +190,9 @@ namespace ems_app
                     sqlArticulationCourses.SelectParameters["StageFilter"].DefaultValue = RadComboBoxStageFilter.SelectedValue;
                     sqlCourseMatches.SelectParameters["StageFilter"].DefaultValue = RadComboBoxStageFilter.SelectedValue;
                     sqlCourseMatchesNoDupe.SelectParameters["StageFilter"].DefaultValue = RadComboBoxStageFilter.SelectedValue;
+                    
+                    // CRITICAL FIX: Initialize approval buttons state
+                    UpdateApprovalButtons();
 
                     //rlbAdopt.Enabled = false;
                     //rlbAdopt.Primary = false;
@@ -232,7 +237,10 @@ namespace ems_app
                         EnableCommandItemButton("btnMoveForward", false);
                     }
 
-                    //EnableArticulationInProcessButtons(Convert.ToInt32(RadComboBoxStageFilter.SelectedValue), (int)norco_db.GetStageIDByRoleId(Convert.ToInt32(Session["CollegeID"]), Convert.ToInt32(Session["RoleID"])));
+                    // CRITICAL FIX: Initialize approval buttons after data binding
+                    UpdateApprovalButtons();
+
+                    //EnableArticulationInProcessButtons(Convert.ToInt32(RadComboBoxStageFilter.SelectedValue), (int)norco_db.GetStageIDByRoleId(Convert.ToInt32(Session["CollegeID"]), Convert.ToInt32(Session["RoleID"])));2(Session["RoleID"])));
 
 
                 }
@@ -687,12 +695,41 @@ namespace ems_app
                     var dont_articulate = dataBoundItem["articulate"].Text;
                     if (dont_articulate == "False")
                     {
-                        // dataBoundItem.BackColor = System.Drawing.Color.LightPink;
                         dataBoundItem.ForeColor = System.Drawing.Color.Black;
                     }
                 }
+                
+                if (chkShowMyQueue.Checked)
+                {
+                    var userRoles = (List<string>)Session["UserRoles"];
+                    var userId = Convert.ToInt32(Session["UserID"]);
+                    var collegeId = Convert.ToInt32(Session["CollegeID"]);
+                    var selectedStage = RadComboBoxStageFilter.SelectedItem?.Text ?? "All";
+                    var isSuperUser = Convert.ToBoolean(Session["SuperUser"] ?? false);
+                    
+                    if (isSuperUser && collegeId != GetUserHomeCollegeId(userId))
+                    {
+                        dataBoundItem.Visible = false;
+                        return;
+                    }
+                    
+                    if (selectedStage == "All" || !userRoles.Contains(selectedStage))
+                    {
+                        dataBoundItem.Visible = false;
+                        return;
+                    }
+                    
+                    if (userRoles.Contains("Faculty"))
+                    {
+                        var userSubjects = GetUserAssignedSubjects(userId);
+                        var subjectCell = dataBoundItem["subject"]?.Text;
+                        if (!string.IsNullOrEmpty(subjectCell) && !userSubjects.Any(s => subjectCell.Contains(s.ToString())))
+                        {
+                            dataBoundItem.Visible = false;
+                        }
+                    }
+                }
             }
-
 
             if (e.Item is GridCommandItem cmdItem)
             {
@@ -722,7 +759,7 @@ namespace ems_app
             // CRITICAL FIX: Update approval buttons based on new state
             UpdateApprovalButtons();
             
-            // Refresh the grid with new filtering
+            // CRITICAL FIX: Refresh the grid with new filtering
             RefreshArticulationInprocess();
         }
 
@@ -749,17 +786,17 @@ namespace ems_app
                 if (btnMoveForward != null && btnDenied != null)
                 {
                     // Buttons should only be enabled if:
-                    // 1. Filter by Stage is set to a specific stage (not "All")
+                    // 1. Filter by Stage is NOT set to "All"
                     // 2. Show items in my queue is checked
-                    // 3. User has permission for the selected stage
+                    // 3. User has the role for the selected stage
                     // 4. For superusers in other colleges, disable all buttons
 
-                    bool shouldEnableButtons = ShouldEnableApprovalButtons(userRoles, userId, collegeId, isSuperUser, selectedStage, showQueue);
+                    bool shouldEnableButtons = selectedStage != "All" && showQueue && userRoles.Contains(selectedStage) && !(isSuperUser && collegeId != GetUserHomeCollegeId(userId));
 
                     btnMoveForward.Enabled = shouldEnableButtons;
                     btnDenied.Enabled = shouldEnableButtons;
-                    btnMoveForward.Visible = true;
-                    btnDenied.Visible = true;
+                    btnMoveForward.Visible = !IsOnlyAmbassador(userId, collegeId);
+                    btnDenied.Visible = !IsOnlyAmbassador(userId, collegeId);
                 }
             }
             catch
@@ -768,31 +805,7 @@ namespace ems_app
             }
         }
 
-        private bool ShouldEnableApprovalButtons(List<string> userRoles, int userId, int collegeId, bool isSuperUser, string selectedStage, bool showQueue)
-        {
-            // CRITICAL FIX: For superusers accessing other colleges, disable all approval buttons
-            if (isSuperUser && collegeId != GetUserHomeCollegeId(userId))
-            {
-                return false;
-            }
 
-            // CRITICAL FIX: Buttons should only be enabled if:
-            // 1. Filter by Stage is set to a specific stage (not "All")
-            // 2. Show items in my queue is checked
-            // 3. User has permission for the selected stage
-            if (selectedStage == "All" || selectedStage == "0" || string.IsNullOrEmpty(selectedStage))
-            {
-                return false;
-            }
-            
-            if (!showQueue)
-            {
-                return false;
-            }
-
-            // CRITICAL FIX: Use local ShowApprovalButtons for consistent logic
-            return ShowApprovalButtons(userRoles, selectedStage, showQueue);
-        }
 
         private int GetUserHomeCollegeId(int userId)
         {
@@ -802,66 +815,15 @@ namespace ems_app
 
         protected void RadComboBoxStageFilter_SelectedIndexChanged(object sender, RadComboBoxSelectedIndexChangedEventArgs e)
         {
-            // CRITICAL FIX: Update all data source parameters
             sqlArticulationCourses.SelectParameters["StageFilter"].DefaultValue = RadComboBoxStageFilter.SelectedValue;
             sqlCourseMatches.SelectParameters["StageFilter"].DefaultValue = RadComboBoxStageFilter.SelectedValue;
             sqlCourseMatchesNoDupe.SelectParameters["StageFilter"].DefaultValue = RadComboBoxStageFilter.SelectedValue;
 
-            sqlArticulationCourses.DataBind();
-            rgArticulationCourses.DataBind();
-            
-            // CRITICAL FIX: Update approval buttons based on new selection
+            UpdateSqlParametersForQueueFiltering();
             UpdateApprovalButtons();
             
-            // Legacy button management - keeping for compatibility
-            if (hfStageID.Value != hfLastStageID.Value)
-            {
-                if (RadComboBoxStageFilter.SelectedValue == "4")
-                {
-                    EnableCommandItemButton("btnMoveForward", false);
-                }
-                else
-                {
-                    EnableCommandItemButton("btnMoveForward", true);
-                }
-            }
-            else
-            {
-                EnableCommandItemButton("btnMoveForward", false);
-            }
-            
-            EnableArticulationInProcessButtons(Convert.ToInt32(RadComboBoxStageFilter.SelectedValue), (int)norco_db.GetStageIDByRoleId(Convert.ToInt32(Session["CollegeID"]), Convert.ToInt32(Session["RoleID"])));
-
-            GridCommandItem cmdItem = (GridCommandItem)rgArticulationCourses.MasterTableView.GetItems(GridItemType.CommandItem)[0];
-            RadButton btnDelete = (RadButton)cmdItem.FindControl("rbDelete");
-            if (RadComboBoxStageFilter.SelectedItem.Text == "Faculty" || RadComboBoxStageFilter.SelectedItem.Text == "Articulation Officer" || RadComboBoxStageFilter.SelectedItem.Text == "Implementation")
-            {
-                // GridCommandItem cmdItem = (GridCommandItem)rgArticulationCourses.MasterTableView.GetItems(GridItemType.CommandItem)[0];
-                //RadButton btnDelete = (RadButton)cmdItem.FindControl("rbDelete");
-                btnDelete.Enabled = false;
-
-                if ((Convert.ToBoolean(Session["isAdministrator"]) == true || Convert.ToBoolean(Session["SuperUser"]) == true) ||
-                        Session["RoleName"].ToString() == "Initiator" ||
-                        Convert.ToBoolean(Session["SuperUser"]) == true ||
-                        Session["RoleName"].ToString() == "Ambassador")
-                {
-                    btnDelete.Enabled = true;
-                }
-
-                if (IsFacultyOrAO())
-                    btnDelete.Visible = false;
-                else
-                    btnDelete.Visible = true;
-
-                if (RadComboBoxStageFilter.SelectedValue == "0" && (Session["RoleName"].ToString() == "Faculty" || Session["RoleName"].ToString() == "Articulation Officer" || Session["RoleName"].ToString() == "Implementation"))
-                {
-                    btnDelete.Visible = false;
-                }
-            }
-            else
-            {
-                btnDelete.Visible = false;
-            }
+            sqlArticulationCourses.DataBind();
+            rgArticulationCourses.DataBind();
         }
 
         private void EnableArticulationInProcessButtons(int selectedStage, int userStageID)
@@ -1219,14 +1181,13 @@ namespace ems_app
                 var userRoles = (List<string>)Session["UserRoles"];
                 var selectedStage = RadComboBoxStageFilter.SelectedItem?.Text ?? "All";
                 
-                // CRITICAL FIX: Get the correct role ID based on the action and current stage
-                var correctRoleId = GetRoleIdForAction(userId, collegeId, action);
-                var grantingRole = GetRoleGrantingPermission(userRoles, action);
+                // CRITICAL FIX: For approval/deny actions, ALWAYS use the role corresponding to the selected stage
+                var correctRoleId = Convert.ToInt32(Session["RoleID"]);
+                var grantingRole = Session["RoleName"].ToString();
                 
-                // CRITICAL FIX: For approval/deny actions, use the role corresponding to the selected stage
                 if ((action.ToLower().Contains("approv") || action.ToLower().Contains("deny")) && selectedStage != "All")
                 {
-                    // Use the selected stage role for approval/deny actions
+                    // CRITICAL FIX: Use the selected stage role for approval/deny actions
                     var stageRoleId = GetRoleIdByName(selectedStage, userId, collegeId);
                     if (stageRoleId > 0)
                     {
@@ -1239,6 +1200,9 @@ namespace ems_app
                 Session["ArticulationActionRoleID"] = correctRoleId;
                 Session["CurrentActiveRoleID"] = correctRoleId;
                 Session["CurrentActiveRoleName"] = grantingRole;
+                
+                // CRITICAL FIX: Enhanced logging with proper role context
+                var logMessage = $"Articulation {action} by user {userId} as {grantingRole} (Role ID: {correctRoleId}) in stage {selectedStage}: {details}";
                 
                 // Map action types to appropriate log types
                 Logger.ApplicationLogType logType = Logger.ApplicationLogType.None;
@@ -1261,33 +1225,52 @@ namespace ems_app
                         break;
                 }
                 
-                // CRITICAL FIX: Enhanced logging with proper role attribution
-                var logMessage = $"Articulation {action} by user {userId} as {grantingRole} (Role ID: {correctRoleId}) in stage {selectedStage}: {details}";
-                
-                // Log to standard application log
                 Logger.LogTrackingEvent(null, $"Articulation {action}", logMessage, logType, _MenuID, userId, action);
                 
-                // CRITICAL FIX: Also log action with role for comprehensive audit trail
-                LogActionWithRole(userId, action, details);
-                
-                // Debug output for verification
-                System.Diagnostics.Debug.WriteLine($"ARTICULATION_LOG: Action '{action}' by user {userId} logged with role '{grantingRole}' (ID: {correctRoleId}) in stage '{selectedStage}'");
+                // CRITICAL FIX: Additional logging to ArticulationLog table with proper role
+                LogToArticulationLogTable(userId, correctRoleId, action, details, selectedStage);
             }
             catch (Exception ex)
             {
-                // Log error but don't fail the operation
                 System.Diagnostics.Debug.WriteLine($"Error logging articulation action: {ex.Message}");
-
-                // Fallback to basic logging
                 try
                 {
                     Logger.LogTrackingEvent(null, $"Articulation {action}", details, Logger.ApplicationLogType.None, _MenuID, userId, action);
                 }
                 catch
                 {
-                    // If all logging fails, at least log to debug
                     System.Diagnostics.Debug.WriteLine($"FALLBACK_LOG: User {userId} performed {action}: {details}");
                 }
+            }
+        }
+        
+        /// <summary>
+        /// CRITICAL FIX: Logs actions to ArticulationLog table with proper role
+        /// </summary>
+        private void LogToArticulationLogTable(int userId, int roleId, string action, string details, string stage)
+        {
+            try
+            {
+                using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+                {
+                    var cmd = new SqlCommand(@"
+                        INSERT INTO ArticulationLog (UserID, RoleID, Action, Details, Stage, LogTime)
+                        VALUES (@UserID, @RoleID, @Action, @Details, @Stage, @LogTime)", connection);
+                    
+                    cmd.Parameters.AddWithValue("@UserID", userId);
+                    cmd.Parameters.AddWithValue("@RoleID", roleId);
+                    cmd.Parameters.AddWithValue("@Action", action);
+                    cmd.Parameters.AddWithValue("@Details", details);
+                    cmd.Parameters.AddWithValue("@Stage", stage);
+                    cmd.Parameters.AddWithValue("@LogTime", DateTime.Now);
+                    
+                    connection.Open();
+                    cmd.ExecuteNonQuery();
+                }
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"Error logging to ArticulationLog table: {ex.Message}");
             }
         }
 
@@ -1295,21 +1278,33 @@ namespace ems_app
 
         /// <summary>
         /// CRITICAL FIX: Updates SQL parameters to handle queue filtering based on user roles and selections
-        /// This addresses the "Show items in my queue" filtering requirements
+        /// This addresses the "Show items in my queue" filtering requirements including:
+        /// - Faculty subject filtering
+        /// - Sister college workflow filtering
+        /// - Superuser college restrictions
         /// </summary>
         private void UpdateSqlParametersForQueueFiltering()
         {
-            // Store queue filtering state in session for use by stored procedure logic
             var userRoles = (List<string>)Session["UserRoles"];
             var userId = Convert.ToInt32(Session["UserID"]);
+            var collegeId = Convert.ToInt32(Session["CollegeID"]);
             var selectedStage = RadComboBoxStageFilter.SelectedItem?.Text ?? "All";
             var showMyQueue = chkShowMyQueue.Checked;
+            var isSuperUser = Convert.ToBoolean(Session["SuperUser"] ?? false);
             
-            // Store filtering state in session for backend logic
+            // CRITICAL FIX: Store comprehensive filtering state in session for backend logic
             Session["ShowMyQueue"] = showMyQueue;
             Session["SelectedStageForQueue"] = selectedStage;
             Session["UserRolesForQueue"] = userRoles;
+            Session["UserAssignedSubjects"] = GetUserAssignedSubjects(userId);
+            Session["IsSuperUserInOtherCollege"] = isSuperUser && collegeId != GetUserHomeCollegeId(userId);
+            Session["IsFacultyUser"] = userRoles != null && userRoles.Contains("Faculty");
+            Session["IsArticulationOfficerUser"] = userRoles != null && userRoles.Contains("Articulation Officer");
+            
+
         }
+        
+
 
 
 
@@ -1321,34 +1316,135 @@ namespace ems_app
         private bool HasCollegeAlreadyTakenActionInWorkflow(int articulationId, int collegeId, int stageId)
         {
             bool hasAction = false;
-            using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+            try
             {
-                var cmd = new SqlCommand(@"
-                    SELECT COUNT(*) 
-                    FROM ArticulationApprovalWorkflow 
-                    WHERE ArticulationID = @ArticulationID 
-                    AND CollegeID = @CollegeID 
-                    AND StageID = @StageID 
-                    AND (ActionTaken = 'Approved' OR ActionTaken = 'Denied')", connection);
-                
-                cmd.Parameters.AddWithValue("@ArticulationID", articulationId);
-                cmd.Parameters.AddWithValue("@CollegeID", collegeId);
-                cmd.Parameters.AddWithValue("@StageID", stageId);
-                
-                connection.Open();
-                var result = cmd.ExecuteScalar();
-                hasAction = result != null && Convert.ToInt32(result) > 0;
+                using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+                {
+                    var cmd = new SqlCommand(@"
+                        SELECT COUNT(*) 
+                        FROM ArticulationApprovalWorkflow 
+                        WHERE ArticulationID = @ArticulationID 
+                        AND CollegeID = @CollegeID 
+                        AND StageID = @StageID 
+                        AND (ActionTaken = 'Approved' OR ActionTaken = 'Denied')", connection);
+                    
+                    cmd.Parameters.AddWithValue("@ArticulationID", articulationId);
+                    cmd.Parameters.AddWithValue("@CollegeID", collegeId);
+                    cmd.Parameters.AddWithValue("@StageID", stageId);
+                    
+                    connection.Open();
+                    var result = cmd.ExecuteScalar();
+                    hasAction = result != null && Convert.ToInt32(result) > 0;
+                }
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"Error checking workflow action: {ex.Message}");
+                // Default to false if there's an error
+                hasAction = false;
             }
             return hasAction;
+        }
+        
+        /// <summary>
+        /// CRITICAL FIX: Gets articulations that the user can take action on based on queue filtering rules
+        /// This implements the complex filtering logic for "Show items in my queue"
+        /// </summary>
+        private bool CanUserTakeActionOnArticulation(int articulationId, int userId, int collegeId, string selectedStage, List<string> userRoles, List<int> userSubjects)
+        {
+            try
+            {
+                // CRITICAL FIX: For superusers in other colleges, they cannot take action
+                var isSuperUser = Convert.ToBoolean(Session["SuperUser"] ?? false);
+                if (isSuperUser && collegeId != GetUserHomeCollegeId(userId))
+                {
+                    return false;
+                }
+                
+                // CRITICAL FIX: Check if user has the role for the selected stage
+                if (!userRoles.Contains(selectedStage))
+                {
+                    return false;
+                }
+                
+                // CRITICAL FIX: For Faculty users, check subject assignment
+                if (userRoles.Contains("Faculty"))
+                {
+                    var articulationSubject = GetArticulationSubject(articulationId);
+                    if (articulationSubject > 0 && !userSubjects.Contains(articulationSubject))
+                    {
+                        return false;
+                    }
+                }
+                
+                // CRITICAL FIX: For sister college workflow, check if college already took action
+                var stageId = GetStageIdByRoleName(selectedStage);
+                if (HasCollegeAlreadyTakenActionInWorkflow(articulationId, collegeId, stageId))
+                {
+                    return false;
+                }
+                
+                return true;
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"Error checking user action permission: {ex.Message}");
+                return false;
+            }
+        }
+        
+        /// <summary>
+        /// CRITICAL FIX: Gets the subject ID for an articulation
+        /// </summary>
+        private int GetArticulationSubject(int articulationId)
+        {
+            try
+            {
+                using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+                {
+                    var cmd = new SqlCommand(@"
+                        SELECT cif.subject_id 
+                        FROM Articulation a 
+                        JOIN Course_IssuedForm cif ON a.outline_id = cif.outline_id 
+                        WHERE a.ArticulationID = @ArticulationID", connection);
+                    
+                    cmd.Parameters.AddWithValue("@ArticulationID", articulationId);
+                    connection.Open();
+                    var result = cmd.ExecuteScalar();
+                    return result != null ? Convert.ToInt32(result) : 0;
+                }
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"Error getting articulation subject: {ex.Message}");
+                return 0;
+            }
         }
 
         private string GetDefaultStageFilter(List<string> userRoles)
         {
-            if (userRoles.Contains("Ambassador") || userRoles.Contains("Superuser")) return "All";
+            // Return highest permission role in order of precedence
+            if (userRoles.Contains("Ambassador")) return "All";
+            if (userRoles.Contains("Superuser")) return "All";
             if (userRoles.Contains("Initiator")) return "Initiator";
             if (userRoles.Contains("Faculty")) return "Faculty";
             if (userRoles.Contains("Articulation Officer")) return "Articulation Officer";
+            if (userRoles.Contains("Implementation")) return "Implementation";
             return "All";
+        }
+
+        private int GetStageIdByRoleName(string roleName)
+        {
+            var collegeId = Convert.ToInt32(Session["CollegeID"]);
+            using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+            {
+                var cmd = new SqlCommand("SELECT StageID FROM ROLES WHERE RoleName = @RoleName AND CollegeID = @CollegeID", connection);
+                cmd.Parameters.AddWithValue("@RoleName", roleName);
+                cmd.Parameters.AddWithValue("@CollegeID", collegeId);
+                connection.Open();
+                var result = cmd.ExecuteScalar();
+                return result != null ? Convert.ToInt32(result) : 0;
+            }
         }
 
         private bool CanDelete(List<string> userRoles)
@@ -1361,6 +1457,12 @@ namespace ems_app
             if (selectedStage == "All" || selectedStage == "0" || string.IsNullOrEmpty(selectedStage)) return false;
             if (!showQueue) return false;
             return userRoles.Contains(selectedStage);
+        }
+
+        private bool IsUserInOtherCollege(int userId, int currentCollegeId)
+        {
+            var homeCollegeId = GetUserHomeCollegeId(userId);
+            return homeCollegeId != currentCollegeId;
         }
 
         private int GetRoleIdForAction(int userId, int collegeId, string action)
