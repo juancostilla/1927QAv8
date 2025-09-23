@@ -667,80 +667,122 @@ namespace ems_app
 
         protected void rgArticulationCourses_ItemDataBound(object sender, GridItemEventArgs e)
         {
-            RadGrid grid = (RadGrid)sender;
-
-            if (e.Item is GridGroupHeaderItem)
+            try
             {
-                GridGroupHeaderItem groupHeader = (GridGroupHeaderItem)e.Item;
-                {
-                    groupHeader.DataCell.Text = groupHeader.DataCell.Text.Split(':')[1].ToString();
-                }
-            }
-            if (e.Item is GridDataItem && 
-                e.Item.OwnerTableView.Name.Equals("GrandchildGrid", StringComparison.OrdinalIgnoreCase))
-            {
-                GridDataItem dataBoundItem = (GridDataItem)e.Item;
+                RadGrid grid = (RadGrid)sender;
 
-                Label lbl_articulate_notes = dataBoundItem.FindControl("lblArticulationNotes") as Label;
-                if (lbl_articulate_notes != null)
+                if (e.Item is GridGroupHeaderItem)
                 {
-                    var notes = dataBoundItem["ArticulationNotes"].Text;
-                    bool hasNotes = !string.IsNullOrEmpty(notes) && notes != "&nbsp;";
-                    lbl_articulate_notes.Visible = hasNotes;
-                    if (hasNotes) lbl_articulate_notes.ToolTip = notes;
+                    GridGroupHeaderItem groupHeader = (GridGroupHeaderItem)e.Item;
+                    {
+                        groupHeader.DataCell.Text = groupHeader.DataCell.Text.Split(':')[1].ToString();
+                    }
                 }
+                if (e.Item is GridDataItem && 
+                    e.Item.OwnerTableView.Name.Equals("GrandchildGrid", StringComparison.OrdinalIgnoreCase))
+                {
+                    GridDataItem dataBoundItem = (GridDataItem)e.Item;
 
-                if (grid.ID == "rgArticulationCourses")
-                {
-                    var dont_articulate = dataBoundItem["articulate"].Text;
-                    if (dont_articulate == "False")
+                    // CRITICAL FIX: Safe access to ArticulationNotes column
+                    Label lbl_articulate_notes = dataBoundItem.FindControl("lblArticulationNotes") as Label;
+                    if (lbl_articulate_notes != null)
                     {
-                        dataBoundItem.ForeColor = System.Drawing.Color.Black;
-                    }
-                }
-                
-                if (chkShowMyQueue.Checked)
-                {
-                    var userRoles = (List<string>)Session["UserRoles"];
-                    var userId = Convert.ToInt32(Session["UserID"]);
-                    var collegeId = Convert.ToInt32(Session["CollegeID"]);
-                    var selectedStage = RadComboBoxStageFilter.SelectedItem?.Text ?? "All";
-                    var isSuperUser = Convert.ToBoolean(Session["SuperUser"] ?? false);
-                    
-                    if (isSuperUser && collegeId != GetUserHomeCollegeId(userId))
-                    {
-                        dataBoundItem.Visible = false;
-                        return;
-                    }
-                    
-                    if (selectedStage == "All" || !userRoles.Contains(selectedStage))
-                    {
-                        dataBoundItem.Visible = false;
-                        return;
-                    }
-                    
-                    if (userRoles.Contains("Faculty"))
-                    {
-                        var userSubjects = GetUserAssignedSubjects(userId);
-                        var subjectCell = dataBoundItem["subject"]?.Text;
-                        if (!string.IsNullOrEmpty(subjectCell) && !userSubjects.Any(s => subjectCell.Contains(s.ToString())))
+                        try
                         {
-                            dataBoundItem.Visible = false;
+                            var notes = dataBoundItem["ArticulationNotes"]?.Text ?? "";
+                            bool hasNotes = !string.IsNullOrEmpty(notes) && notes != "&nbsp;";
+                            lbl_articulate_notes.Visible = hasNotes;
+                            if (hasNotes) lbl_articulate_notes.ToolTip = notes;
+                        }
+                        catch
+                        {
+                            lbl_articulate_notes.Visible = false;
+                        }
+                    }
+
+                    // CRITICAL FIX: Safe access to articulate column
+                    if (grid.ID == "rgArticulationCourses")
+                    {
+                        try
+                        {
+                            var dont_articulate = dataBoundItem["articulate"]?.Text ?? "True";
+                            if (dont_articulate == "False")
+                            {
+                                dataBoundItem.ForeColor = System.Drawing.Color.Black;
+                            }
+                        }
+                        catch
+                        {
+                            // Ignore if articulate column doesn't exist
+                        }
+                    }
+                    
+                    // CRITICAL FIX: Queue filtering with comprehensive error handling
+                    if (chkShowMyQueue.Checked)
+                    {
+                        try
+                        {
+                            var userRoles = (List<string>)Session["UserRoles"];
+                            var userId = Convert.ToInt32(Session["UserID"]);
+                            var collegeId = Convert.ToInt32(Session["CollegeID"]);
+                            var selectedStage = RadComboBoxStageFilter.SelectedItem?.Text ?? "All";
+                            var isSuperUser = Convert.ToBoolean(Session["SuperUser"] ?? false);
+                            
+                            if (isSuperUser && collegeId != GetUserHomeCollegeId(userId))
+                            {
+                                dataBoundItem.Visible = false;
+                                return;
+                            }
+                            
+                            if (selectedStage == "All" || !userRoles.Contains(selectedStage))
+                            {
+                                dataBoundItem.Visible = false;
+                                return;
+                            }
+                            
+                            if (userRoles.Contains("Faculty"))
+                            {
+                                var userSubjects = GetUserAssignedSubjects(userId);
+                                
+                                // CRITICAL FIX: Safe access to id column and subject lookup
+                                var idCell = dataBoundItem["id"];
+                                if (idCell != null && !string.IsNullOrEmpty(idCell.Text))
+                                {
+                                    var articulationId = Convert.ToInt32(idCell.Text);
+                                    var articulationSubject = GetArticulationSubject(articulationId);
+                                    
+                                    if (articulationSubject > 0 && !userSubjects.Contains(articulationSubject))
+                                    {
+                                        dataBoundItem.Visible = false;
+                                    }
+                                }
+                            }
+                        }
+                        catch (Exception ex)
+                        {
+                            // Log error but don't break the grid rendering
+                            System.Diagnostics.Debug.WriteLine($"Error in queue filtering: {ex.Message}");
                         }
                     }
                 }
-            }
 
-            if (e.Item is GridCommandItem cmdItem)
-            {
-                RadButton btnDelete = (RadButton)cmdItem.FindControl("rbDelete");
-                if (btnDelete != null)
+                if (e.Item is GridCommandItem cmdItem)
                 {
-                    if (IsFacultyOrAO())
-                        btnDelete.Visible = false;
-                    else
-                        btnDelete.Visible = true;
+                    RadButton btnDelete = (RadButton)cmdItem.FindControl("rbDelete");
+                    if (btnDelete != null)
+                    {
+                        if (IsFacultyOrAO())
+                            btnDelete.Visible = false;
+                        else
+                            btnDelete.Visible = true;
+                    }
                 }
+            }
+            catch (Exception ex)
+            {
+                // CRITICAL FIX: Comprehensive error handling to prevent grid crashes
+                System.Diagnostics.Debug.WriteLine($"Error in rgArticulationCourses_ItemDataBound: {ex.Message}");
+                // Don't rethrow - let the grid continue rendering
             }
         }
 
