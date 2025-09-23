@@ -1322,7 +1322,7 @@
                             <ClientSettings EnablePostBackOnRowClick="false">
                                 <Selecting AllowRowSelect="false" />
                                 <ClientEvents OnFilterMenuShowing="FilteringMenu" />
-                                <%--<Scrolling AllowScroll="true" ScrollHeight="680px" />--%>
+                                <Scrolling AllowScroll="true" ScrollHeight="1000px" />
                             </ClientSettings>
                             <ExportSettings HideStructureColumns="false" ExportOnlyData="True" OpenInNewWindow="True" IgnorePaging="True" Excel-AutoFitColumnWidth="AutoFitAll" FileName="Users" Excel-WorksheetName="Users" Excel-Format="Xlsx">
                             </ExportSettings>
