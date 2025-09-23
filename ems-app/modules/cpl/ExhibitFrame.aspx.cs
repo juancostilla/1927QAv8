@@ -1,5 +1,4 @@
-﻿using ems_app.Common.infrastructure;
-using ems_app.Controllers;
+﻿using ems_app.Controllers;
 using System;
 
 namespace ems_app.modules.cpl
@@ -19,11 +18,6 @@ namespace ems_app.modules.cpl
         protected async void Page_Load(object sender, EventArgs e)
         {
             
-        }
-
-        protected void linkTopLogout_Click(object sender, EventArgs e)
-        {
-            SessionManager.SignOutAndGoToLoginPage();
         }
     }
 }
