@@ -33,15 +33,6 @@ namespace ems_app.modules.cpl
         protected global::Telerik.Web.UI.RadWindow InformativeDialog;
 
         /// <summary>
-        /// btnLogin control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::Telerik.Web.UI.RadButton btnLogin;
-
-        /// <summary>
         /// pnlContent control.
         /// </summary>
         /// <remarks>
@@ -49,5 +40,14 @@ namespace ems_app.modules.cpl
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
         protected global::System.Web.UI.WebControls.Panel pnlContent;
+
+        /// <summary>
+        /// ArticulationPopup control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::Telerik.Web.UI.RadWindow ArticulationPopup;
     }
 }

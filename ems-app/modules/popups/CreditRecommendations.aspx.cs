@@ -69,12 +69,25 @@ namespace ems_app.modules.popups
                     Session["SelectedCriteriaText"] = creditRecommendation;
                 }
 
+                // see if selected course was passed in the url (exhibit module) - if so, set course to selected course so it can't be changed
+                string selectedCourse = Request.QueryString["selectedCourse"];
+                if (!string.IsNullOrEmpty(selectedCourse))
+                {
+                    hfSelectedCourse.Value = selectedCourse;
+                }
+                else
+                {
+                    // otherwise, get from session id (existing logic) - not sure if this case should also be setting the course so it can't be changed
+                    selectedCourse = Session["SelectedCourse"]?.ToString();
+                }
+                int.TryParse(selectedCourse, out int outlineId);
+
                 // for the case where user creating articulation from homepage (course is already selected)
-                if (Session["SelectedCourse"].ToString() != "")
+                if (outlineId != 0)
                 {
                     // get subject id from course outline id to be passed in
-                    int subject_id = GetSubjectIdFromOutlineId(Convert.ToInt32(Session["SelectedCourse"]));
-                    rwArticulationPresubmission.NavigateUrl = $"ArticulationPresubmission.aspx?subjectIDs={subject_id}&outlineIDs={Convert.ToInt32(Session["SelectedCourse"])}";
+                    int subject_id = GetSubjectIdFromOutlineId(outlineId);
+                    rwArticulationPresubmission.NavigateUrl = $"ArticulationPresubmission.aspx?subjectIDs={subject_id}&outlineIDs={outlineId}";
                 }
                 hfSelectedCriteria.Value = Session["SelectedCriteria"] != null ? Session["SelectedCriteria"].ToString().Replace("|", ",") : string.Empty;
                 hfAdvancedSarch.Value = Session["SelectedCriteria"] != null ? Session["SelectedCriteria"].ToString() : string.Empty;
