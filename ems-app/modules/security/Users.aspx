@@ -1322,7 +1322,7 @@
                             <ClientSettings EnablePostBackOnRowClick="false">
                                 <Selecting AllowRowSelect="false" />
                                 <ClientEvents OnFilterMenuShowing="FilteringMenu" />
-                                <Scrolling AllowScroll="true" ScrollHeight="1000px" />
+                                <Scrolling AllowScroll="true" ScrollHeight="835px" />
                             </ClientSettings>
                             <ExportSettings HideStructureColumns="false" ExportOnlyData="True" OpenInNewWindow="True" IgnorePaging="True" Excel-AutoFitColumnWidth="AutoFitAll" FileName="Users" Excel-WorksheetName="Users" Excel-Format="Xlsx">
                             </ExportSettings>
@@ -1339,6 +1339,7 @@
                                 PagerStyle-PageSizes="10,20,50, 999999"
                                 PagerStyle-PageSizeLabelText="Page size: ">
                                 <SortExpressions>
+                                    <telerik:GridSortExpression FieldName="Updated" SortOrder="Descending" />
                                     <telerik:GridSortExpression FieldName="Status" SortOrder="Ascending" />
                                 </SortExpressions>
                                 <Columns>
