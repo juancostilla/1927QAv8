@@ -51,7 +51,7 @@
         function articulateCallback() {
             var iframe = document.getElementById('ifrmContent');
             if (iframe) {
-                // NOTE: URL needs to be adjusted to point to the correct exhibit section
+                // go directly to articulation section of exhibit
                 iframe.src = '<%=Map3Url%>/exhibit-sections/' + _exhibitId + '/articulations?session=<%=SessionId%>';
             }
         }
