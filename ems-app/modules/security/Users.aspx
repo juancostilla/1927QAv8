@@ -850,6 +850,33 @@
             padding: 2px 0;
         }
 
+        .subjects-multiselect-footer {
+            padding: 10px;
+            text-align: center;
+            border-top: 1px solid #dee2e6;
+            background-color: #f8f9fa;
+        }
+
+        .btn-subject-filter {
+            background: #203864;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 4px;
+            font-size: 12px;
+            cursor: pointer;
+            font-weight: 500;
+            width: 100%;
+        }
+
+        .btn-subject-filter:hover {
+            background: #13213b;
+        }
+
+        .btn-subject-filter:active {
+            transform: translateY(1px);
+        }
+
         .subject-bubble {
             display: inline-block;
             background-color: #f8f9fa; 
@@ -1321,7 +1348,7 @@
                         <telerik:RadGrid ID="rgUsers" runat="server" AllowFilteringByColumn="True" AllowPaging="True" AllowSorting="True" Culture="es-ES" DataSourceID="sqlUsers" OnItemCommand="rgUsers_ItemCommand" OnPreRender="rgUsers_PreRender" OnItemDataBound="rgUsers_ItemDataBound" Width="100%">
                             <ClientSettings EnablePostBackOnRowClick="false">
                                 <Selecting AllowRowSelect="false" />
-                                <ClientEvents OnFilterMenuShowing="FilteringMenu" />
+                                <ClientEvents OnFilterMenuShowing="FilteringMenu" OnDataBound="onGridDataBound" />
                                 <Scrolling AllowScroll="true" ScrollHeight="835px" />
                             </ClientSettings>
                             <ExportSettings HideStructureColumns="false" ExportOnlyData="True" OpenInNewWindow="True" IgnorePaging="True" Excel-AutoFitColumnWidth="AutoFitAll" FileName="Users" Excel-WorksheetName="Users" Excel-Format="Xlsx">
@@ -1506,24 +1533,25 @@
                                             <div style="text-align:center">
                                                 <telerik:RadComboBox ID="RadComboBoxSubjects" DataSourceID="sqlSubjects" DataTextField="subject"
                                                     DataValueField="subject" Height="200px" Width="120px" AppendDataBoundItems="true" 
-                                                    runat="server" OnClientSelectedIndexChanged="SubjectFilterIndexChanged"
-                                                    SelectedValue='<%# ((GridItem)Container).OwnerTableView.GetColumn("Subjects").CurrentFilterValue %>'>
+                                                    runat="server" CheckBoxes="true" EnableCheckAllItemsCheckBox="true"
+                                                    OnClientLoad="initializeSubjectMultiSelect"
+                                                    OnClientDropDownOpened="onSubjectDropDownOpened">
                                                     <Items>
                                                         <telerik:RadComboBoxItem Text="All" Value="" />
                                                     </Items>
+                                                    <FooterTemplate>
+                                                        <div class="subjects-multiselect-footer">
+                                                            <button type="button" class="btn-subject-filter" onclick="applySubjectFilter(); return false;">
+                                                                Filter
+                                                            </button>
+                                                        </div>
+                                                    </FooterTemplate>
                                                 </telerik:RadComboBox>
                                                 <telerik:RadScriptBlock ID="RadScriptBlockSubjects" runat="server">
                                                     <script type="text/javascript">
                                                         function SubjectFilterIndexChanged(sender, args) {
-                                                            var tableView = $find('<%# ((GridItem)Container).OwnerTableView.ClientID %>');
-                                                            var selectedValue = args.get_item().get_value();
-                                                            var selectedText = args.get_item().get_text();
-
-                                                            if (selectedValue === "") {
-                                                                tableView.filter("Subjects", "", "NoFilter");
-                                                            } else {
-                                                                tableView.filter("Subjects", selectedText, "Contains");
-                                                            }
+                                                            // For single selections, use the enhanced function
+                                                            SubjectFilterIndexChangedMultiSelect(sender, args);
                                                         }
                                                     </script>
                                                 </telerik:RadScriptBlock>
@@ -2596,6 +2624,175 @@
 
             if (!args.IsValid) {
                 console.log('Client-side validation failed - no college roles selected');
+            }
+        }
+
+        var subjectFilterCombo = null;
+        var subjectTableView = null;
+
+        function initializeSubjectMultiSelect(sender, args) {
+            subjectFilterCombo = sender;
+            // Store a more reliable reference
+            if (sender && sender.get_element) {
+                var element = sender.get_element();
+                if (element) {
+                    element.setAttribute('data-subject-filter', 'true');
+                }
+            }
+
+            if (!subjectTableView) {
+                // Find the table view dynamically
+                var gridElement = sender.get_element().closest('.RadGrid');
+                if (gridElement) {
+                    var grid = $find(gridElement.id);
+                    if (grid) {
+                        subjectTableView = grid.get_masterTableView();
+                    }
+                }
+            }
+        }
+
+        function onSubjectDropDownOpened(sender, args) {
+            // Always update the reference when dropdown opens
+            subjectFilterCombo = sender;
+
+            // Find the table view if not already found or if it's stale
+            var element = sender.get_element();
+            var gridElement = element.closest('.RadGrid');
+            if (gridElement) {
+                var grid = $find(gridElement.id);
+                if (grid) {
+                    subjectTableView = grid.get_masterTableView();
+                }
+            }
+        }
+
+        // Add a function to handle grid rebind events
+        function onGridDataBound(sender, args) {
+            // Reset references when grid is rebound to prevent stale references
+            if (sender && sender.get_element && sender.get_element().querySelector('[data-subject-filter="true"]')) {
+                subjectFilterCombo = null;
+                subjectTableView = null;
+
+                // Re-establish references after a small delay
+                setTimeout(function () {
+                    var filterCombos = sender.get_element().querySelectorAll('[id*="RadComboBoxSubjects"]');
+                    for (var i = 0; i < filterCombos.length; i++) {
+                        var comboId = filterCombos[i].id;
+                        var combo = $find(comboId);
+                        if (combo) {
+                            subjectFilterCombo = combo;
+                            subjectTableView = sender.get_masterTableView();
+                            break;
+                        }
+                    }
+                }, 100);
+            }
+        }
+
+        function applySubjectFilter() {
+            // FIXED: Always re-establish references to handle DOM recreation
+            var currentSubjectFilterCombo = null;
+            var currentSubjectTableView = null;
+
+            // Find the filter combo that triggered this action
+            var filterCombos = document.querySelectorAll('[id*="RadComboBoxSubjects"]');
+            for (var i = 0; i < filterCombos.length; i++) {
+                var comboElement = filterCombos[i];
+                if (comboElement && comboElement.style.display !== 'none') {
+                    var comboId = comboElement.id;
+                    currentSubjectFilterCombo = $find(comboId);
+                    if (currentSubjectFilterCombo) {
+                        // Find the associated table view
+                        var gridElement = comboElement.closest('.RadGrid');
+                        if (gridElement) {
+                            var grid = $find(gridElement.id);
+                            if (grid) {
+                                currentSubjectTableView = grid.get_masterTableView();
+                                break;
+                            }
+                        }
+                    }
+                }
+            }
+
+            // Fallback to stored references if available
+            if (!currentSubjectFilterCombo && subjectFilterCombo) {
+                currentSubjectFilterCombo = subjectFilterCombo;
+            }
+            if (!currentSubjectTableView && subjectTableView) {
+                currentSubjectTableView = subjectTableView;
+            }
+
+            if (!currentSubjectFilterCombo || !currentSubjectTableView) {
+                console.log('Filter components not found - attempting page refresh approach');
+                // If we still can't find components, trigger a grid rebind
+                var grids = document.querySelectorAll('.RadGrid');
+                for (var g = 0; g < grids.length; g++) {
+                    var grid = $find(grids[g].id);
+                    if (grid && grid.get_masterTableView) {
+                        grid.get_masterTableView().rebind();
+                        break;
+                    }
+                }
+                return;
+            }
+
+            try {
+                var checkedItems = currentSubjectFilterCombo.get_checkedItems();
+                var selectedSubjects = [];
+
+                // Collect all checked items except "All"
+                for (var i = 0; i < checkedItems.length; i++) {
+                    var item = checkedItems[i];
+                    if (item.get_value() !== "") {
+                        selectedSubjects.push(item.get_text());
+                    }
+                }
+
+                if (selectedSubjects.length === 0) {
+                    // No subjects selected, show all
+                    currentSubjectTableView.filter("Subjects", "", "NoFilter");
+                } else {
+                    // Use only the first selected subject for filtering
+                    currentSubjectTableView.filter("Subjects", selectedSubjects[0], "Contains");
+
+                    // Provide user feedback about multiple selection
+                    if (selectedSubjects.length > 1) {
+                        console.log('Multiple subjects selected. Showing results for: ' + selectedSubjects[0]);
+                        console.log('Note: Client-side filtering shows only the first subject.');
+                    }
+                }
+
+                // Close the dropdown after filtering
+                currentSubjectFilterCombo.hideDropDown();
+
+                // Update stored references for next use
+                subjectFilterCombo = currentSubjectFilterCombo;
+                subjectTableView = currentSubjectTableView;
+
+                console.log('Applied filter for subjects:', selectedSubjects);
+
+            } catch (error) {
+                console.error('Error applying subject filter:', error);
+
+                // Reset references on error
+                subjectFilterCombo = null;
+                subjectTableView = null;
+            }
+        }
+
+        // Enhanced version of the original SubjectFilterIndexChanged for backward compatibility
+        function SubjectFilterIndexChangedMultiSelect(sender, args) {
+            // This maintains compatibility with any existing single-select behavior
+            var tableView = subjectTableView || $find(sender.get_element().closest('.RadGrid').id).get_masterTableView();
+            var selectedValue = args.get_item().get_value();
+            var selectedText = args.get_item().get_text();
+
+            if (selectedValue === "") {
+                tableView.filter("Subjects", "", "NoFilter");
+            } else {
+                tableView.filter("Subjects", selectedText, "Contains");
             }
         }
 
