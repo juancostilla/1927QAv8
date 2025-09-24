@@ -12,7 +12,7 @@
         </ContentTemplate>
     </telerik:RadWindow>
     <asp:Panel ID="pnlContent" runat="server" CssClass="w-100 full-width full-screen">
-        <iframe id="ifrmContent" src="<%=Map3Url%>" class="w-100 full-width full-screen"></iframe>
+        <iframe id="ifrmContent" src="<%=Map3Url%>/exhibits?session=<%=SessionId%>" class="w-100 full-width full-screen"></iframe>
     </asp:Panel>
     <telerik:RadWindow RenderMode="Lightweight" ID="ArticulationPopup" runat="server" Title="Articulate" Width="1500px" Height="1000px" Modal="true" VisibleStatusbar="false" NavigateUrl="~/modules/popups/CreditRecommendations.aspx" CenterIfModal="true" KeepInScreenBounds="true">
     </telerik:RadWindow>
@@ -20,6 +20,8 @@
 
 <asp:Content ID="cntScripts" ContentPlaceHolderID="cphScripts" runat="server">
     <script type="text/javascript">
+        var _exhibitId;
+
         window.addEventListener("message", function (event) {
             if (event.data && event.data.error === 401) {
                 //alert("Sesión expirada o no autorizada en el iframe.");
@@ -34,16 +36,24 @@
         });
 
         // TEST
-        //window.onload = function () {
-        //    articulate('1 hour in electronics laboratory', '9835');
-        //};
+        window.onload = function () {
+            articulate('1 hour in electronics laboratory', '9835');
+        };
 
-        function articulate(title, outlineId) {
-            var url = "../popups/CreditRecommendations.aspx?SourceID=8&title=" + encodeURIComponent(title) + "&selectedCourse=" + encodeURIComponent(outlineId);
-            var articulationPopup = $find("<%= ArticulationPopup.ClientID %>");
+        function articulate(title, outlineId, exhibitId) {
+            _exhibitId = exhibitId;
+            var url = '../popups/CreditRecommendations.aspx?SourceID=8&title=' + encodeURIComponent(title) + '&selectedCourse=' + encodeURIComponent(outlineId) + '&callback=articulateCallback';
+            var articulationPopup = $find("<%=ArticulationPopup.ClientID%>");
             articulationPopup.setUrl(url);
             articulationPopup.show();
         }
 
+        function articulateCallback() {
+            var iframe = document.getElementById('ifrmContent');
+            if (iframe) {
+                // NOTE: URL needs to be adjusted to point to the correct exhibit section
+                iframe.src = '<%=Map3Url%>/exhibit-sections/' + _exhibitId + '/articulations?session=<%=SessionId%>';
+            }
+        }
     </script>
 </asp:Content>
