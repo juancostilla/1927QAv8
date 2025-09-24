@@ -275,7 +275,18 @@ namespace ems_app
                             }
                             else
                             {
-                                DisplayMessage(true, $"Unexpected item type: {selectedItem.GetType().Name}");
+                                string message = $"Unexpected item type: {selectedItem.GetType().Name}";
+                                Logger.LogException_Popup(
+                                    null,                                  // the exception object
+                                    message, // context message
+                                    Logger.GetStandardErrorMessageEnding().ToString(), // extra text (probably a standard suffix)
+                                    RadWindowManager1,                    // UI handler for popup error display
+                                    1,                                    // severity/type flag
+                                    _MenuID,                              // menu/context ID
+                                    Convert.ToInt32(Session["UserID"]),   // user ID
+                                    null                                  // optional extra data
+                                );
+                                DisplayMessage(true, message);
                             }
                         }
                         //if (e.CommandName == "Denied")
@@ -315,9 +326,9 @@ namespace ems_app
                             //    }
                             //}
 
-                            foreach (var item in grid.SelectedItems)
+                            foreach (var selectedItem in grid.SelectedItems)
                             {
-                                if (item is GridDataItem dataItem)
+                                if (selectedItem is GridDataItem dataItem)
                                 {
                                     if (Session["RoleName"].ToString() == "Initiator" || Convert.ToBoolean(Session["SuperUser"]) == true ||
                                     Convert.ToBoolean(Session["isAdministrator"]) == true || Session["RoleName"].ToString() == "Ambassador")
@@ -329,7 +340,18 @@ namespace ems_app
                                 }
                                 else
                                 {
-                                    DisplayMessage(true, $"Unexpected item type: {item.GetType().Name}");
+                                    string message = $"Unexpected item type: {selectedItem.GetType().Name}";
+                                    Logger.LogException_Popup(
+                                        null,                                  // the exception object
+                                        message, // context message
+                                        Logger.GetStandardErrorMessageEnding().ToString(), // extra text (probably a standard suffix)
+                                        RadWindowManager1,                    // UI handler for popup error display
+                                        1,                                    // severity/type flag
+                                        _MenuID,                              // menu/context ID
+                                        Convert.ToInt32(Session["UserID"]),   // user ID
+                                        null                                  // optional extra data
+                                    );
+                                    DisplayMessage(true, message);
                                 }
                             }
 
