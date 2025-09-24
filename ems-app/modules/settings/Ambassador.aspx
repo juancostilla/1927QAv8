@@ -92,7 +92,7 @@
           }
 
          
-
+          a.disabled, input.disabled, button.disabled { pointer-events: none; opacity: .5; }
 
     </style>
 </asp:Content>
@@ -457,6 +457,7 @@
                                                 OnItemDataBound="rgCourses_ItemDataBound"
                                                 OnDeleteCommand="rgCourses_DeleteCommand"
                                                 OnUpdateCommand="rgCourses_UpdateCommand"
+                                                OnItemCreated="rgCourses_ItemCreated"
                                                 AllowSorting="true"
                                                 >
                                               <MasterTableView AutoGenerateColumns="false" DataKeyNames="outline_id,subject_id, IssuedFormID" CommandItemDisplay="Top" EditMode="InPlace" InsertItemDisplay="Top">
@@ -500,11 +501,14 @@
                                                         DataTextField="subject"
                                                         DataValueField="subject_id"
                                                         AppendDataBoundItems="true"
+                                                        EmptyMessage="Select Subject" 
                                                         MarkFirstMatch="false"
-                                                        AllowCustomText="false">
+                                                        AllowCustomText="false"
+                                                        OnClientSelectedIndexChanged="clearIfAddNew"
+                                                            >
                                                       <Items>
                                                         
-                                                        <telerik:RadComboBoxItem Text="Select Subject" Value="" />
+                                                        <telerik:RadComboBoxItem Text="+ Add New Subject" Value="NEW" />
                                                       </Items>
                                                     </telerik:RadComboBox>
 
@@ -516,6 +520,7 @@
                                                         ErrorMessage="Required field."
                                                         Display="Dynamic"
                                                         InitialValue=""
+                                                        CssClass="text-danger"
                                                         ValidationGroup="CourseSave" />
                                                       </EditItemTemplate>
 
@@ -531,7 +536,7 @@
                                                       </ItemTemplate>
 
                                                       <EditItemTemplate>
-                                                        <asp:TextBox ID="txtCourseNumber" runat="server" Text='<%# Bind("course_number") %>' MaxLength="10"></asp:TextBox>
+                                                        <asp:TextBox ID="txtCourseNumber" runat="server" onkeyup="toggleInsertButton()" Text='<%# Bind("course_number") %>' MaxLength="10"></asp:TextBox>
                                                           <br />
                                                         <asp:RequiredFieldValidator 
                                                             ID="rfvCourseNumber" runat="server"
@@ -551,9 +556,7 @@
                                                       </ItemTemplate>
 
                                                       <EditItemTemplate>
-                                                        <asp:TextBox ID="txtCourseTitle" runat="server" 
-                                                                     Text='<%# Bind("course_title") %>' 
-                                                                     ></asp:TextBox>
+                                                        <asp:TextBox ID="txtCourseTitle" runat="server" onkeyup="toggleInsertButton()" Text='<%# Bind("course_title") %>'></asp:TextBox>
                                                           <br />
                                                         <asp:RequiredFieldValidator 
                                                             ID="rfvCourseTitle" runat="server"
@@ -1413,46 +1416,51 @@
             sender.get_element().dataset.prevTypeText = newTypeText;
         }
 
-        function addDefaultItems(sender, args) {
-            // Prevent duplicates
-            if (sender.get_items().get_count() > 0 &&
-                sender.get_items().getItem(0).get_text() === "Select Subject") {
-                return;
+        
+
+
+      
+        function toggleInsertButton(txt, btnId) {
+            var btn = document.getElementById(btnId);
+            if (!btn) return;
+
+            var hasTitle = txt && txt.value.trim().length > 0;
+
+            // purely visual/interactive lock: no onclick changes
+            if (hasTitle) {
+                btn.classList.remove('disabled');
+                btn.setAttribute('aria-disabled', 'false');
+                btn.removeAttribute('tabindex');
+            } else {
+                btn.classList.add('disabled');
+                btn.setAttribute('aria-disabled', 'true');
+                btn.setAttribute('tabindex', '-1'); // skip in tab order
             }
-
-            // Insert "Select Subject"
-            var selectItem = new Telerik.Web.UI.RadComboBoxItem();
-            selectItem.set_text("Select Subject");
-            selectItem.set_value("");  // empty so validator works
-            sender.get_items().insert(0, selectItem);
-
-            // Insert "+ Add New Subject"
-            var addItem = new Telerik.Web.UI.RadComboBoxItem();
-            addItem.set_text("+ Add New Subject");
-            addItem.set_value("NEW");
-            sender.get_items().insert(1, addItem);
-
-            // Default selection = "Select Subject"
-            sender.get_items().getItem(0).select();
         }
 
-        function onSubjectChanged(sender, eventArgs) {
-            var item = eventArgs.get_item();
-            if (item && item.get_value() === "NEW") {
-                // Clear the text so user can type
+
+        function clearIfAddNew(sender, args) {
+            var it = args.get_item();
+            if (!it) return;
+
+            // accept "NEW" in any case
+            if ((it.get_value() || "").toUpperCase() === "NEW") {
                 sender.clearSelection();
+                sender.set_value("");
                 sender.set_text("");
+
+                // allow typing + make sure input isn't readonly
+                sender.set_allowCustomText(true);
+
+                var input = sender.get_inputDomElement();
+                if (input) {
+                    input.readOnly = false;                 // <-- critical
+                    input.removeAttribute("readonly");      // belt & suspenders
+                    //sender.hideDropDown();
+                    input.focus();
+                }
             }
         }
-
-        function removeSelectSubject(sender, args) {
-            var items = sender.get_items();
-            if (items.get_count() > 0 && items.getItem(0).get_text() === "Select Subject") {
-                items.remove(items.getItem(0));
-            }
-        }
-
-
 
 
 
