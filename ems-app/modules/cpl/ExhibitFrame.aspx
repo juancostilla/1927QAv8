@@ -37,7 +37,7 @@
 
         // TEST
         window.onload = function () {
-            articulate('1 hour in electronics laboratory', '9835');
+            articulate('1 hour in electronics laboratory', '9835', 54718);
         };
 
         function articulate(title, outlineId, exhibitId) {
