@@ -36,6 +36,17 @@ namespace ems_app.Controllers
             });
         }
 
+        public static void UpdateSessionCollege(int userID, TokenPurpose tokenPurpose, string token, int sessionCollegeID)
+        {
+            Database.ExecuteStoredProcedure("UpdateUserTokenSessionCollege", new SqlParameter[]
+            {
+                new SqlParameter("UserID", userID),
+                new SqlParameter("TokenPurposeID", (int)tokenPurpose),
+                new SqlParameter("Token", token),
+                new SqlParameter("SessionCollegeID", sessionCollegeID)
+            });
+        }
+
         public static bool ValidateToken(int userID, string token, TokenPurpose tokenPurpose)
         {
             var ipAddress = Security.IPAddressHelper.GetClientIPAddress();

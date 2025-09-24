@@ -124,6 +124,7 @@ namespace ems_app.modules.dashboard
                 return string.Empty;
             }
         }
+
         protected void lbtnGoToCollege_Click(object sender, EventArgs e)
         {
             var lbtn = sender as LinkButton;
@@ -180,6 +181,7 @@ namespace ems_app.modules.dashboard
                     // Continue execution - the menu might still work with fallback logic
                 }
 
+                UserToken.UpdateSessionCollege((int)Session["UserID"], UserToken.TokenPurpose.SessionId, (string)Session["EncryptedSessionID"], (int)Session["CollegeID"]);
                 Response.Redirect("~/modules/dashboard/Default.aspx", false);
             }
             else

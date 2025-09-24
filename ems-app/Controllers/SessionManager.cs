@@ -75,6 +75,7 @@ namespace ems_app.Controllers
                 var encryptedSessionId = Encrypt(cookie.Value, Setting.GetSessionIdEncryptionKey());
                 HttpContext.Current.Session["EncryptedSessionID"] = encryptedSessionId;
                 UserToken.StoreToken(userData.UserID, 1, 0, UserToken.TokenPurpose.SessionId, encryptedSessionId);
+                UserToken.UpdateSessionCollege(userData.UserID, UserToken.TokenPurpose.SessionId, encryptedSessionId, userData.CollegeID ?? 0);
             }
         }
 
