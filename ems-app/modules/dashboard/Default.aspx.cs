@@ -275,17 +275,8 @@ namespace ems_app
                             }
                             else
                             {
-                                string message = $"Unexpected item type: {selectedItem.GetType().Name}";
-                                Logger.LogException_Popup(
-                                    null,                                  // the exception object
-                                    message, // context message
-                                    Logger.GetStandardErrorMessageEnding().ToString(), // extra text (probably a standard suffix)
-                                    RadWindowManager1,                    // UI handler for popup error display
-                                    1,                                    // severity/type flag
-                                    _MenuID,                              // menu/context ID
-                                    Convert.ToInt32(Session["UserID"]),   // user ID
-                                    null                                  // optional extra data
-                                );
+                                string message = $"Unexpected item type when selecting item: {selectedItem.GetType().Name}";
+                                Logger.LogDebug(message);
                                 DisplayMessage(true, message);
                             }
                         }
@@ -340,17 +331,8 @@ namespace ems_app
                                 }
                                 else
                                 {
-                                    string message = $"Unexpected item type: {selectedItem.GetType().Name}";
-                                    Logger.LogException_Popup(
-                                        null,                                  // the exception object
-                                        message, // context message
-                                        Logger.GetStandardErrorMessageEnding().ToString(), // extra text (probably a standard suffix)
-                                        RadWindowManager1,                    // UI handler for popup error display
-                                        1,                                    // severity/type flag
-                                        _MenuID,                              // menu/context ID
-                                        Convert.ToInt32(Session["UserID"]),   // user ID
-                                        null                                  // optional extra data
-                                    );
+                                    string message = $"Unexpected item type when deleting: {selectedItem.GetType().Name}";
+                                    Logger.LogDebug(message);
                                     DisplayMessage(true, message);
                                 }
                             }
