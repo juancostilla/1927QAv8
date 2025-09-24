@@ -36,9 +36,9 @@
         });
 
         // TEST
-        window.onload = function () {
-            articulate('1 hour in electronics laboratory', '9835');
-        };
+        //window.onload = function () {
+        //    articulate('1 hour in electronics laboratory', '9835');
+        //};
 
         function articulate(title, outlineId, exhibitId) {
             _exhibitId = exhibitId;
