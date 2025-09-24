@@ -272,6 +272,18 @@
         function CloseModalNoRefresh() {
             GetRadWindow().close();
         }
+        function CloseModalWithCallback(callbackFunctionName) {
+            setTimeout(function () {
+                // close the notify radwindow
+                GetRadWindow().close();
+                // call the method on the parent to close the radwindow (CreditRecommendations.aspx)
+                window.parent.CloseModal();
+                // call the callback function if it exists
+                if (callbackFunctionName && typeof window.top[callbackFunctionName] === 'function') {
+                    window.top[callbackFunctionName]();
+                }
+            }, 0);
+        }
     </script>
     <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
     <!-- Place this before your closing </body> tag, assuming jQuery is loaded earlier in the page -->

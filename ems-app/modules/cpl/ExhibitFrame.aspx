@@ -8,20 +8,20 @@
     <telerik:RadWindow ID="InformativeDialog" runat="server" Title="Session Expired"
         Modal="true" Width="400" Height="200" Behaviors="Close" VisibleOnPageLoad="false">
         <ContentTemplate>
-            <p>Your session has expired, please re-enter your credentials</p>
-            <div style="width: 100%; text-align: right;">
-                <telerik:RadButton ID="btnLogin" runat="server" OnClick="linkTopLogout_Click" Text="Login" AutoPostBack="true">
-                </telerik:RadButton>
-            </div>
-        </ContentTemplate>        
+            <p>Unable to access Exhibits. Please try reloading the page. If the problem persists, try logging out and back in.</p>
+        </ContentTemplate>
     </telerik:RadWindow>
     <asp:Panel ID="pnlContent" runat="server" CssClass="w-100 full-width full-screen">
-        <iframe id="ifrmContent" src="<%=Map3Url%>" class="w-100 full-width full-screen"></iframe>
+        <iframe id="ifrmContent" src="<%=Map3Url%>/exhibits?session=<%=SessionId%>" class="w-100 full-width full-screen"></iframe>
     </asp:Panel>
+    <telerik:RadWindow RenderMode="Lightweight" ID="ArticulationPopup" runat="server" Title="Articulate" Width="1500px" Height="1000px" Modal="true" VisibleStatusbar="false" NavigateUrl="~/modules/popups/CreditRecommendations.aspx" CenterIfModal="true" KeepInScreenBounds="true">
+    </telerik:RadWindow>
 </asp:Content>
 
 <asp:Content ID="cntScripts" ContentPlaceHolderID="cphScripts" runat="server">
-    <script>
+    <script type="text/javascript">
+        var _exhibitId;
+
         window.addEventListener("message", function (event) {
             if (event.data && event.data.error === 401) {
                 //alert("Sesión expirada o no autorizada en el iframe.");
@@ -30,9 +30,30 @@
                 if (informativeDialog) {
                     informativeDialog.show();
                 } else {
-                    console.error("Could not find the RadWindow with ID 'InformativeDialog'your session has expired, please reenter your credentials.");
+                    console.error("Could not find the RadWindow with ID 'InformativeDialog'. Unable to access exhibits.");
                 }
             }
         });
+
+        // TEST
+        window.onload = function () {
+            articulate('1 hour in electronics laboratory', '9835');
+        };
+
+        function articulate(title, outlineId, exhibitId) {
+            _exhibitId = exhibitId;
+            var url = '../popups/CreditRecommendations.aspx?SourceID=8&title=' + encodeURIComponent(title) + '&selectedCourse=' + encodeURIComponent(outlineId) + '&callback=articulateCallback';
+            var articulationPopup = $find("<%=ArticulationPopup.ClientID%>");
+            articulationPopup.setUrl(url);
+            articulationPopup.show();
+        }
+
+        function articulateCallback() {
+            var iframe = document.getElementById('ifrmContent');
+            if (iframe) {
+                // NOTE: URL needs to be adjusted to point to the correct exhibit section
+                iframe.src = '<%=Map3Url%>/exhibit-sections/' + _exhibitId + '/articulations?session=<%=SessionId%>';
+            }
+        }
     </script>
 </asp:Content>
