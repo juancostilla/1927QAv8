@@ -16,6 +16,7 @@ using System.Diagnostics;
 using System.Threading.Tasks;
 using System.Web;
 using ems_app.Common.infrastructure;
+using System.ComponentModel.DataAnnotations;
 
 namespace ems_app.modules.popups
 {
@@ -1298,7 +1299,16 @@ namespace ems_app.modules.popups
                 }
 
                 Session["actionTaken"] = "taken";
-                ScriptManager.RegisterStartupScript(this, GetType(), "close", "CloseModal();", true);
+                var callbackFunctionName = Request.QueryString["callback"];
+                if (string.IsNullOrEmpty(callbackFunctionName))
+                {
+                    ScriptManager.RegisterStartupScript(this, GetType(), "close", "CloseModal();", true);
+                }
+                else
+                {
+                    ScriptManager.RegisterStartupScript(this, GetType(), "close", $"CloseModalWithCallback('{callbackFunctionName}');", true);
+                }
+                    
             }
             catch (Exception ex)
             {

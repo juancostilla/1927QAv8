@@ -9,9 +9,15 @@ namespace ems_app.modules.cpl
         { 
             get
             {
-                string encryptedSessionID = Session["EncryptedSessionID"].ToString();
-                string encodedToken = Uri.EscapeDataString(encryptedSessionID); // <- %2B, %3D, etc.
-                return $"{Setting.GetMap3Url()}/exhibits?session={encodedToken}";
+                return Setting.GetMap3Url();
+            }
+        }
+
+        public string SessionId
+        {
+            get
+            {
+                return SessionManager.GetEncryptedSessionIdUrlEncoded();
             }
         }
 

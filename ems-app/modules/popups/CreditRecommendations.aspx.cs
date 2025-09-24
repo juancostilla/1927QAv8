@@ -20,13 +20,28 @@ namespace ems_app.modules.popups
 {
     public partial class CreditRecommendations : System.Web.UI.Page
     {
-        NORCODataContext db = new NORCODataContext(); 
+        NORCODataContext db = new NORCODataContext();
         private int SourceVal = 0;
         protected void Page_Load(object sender, EventArgs e)
         {
             if (!IsPostBack)
             {
-                hfSelectedCourse.Value = Session["SelectedCourse"] != null ? Session["SelectedCourse"].ToString() : string.Empty;
+                // check for selected course url parameter; if passed in, use that to set course related session variables
+                string selectedCourse = Request.QueryString["selectedCourse"];
+                int selectedOutlineId;
+                int.TryParse(selectedCourse, out selectedOutlineId);
+                if (!string.IsNullOrEmpty(selectedCourse))
+                {
+                    Session["SelectedCourse"] = selectedCourse;
+                    Session["SelectedCourseText"] = GetCourseDescription(selectedOutlineId);
+                }
+                else
+                {
+                    selectedCourse = Session["SelectedCourse"]?.ToString() ?? "";
+                    int.TryParse(selectedCourse, out selectedOutlineId); 
+                }
+
+                hfSelectedCourse.Value = selectedCourse;
                 rsInclude.Checked = true;
                 Session["FirstTime"] = true;
 
@@ -69,31 +84,18 @@ namespace ems_app.modules.popups
                     Session["SelectedCriteriaText"] = creditRecommendation;
                 }
 
-                // see if selected course was passed in the url (exhibit module) - if so, set course to selected course so it can't be changed
-                string selectedCourse = Request.QueryString["selectedCourse"];
-                if (!string.IsNullOrEmpty(selectedCourse))
-                {
-                    hfSelectedCourse.Value = selectedCourse;
-                }
-                else
-                {
-                    // otherwise, get from session id (existing logic) - not sure if this case should also be setting the course so it can't be changed
-                    selectedCourse = Session["SelectedCourse"]?.ToString();
-                }
-                int.TryParse(selectedCourse, out int outlineId);
-
                 // for the case where user creating articulation from homepage (course is already selected)
-                if (outlineId != 0)
+                if (selectedOutlineId != 0)
                 {
                     // get subject id from course outline id to be passed in
-                    int subject_id = GetSubjectIdFromOutlineId(outlineId);
-                    rwArticulationPresubmission.NavigateUrl = $"ArticulationPresubmission.aspx?subjectIDs={subject_id}&outlineIDs={outlineId}";
+                    int subject_id = GetSubjectIdFromOutlineId(selectedOutlineId);
+                    rwArticulationPresubmission.NavigateUrl = $"ArticulationPresubmission.aspx?subjectIDs={subject_id}&outlineIDs={selectedOutlineId}";
                 }
                 hfSelectedCriteria.Value = Session["SelectedCriteria"] != null ? Session["SelectedCriteria"].ToString().Replace("|", ",") : string.Empty;
                 hfAdvancedSarch.Value = Session["SelectedCriteria"] != null ? Session["SelectedCriteria"].ToString() : string.Empty;
                 hfACECourseAdvancedSearch.Value = Session["SelectedCriteria"] != null ? Session["SelectedCriteria"].ToString() : string.Empty;
                 //hfAceExhibitID.Value = Session["SelectedAceExhibitID"].ToString() ; //Added on 10/18/23 to use proper exhibit version number when highlighting in lightblue  ** PC **
-                
+
                 rlExclude.Text += string.Format(" {0} years.", GlobalUtil.ReadSetting("ExcludeArticulationOverYears"));
                 hfExcludeArticulationOverYears.Value = "200";
                 toggleCourse();
@@ -150,7 +152,8 @@ namespace ems_app.modules.popups
                     ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
                 }
             }
-            else {
+            else
+            {
                 int SourceNum = Convert.ToInt32(Request.QueryString["ExhibitSourceID"]);
                 SourceVal = SourceNum;
                 if (!(bool)Session["FirstTime"])
@@ -174,7 +177,7 @@ namespace ems_app.modules.popups
             // #1255 - wire up event handlers for events raised from ConfirmCreateArticulation user control
             ucConfirmCreateArticulation.UserConfirmed += new EventHandler(ucConfirmCreateArticulation_UserConfirmed);
             ucConfirmCreateArticulation.UserCancelled += new EventHandler(ucConfirmCreateArticulation_UserCancelled);
-            
+
         }
         protected void Page_PreRender(object sender, EventArgs e)
         {
@@ -259,8 +262,8 @@ namespace ems_app.modules.popups
                     foreach (var outline_id in outline_ids_array)
                     {
                         var criteriaHasArticulations = Criteria.CheckCriteriaHasArticulations(outline_id.Split('-')[0], value, Convert.ToInt32(Session["CollegeID"]));
-                    
-                    
+
+
                         if (criteriaHasArticulations > 0)
                         {
                             HtmlGenericControl divAlert = new HtmlGenericControl("div");
@@ -284,7 +287,7 @@ namespace ems_app.modules.popups
                     }
 
 
-                    
+
                 }
             }
         }
@@ -436,7 +439,7 @@ namespace ems_app.modules.popups
                     {
                         subject = item.subject;
                         course_number = item.course_number;
-                        units = Convert.ToDouble(item._Units);
+                        units = Convert.ToDouble(item.Units);
                         course_title = item.course_title;
                     }
                 }
@@ -646,11 +649,11 @@ ORDER BY c.outline_id DESC;";
                 else
                 {
                     courseText[courseText.Length - 2] = " Units : " + unitsValue;
-                } 
+                }
 
                 criteriaPackageCourses = string.Join("-", courseText);
             }
-            string url = $"/modules/popups/Notify.aspx?Action={action}&UserStageID={user_stage_id}&UserName={user_name}&UserID={user_id}&CollegeID={college_id}&CriteriaPackageID={criteriaPackageID}&CriteriaPackageCourses={criteriaPackageCourses}&Criteria={criteria}&AutoAdopt={auto_adopt}&TotalCoursesInDistrict={total_courses_district}&CreatePackage=true";
+            string url = $"/modules/popups/Notify.aspx?Action={action}&UserStageID={user_stage_id}&UserName={user_name}&UserID={user_id}&CollegeID={college_id}&CriteriaPackageID={criteriaPackageID}&CriteriaPackageCourses={criteriaPackageCourses}&Criteria={criteria}&AutoAdopt={auto_adopt}&TotalCoursesInDistrict={total_courses_district}&CreatePackage=true&callback={Server.UrlEncode(Request.QueryString["callback"])}";
             if (Request["AreaCredit"] != null)
             {
                 url += "&AreaCredit=true";
@@ -718,7 +721,7 @@ ORDER BY c.outline_id DESC;";
                     HyperLink hp = (HyperLink)item.FindControl("hlExhibit");
                     hp.NavigateUrl = $"javascript:showExhibitInfo('{item["ExhibitID"].Text}','{item["SelectedCriteria"].Text}', '{item["CriteriaID"].Text}', 'noshow')";
                     hp.Text = item["Title"].Text;
-                    
+
                     if (Session["SelectedCriteriaID"] != null && Session["SelectedCriteriaID"].ToString() != string.Empty)
                     {
                         if (item["CriteriaID"].Text == Session["SelectedCriteriaID"].ToString() && aceIDs.Count == 1)
@@ -819,7 +822,8 @@ ORDER BY c.outline_id DESC;";
                 sqlCriteriaDetails.SelectParameters["Source"].DefaultValue = "1";  // Only ACE exhibits
                 Session["FirstTime"] = false;
             }
-            if (SourceVal == 4) {
+            if (SourceVal == 4)
+            {
                 sqlCriteriaDetails.SelectParameters["Source"].DefaultValue = SourceVal.ToString();
             }
 
@@ -983,7 +987,7 @@ ORDER BY c.outline_id DESC;";
             }
 
             return subjectId;
-        }      
+        }
 
         private int GetUnitID(string unit)
         {
@@ -1016,7 +1020,7 @@ ORDER BY c.outline_id DESC;";
                 ORDER BY cif1.outline_id";
 
             var results = new List<string>();
-            
+
             using (SqlConnection connection = new SqlConnection(connectionString))
             {
                 using (SqlCommand command = new SqlCommand(query, connection))
@@ -1073,6 +1077,18 @@ ORDER BY c.outline_id DESC;";
                 var r = cmd.ExecuteScalar();
                 return r == null ? 0 : Convert.ToInt32(r);
             }
+        }
+
+        private string GetCourseDescription(int outlineId)
+        {
+            var course = db.GetCourseInformation(outlineId).FirstOrDefault();
+            if (course == null)
+            {
+                return "";
+            }
+            
+            var courseDescription = $"{course.subject} {course.course_number} - {course.course_title} - Units: {course.Units}";
+            return courseDescription;
         }
     }
 }

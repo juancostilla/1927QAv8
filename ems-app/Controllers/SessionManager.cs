@@ -91,5 +91,16 @@ namespace ems_app.Controllers
         {
             SignOutAndGoToLoginPage();
         }
+
+        public static string GetEncryptedSessionIdUrlEncoded()
+        {
+            if (HttpContext.Current.Session["EncryptedSessionID"] != null)
+            {
+                string encryptedSessionID = HttpContext.Current.Session["EncryptedSessionID"].ToString();
+                string encodedSessionID = Uri.EscapeDataString(encryptedSessionID); // <- %2B, %3D, etc.
+                return encodedSessionID;
+            }
+            return "";
+        }
     }
 }
