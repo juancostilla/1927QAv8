@@ -95,7 +95,12 @@ namespace ems_app.modules.popups
                 hfAdvancedSarch.Value = Session["SelectedCriteria"] != null ? Session["SelectedCriteria"].ToString() : string.Empty;
                 hfACECourseAdvancedSearch.Value = Session["SelectedCriteria"] != null ? Session["SelectedCriteria"].ToString() : string.Empty;
                 //hfAceExhibitID.Value = Session["SelectedAceExhibitID"].ToString() ; //Added on 10/18/23 to use proper exhibit version number when highlighting in lightblue  ** PC **
-
+                string selectedCourseText = Session["SelectedCourseText"] != null ? Session["SelectedCourseText"].ToString() : string.Empty;
+                string[] courseTitleArr = selectedCourseText.Split(':');
+                if (!courseTitleArr[courseTitleArr.Length - 1].Contains(" - "))
+                    CheckCriteriaHaveArticulations();
+                else
+                    CheckCriteriaHaveArticulationsVariableUnits();
                 rlExclude.Text += string.Format(" {0} years.", GlobalUtil.ReadSetting("ExcludeArticulationOverYears"));
                 hfExcludeArticulationOverYears.Value = "200";
                 toggleCourse();
@@ -178,15 +183,6 @@ namespace ems_app.modules.popups
             ucConfirmCreateArticulation.UserConfirmed += new EventHandler(ucConfirmCreateArticulation_UserConfirmed);
             ucConfirmCreateArticulation.UserCancelled += new EventHandler(ucConfirmCreateArticulation_UserCancelled);
 
-        }
-        protected void Page_PreRender(object sender, EventArgs e)
-        {
-            string selectedCourseText = Session["SelectedCourseText"] != null ? Session["SelectedCourseText"].ToString() : string.Empty;
-            string[] courseTitleArr = selectedCourseText.Split(':');
-            if (!courseTitleArr[courseTitleArr.Length - 1].Contains(" - "))
-                CheckCriteriaHaveArticulations();
-            else
-                CheckCriteriaHaveArticulationsVariableUnits();
         }
         protected void Page_Init(object sender, EventArgs e)
         {
@@ -837,6 +833,14 @@ ORDER BY c.outline_id DESC;";
             Session["SelectedCourseText"] = rcbCourses.SelectedItem.Text;
             // for the case where user creating articulation from student (course is manually selected)
             // get subject id from course outline id to be passed in
+
+            string selectedCourseText = Session["SelectedCourseText"] != null ? Session["SelectedCourseText"].ToString() : string.Empty;
+            string[] courseTitleArr = selectedCourseText.Split(':');
+            if (!courseTitleArr[courseTitleArr.Length - 1].Contains(" - "))
+                CheckCriteriaHaveArticulations();
+            else
+                CheckCriteriaHaveArticulationsVariableUnits();
+
             int subject_id = GetSubjectIdFromOutlineId(Convert.ToInt32(rcbCourses.SelectedValue));
             rwArticulationPresubmission.NavigateUrl = $"ArticulationPresubmission.aspx?subjectIDs={subject_id}&outlineIDs={rcbCourses.SelectedValue}";
         }
