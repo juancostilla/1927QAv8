@@ -2697,74 +2697,82 @@ namespace ems_app.modules.settings
             }
         }
 
+
+
         protected void rcbType_SelectedIndexChanged(object sender, Telerik.Web.UI.RadComboBoxSelectedIndexChangedEventArgs e)
         {
-            var combo = (Telerik.Web.UI.RadComboBox)sender;
-            var item = combo.NamingContainer as Telerik.Web.UI.GridEditableItem;
-            if (item == null) return;
+            var typeCombo = (Telerik.Web.UI.RadComboBox)sender;            // Area/Elective
+            var editItem = (Telerik.Web.UI.GridEditableItem)typeCombo.NamingContainer;
 
-            string newTypeText = e.Text ?? string.Empty;
+            var rcbSubject = (Telerik.Web.UI.RadComboBox)editItem.FindControl("rcbSubject");
+            var txtNo = (TextBox)editItem.FindControl("txtCourseNumber");
+            var txtTitle = (TextBox)editItem.FindControl("txtCourseTitle");
 
-            // Use Value, not Text, to avoid mismatches
-            var newType = e.Value; // "Area" or "Elective"
-
-            // Your existing clear/00 logic...
-
-            // Refresh ONLY the dependent controls (Subject combo etc.)
-            BindSubjectCombo(item, newType);
-
-            // Persist the user’s choice explicitly
-            combo.SelectedValue = newType;
-
-            // Keep the row in edit mode WITHOUT rebinding the grid
-            item.Edit = true;
-            // No rgCourses.Rebind();
+            // Bound column editor (description)
+            TextBox txtDesc = null;
+            if (editItem["catalogdescription"].Controls.Count > 0)
+                txtDesc = editItem["catalogdescription"].Controls[0] as TextBox;
 
 
-            // Helpers to fetch editors regardless of naming
-            TextBox GetTextBox(string colUniqueName, string controlId)
-            {
-                var tb = item.FindControl(controlId) as TextBox;
-                if (tb != null) return tb;
+            // Rebind subjects for the selected type
+            BindSubjects(rcbSubject, e.Value);
+            rcbSubject.ClearSelection();
+            rcbSubject.Text = string.Empty;
 
-                var editor = item.EditManager.GetColumnEditor(colUniqueName) as Telerik.Web.UI.GridTextBoxColumnEditor;
-                return editor?.TextBoxControl;
-            }
+            // Make sure fields are “refreshed” after the ajax update
+            txtTitle.Text = string.Empty;
+            if (txtDesc != null) txtDesc.Text = string.Empty;
+            txtNo.Text = string.Equals(e.Value, "Elective", StringComparison.OrdinalIgnoreCase) ? "00" : string.Empty;
 
-            var tbCourseNumber = GetTextBox("course_number", "txtCourseNumber");
-            var tbTitle = GetTextBox("course_title", "txtTitle");
-            var tbDesc = GetTextBox("catalogdescription", "txtCatalogDescription");
-
-            var rcbSubject = item.FindControl("rcbSubject") as Telerik.Web.UI.RadComboBox; // if you have one
-
-            if (newTypeText.Equals("Area", StringComparison.OrdinalIgnoreCase))
-            {
-                // Clear all other fields
-                if (tbCourseNumber != null) tbCourseNumber.Text = string.Empty;
-                if (tbTitle != null) tbTitle.Text = string.Empty;
-                if (tbDesc != null) tbDesc.Text = string.Empty;
-
-                if (rcbSubject != null)
-                {
-                    rcbSubject.ClearSelection();
-                    rcbSubject.Text = string.Empty;
-                }
-            }
-            else if (newTypeText.Equals("Elective", StringComparison.OrdinalIgnoreCase))
-            {
-                // Enforce 00
-                if (tbCourseNumber != null) tbCourseNumber.Text = "00";
-            }
-
-            // Keep the row in edit mode after postback if needed:
-            // item.Edit = true;
-            // (Only if your grid normally loses edit state on control postbacks.)
+            // keep the insert row open
+            rgCourses.MasterTableView.IsItemInserted = true;
         }
+
+
+
+        private void BindSubjects(Telerik.Web.UI.RadComboBox rcbSubject, string type)
+        {
+            if (rcbSubject == null) return;
+
+            rcbSubject.Items.Clear();
+            rcbSubject.Items.Add(new Telerik.Web.UI.RadComboBoxItem("+ Add New Subject", "NEW"));
+
+            using (var cn = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+            using (var cmd = cn.CreateCommand())
+            {
+                cmd.CommandText = @"
+            SELECT subject_id, subject
+            FROM dbo.tblSubjects
+            WHERE college_id = @CollegeID
+              AND (
+                   (@Type = 'Area'     AND ISNULL(isareacredit,0)=1) OR
+                   (@Type = 'Elective' AND ISNULL(iselective,0)=1)
+                  )
+            ORDER BY subject";
+                cmd.Parameters.AddWithValue("@CollegeID", Convert.ToInt32(Session["CollegeID"]));
+                cmd.Parameters.AddWithValue("@Type", type);
+
+                cn.Open();
+                using (var r = cmd.ExecuteReader())
+                    while (r.Read())
+                        rcbSubject.Items.Add(new Telerik.Web.UI.RadComboBoxItem(
+                            r["subject"].ToString(), r["subject_id"].ToString()));
+            }
+        }
+
+
 
 
         protected void rgCourses_InsertCommand(object sender, GridCommandEventArgs e)
         {
-            if (!Page.IsValid) { e.Canceled = true; return; }
+            Page.Validate("CourseSave");
+            if (!Page.IsValid)
+            {
+                e.Canceled = true;
+                rgCourses.MasterTableView.IsItemInserted = true; // keep form open
+                rgCourses.Rebind();
+                return;
+            }
 
             if (e.Item is Telerik.Web.UI.GridEditFormItem editItem && e.Item.IsInEditMode)
             {
@@ -2988,7 +2996,14 @@ SELECT CASE WHEN EXISTS (
 
         protected void rgCourses_UpdateCommand(object sender, GridCommandEventArgs e)
         {
-            if (!Page.IsValid) { e.Canceled = true; return; }
+            Page.Validate("CourseSave");
+            if (!Page.IsValid)
+            {
+                e.Canceled = true;
+                ((GridEditableItem)e.Item).Edit = true; // keep edit row open
+                rgCourses.Rebind();
+                return;
+            }
             var edit = (GridEditableItem)e.Item;
 
             
@@ -3500,5 +3515,64 @@ WHERE  ci.outline_id = @outline_id
 
             rcbMaxUnit.Enabled = status;
         }
+
+        protected void rgCourses_ItemCreated(object sender, Telerik.Web.UI.GridItemEventArgs e)
+        {
+            var editItem = e.Item as Telerik.Web.UI.GridEditableItem;
+            if (editItem == null || !editItem.IsInEditMode) return;
+
+            // keep your existing Insert/Update validation wiring...
+
+            // ensure Type change updates the edit controls
+            var typeCombo = editItem.FindControl("rcbType") as Telerik.Web.UI.RadComboBox;
+            var subject = editItem.FindControl("rcbSubject") as Telerik.Web.UI.RadComboBox;
+            var no = editItem.FindControl("txtCourseNumber") as TextBox;
+            var title = editItem.FindControl("txtCourseTitle") as TextBox;
+
+            var ram = Telerik.Web.UI.RadAjaxManager.GetCurrent(Page);
+            if (ram != null && typeCombo != null)
+            {
+                if (subject != null) ram.AjaxSettings.AddAjaxSetting(typeCombo, subject);
+                if (no != null) ram.AjaxSettings.AddAjaxSetting(typeCombo, no);
+                if (title != null) ram.AjaxSettings.AddAjaxSetting(typeCombo, title);
+                ram.AjaxSettings.AddAjaxSetting(typeCombo, rgCourses); // safety: keeps row in insert mode
+            }
+
+            // belt & suspenders: make sure Type never triggers validation
+            if (typeCombo != null) typeCombo.CausesValidation = false;
+
+            // 🔹 NEW: disable Insert button until Title is filled
+            // keep the button enabled so it's rendered as a clickable element
+            var insertBtn = editItem.FindControl("PerformInsertButton") as Button;
+            
+
+            if (insertBtn != null)
+            {
+                insertBtn.Enabled = true; // IMPORTANT: let Telerik render it as a real clickable control
+                title.Attributes["onkeyup"] = "toggleInsertButton(this, '" + insertBtn.ClientID + "');";
+                no.Attributes["onkeyup"] = "toggleInsertButton(this, '" + insertBtn.ClientID + "');";
+
+                // set initial state on load (in case Title starts empty)
+                ScriptManager.RegisterStartupScript(
+                    Page, Page.GetType(), "initToggleInsert_" + insertBtn.ClientID,
+                    "toggleInsertButton(document.getElementById('" + title.ClientID + "'), '" + insertBtn.ClientID + "');",
+                    true
+                );
+
+                ScriptManager.RegisterStartupScript(
+                    Page, Page.GetType(), "initToggleInsert_" + insertBtn.ClientID,
+                    "toggleInsertButton(document.getElementById('" + no.ClientID + "'), '" + insertBtn.ClientID + "');",
+                    true
+                );
+            }
+        }
+
+
+
+
+
+
+
+
     }
 }
