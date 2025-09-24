@@ -2337,8 +2337,17 @@
         function onPrimaryRoleChanged(sender, args) {
             var selectedItem = args.get_item();
             var selectedText = selectedItem ? selectedItem.get_text() : '';
+            var selectedValue = selectedItem ? selectedItem.get_value() : '';
             var subjectsCombo = $find('<%= rcbUserSubjects.ClientID %>');
             var additionalRolesCombo = $find('<%= rcbAdditionalRoles.ClientID %>');
+
+            var hasPrimaryRole = selectedValue && selectedValue !== '' && selectedValue !== '0';
+            if (additionalRolesCombo) {
+                applyComboEnabledState(additionalRolesCombo, hasPrimaryRole);
+                if (!hasPrimaryRole) {
+                    clearIfDisabled(additionalRolesCombo);
+                }
+            }
 
             if (subjectsCombo) {
                 var hasFacultyRole = selectedText === 'Faculty';
@@ -2521,15 +2530,25 @@
             var subjectsCombo         = $find('<%= rcbUserSubjects.ClientID %>');
 
             applyComboEnabledState(primaryRoleCombo, hasUsername);
-            applyComboEnabledState(additionalRolesCombo, hasUsername);
-
+            // Additional roles are now controlled by primary role selection, not just username
+            if (!hasUsername) {
+                applyComboEnabledState(additionalRolesCombo, false);
+            } else {
+                // Check if primary role is selected to determine additional roles access
+                var primaryRoleCombo = $find('<%= rcbRoles.ClientID %>');
+                var hasPrimaryRole = false;
+                if (primaryRoleCombo && primaryRoleCombo.get_selectedItem()) {
+                    var selectedValue = primaryRoleCombo.get_selectedItem().get_value();
+                    hasPrimaryRole = selectedValue && selectedValue !== '' && selectedValue !== '0';
+                }
+                applyComboEnabledState(additionalRolesCombo, hasPrimaryRole);
+            }
             if (!hasUsername) {
                 clearIfDisabled(primaryRoleCombo);
                 clearIfDisabled(additionalRolesCombo);
                 clearIfDisabled(subjectsCombo);
                 applyComboEnabledState(subjectsCombo, false);
             } else {
-                // Username present – re-evaluate subjects enablement based on faculty logic
                 initializeSubjectsDropdown();
             }
 
@@ -2582,12 +2601,29 @@
             usernameHandlerAttached = true;
         }
 
+
         function initUsernameRoleAccess() {
             attachUsernameHandler();
             // Run after short delay to ensure RadComboBox objects exist
             setTimeout(function() {
                 updateRoleDropdownAccess();
                 updatePasswordFieldVisibility();
+
+                var additionalRolesCombo = $find('<%= rcbAdditionalRoles.ClientID %>');
+                var primaryRoleCombo = $find('<%= rcbRoles.ClientID %>');
+
+                if (additionalRolesCombo && primaryRoleCombo) {
+                    var hasPrimaryRole = false;
+                    if (primaryRoleCombo.get_selectedItem()) {
+                        var selectedValue = primaryRoleCombo.get_selectedItem().get_value();
+                        hasPrimaryRole = selectedValue && selectedValue !== '' && selectedValue !== '0';
+                    }
+
+                    if (!hasPrimaryRole) {
+                        applyComboEnabledState(additionalRolesCombo, false);
+                        clearIfDisabled(additionalRolesCombo);
+                    }
+                }
             }, 50);
         }
 

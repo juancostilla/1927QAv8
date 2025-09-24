@@ -297,7 +297,10 @@ namespace ems_app
                 {
                     if (grid.SelectedItems.Count <= 0)
                     {
-                        DisplayMessage(false, "Select an Articulation.");
+                        DisplayMessage(false, "Please select an articulation.");
+
+                        e.Canceled = true;
+                        return;
                     }
                     else
                     {
@@ -343,17 +346,20 @@ namespace ems_app
                                 }
                             }
 
-                            Logger.LogTrackingEvent(null,
-                                 "Delete Articulations",
-                                 null,
-                                 Logger.ApplicationLogType.DeleteArticulation,
-                                 _MenuID,
-                                 Int32.Parse(Session["UserID"].ToString()),
-                                 "Delete Articulations");
+                            Logger.LogTrackingEvent(
+                                null,
+                                "Delete Articulations",
+                                null,
+                                Logger.ApplicationLogType.DeleteArticulation,
+                                _MenuID,
+                                Int32.Parse(Session["UserID"].ToString()),
+                                "Delete Articulations"
+                            );
 
                             rgArticulationCourses.DataBind();
                             DisplayMessage(false, "Articulation successfully deleted");
-                            Response.Redirect(Request.RawUrl);
+                            Response.Redirect(Request.RawUrl, false);
+                            Context.ApplicationInstance.CompleteRequest();
                         }
 
                         Session["articulationList"] = articulations;
@@ -623,9 +629,7 @@ namespace ems_app
                     GlobalUtil.DeleteArticulation(Convert.ToInt32(item["id"].Text), Convert.ToInt32(Session["UserID"]));
                 }
             }
-            rgArticulationCourses.DataBind();
-            DisplayMessage(false, "Articulation successfully deleted");
-            rgArticulationCourses.DataBind();
+            //DisplayMessage(false, "Articulation successfully deleted");
         }
 
         public void showAssignArticulation(int id, Int32 outline_id, String AceID, String Title, DateTime TeamRevd, bool isReadOnly, int ExhibitID)
@@ -676,11 +680,13 @@ namespace ems_app
                     groupHeader.DataCell.Text = groupHeader.DataCell.Text.Split(':')[1].ToString();
                 }
             }
-            if (e.Item is GridDataItem && 
+
+            if (e.Item is GridDataItem &&
                 e.Item.OwnerTableView.Name.Equals("GrandchildGrid", StringComparison.OrdinalIgnoreCase))
             {
                 GridDataItem dataBoundItem = (GridDataItem)e.Item;
 
+                // Existing label for articulation notes
                 Label lbl_articulate_notes = dataBoundItem.FindControl("lblArticulationNotes") as Label;
                 if (lbl_articulate_notes != null)
                 {
@@ -688,6 +694,45 @@ namespace ems_app
                     bool hasNotes = !string.IsNullOrEmpty(notes) && notes != "&nbsp;";
                     lbl_articulate_notes.Visible = hasNotes;
                     if (hasNotes) lbl_articulate_notes.ToolTip = notes;
+                }
+
+                // NEW CODE: Populate the ACE Course & Skill Level column
+                Label lblCourseSkillInfo = dataBoundItem.FindControl("lblCourseSkillInfo") as Label;
+                if (lblCourseSkillInfo != null)
+                {
+                    // Get the data values from the grid columns (not DataBinder.Eval since it's bound to the grid)
+                    string courseNumber = dataBoundItem["CourseNumber"].Text;
+                    string skillLevel = dataBoundItem["SkillLevel"].Text;
+                    string level = dataBoundItem["Level"].Text;
+
+                    // Build the display text
+                    List<string> infoLines = new List<string>();
+
+                    if (!string.IsNullOrEmpty(courseNumber) && courseNumber != "null" && courseNumber != "&nbsp;")
+                    {
+                        infoLines.Add($"Military Course Number: {courseNumber}");
+                    }
+
+                    if (!string.IsNullOrEmpty(skillLevel) && skillLevel != "null" && skillLevel != "&nbsp;")
+                    {
+                        infoLines.Add($"Skill Level: {skillLevel}");
+                    }
+
+                    if (!string.IsNullOrEmpty(level) && level != "null" && level != "&nbsp;")
+                    {
+                        infoLines.Add($"Level: {level}");
+                    }
+
+                    // Set the label text with HTML line breaks
+                    if (infoLines.Count > 0)
+                    {
+                        lblCourseSkillInfo.Text = string.Join("<br/>", infoLines);
+                    }
+                    else
+                    {
+                        lblCourseSkillInfo.Text = "No additional info";
+                        lblCourseSkillInfo.ForeColor = System.Drawing.Color.Gray;
+                    }
                 }
 
                 if (grid.ID == "rgArticulationCourses")

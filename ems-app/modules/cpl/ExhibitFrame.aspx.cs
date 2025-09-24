@@ -1,5 +1,4 @@
-﻿using ems_app.Common.infrastructure;
-using ems_app.Controllers;
+﻿using ems_app.Controllers;
 using System;
 
 namespace ems_app.modules.cpl
@@ -10,20 +9,21 @@ namespace ems_app.modules.cpl
         { 
             get
             {
-                string encryptedSessionID = Session["EncryptedSessionID"].ToString();
-                string encodedToken = Uri.EscapeDataString(encryptedSessionID); // <- %2B, %3D, etc.
-                return $"{Setting.GetMap3Url()}/exhibits?session={encodedToken}";
+                return Setting.GetMap3Url();
+            }
+        }
+
+        public string SessionId
+        {
+            get
+            {
+                return SessionManager.GetEncryptedSessionIdUrlEncoded();
             }
         }
 
         protected async void Page_Load(object sender, EventArgs e)
         {
             
-        }
-
-        protected void linkTopLogout_Click(object sender, EventArgs e)
-        {
-            SessionManager.SignOutAndGoToLoginPage();
         }
     }
 }

@@ -26,7 +26,22 @@ namespace ems_app.modules.popups
         {
             if (!IsPostBack)
             {
-                hfSelectedCourse.Value = Session["SelectedCourse"] != null ? Session["SelectedCourse"].ToString() : string.Empty;
+                // check for selected course url parameter; if passed in, use that to set course related session variables
+                string selectedCourse = Request.QueryString["selectedCourse"];
+                int selectedOutlineId;
+                int.TryParse(selectedCourse, out selectedOutlineId);
+                if (!string.IsNullOrEmpty(selectedCourse))
+                {
+                    Session["SelectedCourse"] = selectedCourse;
+                    Session["SelectedCourseText"] = GetCourseDescription(selectedOutlineId);
+                }
+                else
+                {
+                    selectedCourse = Session["SelectedCourse"]?.ToString() ?? "";
+                    int.TryParse(selectedCourse, out selectedOutlineId); 
+                }
+
+                hfSelectedCourse.Value = selectedCourse;
                 rsInclude.Checked = true;
                 Session["FirstTime"] = true;
 
@@ -70,16 +85,17 @@ namespace ems_app.modules.popups
                 }
 
                 // for the case where user creating articulation from homepage (course is already selected)
-                if (Session["SelectedCourse"].ToString() != "")
+                if (selectedOutlineId != 0)
                 {
                     // get subject id from course outline id to be passed in
-                    int subject_id = GetSubjectIdFromOutlineId(Convert.ToInt32(Session["SelectedCourse"]));
-                    rwArticulationPresubmission.NavigateUrl = $"ArticulationPresubmission.aspx?subjectIDs={subject_id}&outlineIDs={Convert.ToInt32(Session["SelectedCourse"])}";
+                    int subject_id = GetSubjectIdFromOutlineId(selectedOutlineId);
+                    rwArticulationPresubmission.NavigateUrl = $"ArticulationPresubmission.aspx?subjectIDs={subject_id}&outlineIDs={selectedOutlineId}";
                 }
                 hfSelectedCriteria.Value = Session["SelectedCriteria"] != null ? Session["SelectedCriteria"].ToString().Replace("|", ",") : string.Empty;
                 hfAdvancedSarch.Value = Session["SelectedCriteria"] != null ? Session["SelectedCriteria"].ToString() : string.Empty;
                 hfACECourseAdvancedSearch.Value = Session["SelectedCriteria"] != null ? Session["SelectedCriteria"].ToString() : string.Empty;
                 //hfAceExhibitID.Value = Session["SelectedAceExhibitID"].ToString() ; //Added on 10/18/23 to use proper exhibit version number when highlighting in lightblue  ** PC **
+
                 rlExclude.Text += string.Format(" {0} years.", GlobalUtil.ReadSetting("ExcludeArticulationOverYears"));
                 hfExcludeArticulationOverYears.Value = "200";
                 toggleCourse();
@@ -428,7 +444,7 @@ namespace ems_app.modules.popups
                     {
                         subject = item.subject;
                         course_number = item.course_number;
-                        units = Convert.ToDouble(item._Units);
+                        units = Convert.ToDouble(item.Units);
                         course_title = item.course_title;
                     }
                 }
@@ -642,7 +658,7 @@ ORDER BY c.outline_id DESC;";
 
                 criteriaPackageCourses = string.Join("-", courseText);
             }
-            string url = $"/modules/popups/Notify.aspx?Action={action}&UserStageID={user_stage_id}&UserName={user_name}&UserID={user_id}&CollegeID={college_id}&CriteriaPackageID={criteriaPackageID}&CriteriaPackageCourses={criteriaPackageCourses}&Criteria={criteria}&AutoAdopt={auto_adopt}&TotalCoursesInDistrict={total_courses_district}&CreatePackage=true";
+            string url = $"/modules/popups/Notify.aspx?Action={action}&UserStageID={user_stage_id}&UserName={user_name}&UserID={user_id}&CollegeID={college_id}&CriteriaPackageID={criteriaPackageID}&CriteriaPackageCourses={criteriaPackageCourses}&Criteria={criteria}&AutoAdopt={auto_adopt}&TotalCoursesInDistrict={total_courses_district}&CreatePackage=true&callback={Server.UrlEncode(Request.QueryString["callback"])}";
             if (Request["AreaCredit"] != null)
             {
                 url += "&AreaCredit=true";
@@ -1066,6 +1082,18 @@ ORDER BY c.outline_id DESC;";
                 var r = cmd.ExecuteScalar();
                 return r == null ? 0 : Convert.ToInt32(r);
             }
+        }
+
+        private string GetCourseDescription(int outlineId)
+        {
+            var course = db.GetCourseInformation(outlineId).FirstOrDefault();
+            if (course == null)
+            {
+                return "";
+            }
+            
+            var courseDescription = $"{course.subject} {course.course_number} - {course.course_title} - Units: {course.Units}";
+            return courseDescription;
         }
     }
 }

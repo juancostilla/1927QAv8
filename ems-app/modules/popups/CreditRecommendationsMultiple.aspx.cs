@@ -312,7 +312,7 @@ namespace ems_app.modules.popups
                         {
                             subject = item.subject;
                             course_number = item.course_number;
-                            units = Convert.ToDouble(item._Units);
+                            units = Convert.ToDouble(item.Units);
                             course_title = item.course_title;
                         }
                     }

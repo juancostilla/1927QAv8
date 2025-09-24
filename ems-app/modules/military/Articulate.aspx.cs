@@ -418,7 +418,7 @@ namespace ems_app.modules.military
                                 {
                                     subject = item.subject;
                                     course_number = item.course_number;
-                                    units = Convert.ToDouble(item._Units);
+                                    units = Convert.ToDouble(item.Units);
                                     course_title = item.course_title;
                                 }
                                 var existOtherColleges = norco_db.CheckArticulationExistOtherColleges(Convert.ToInt32(Session["CollegeID"]), subject, course_number, id, teamrevd);
@@ -530,7 +530,7 @@ namespace ems_app.modules.military
                             {
                                 subject = item.subject;
                                 course_number = item.course_number;
-                                units = Convert.ToDouble(item._Units);
+                                units = Convert.ToDouble(item.Units);
                             }
                             var existOtherColleges = norco_db.CheckArticulationExistOtherColleges( Convert.ToInt32(Session["CollegeID"]), subject,course_number,id,teamrevd);
                             if (existOtherColleges == true)
@@ -1177,7 +1177,7 @@ namespace ems_app.modules.military
                                 {
                                     subject = item.subject;
                                     course_number = item.course_number;
-                                    units = Convert.ToDouble(item._Units);
+                                    units = Convert.ToDouble(item.Units);
                                     course_title = item.course_title;
                                 }
                                 var existOtherColleges = norco_db.CheckArticulationExistOtherColleges(Convert.ToInt32(Session["CollegeID"]), subject, course_number, id, teamrevd);
@@ -1312,7 +1312,7 @@ namespace ems_app.modules.military
                                 {
                                     subject = item.subject;
                                     course_number = item.course_number;
-                                    units = Convert.ToDouble(item._Units);
+                                    units = Convert.ToDouble(item.Units);
                                     course_title = item.course_title;
                                 }
 

@@ -60,6 +60,29 @@ namespace ems_app.UserControls.UI
 
                 System.Diagnostics.Debug.WriteLine($"TreeviewMenu: Loading menu for User {UserID}, College {CollegeID}, Role {menuRoleId}");
             }
+
+            this.PreRender += Page_PreRender;
+        }
+
+        protected void Page_PreRender(object sender, EventArgs e)
+        {
+            HideSpecificMenuItems();
+        }
+
+        private void HideSpecificMenuItems()
+        {
+            foreach (RadTreeNode node in rtvMenu.GetAllNodes())
+            {
+                if (node.Text == "Programs of Study")
+                {
+                    node.Visible = false;
+                    // Also hide any child nodes if they exist
+                    foreach (RadTreeNode childNode in node.Nodes)
+                    {
+                        childNode.Visible = false;
+                    }
+                }
+            }
         }
 
         /// <summary>
