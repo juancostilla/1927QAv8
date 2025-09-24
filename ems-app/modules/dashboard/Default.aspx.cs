@@ -419,9 +419,9 @@ namespace ems_app
 
             if (e.CommandName == "ShowAll")
             {
-                if (e.Item.OwnerTableView.Name == "GrandchildGrid")
+                if (e.Item.OwnerTableView.Name == "ParentGrid" || e.Item.OwnerTableView.Name == "GrandchildGrid")
                 {
-                    e.Item.OwnerTableView.AllowPaging = false;
+                    e.Item.OwnerTableView.AllowPaging = !e.Item.OwnerTableView.AllowPaging;
                     e.Item.OwnerTableView.Rebind();
                 }
             }

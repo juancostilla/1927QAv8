@@ -367,10 +367,15 @@
                             <ExportSettings HideStructureColumns="true" ExportOnlyData="True" OpenInNewWindow="True" IgnorePaging="True">
                             </ExportSettings>
                             <%-- Parent Grid --%>
-                            <MasterTableView Width="100%" Name="ParentGrid" DataSourceID="sqlArticulationCourses" PageSize="12" DataKeyNames="outline_id" CommandItemDisplay="Top" CommandItemSettings-ShowAddNewRecordButton="false" CommandItemSettings-ShowExportToExcelButton="true" AllowFilteringByColumn="true" AllowMultiColumnSorting="true" HeaderStyle-Font-Bold="true" EnableHierarchyExpandAll="false" HierarchyLoadMode="ServerOnDemand" HierarchyDefaultExpanded="false" GroupHeaderItemStyle-Font-Bold="true">
+                            <MasterTableView Width="100%" Name="ParentGrid" DataSourceID="sqlArticulationCourses" PageSize="12" DataKeyNames="outline_id" CommandItemDisplay="Top" CommandItemSettings-ShowAddNewRecordButton="false" CommandItemSettings-ShowExportToExcelButton="true" AllowFilteringByColumn="true" AllowMultiColumnSorting="true" HeaderStyle-Font-Bold="true" EnableHierarchyExpandAll="true" HierarchyLoadMode="ServerOnDemand" HierarchyDefaultExpanded="false" GroupHeaderItemStyle-Font-Bold="true">
                                 <PagerStyle PagerTextFormat="{4} {5} Course(s) in {1} page(s) " AlwaysVisible="true" />
                                 <CommandItemTemplate>
                                     <div class="commandItems">
+                                        <telerik:RadButton runat="server" ID="rbShowAll" ButtonType="StandardButton" Text="Show all" CommandName="ShowAll" ToolTip="Show all articulations">
+                                            <ContentTemplate>
+                                                <i class='fa fa-eye'></i> Show All
+                                            </ContentTemplate>
+                                        </telerik:RadButton>
                                         <telerik:RadButton runat="server" ID="btnMoveForward" ButtonType="StandardButton" Text="MoveForward" CommandName="MoveForward" ToolTip="Approve selected articulation(s)">
                                             <ContentTemplate>
                                                 <i class='fa fa-send'></i><span class="txtMoveForward"> Approve</span>
@@ -442,7 +447,15 @@
                                             <%-- Grandchild Grid --%>
                                             <telerik:GridTableView Name="GrandchildGrid" DataKeyNames="id" DataSourceID="sqlCourseMatches" Width="100%" AllowMultiColumnSorting="true" runat="server" CommandItemDisplay="Top" AllowFilteringByColumn="true" CommandItemSettings-ShowAddNewRecordButton="false" HeaderStyle-Font-Bold="true" EnableHeaderContextFilterMenu="true" EnableHeaderContextMenu="true" AllowPaging="true" GroupLoadMode="Server" GroupsDefaultExpanded="false" HierarchyDefaultExpanded="false" GroupHeaderItemStyle-Font-Bold="true">
                                             <CommandItemSettings ShowRefreshButton="false" />
-                                            
+                                            <CommandItemTemplate>
+                                                <div class="commandItems">
+                                                    <telerik:RadButton runat="server" ID="rbShowAll" ButtonType="StandardButton" Text="Show all" CommandName="ShowAll" ToolTip="Show all articulations">
+                                                        <ContentTemplate>
+                                                            <i class='fa fa-eye'></i> Show All
+                                                        </ContentTemplate>
+                                                    </telerik:RadButton>
+                                                </div>
+                                            </CommandItemTemplate>   
                                             <ParentTableRelation>
                                                 <telerik:GridRelationFields DetailKeyField="ArtCriteria" MasterKeyField="ArtCriteria"/>
                                             </ParentTableRelation>
