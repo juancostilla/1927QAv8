@@ -628,7 +628,9 @@
                                 AllowCustomText="false"
                                 Width="320px"
                                 CssClass="custom-radcombo"
-                                RenderMode="Lightweight">
+                                RenderMode="Lightweight"
+                                onClientSelectedIndexChanged="onElectiveChanged" 
+                                 >
                             </telerik:RadComboBox>
 
                                                
@@ -647,7 +649,7 @@
                     </div>
                         <asp:SqlDataSource ID="sqlElectiveSubjectsDropdown" runat="server"
                             ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>"
-                            SelectCommand="select c.outline_id, concat(concat(c.course_number,' '),c.course_title) as course from course_issuedform c  inner join tblsubjects s on s.subject_id = c.subject_id  where c.college_id = @CollegeID and c.coursetype = 3 and c.unit_id = 4 order by 2">
+                            SelectCommand="select c.outline_id, concat(concat(s.subject,' '),c.course_title) as course from course_issuedform c  inner join tblsubjects s on s.subject_id = c.subject_id  where c.college_id = @CollegeID and c.coursetype = 3 and c.unit_id = 4 order by 2">
                             <SelectParameters>
                                 <asp:SessionParameter Name="CollegeID" SessionField="CollegeID" Type="Int32" />
                             </SelectParameters>
@@ -2499,6 +2501,29 @@
                 }, 10);
              }
          }
+
+         function pageLoad() {
+             // Disable OK by default when the modal opens
+             var okButton = $find("<%= btnElectiveUnits.ClientID %>");
+        if (okButton) {
+            okButton.set_enabled(false);
+        }
+    }
+
+    function onElectiveChanged(sender, args) {
+        var selectedItem = sender.get_selectedItem();
+        var okButton = $find("<%= btnElectiveUnits.ClientID %>");
+
+        if (okButton) {
+            if (selectedItem && selectedItem.get_value() && selectedItem.get_value() !== "") {
+                // Enable if user picked a valid elective
+                okButton.set_enabled(true);
+            } else {
+                // Otherwise keep disabled
+                okButton.set_enabled(false);
+            }
+        }
+    }
      </script>
 
 </asp:Content>
