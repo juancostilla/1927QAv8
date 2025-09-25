@@ -2975,7 +2975,7 @@ namespace ems_app.modules.military
 
             Session["SelectedCourse"] = "";
             Session["SelectedCourseText"] = "";
-            Session["SelectedCriteria"] = item["CriteriaList"].Text;
+            Session["SelectedCriteria"] = item["CreditRecommendationNormalized"].Text;
             Session["SelectedCriteriaText"] = item["CreditRecommendationNormalized"].Text;
             Session["SelectedAceID"] = item["AceID"].Text;
             Session["SelectedAceExhibitID"] = item["AceExhibitID"].Text;        // Added on 10/18/23 to Capture selected ExhibitID - Version Number ** PC **
