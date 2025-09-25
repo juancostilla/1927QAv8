@@ -6,7 +6,7 @@
     </SelectParameters>
 </asp:SqlDataSource>
 
-<telerik:RadGrid ID="rgAuditTrail" runat="server" AllowPaging="True" AllowSorting="True" AutoGenerateColumns="False" Culture="es-ES" DataSourceID="sqlArticulationAuditLog" OnItemDataBound="auditSummary" EnableHeaderContextMenu="True" Width="100%">
+<telerik:RadGrid ID="rgAuditTrail" runat="server" AllowPaging="True" AllowSorting="True" AutoGenerateColumns="False" Culture="es-ES" DataSourceID="sqlArticulationAuditLog" EnableHeaderContextMenu="True" Width="100%">
     <GroupingSettings CollapseAllTooltip="Collapse all groups" />
     <ClientSettings>
         <ClientEvents OnFilterMenuShowing="FilteringMenu"  />
@@ -15,7 +15,7 @@
         <Columns>
             <telerik:GridBoundColumn DataField="Id" DataType="System.Int32" ReadOnly="True" SortExpression="Id" UniqueName="Id" Display="false" AllowFiltering="false">
             </telerik:GridBoundColumn>
-            <telerik:GridBoundColumn DataField="Event" UniqueName="Event" HeaderText="Action Summary"" HeaderStyle-Font-Bold="true" AllowFiltering="false">
+            <telerik:GridBoundColumn DataField="Event" UniqueName="Event" HeaderText="Action Summary" HeaderStyle-Font-Bold="true" AllowFiltering="false">
             </telerik:GridBoundColumn>
 
             <%--<telerik:GridBoundColumn DataField="Event" HeaderText="Action" UniqueName="Action" HeaderStyle-Font-Bold="true" AllowFiltering="false">

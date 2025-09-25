@@ -73,21 +73,5 @@ namespace ems_app.UserControls
 
             return result;
         }
-
-
-        protected void auditSummary(object sender, Telerik.Web.UI.GridItemEventArgs e)
-        {
-            if (e.Item is GridDataItem dataItem)
-            {
-                string action = dataItem.GetDataKeyValue("Event")?.ToString() ?? "";
-                string user = dataItem.GetDataKeyValue("Username")?.ToString() ?? "";
-                string role = dataItem.GetDataKeyValue("Role")?.ToString() ?? "";
-
-
-               string displayText = action;
-
-                dataItem["ActionSummary"].Text = displayText;
-            }
-        }
     }
 }
