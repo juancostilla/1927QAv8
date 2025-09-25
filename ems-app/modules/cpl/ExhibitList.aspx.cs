@@ -156,17 +156,14 @@ namespace ems_app.modules.cpl
                     var url = $"Exhibits.aspx?ID={itemDetail["ID"].Text}";
                     hfSelectedExhibitID.Value = itemDetail["ID"].Text;
                     hfSelectedAceID.Value = itemDetail["AceID"].Text;
-
-                    rbViewExhibit.NavigateUrl = TamperProofUrl.CreateTamperProofUrl(TamperProofUrl.GetBaseUrl() + $"{url}&ReadOnly=False");
-
-                    //if (Convert.ToBoolean(Session["SuperUser"]))
-                    //{
-                    //    rbViewExhibit.NavigateUrl = TamperProofUrl.CreateTamperProofUrl(TamperProofUrl.GetBaseUrl() + $"{url}&ReadOnly=False");
-                    //}
-                    //else
-                    //{
-                    //    rbViewExhibit.NavigateUrl = TamperProofUrl.CreateTamperProofUrl(TamperProofUrl.GetBaseUrl() + $"{url}&ReadOnly=True");
-                    //}
+                    if (Convert.ToBoolean(Session["SuperUser"]))
+                    {
+                        rbViewExhibit.NavigateUrl = TamperProofUrl.CreateTamperProofUrl(TamperProofUrl.GetBaseUrl() + $"{url}&ReadOnly=False");
+                    }
+                    else
+                    {
+                        rbViewExhibit.NavigateUrl = TamperProofUrl.CreateTamperProofUrl(TamperProofUrl.GetBaseUrl() + $"{url}&ReadOnly=True");
+                    }
 
                     if (CheckExhibitHaveArticulations(itemDetail["ID"].Text, Session["CollegeID"].ToString()) == 0)
                     {
@@ -175,18 +172,16 @@ namespace ems_app.modules.cpl
                     else
                     {
                         string status = String.IsNullOrWhiteSpace(itemDetail["StatusDesc"].Text) ? String.Empty : itemDetail["StatusDesc"].Text;
-                        bool editExhibitDraft_AmbInitiator = (Session["RoleName"].ToString() == "Ambassador" || Session["RoleName"].ToString() == "Initiator") && (status == "Draft" || status == "Active") ;
-                        ScriptManager.RegisterStartupScript(Page, Page.GetType(), "popup", $"window.open('{TamperProofUrl.CreateTamperProofUrl(TamperProofUrl.GetBaseUrl() + $"{url}")}','_blank')", true);
-
-                        //if ((Convert.ToBoolean(Session["SuperUser"]) == true && Session["RoleName"].ToString() == "Ambassador") || editExhibitDraft_AmbInitiator)
-                        //{
-                        //    ScriptManager.RegisterStartupScript(Page, Page.GetType(), "popup", $"window.open('{TamperProofUrl.CreateTamperProofUrl(TamperProofUrl.GetBaseUrl() + $"{url}")}','_blank')", true);
-                        //}
-                        //else
-                        //{
-                        //    string script = "function f(){$find(\"" + rw_customConfirm.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
-                        //    ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
-                        //}
+                        bool editExhibitDraft_AmbInitiator = (Session["RoleName"].ToString() == "Ambassador" || Session["RoleName"].ToString() == "Initiator") && status == "Draft";
+                        if ((Convert.ToBoolean(Session["SuperUser"]) == true && Session["RoleName"].ToString() == "Ambassador") || editExhibitDraft_AmbInitiator)
+                        {
+                            ScriptManager.RegisterStartupScript(Page, Page.GetType(), "popup", $"window.open('{TamperProofUrl.CreateTamperProofUrl(TamperProofUrl.GetBaseUrl() + $"{url}")}','_blank')", true);
+                        }
+                        else
+                        {
+                            string script = "function f(){$find(\"" + rw_customConfirm.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
+                            ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
+                        }
                     }
                 }
                 if (e.CommandName == "Clear")

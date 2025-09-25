@@ -43,9 +43,9 @@ namespace ems_app.modules.cpl
                     bool isSuperUser = Session["SuperUser"] != null && Convert.ToBoolean(Session["SuperUser"]);
 
                     // Only apply read-only restrictions to non-SuperUsers with Faculty/AO roles
-                    //_readOnly = !isSuperUser && Session["RoleName"] != null &&
-                    //           (Session["RoleName"].ToString() == "Faculty" ||
-                    //            Session["RoleName"].ToString() == "Articulation Officer");
+                    _readOnly = !isSuperUser && Session["RoleName"] != null &&
+                               (Session["RoleName"].ToString() == "Faculty" ||
+                                Session["RoleName"].ToString() == "Articulation Officer");
 
                     ViewState["NewAceID"] = "";
                     hfCollegeID.Value = Session["CollegeID"].ToString();
@@ -85,7 +85,7 @@ namespace ems_app.modules.cpl
                         }
                         else
                         {
-                            if ((Session["RoleName"].ToString() == "Ambassador" || Session["RoleName"].ToString() == "Initiator" || Convert.ToBoolean(Session["SuperUser"]) == true) && (rcbStatus.SelectedItem.Text == "Draft" || rcbStatus.SelectedItem.Text == "Active"))
+                            if ((Session["RoleName"].ToString() == "Ambassador" || Session["RoleName"].ToString() == "Initiator" || Convert.ToBoolean(Session["SuperUser"]) == true) && rcbStatus.SelectedItem.Text == "Draft")
                             {
                                 rcbSourceCode.Enabled = true;
                                 rtUniformTitle.Enabled = true;
