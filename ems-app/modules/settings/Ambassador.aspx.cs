@@ -3018,7 +3018,7 @@ SELECT CASE WHEN EXISTS (
             var txtSubjectName = rcbSubject;
 
             string type = rcbType?.SelectedValue ?? "Area";      // "Area" or "Elective"
-            int courseType = (type == "Area") ? 2 : 1;           // Area=2, Elective=1
+            int courseType = (type == "Area") ? 2 : 3;           // Area=2, Elective=1
 
             string subjectIdSelected = rcbSubject?.SelectedValue;
             string subjectCodeTyped = rcbSubject?.Text?.Trim();
@@ -3033,12 +3033,12 @@ SELECT CASE WHEN EXISTS (
 
             
             // Area/Elective rule
-            if (courseType == 1) courseNumber = "00";                         // Elective
-            else
-            {
-                if (courseNumber == "00") courseNumber = null;             // Area
-                
-            }
+            //if (courseType == 3) courseNumber = "00";                         // Elective
+            //else
+            //{
+            //    if (courseNumber == "00") courseNumber = null;             // Area
+            //    
+            //}
 
             // Limit Course Number
             if (!string.IsNullOrEmpty(courseNumber) && courseNumber.Length > 10)
@@ -3388,7 +3388,7 @@ WHERE  ci.outline_id = @outline_id
             using (var cmd = new SqlCommand(@"
         SELECT subject_id, subject, subjectname
         FROM dbo.tblSubjects
-        WHERE college_id = @CollegeID AND subject not in ('GE')
+        WHERE college_id = @CollegeID AND subject not in ('GE','MIL','MIL-HES','MIL-PE','MIL-SD','MILSC')
           AND (
                 (@Type = 'Area'     AND ISNULL(IsAreaCredit,0) = 1)
              OR (@Type = 'Elective' AND ISNULL(IsElective,0)  = 1)

@@ -505,6 +505,7 @@
                                                         MarkFirstMatch="false"
                                                         AllowCustomText="false"
                                                         OnClientSelectedIndexChanged="clearIfAddNew"
+                                                        MaxLength="10"
                                                             >
                                                       <Items>
                                                         
