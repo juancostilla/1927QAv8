@@ -44,6 +44,7 @@
             justify-content: center;
             align-items: center;
             visibility: hidden;
+            flex-direction: column;
         }
 
         .simple_spinner {
@@ -53,6 +54,7 @@
             width: 40px;
             height: 40px;
             animation: spin 1s linear infinite;
+            margin-bottom: 30px;
         }
 
         @keyframes spin {
@@ -64,6 +66,12 @@
                 transform: rotate(360deg);
             }
         }
+
+        .loading-message {
+                font-size: 20px;
+                font-weight: bold;
+                text-align: center;
+            }
 
         .art-criteria-column {
             font-weight: bold;
@@ -617,6 +625,11 @@
         </div>
         <div id="simpleLoading" class="simple-loading">
             <div class="simple_spinner"></div>
+            <div id="simpleMessage" class="loading-message">
+                Please wait, processing articulations...
+                <br />
+                This may take a moment...
+            </div>
         </div>
     </telerik:RadAjaxPanel>
     <telerik:RadAjaxLoadingPanel ID="RadAjaxLoadingPanel1" runat="server"></telerik:RadAjaxLoadingPanel>
