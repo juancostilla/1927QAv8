@@ -1532,7 +1532,7 @@
                                         <FilterTemplate>
                                             <div style="text-align:center">
                                                 <telerik:RadComboBox ID="RadComboBoxSubjects" DataSourceID="sqlSubjects" DataTextField="subject"
-                                                    DataValueField="subject" Height="200px" Width="120px" AppendDataBoundItems="true" 
+                                                    DataValueField="subject" Height="300px" Width="120px" AppendDataBoundItems="true" 
                                                     runat="server" CheckBoxes="true" EnableCheckAllItemsCheckBox="true"
                                                     OnClientLoad="initializeSubjectMultiSelect"
                                                     OnClientDropDownOpened="onSubjectDropDownOpened">
