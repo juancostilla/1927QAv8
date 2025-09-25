@@ -2743,7 +2743,7 @@ namespace ems_app.modules.settings
                 cmd.CommandText = @"
             SELECT subject_id, subject
             FROM dbo.tblSubjects
-            WHERE college_id = @CollegeID
+            WHERE college_id = @CollegeID and subject not in ('GE','MIL','MIL-HES','MIL-PE','MIL-SD','MILSC')
               AND (
                    (@Type = 'Area'     AND ISNULL(isareacredit,0)=1) OR
                    (@Type = 'Elective' AND ISNULL(iselective,0)=1)
