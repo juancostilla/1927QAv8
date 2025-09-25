@@ -51,6 +51,7 @@ namespace ems_app.modules.security
                     hvSelectedSubjects.Value = SetSelectedIndexChange("rcbSubjectsFilter").ToString();
                     sqlUsers.DataBind();
                     rgUsers.DataBind();
+                    rgUsers.PageSizeChanged += new GridPageSizeChangedEventHandler(rgUsers_PageSizeChanged);
                     //BindContactLogData();
                     //LoadContactDataSilently();
                     toggleUserRoles(Convert.ToInt32(Session["UserID"]));
@@ -555,7 +556,6 @@ namespace ems_app.modules.security
             sqlRoles.DataBind();
             rcbRoles.DataBind();
 
-            //tbUserID.Text = p.UserID.ToString();
             rtFirstName.Text = p.FirstName;
             rtLastName.Text = p.LastName;
             if (IsNoLoginUsername(p.UserName))
@@ -575,7 +575,7 @@ namespace ems_app.modules.security
             rtPassword.Text = getUserPassword(GlobalUtil.Decrypt(p.Password));
 
             string userRoleID = GetUserPrimaryRole(userID, p.RoleID);
-            
+
             sqlAdditionalRoles.DataBind();
             sqlUserSubjects.DataBind();
             rcbAdditionalRoles.DataBind();
@@ -626,7 +626,15 @@ namespace ems_app.modules.security
             lblUserMessage.CssClass = string.Empty;
 
             rbResetPassword.Visible = (bool)Session["SuperUser"] == true ? false : true;
+
+            // FIXED: Properly set Resend Credentials button visibility
             btnResendCredentials.Visible = !string.IsNullOrEmpty(hfUserID.Value) && hfUserID.Value != "0";
+            if (btnResendCredentials.Visible)
+            {
+                btnResendCredentials.Style.Remove("display");
+                btnResendCredentials.Style["display"] = "inline-flex";
+            }
+
             rtPassword.Enabled = (bool)Session["SuperUser"];
             rgUserSubjects.DataBind();
 
@@ -645,12 +653,14 @@ namespace ems_app.modules.security
             string initializeScript = @"
                 setTimeout(function() {
                     initializeSubjectsDropdown();
+                    // FIXED: Ensure all fields are properly initialized without conflicts
+                    initUsernameRoleAccess();
                     setTimeout(function() {
                         initializeSubjectsDropdown();
+                        initUsernameRoleAccess();
                     }, 100);
                 }, 300);";
             ScriptManager.RegisterStartupScript(this, this.GetType(), "initSubjectsAfterLoad", initializeScript, true);
-
         }
 
         private string GetUserPrimaryRole(int userID, int? userDataRoleID)
@@ -872,17 +882,43 @@ namespace ems_app.modules.security
             }
         }
 
-        
+
 
         protected void rbUpdate_Click(object sender, EventArgs e)
         {
-            try { 
+            try
+            {
+                // Clear any previous error messages
+                lblUserMessage.Text = "";
+                lblUserMessage.CssClass = "";
+
+                if (unselectedMailRole())
+                {
+                    // Validation failed - modal should stay open
+                    return;
+                }
+
                 updateUserData();
                 RefreshUsersGrid();
+
+                // Success - clear messages and close modal
+                lblUserMessage.Text = "";
+                lblUserMessage.CssClass = "";
+
+                ScriptManager.RegisterStartupScript(this, this.GetType(), "updateCompleteAndClose",
+                    "closeUserModal();", true);
             }
             catch (Exception ex)
             {
                 Logger.LogException_Page(ex, "Update user button", Logger.GetStandardErrorMessageEnding().ToString(), Response, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
+
+                lblUserMessage.CssClass = "alert alert-warning";
+                lblUserMessage.Text = "Error Message: " + ex.Message;
+
+                // Keep modal open on exception
+                ScriptManager.RegisterStartupScript(this, this.GetType(), "keepModalOpenUpdateError",
+                    "document.getElementById('userModal').style.display = 'block';", true);
+                return;
             }
         }
 
@@ -919,6 +955,27 @@ namespace ems_app.modules.security
                         item.Checked = true;
                     }
                 }
+            }
+        }
+
+        protected void cvCollegeRoles_ServerValidate(object source, ServerValidateEventArgs args)
+        {
+            try
+            {
+                // Check if any college roles are selected
+                var checkedItems = rcbCollegeRoles.CheckedItems;
+                args.IsValid = checkedItems != null && checkedItems.Count > 0;
+
+                if (!args.IsValid)
+                {
+                    cvCollegeRoles.ErrorMessage = "* At least one College Role must be selected";
+                }
+            }
+            catch (Exception ex)
+            {
+                Logger.LogException(ex, "Error validating college roles", ex.Message, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
+                args.IsValid = false;
+                cvCollegeRoles.ErrorMessage = "* Validation error occurred";
             }
         }
 
@@ -1234,8 +1291,22 @@ namespace ems_app.modules.security
         {
             try
             {
+                // Store current page size to preserve "All" selection
+                int currentPageSize = rgUsers.PageSize;
+
                 sqlUsers.DataBind();
                 rgUsers.DataBind();
+
+                // Restore page size if it was set to "All" (large number)
+                if (currentPageSize > 1000) // Assume values > 1000 indicate "All" was selected
+                {
+                    var data = sqlUsers.Select(DataSourceSelectArguments.Empty) as DataView;
+                    if (data != null && data.Count > 0)
+                    {
+                        rgUsers.PageSize = data.Count;
+                    }
+                }
+
                 rgUsers.Rebind();
 
                 RefreshContactLogData();
@@ -1692,8 +1763,13 @@ namespace ems_app.modules.security
         {
             try
             {
+                // Clear any previous error messages first
+                lblUserMessage.Text = "";
+                lblUserMessage.CssClass = "";
+
                 if (unselectedMailRole())
                 {
+                    // Validation failed - modal should stay open
                     return;
                 }
 
@@ -1701,6 +1777,11 @@ namespace ems_app.modules.security
                 {
                     lblUserMessage.CssClass = "alert alert-warning";
                     lblUserMessage.Text = "There was a problem creating a new user. Please log out of MAP and back in before trying again.";
+
+                    // Keep modal open for session errors
+                    ScriptManager.RegisterStartupScript(this, this.GetType(), "keepModalOpenSession",
+                        "document.getElementById('userModal').style.display = 'block';", true);
+                    return;
                 }
                 else
                 {
@@ -1732,6 +1813,10 @@ namespace ems_app.modules.security
 
                     if (insertUser > 0)
                     {
+                        // SUCCESS - Clear messages and close modal
+                        lblUserMessage.Text = "";
+                        lblUserMessage.CssClass = "";
+
                         hfUserID.Value = insertUser.ToString();
 
                         if (roleId > 0)
@@ -1745,13 +1830,18 @@ namespace ems_app.modules.security
                         {
                             sendCredentialsEmail("User Credentials");
                         }
+
+                        // Show success message briefly before closing
                         lblUserMessage.CssClass = "alert alert-success";
                         lblUserMessage.Text = Resources.Messages.UserInserted;
+
                         ClearInputs();
                         rtPassword.Text = autoGeneratePassword();
 
                         RefreshUsersGrid();
                         RefreshContactLogData();
+
+                        // ONLY close modal on successful save
                         ScriptManager.RegisterStartupScript(this, this.GetType(), "saveCompleteAndRefresh",
                             @"setTimeout(function() { 
                         closeUserModal(); 
@@ -1761,16 +1851,27 @@ namespace ems_app.modules.security
                     }
                     else
                     {
+                        // User already exists - show error and keep modal open
                         lblUserMessage.CssClass = "alert alert-warning";
                         lblUserMessage.Text = Resources.Messages.UserExist;
+
+                        ScriptManager.RegisterStartupScript(this, this.GetType(), "keepModalOpenUserExists",
+                            "document.getElementById('userModal').style.display = 'block';", true);
+                        return;
                     }
                 }
             }
             catch (Exception ex)
             {
                 Logger.LogException_Page(ex, "Save new student button", Logger.GetStandardErrorMessageEnding().ToString(), Response, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
+
                 lblUserMessage.CssClass = "alert alert-warning";
                 lblUserMessage.Text = "Error Message: " + ex.Message;
+
+                // Keep modal open for exceptions
+                ScriptManager.RegisterStartupScript(this, this.GetType(), "keepModalOpenException",
+                    "document.getElementById('userModal').style.display = 'block';", true);
+                return;
             }
         }
 
@@ -1783,18 +1884,26 @@ namespace ems_app.modules.security
             if (!IsPrimaryRoleRequired())
                 return false;
 
-            if (string.IsNullOrWhiteSpace(rcbRoles.SelectedValue))
+            bool hasValidRole = false;
+
+            // Check if a valid role is selected
+            if (!string.IsNullOrWhiteSpace(rcbRoles.SelectedValue) && rcbRoles.SelectedValue != "0")
+            {
+                hasValidRole = true;
+            }
+
+            if (!hasValidRole)
             {
                 lblUserMessage.CssClass = "alert alert-warning";
-                lblUserMessage.Text = "Error Message: Primary Role not selected";
+                lblUserMessage.Text = "If username is filled in, a primary role must be selected";
+
+                // Force the modal to stay open by registering a script
+                ScriptManager.RegisterStartupScript(this, this.GetType(), "keepModalOpen",
+                    "document.getElementById('userModal').style.display = 'block';", true);
+
                 return true;
             }
-            if (rcbRoles.SelectedValue == "0")
-            {
-                lblUserMessage.CssClass = "alert alert-warning";
-                lblUserMessage.Text = "Error Message: Primary Role not selected";
-                return true;
-            }
+
             return false;
         }
         protected void rbNewUser_Click(object sender, EventArgs e)
@@ -1866,6 +1975,7 @@ namespace ems_app.modules.security
             rcbUserSubjects.ClearSelection();
             rcbCollegeRoles.ClearSelection();
             rbUpdate.Visible = false;
+            btnResendCredentials.Style["display"] = "none";
             btnResendCredentials.Visible = false;
             rbSave.Visible = true;
             pnlUserSubjects.Visible = false;
@@ -2147,6 +2257,44 @@ namespace ems_app.modules.security
                 }
             }
         }
+
+        protected void rgUsers_PageSizeChanged(object source, GridPageSizeChangedEventArgs e)
+        {
+            try
+            {
+                if (e.NewPageSize >= 99999) // "All" option selected (large number)
+                {
+                    // Get total record count
+                    sqlUsers.DataBind();
+                    var data = sqlUsers.Select(DataSourceSelectArguments.Empty) as DataView;
+                    int totalRecords = data?.Count ?? 100;
+
+                    // Set page size to total records (effectively shows all)
+                    rgUsers.PageSize = Math.Max(totalRecords, 100);
+                }
+                else if (e.NewPageSize > 0)
+                {
+                    rgUsers.PageSize = e.NewPageSize;
+                }
+                else
+                {
+                    rgUsers.PageSize = 10; // fallback
+                }
+
+                rgUsers.CurrentPageIndex = 0;
+                rgUsers.Rebind();
+            }
+            catch (Exception ex)
+            {
+                Logger.LogException_Page(ex, "Page size change", Logger.GetStandardErrorMessageEnding().ToString(), Response, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
+
+                rgUsers.PageSize = 10;
+                rgUsers.CurrentPageIndex = 0;
+                rgUsers.Rebind();
+            }
+        }
+
+
 
         protected void ddlStatus_SelectedIndexChanged(object sender, EventArgs e)
         {
