@@ -551,7 +551,7 @@
                                                       <ItemStyle CssClass="reqCell" />
                                                     </telerik:GridTemplateColumn>
 
-                                                   <telerik:GridTemplateColumn HeaderText="Title" UniqueName="course_title" SortExpression="course_title">
+                                                   <telerik:GridTemplateColumn HeaderText="Title" UniqueName="course_title" SortExpression="course_title" ItemStyle-Width="500px" >
                                                       <ItemTemplate>
                                                         <%# Eval("course_title") %>
                                                       </ItemTemplate>
