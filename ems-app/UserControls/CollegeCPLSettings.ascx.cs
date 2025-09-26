@@ -347,6 +347,13 @@ namespace ems_app.UserControls
 
         protected void rgCPLContacts_ItemCommand(object sender, GridCommandEventArgs e)
         {
+            if (e.CommandName == "Delete")
+            {
+                int collegeID = Convert.ToInt32(hfCollegeID.Value);
+                // After the delete, reorder all contacts
+                ReorderAllContacts(collegeID);
+                rgCPLContacts.Rebind();
+            }
             if (e.CommandName == "UpdateOrder")
             {
                 // Parse the indexes from the command argument
@@ -486,5 +493,175 @@ namespace ems_app.UserControls
             rtCollegeUI.SelectedIndex = tabIndex;
             RadMultiPage1.SelectedIndex = tabIndex;
         }
+
+        protected void rgCPLLinks_ItemCommand(object sender, GridCommandEventArgs e)
+        {
+            if (e.CommandName == "Delete")
+            {
+                int collegeID = Convert.ToInt32(hfCollegeID.Value);
+                // After the delete, reorder all links
+                ReorderAllLinks(collegeID);
+                rgCPLLinks.Rebind();
+            }
+            if (e.CommandName == "UpdateOrder")
+            {
+                string[] indexes = e.CommandArgument.ToString().Split(';');
+                int sourceIndex = int.Parse(indexes[0]);
+                int destinationIndex = int.Parse(indexes[1]);
+                UpdateLinkOrder(sourceIndex, destinationIndex);
+                rgCPLLinks.Rebind();
+            }
+        }
+
+        protected void rgCPLLinks_RowDrop(object sender, GridDragDropEventArgs e)
+        {
+            int sourceIndex = e.DraggedItems[0].ItemIndex;
+            int destinationIndex = e.DestDataItem.ItemIndex;
+
+            // Get the source and destination data items
+            GridDataItem sourceItem = rgCPLLinks.Items[sourceIndex];
+            GridDataItem destinationItem = rgCPLLinks.Items[destinationIndex];
+
+            // Retrieve the LinkOrder values
+            int sourceLinkOrder = Convert.ToInt32(sourceItem["LinkOrder"].Text);
+            int destinationLinkOrder = Convert.ToInt32(destinationItem["LinkOrder"].Text);
+
+            //UpdateContactOrder(sourceIndex, destinationIndex);
+            UpdateLinkOrder(sourceIndex, destinationIndex);
+
+            // Rebind the grid
+            rgCPLLinks.Rebind();
+        }
+
+        private void UpdateLinkOrder(int sourceIndex, int destinationIndex)
+        {
+            int collegeID = Convert.ToInt32(hfCollegeID.Value);
+            int userID = Convert.ToInt32(hfUserID.Value);
+
+            using (SqlConnection conn = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+            {
+                conn.Open();
+
+                // Get all links for the college, ordered by LinkOrder
+                SqlCommand cmdGetLinks = new SqlCommand(
+                    "SELECT Id, LinkOrder FROM [dbo].[CollegeUILinks] WHERE CollegeID = @CollegeID ORDER BY LinkOrder",
+                    conn);
+                cmdGetLinks.Parameters.AddWithValue("@CollegeID", collegeID);
+
+                List<KeyValuePair<int, int>> links = new List<KeyValuePair<int, int>>();
+                using (SqlDataReader reader = cmdGetLinks.ExecuteReader())
+                {
+                    while (reader.Read())
+                    {
+                        links.Add(new KeyValuePair<int, int>(
+                            reader.GetInt32(0), // Id
+                            reader.GetInt32(1)  // LinkOrder
+                        ));
+                    }
+                }
+
+                // Move the link in the list
+                var movedLink = links[sourceIndex];
+                links.RemoveAt(sourceIndex);
+                links.Insert(destinationIndex, movedLink);
+
+                // Update all link orders
+                using (SqlCommand cmdUpdateOrder = new SqlCommand(
+                    "UPDATE [dbo].[CollegeUILinks] SET LinkOrder = @LinkOrder WHERE Id = @Id",
+                    conn))
+                {
+                    cmdUpdateOrder.Parameters.Add("@LinkOrder", SqlDbType.Int);
+                    cmdUpdateOrder.Parameters.Add("@Id", SqlDbType.Int);
+
+                    for (int i = 0; i < links.Count; i++)
+                    {
+                        cmdUpdateOrder.Parameters["@LinkOrder"].Value = i + 1;
+                        cmdUpdateOrder.Parameters["@Id"].Value = links[i].Key;
+                        cmdUpdateOrder.ExecuteNonQuery();
+                    }
+                }
+            }
+        }
+
+        private void ReorderAllLinks(int collegeID)
+        {
+            using (SqlConnection conn = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+            {
+                conn.Open();
+
+                // Get all links for the college, ordered by LinkOrder
+                SqlCommand cmdGetLinks = new SqlCommand(
+                    "SELECT Id FROM [dbo].[CollegeUILinks] WHERE CollegeID = @CollegeID ORDER BY LinkOrder",
+                    conn);
+                cmdGetLinks.Parameters.AddWithValue("@CollegeID", collegeID);
+
+                List<int> linkIds = new List<int>();
+                using (SqlDataReader reader = cmdGetLinks.ExecuteReader())
+                {
+                    while (reader.Read())
+                    {
+                        linkIds.Add(reader.GetInt32(0));
+                    }
+                }
+
+                // Update all link orders to be sequential
+                using (SqlCommand cmdUpdateOrder = new SqlCommand(
+                    "UPDATE [dbo].[CollegeUILinks] SET LinkOrder = @LinkOrder WHERE Id = @Id",
+                    conn))
+                {
+                    cmdUpdateOrder.Parameters.Add("@LinkOrder", SqlDbType.Int);
+                    cmdUpdateOrder.Parameters.Add("@Id", SqlDbType.Int);
+
+                    for (int i = 0; i < linkIds.Count; i++)
+                    {
+                        cmdUpdateOrder.Parameters["@LinkOrder"].Value = i + 1;
+                        cmdUpdateOrder.Parameters["@Id"].Value = linkIds[i];
+                        cmdUpdateOrder.ExecuteNonQuery();
+                    }
+                }
+            }
+        }
+
+        private void ReorderAllContacts(int collegeID)
+        {
+            using (SqlConnection conn = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+            {
+                conn.Open();
+
+                // Get all contacts for the college, ordered by ContactOrder
+                SqlCommand cmdGetContacts = new SqlCommand(
+                    "SELECT Id FROM [dbo].[CPLContact] WHERE CollegeID = @CollegeID ORDER BY ContactOrder",
+                    conn);
+                cmdGetContacts.Parameters.AddWithValue("@CollegeID", collegeID);
+
+                List<int> contactIds = new List<int>();
+                using (SqlDataReader reader = cmdGetContacts.ExecuteReader())
+                {
+                    while (reader.Read())
+                    {
+                        contactIds.Add(reader.GetInt32(0));
+                    }
+                }
+
+                // Update all contact orders to be sequential
+                using (SqlCommand cmdUpdateOrder = new SqlCommand(
+                    "UPDATE [dbo].[CPLContact] SET ContactOrder = @ContactOrder WHERE Id = @Id",
+                    conn))
+                {
+                    cmdUpdateOrder.Parameters.Add("@ContactOrder", SqlDbType.Int);
+                    cmdUpdateOrder.Parameters.Add("@Id", SqlDbType.Int);
+
+                    for (int i = 0; i < contactIds.Count; i++)
+                    {
+                        cmdUpdateOrder.Parameters["@ContactOrder"].Value = i + 1;
+                        cmdUpdateOrder.Parameters["@Id"].Value = contactIds[i];
+                        cmdUpdateOrder.ExecuteNonQuery();
+                    }
+                }
+            }
+        }
+
+
+
     }
 }
