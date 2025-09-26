@@ -3955,6 +3955,7 @@ namespace ems_app.modules.military
                         radTextBoxNotes.Text = "";
                         rnElegibleCredits.Show();
                         rgMilitaryCredits.DataBind();
+                        hfManualUnits.Value = "";
                     }
                     radTextBoxNotes.Text = "";
                 }
