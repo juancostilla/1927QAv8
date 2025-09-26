@@ -261,10 +261,20 @@ namespace ems_app
                     }
                     else
                     {
-
-                        foreach (GridDataItem item in grid.SelectedItems)
+                        foreach (var selectedItem in grid.SelectedItems)
                         {
-                            articulations.Add(Convert.ToInt32(item["id"].Text), 0);
+                            if (selectedItem is GridDataItem dataItem)
+                            {
+                                int id = Convert.ToInt32(dataItem.GetDataKeyValue("id"));
+                                articulations.Add(id, 0);
+                                //articulations.Add(Convert.ToInt32(item["id"].Text), 0);
+                            }
+                            else
+                            {
+                                string message = $"Unexpected item type when selecting item: {selectedItem.GetType().Name}";
+                                Logger.LogDebug(message);
+                                DisplayMessage(true, message);
+                            }
                         }
                         //if (e.CommandName == "Denied")
                         //{
@@ -303,12 +313,23 @@ namespace ems_app
                             //    }
                             //}
 
-                            foreach (GridDataItem item in grid.SelectedItems)
+                            foreach (var selectedItem in grid.SelectedItems)
                             {
-                                if (Session["RoleName"].ToString() == "Initiator" || Convert.ToBoolean(Session["SuperUser"]) == true ||
-                                    Convert.ToBoolean(Session["isAdministrator"]) == true || Session["RoleName"].ToString() == "Ambassador")
+                                if (selectedItem is GridDataItem dataItem)
                                 {
-                                    GlobalUtil.DeleteArticulation(Convert.ToInt32(item["id"].Text), Convert.ToInt32(Session["UserID"]));
+                                    if (Session["RoleName"].ToString() == "Initiator" || Convert.ToBoolean(Session["SuperUser"]) == true ||
+                                    Convert.ToBoolean(Session["isAdministrator"]) == true || Session["RoleName"].ToString() == "Ambassador")
+                                    {
+                                        int id = Convert.ToInt32(dataItem.GetDataKeyValue("id"));
+                                        GlobalUtil.DeleteArticulation(id, Convert.ToInt32(Session["UserID"]));
+                                        //GlobalUtil.DeleteArticulation(Convert.ToInt32(item["id"].Text), Convert.ToInt32(Session["UserID"]));
+                                    }
+                                }
+                                else
+                                {
+                                    string message = $"Unexpected item type when deleting: {selectedItem.GetType().Name}";
+                                    Logger.LogDebug(message);
+                                    DisplayMessage(true, message);
                                 }
                             }
 
