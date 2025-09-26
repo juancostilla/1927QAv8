@@ -44,7 +44,30 @@
             justify-content: center;
             align-items: center;
             visibility: hidden;
+        }
+
+        .loading-box {
+            background-color: #fff;
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.25);
+            width: 600px;
+            height: 400px;
+            text-align: center;
+            display: flex;
             flex-direction: column;
+            align-items: center;
+        }
+
+        .loading-tab {
+            width: 100%;
+            background-color: #203864;
+            color: white;
+            font-weight: bold;
+            padding: 8px 0;
+            min-height: 40px;
+            border-top-left-radius: 8px;
+            border-top-right-radius: 8px;
+            margin-bottom: 100px;
         }
 
         .simple_spinner {
@@ -54,24 +77,19 @@
             width: 40px;
             height: 40px;
             animation: spin 1s linear infinite;
-            margin-bottom: 30px;
+            margin-bottom: 50px;
         }
 
         @keyframes spin {
-            0% {
-                transform: rotate(0deg);
-            }
-
-            100% {
-                transform: rotate(360deg);
-            }
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
         }
 
         .loading-message {
-                font-size: 20px;
-                font-weight: bold;
-                text-align: center;
-            }
+            font-size: 24px;
+            font-weight: bold;
+            text-align: center;
+        }
 
         .art-criteria-column {
             font-weight: bold;
@@ -624,11 +642,14 @@
             </div> 
         </div>
         <div id="simpleLoading" class="simple-loading">
-            <div class="simple_spinner"></div>
-            <div id="simpleMessage" class="loading-message">
-                Please wait, processing articulations...
-                <br />
-                This may take a moment...
+            <div class="loading-box">
+                <div class="loading-tab"></div>
+                <div class="simple_spinner"></div>
+                <div id="simpleMessage" class="loading-message">
+                    Please wait, processing articulations...
+                    <br />
+                    This may take a moment...
+                </div>
             </div>
         </div>
     </telerik:RadAjaxPanel>
