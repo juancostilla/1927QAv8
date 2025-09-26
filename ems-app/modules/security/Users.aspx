@@ -1217,7 +1217,7 @@
             <asp:SessionParameter Name="CollegeID" SessionField="CollegeID" Type="Int32" DefaultValue="1" />
             <asp:SessionParameter Name="ApplicationID" SessionField="ApplicationID" Type="Int32" DefaultValue="1" />
             <asp:ControlParameter Name="facultyUsers" ControlID="hvFilterByFacultySubject" PropertyName="Value" Type="Int32" DefaultValue="0" />
-            <asp:ControlParameter Name="subjectList" ControlID="hvSelectedSubjects" PropertyName="Value" Type="String" DefaultValue="0" />
+            <asp:ControlParameter Name="subjectList" ControlID="hvSubjectFilter" PropertyName="Value" Type="String" DefaultValue="" ConvertEmptyStringToNull="false" />
             <asp:Parameter Name="ShowDisabled" Type="Boolean" DefaultValue="True" />
             <asp:ControlParameter Name="CollegeRoleFilter" ControlID="hvCollegeRoleFilter" PropertyName="Value" 
                      Type="String" DefaultValue="" ConvertEmptyStringToNull="false" />
@@ -1321,6 +1321,7 @@
         <asp:HiddenField runat="server" ID="hvCollegeRoleFilter" />
         <asp:HiddenField runat="server" ID="hvPrimaryRoleFilter" />
         <asp:HiddenField runat="server" ID="hvAdditionalRoleFilter" />
+        <asp:HiddenField runat="server" ID="hvSubjectFilter" />
          <!-- User Management Tab Slider -->
         <div class="user-management-tabs">
             <div class="tab-button active">Users</div>
@@ -2891,9 +2892,8 @@
         }
 
         function applySubjectFilter() {
-            // FIXED: Always re-establish references to handle DOM recreation
+            // Re-establish references to handle DOM recreation
             var currentSubjectFilterCombo = null;
-            var currentSubjectTableView = null;
 
             // Find the filter combo that triggered this action
             var filterCombos = document.querySelectorAll('[id*="RadComboBoxSubjects"]');
@@ -2903,38 +2903,13 @@
                     var comboId = comboElement.id;
                     currentSubjectFilterCombo = $find(comboId);
                     if (currentSubjectFilterCombo) {
-                        // Find the associated table view
-                        var gridElement = comboElement.closest('.RadGrid');
-                        if (gridElement) {
-                            var grid = $find(gridElement.id);
-                            if (grid) {
-                                currentSubjectTableView = grid.get_masterTableView();
-                                break;
-                            }
-                        }
-                    }
-                }
-            }
-
-            // Fallback to stored references if available
-            if (!currentSubjectFilterCombo && subjectFilterCombo) {
-                currentSubjectFilterCombo = subjectFilterCombo;
-            }
-            if (!currentSubjectTableView && subjectTableView) {
-                currentSubjectTableView = subjectTableView;
-            }
-
-            if (!currentSubjectFilterCombo || !currentSubjectTableView) {
-                console.log('Filter components not found - attempting page refresh approach');
-                // If we still can't find components, trigger a grid rebind
-                var grids = document.querySelectorAll('.RadGrid');
-                for (var g = 0; g < grids.length; g++) {
-                    var grid = $find(grids[g].id);
-                    if (grid && grid.get_masterTableView) {
-                        grid.get_masterTableView().rebind();
                         break;
                     }
                 }
+            }
+
+            if (!currentSubjectFilterCombo) {
+                console.log('Subject filter combo not found');
                 return;
             }
 
@@ -2946,39 +2921,27 @@
                 for (var i = 0; i < checkedItems.length; i++) {
                     var item = checkedItems[i];
                     if (item.get_value() !== "") {
-                        selectedSubjects.push(item.get_text());
+                        selectedSubjects.push(item.get_text()); // Use subject name like "ACC", "CAT"
                     }
                 }
 
-                if (selectedSubjects.length === 0) {
-                    // No subjects selected, show all
-                    currentSubjectTableView.filter("Subjects", "", "NoFilter");
-                } else {
-                    // Use only the first selected subject for filtering
-                    currentSubjectTableView.filter("Subjects", selectedSubjects[0], "Contains");
-
-                    // Provide user feedback about multiple selection
-                    if (selectedSubjects.length > 1) {
-                        console.log('Multiple subjects selected. Showing results for: ' + selectedSubjects[0]);
-                        console.log('Note: Client-side filtering shows only the first subject.');
-                    }
+                // Update hidden field for server-side filtering
+                var hiddenField = document.getElementById('<%= hvSubjectFilter.ClientID %>');
+                if (hiddenField) {
+                    hiddenField.value = selectedSubjects.join(',');
                 }
 
-                // Close the dropdown after filtering
+                // Refresh the grid to trigger server-side filtering
+                var grid = $find('<%= rgUsers.ClientID %>');
+                if (grid) {
+                    grid.get_masterTableView().rebind();
+                }
+
                 currentSubjectFilterCombo.hideDropDown();
-
-                // Update stored references for next use
-                subjectFilterCombo = currentSubjectFilterCombo;
-                subjectTableView = currentSubjectTableView;
-
-                console.log('Applied filter for subjects:', selectedSubjects);
+                console.log('Applied server-side subject filter:', selectedSubjects);
 
             } catch (error) {
                 console.error('Error applying subject filter:', error);
-
-                // Reset references on error
-                subjectFilterCombo = null;
-                subjectTableView = null;
             }
         }
 
