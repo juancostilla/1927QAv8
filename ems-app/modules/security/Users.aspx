@@ -367,9 +367,9 @@
         }
 
         .RadGrid_Material .rgPager a:hover {
-            color: #0056b3 !important;
+            color: #203864 !important;
         }
-        
+
         .RadGrid_Material .rgMasterTable {
             border-collapse: separate;
             border-spacing: 0;
@@ -441,8 +441,8 @@
         }
 
         .RadGrid_Material .rgFilterRow .RadComboBox {
-            min-width: 120px !important;
-            width: 120px !important;
+            min-width: 160px !important;
+            width: 160px !important;
         }
 
         .RadGrid_Material .rgFilterRow .RadComboBox .rcbInput {
@@ -1359,7 +1359,7 @@
                             <ClientSettings EnablePostBackOnRowClick="false">
                                 <Selecting AllowRowSelect="false" />
                                 <ClientEvents OnFilterMenuShowing="FilteringMenu" OnDataBound="onGridDataBound" />
-                                <Scrolling AllowScroll="true" ScrollHeight="835px" />
+                                <Scrolling AllowScroll="true" ScrollHeight="870px" />
                             </ClientSettings>
                             <ExportSettings HideStructureColumns="false" ExportOnlyData="True" OpenInNewWindow="True" IgnorePaging="True" Excel-AutoFitColumnWidth="AutoFitAll" FileName="Users" Excel-WorksheetName="Users" Excel-Format="Xlsx">
                             </ExportSettings>
@@ -1375,6 +1375,7 @@
                                 PagerStyle-EnablePageSizeSelector="true"
                                 PagerStyle-PageSizes="10,20,50, 999999"
                                 PagerStyle-PageSizeLabelText="Page size: ">
+                                <PagerStyle AlwaysVisible="true" PageSizes="int[] { 10,20,50 }" EnableAllOptionInPagerComboBox="true" />
                                 <SortExpressions>
                                     <telerik:GridSortExpression FieldName="Updated" SortOrder="Descending" />
                                     <telerik:GridSortExpression FieldName="Status" SortOrder="Ascending" />
@@ -1392,7 +1393,7 @@
                                     </telerik:GridTemplateColumn>
                                     <%--<telerik:GridBoundColumn DataField="Status" FilterControlAltText="Filter Status column" HeaderText="Status" SortExpression="Status" UniqueName="Status" CurrentFilterFunction="Contains" AutoPostBackOnFilter="true" ReadOnly="true" FilterControlWidth="50px" HeaderStyle-Width="70px">
                                     </telerik:GridBoundColumn>--%>
-                                    <telerik:GridDateTimeColumn ReadOnly="true" DataField="Updated" DataType="System.DateTime" FilterControlAltText="Filter Updated column" HeaderText="Updated" SortExpression="Updated" UniqueName="Updated" DataFormatString="{0:M/d/yy}" AutoPostBackOnFilter="true" PickerType="DatePicker" FilterControlWidth="120px" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" HeaderStyle-Width="80px" HeaderStyle-Font-Bold="true" CurrentFilterFunction="EqualTo" ShowFilterIcon="false">
+                                    <telerik:GridDateTimeColumn ReadOnly="true" DataField="Updated" DataType="System.DateTime" FilterControlAltText="Filter Updated column" HeaderText="Updated" SortExpression="Updated" UniqueName="Updated" DataFormatString="{0:M/d/yy}" AutoPostBackOnFilter="true" PickerType="DatePicker" FilterControlWidth="120px" HeaderStyle-HorizontalAlign="Center" HeaderStyle-Width="80px" ItemStyle-HorizontalAlign="Center" HeaderStyle-Font-Bold="true" CurrentFilterFunction="EqualTo" ShowFilterIcon="false">
                                         <ItemStyle HorizontalAlign="Center" />
                                     </telerik:GridDateTimeColumn>
                                     <telerik:GridBoundColumn DataField="UserName" FilterControlAltText="Filter UserName column" HeaderText="User Name" SortExpression="UserName" UniqueName="UserName" CurrentFilterFunction="Contains" AutoPostBackOnFilter="true" ReadOnly="true" FilterControlWidth="50px" HeaderStyle-Width="70px" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" ShowFilterIcon="false">
@@ -1414,7 +1415,7 @@
                                         <FilterTemplate>
                                             <div style="text-align:center">
                                                 <telerik:RadComboBox ID="RadComboBoxCollegeRoles" DataSourceID="sqlCollegeRoles" DataTextField="RoleText"
-                                                    DataValueField="RoleValue" Height="300px" Width="170px" AppendDataBoundItems="true" 
+                                                    DataValueField="RoleValue" Height="350px" Width="170px" AppendDataBoundItems="true" 
                                                     CheckBoxes="true" EnableCheckAllItemsCheckBox="true"
                                                     runat="server" OnClientLoad="initializeCollegeRoleMultiSelect"
                                                     OnClientDropDownOpened="onCollegeRoleDropDownOpened">
@@ -1445,7 +1446,7 @@
                                         <FilterTemplate>
                                             <div style="text-align:center">
                                                 <telerik:RadComboBox ID="RadComboBoxRoles" DataSourceID="sqlRoles" DataTextField="RoleName"
-                                                    DataValueField="RoleID" Height="200px" Width="150px" AppendDataBoundItems="true" 
+                                                    DataValueField="RoleID" Height="350px" Width="260px" AppendDataBoundItems="true" 
                                                     CheckBoxes="true" EnableCheckAllItemsCheckBox="true"
                                                     runat="server" OnClientLoad="initializePrimaryRoleMultiSelect"
                                                     OnClientDropDownOpened="onPrimaryRoleDropDownOpened">
@@ -1482,7 +1483,7 @@
                                         <FilterTemplate>
                                             <div style="text-align:center">
                                                 <telerik:RadComboBox ID="RadComboBoxAdditionalRoles" DataSourceID="sqlAdditionalRoles" DataTextField="RoleName"
-                                                    DataValueField="RoleID" Height="250px" Width="180px" AppendDataBoundItems="true" 
+                                                    DataValueField="RoleID" Height="250px" Width="200px" AppendDataBoundItems="true" 
                                                     CheckBoxes="true" EnableCheckAllItemsCheckBox="true"
                                                     runat="server" OnClientLoad="initializeAdditionalRoleMultiSelect"
                                                     OnClientDropDownOpened="onAdditionalRoleDropDownOpened"
@@ -1520,7 +1521,7 @@
                                         <FilterTemplate>
                                             <div style="text-align:center">
                                                 <telerik:RadComboBox ID="RadComboBoxSubjects" DataSourceID="sqlSubjects" DataTextField="subject"
-                                                    DataValueField="subject" Height="300px" Width="120px" AppendDataBoundItems="true" 
+                                                    DataValueField="subject" Height="360px" Width="120px" AppendDataBoundItems="true" 
                                                     runat="server" CheckBoxes="true" EnableCheckAllItemsCheckBox="true"
                                                     OnClientLoad="initializeSubjectMultiSelect"
                                                     OnClientDropDownOpened="onSubjectDropDownOpened">
@@ -1530,7 +1531,7 @@
                                                     <FooterTemplate>
                                                         <div class="subjects-multiselect-footer">
                                                             <button type="button" class="btn-subject-filter" onclick="applySubjectFilter(); return false;">
-                                                                Filter
+                                                                Apply Filter
                                                             </button>
                                                         </div>
                                                     </FooterTemplate>
@@ -3392,16 +3393,6 @@
                 console.log('Restoring contact log tab...');
                 switchToContactLogTab();
             }
-
-            setInterval(function () {
-                var pagerSelects = document.querySelectorAll('#<%= rgUsers.ClientID %> .rgPager select option[value="999999"]');
-                pagerSelects.forEach(function (option) {
-                    if (option.text !== 'All') {
-                        option.text = 'All';
-                        option.innerHTML = 'All';
-                    }
-                });
-            }, 1000); // Check every second
         });
     </script>
 </asp:Content>
