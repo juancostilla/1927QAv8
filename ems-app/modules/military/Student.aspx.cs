@@ -768,10 +768,14 @@ namespace ems_app.modules.military
                 bool updated = !IsNewStudent();
                 bool validated = ValidateStudentInformation();
 
-                if (validated == false && updated) { 
+                if (validated == false && updated) {
 
-                    var scriptArticulate = "function f(){$find(\"" + modalDuplicateUpdating.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
-                    ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", scriptArticulate, true);
+                    Update();
+
+                    if (IsPotentialDuplicate())
+                    {
+                        showDuplicateStudentPopup();
+                    }
                     return;
                  }
                 if (validated)
@@ -872,6 +876,7 @@ namespace ems_app.modules.military
                 {
                     if (updated)
                     {
+                        IsPotentialDuplicateUpdate();
                         return false;
                     }
 
@@ -915,6 +920,41 @@ namespace ems_app.modules.military
             }
         }
 
+        private void IsPotentialDuplicateUpdate()
+        {
+            try
+            {
+                using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["NORCOConnectionString"].ConnectionString))
+                {
+                    connection.Open();
+
+                    using (SqlCommand cmd = new SqlCommand("update veteran set IsPotentialDuplicate=@IsPotentialDuplicate where FirstName=@FirstName and Lastname=@Lastname and CollegeID=@CollegeID", connection))
+                    {
+                        cmd.CommandType = CommandType.Text;
+                        cmd.Parameters.Add(new SqlParameter("@IsPotentialDuplicate", 1));
+                        cmd.Parameters.AddWithValue("@FirstName", txtFirstName.Text.Trim());
+                        cmd.Parameters.AddWithValue("@Lastname", txtLastName.Text.Trim());
+                        cmd.Parameters.AddWithValue("@CollegeID", hfCollegeID.Value);
+                        cmd.ExecuteNonQuery();
+
+                    }
+
+                    using (SqlCommand cmd = new SqlCommand("update veteran set IsPotentialDuplicate=@IsPotentialDuplicate where id=@id", connection))
+                    {
+                        cmd.CommandType = CommandType.Text;
+                        cmd.Parameters.Add(new SqlParameter("@IsPotentialDuplicate", 1));
+                        cmd.Parameters.AddWithValue("@id", hfVeteranID.Value);
+                        cmd.ExecuteNonQuery();
+
+                    }
+
+                }
+            }
+            catch (Exception ex)
+            {
+                Logger.LogException_Popup(ex, "Updating Student", Logger.GetStandardErrorMessageEnding().ToString(), RadWindowManager1, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
+            }
+        }
         // #1253 - auto-save the student on each postback if the form has changes, unless there are validation errors
         private void AutoSaveStudent()
         {
