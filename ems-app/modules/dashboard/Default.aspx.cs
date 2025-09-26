@@ -9,6 +9,7 @@ using System.Collections.Generic;
 using System.Configuration;
 using System.Data;
 using System.Data.SqlClient;
+using System.Diagnostics;
 using System.Linq;
 using System.Web;
 using System.Web.UI;
@@ -678,7 +679,8 @@ namespace ems_app
                         groupHeader.DataCell.Text = groupHeader.DataCell.Text.Split(':')[1].ToString();
                     }
                 }
-                if (e.Item is GridDataItem && 
+
+                if (e.Item is GridDataItem &&
                     e.Item.OwnerTableView.Name.Equals("GrandchildGrid", StringComparison.OrdinalIgnoreCase))
                 {
                     GridDataItem dataBoundItem = (GridDataItem)e.Item;
@@ -969,6 +971,24 @@ namespace ems_app
                 btnMoveForward.Visible = false;
                 btnDenied.Visible = false;
             }
+
+            foreach (GridDataItem parentItem in rgArticulationCourses.MasterTableView.Items)
+            {
+                // Access the first child table view (if any)
+                GridTableView childTableView = parentItem.ChildItem?.NestedTableViews
+                    .FirstOrDefault(tv => tv.Name == "ChildGrid");
+
+                if (childTableView != null)
+                {
+                    // By PreRender, the child table is already bound
+                    if (childTableView.Items.Count == 0)
+                    {
+                        // No child rows — hide the parent row
+                        parentItem.Visible = false;
+                    }
+                }
+            }
+
         }
 
         protected void rgArticulationCourses_FilterCheckListItemsRequested(object sender, GridFilterCheckListItemsRequestedEventArgs e)
