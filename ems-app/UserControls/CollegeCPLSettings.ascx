@@ -360,7 +360,7 @@
                         </div>
                         <h2 style="padding: 20px 0px;">CPL Contacts</h2>
                         <asp:SqlDataSource ID="sqlCPLContactType" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="SELECT * FROM [dbo].[CPLContactType]" />
-                        <asp:SqlDataSource ID="sqlCPLContacts" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="SELECT C.*, T.Description FROM [dbo].[CPLContact] C JOIN CPLContactType T ON C.ContactTypeId = T.Id WHERE C.CollegeID = @CollegeID ORDER BY C.ContactOrder" UpdateCommand="UPDATE [dbo].[CPLContact] SET [ContactTypeId] = @ContactTypeId, [ContactName] = @ContactName, [ContactEmail] = @ContactEmail, [UpdatedBy] = @UserId  WHERE Id = @Id" InsertCommand="INSERT INTO [dbo].[CPLContact] ([ContactTypeId], [ContactName], [ContactEmail], [ContactOrder], [CreationDate], [CreatedBy], [CollegeID]) VALUES (@ContactTypeId, @ContactName, @ContactEmail, (SELECT ISNULL(MAX([ContactOrder]),0)+1 FROM [dbo].[CPLContact] WHERE CollegeID = @CollegeID), GETDATE(), @UserID, @CollegeID);" DeleteCommand="DELETE FROM [dbo].[CPLContact] WHERE Id = @Id">
+                        <asp:SqlDataSource ID="sqlCPLContacts" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="SELECT C.*, T.Description FROM [dbo].[CPLContact] C JOIN CPLContactType T ON C.ContactTypeId = T.Id WHERE C.CollegeID = @CollegeID ORDER BY C.ContactOrder" UpdateCommand="UPDATE [dbo].[CPLContact] SET [ContactTypeId] = @ContactTypeId, [ContactName] = @ContactName, [ContactEmail] = @ContactEmail, [UpdatedBy] = @UserId, [HideEmail] = @HideEmail  WHERE Id = @Id" InsertCommand="INSERT INTO [dbo].[CPLContact] ([ContactTypeId], [ContactName], [ContactEmail], [ContactOrder], [CreationDate], [CreatedBy], [CollegeID], [HideEmail]) VALUES (@ContactTypeId, @ContactName, @ContactEmail, (SELECT ISNULL(MAX([ContactOrder]),0)+1 FROM [dbo].[CPLContact] WHERE CollegeID = @CollegeID), GETDATE(), @UserID, @CollegeID, @HideEmail);" DeleteCommand="DELETE FROM [dbo].[CPLContact] WHERE Id = @Id">
                             <SelectParameters>
                                 <asp:ControlParameter ControlID="hfCollegeID" PropertyName="Value" Name="CollegeID" />
                             </SelectParameters>
@@ -370,12 +370,14 @@
                                 <asp:Parameter Name="ContactName" Type="String" />
                                 <asp:Parameter Name="ContactEmail" Type="String" />
                                 <asp:Parameter Name="ContactOrder" Type="Int32" />
+                                <asp:Parameter Name="HideEmail" Type="Boolean" />
                                 <asp:ControlParameter ControlID="hfUserID" PropertyName="Value" Name="UserID" Type="Int32" />
                             </UpdateParameters>
                             <InsertParameters>
                                 <asp:Parameter Name="ContactTypeId" Type="Int32" />
                                 <asp:Parameter Name="ContactName" Type="String" />
                                 <asp:Parameter Name="ContactEmail" Type="String" />
+                                <asp:Parameter Name="HideEmail" Type="Boolean" />
                                 <asp:ControlParameter ControlID="hfCollegeID" PropertyName="Value" Name="CollegeID" />
                                 <asp:ControlParameter ControlID="hfUserID" PropertyName="Value" Name="UserID" Type="Int32" />
                             </InsertParameters>
@@ -430,6 +432,8 @@
                                             <RequiredFieldValidator ForeColor="Red" Text="*This field is required" Display="Static" />
                                         </ColumnValidationSettings>
                                     </telerik:GridBoundColumn>
+                                    <telerik:GridCheckBoxColumn UniqueName="HideEmail" DataField="HideEmail" Display="false" HeaderText="Hide Email" DefaultInsertValue="true" >
+                                    </telerik:GridCheckBoxColumn>
                                     <telerik:GridEditCommandColumn UniqueName="EditCommandColumn" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" HeaderText="Edit" HeaderStyle-Width="10%">
                                     </telerik:GridEditCommandColumn>
                                     <telerik:GridButtonColumn ButtonType="ImageButton" CommandName="Delete" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" ConfirmDialogType="RadWindow" ConfirmText="Delete this contact ?" ConfirmTitle="Delete" HeaderStyle-Width="10%" HeaderText="Delete" Text="Delete" UniqueName="DeleteColumn" Visible="true">
@@ -448,7 +452,7 @@
                         </telerik:RadGrid>
                     </telerik:RadPageView>
                     <telerik:RadPageView ID="Pageview3" runat="server">
-                        <asp:SqlDataSource ID="sqlLinks" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="SELECT * FROM CollegeUILinks WHERE CollegeID = @CollegeID" UpdateCommand="UPDATE CollegeUILinks SET LinkText = @LinkText , LinkUrl = @LinkUrl, Tooltip = @Tooltip where Id = @ID" UpdateCommandType="Text" InsertCommand="INSERT INTO CollegeUILinks (CollegeID, LinkText, LinkUrl, LinkTarget, Tooltip) VALUES (@CollegeID, @LinkText, @LinkUrl, '_blank', @Tooltip)" InsertCommandType="Text" DeleteCommand="DELETE FROM CollegeUILinks WHERE Id = @Id">
+                        <asp:SqlDataSource ID="sqlLinks" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="SELECT * FROM CollegeUILinks WHERE CollegeID = @CollegeID ORDER BY LinkOrder" UpdateCommand="UPDATE CollegeUILinks SET LinkText = @LinkText , LinkUrl = @LinkUrl, Tooltip = @Tooltip where Id = @ID" UpdateCommandType="Text" InsertCommand="INSERT INTO CollegeUILinks (CollegeID, LinkText, LinkUrl, LinkTarget, Tooltip, LinkOrder) VALUES (@CollegeID, @LinkText, @LinkUrl, '_blank', @Tooltip, (SELECT ISNULL(MAX([LinkOrder]),0)+1 FROM [dbo].[CollegeUILinks] WHERE CollegeID = @CollegeID))" InsertCommandType="Text" DeleteCommand="DELETE FROM CollegeUILinks WHERE Id = @Id">
                             <SelectParameters>
                                 <asp:ControlParameter ControlID="hfCollegeID" PropertyName="Value" Name="CollegeID" />
                             </SelectParameters>
@@ -457,6 +461,7 @@
                                 <asp:Parameter Name="LinkText" Type="String" />
                                 <asp:Parameter Name="LinkUrl" Type="String" />
                                 <asp:Parameter Name="Tooltip" Type="String" />
+                                <asp:Parameter Name="LinkOrder" Type="Int32" />
                             </UpdateParameters>
                             <InsertParameters>
                                 <asp:Parameter Name="LinkText" Type="String" />
@@ -469,8 +474,13 @@
                             </DeleteParameters>
                         </asp:SqlDataSource>
                         <h2 style="padding: 0px 0px 20px;">Links</h2>
-                        <telerik:RadGrid ID="rgCPLLinks" runat="server" DataSourceID="sqlLinks" AllowAutomaticUpdates="true" AllowAutomaticDeletes="true" AllowAutomaticInserts="true" Skin="Material" Width="100%" OnItemDataBound="rgCPLLinks_ItemDataBound">
+                        <telerik:RadGrid ID="rgCPLLinks" runat="server" DataSourceID="sqlLinks" AllowAutomaticUpdates="true" AllowAutomaticDeletes="true" AllowAutomaticInserts="true" Skin="Metro" Width="100%" OnItemDataBound="rgCPLLinks_ItemDataBound" OnItemCommand="rgCPLLinks_ItemCommand" OnRowDrop="rgCPLLinks_RowDrop">
                             <GroupingSettings CollapseAllTooltip="Collapse all groups"></GroupingSettings>
+                            <ClientSettings  AllowRowsDragDrop="true" ReorderColumnsOnClient="false">
+                                <ClientEvents  />
+                                <Selecting AllowRowSelect="true" />
+                                <Scrolling AllowScroll="true" UseStaticHeaders="true" />
+                            </ClientSettings>
                             <MasterTableView AutoGenerateColumns="False" DataKeyNames="Id" DataSourceID="sqlLinks" EditMode="PopUp" EditFormSettings-PopUpSettings-Modal="true" CommandItemDisplay="Top" ShowHeader="false" CommandItemSettings-AddNewRecordText="Add new link">
                                 <Columns>
                                     <telerik:GridTemplateColumn UniqueName="ContactTemplate" HeaderStyle-Width="100px">
@@ -505,6 +515,12 @@
                                     <telerik:GridButtonColumn ButtonType="ImageButton" CommandName="Delete" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" ConfirmDialogType="RadWindow" ConfirmText="Delete this link ?" ConfirmTitle="Delete" HeaderStyle-Width="10%" HeaderText="Delete" Text="Delete" UniqueName="DeleteColumn" Visible="true">
                                         <HeaderStyle Width="10%" />
                                     </telerik:GridButtonColumn>
+                                    <telerik:GridBoundColumn DataField="LinkOrder" Display="False" ReadOnly="True" UniqueName="LinkOrder" />
+                                    <telerik:GridTemplateColumn HeaderText="" UniqueName="DragHandle" HeaderStyle-Width="30px">
+                                        <ItemTemplate>
+                                            <span style="cursor: move; font-size:24px;margin-top: -20px !important;position: absolute;">&equiv;</span>
+                                        </ItemTemplate>
+                                    </telerik:GridTemplateColumn>
                                 </Columns>
                                 <EditFormSettings EditColumn-ButtonType="PushButton" FormTableButtonRowStyle-CssClass="btn" CaptionFormatString="CPL Links: {0}" CaptionDataField="LinkText" FormCaptionStyle-Font-Bold="true" PopUpSettings-ShowCaptionInEditForm="true" ColumnNumber="2" EditColumn-CancelText="Cancel" EditColumn-UpdateText="Save">
                                     <PopUpSettings Height="260px" Modal="True" Width="400px" ScrollBars="None" KeepInScreenBounds="true" OverflowPosition="Center" />
