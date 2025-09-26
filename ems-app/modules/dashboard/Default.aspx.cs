@@ -8,6 +8,7 @@ using System.Configuration;
 using System.Data;
 using System.Data.SqlClient;
 using System.Linq;
+using System.Threading;
 using System.Web;
 using System.Web.UI;
 using System.Web.UI.WebControls;
@@ -292,31 +293,6 @@ namespace ems_app
                             var pageSize = rgArticulationCourses.PageSize;
                             var selectedRows = rgArticulationCourses.SelectedItems.Count;
 
-                            //if (pageSize == selectedRows)
-                            //{
-                            //    foreach (GridDataItem item in grid.SelectedItems)
-                            //    {
-                            //        if (Session["RoleName"].ToString() == "Initiator" || Convert.ToBoolean(Session["SuperUser"]) == true ||
-                            //            Convert.ToBoolean(Session["isAdministrator"]) == true || Session["RoleName"].ToString() == "Ambassador")
-                            //        {
-                            //            GlobalUtil.DeleteCourseArticulations(Convert.ToInt32(item["outline_id"].Text),
-                            //                Convert.ToInt32(Session["UserID"]), Convert.ToInt32(RadComboBoxStageFilter.SelectedValue));
-                            //            break;
-                            //        }
-                            //    }
-                            //}
-                            //else
-                            //{
-                            //    foreach (GridDataItem item in grid.SelectedItems)
-                            //    {
-                            //        if (Session["RoleName"].ToString() == "Initiator" || Convert.ToBoolean(Session["SuperUser"]) == true ||
-                            //            Convert.ToBoolean(Session["isAdministrator"]) == true || Session["RoleName"].ToString() == "Ambassador")
-                            //        {
-                            //            GlobalUtil.DeleteArticulation(Convert.ToInt32(item["id"].Text), Convert.ToInt32(Session["UserID"]));
-                            //        }
-                            //    }
-                            //}
-
                             foreach (var selectedItem in grid.SelectedItems)
                             {
                                 if (selectedItem is GridDataItem dataItem)
@@ -326,7 +302,6 @@ namespace ems_app
                                     {
                                         int id = Convert.ToInt32(dataItem.GetDataKeyValue("id"));
                                         GlobalUtil.DeleteArticulation(id, Convert.ToInt32(Session["UserID"]));
-                                        //GlobalUtil.DeleteArticulation(Convert.ToInt32(item["id"].Text), Convert.ToInt32(Session["UserID"]));
                                     }
                                 }
                                 else
@@ -347,10 +322,15 @@ namespace ems_app
                                 "Delete Articulations"
                             );
 
-                            rgArticulationCourses.DataBind();
-                            DisplayMessage(false, "Articulation successfully deleted");
-                            Response.Redirect(Request.RawUrl, false);
-                            Context.ApplicationInstance.CompleteRequest();
+                            // reload the page - end response and ignore thread abort exception
+                            try
+                            {
+                                Response.Redirect(Request.RawUrl, true);
+                            }
+                            catch (ThreadAbortException)
+                            {
+                                // ignore thread abort exception thrown by response.redirect
+                            }
                         }
 
                         Session["articulationList"] = articulations;
@@ -440,9 +420,9 @@ namespace ems_app
 
             if (e.CommandName == "ShowAll")
             {
-                if (e.Item.OwnerTableView.Name == "GrandchildGrid")
+                if (e.Item.OwnerTableView.Name == "ParentGrid" || e.Item.OwnerTableView.Name == "GrandchildGrid")
                 {
-                    e.Item.OwnerTableView.AllowPaging = false;
+                    e.Item.OwnerTableView.AllowPaging = !e.Item.OwnerTableView.AllowPaging;
                     e.Item.OwnerTableView.Rebind();
                 }
             }

@@ -46,6 +46,30 @@
             visibility: hidden;
         }
 
+        .loading-box {
+            background-color: #fff;
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.25);
+            width: 600px;
+            height: 400px;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .loading-tab {
+            width: 100%;
+            background-color: #203864;
+            color: white;
+            font-weight: bold;
+            padding: 8px 0;
+            min-height: 40px;
+            border-top-left-radius: 8px;
+            border-top-right-radius: 8px;
+            margin-bottom: 100px;
+        }
+
         .simple_spinner {
             border: 4px solid #f3f3f3;
             border-radius: 50%;
@@ -53,16 +77,18 @@
             width: 40px;
             height: 40px;
             animation: spin 1s linear infinite;
+            margin-bottom: 50px;
         }
 
         @keyframes spin {
-            0% {
-                transform: rotate(0deg);
-            }
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
 
-            100% {
-                transform: rotate(360deg);
-            }
+        .loading-message {
+            font-size: 24px;
+            font-weight: bold;
+            text-align: center;
         }
 
         .art-criteria-column {
@@ -367,10 +393,15 @@
                             <ExportSettings HideStructureColumns="true" ExportOnlyData="True" OpenInNewWindow="True" IgnorePaging="True">
                             </ExportSettings>
                             <%-- Parent Grid --%>
-                            <MasterTableView Width="100%" Name="ParentGrid" DataSourceID="sqlArticulationCourses" PageSize="12" DataKeyNames="outline_id" CommandItemDisplay="Top" CommandItemSettings-ShowAddNewRecordButton="false" CommandItemSettings-ShowExportToExcelButton="true" AllowFilteringByColumn="true" AllowMultiColumnSorting="true" HeaderStyle-Font-Bold="true" EnableHierarchyExpandAll="false" HierarchyLoadMode="ServerOnDemand" HierarchyDefaultExpanded="false" GroupHeaderItemStyle-Font-Bold="true">
+                            <MasterTableView Width="100%" Name="ParentGrid" DataSourceID="sqlArticulationCourses" PageSize="12" DataKeyNames="outline_id" CommandItemDisplay="Top" CommandItemSettings-ShowAddNewRecordButton="false" CommandItemSettings-ShowExportToExcelButton="true" AllowFilteringByColumn="true" AllowMultiColumnSorting="true" HeaderStyle-Font-Bold="true" EnableHierarchyExpandAll="true" HierarchyLoadMode="ServerOnDemand" HierarchyDefaultExpanded="false" GroupHeaderItemStyle-Font-Bold="true">
                                 <PagerStyle PagerTextFormat="{4} {5} Course(s) in {1} page(s) " AlwaysVisible="true" />
                                 <CommandItemTemplate>
                                     <div class="commandItems">
+                                        <telerik:RadButton runat="server" ID="rbShowAll" ButtonType="StandardButton" Text="Show all" CommandName="ShowAll" ToolTip="Show all articulations">
+                                            <ContentTemplate>
+                                                <i class='fa fa-eye'></i> Show All
+                                            </ContentTemplate>
+                                        </telerik:RadButton>
                                         <telerik:RadButton runat="server" ID="btnMoveForward" ButtonType="StandardButton" Text="MoveForward" CommandName="MoveForward" ToolTip="Approve selected articulation(s)">
                                             <ContentTemplate>
                                                 <i class='fa fa-send'></i><span class="txtMoveForward"> Approve</span>
@@ -442,7 +473,15 @@
                                             <%-- Grandchild Grid --%>
                                             <telerik:GridTableView Name="GrandchildGrid" DataKeyNames="id" DataSourceID="sqlCourseMatches" Width="100%" AllowMultiColumnSorting="true" runat="server" CommandItemDisplay="Top" AllowFilteringByColumn="true" CommandItemSettings-ShowAddNewRecordButton="false" HeaderStyle-Font-Bold="true" EnableHeaderContextFilterMenu="true" EnableHeaderContextMenu="true" AllowPaging="true" GroupLoadMode="Server" GroupsDefaultExpanded="false" HierarchyDefaultExpanded="false" GroupHeaderItemStyle-Font-Bold="true">
                                             <CommandItemSettings ShowRefreshButton="false" />
-                                            
+                                            <CommandItemTemplate>
+                                                <div class="commandItems">
+                                                    <telerik:RadButton runat="server" ID="rbShowAll" ButtonType="StandardButton" Text="Show all" CommandName="ShowAll" ToolTip="Show all articulations">
+                                                        <ContentTemplate>
+                                                            <i class='fa fa-eye'></i> Show All
+                                                        </ContentTemplate>
+                                                    </telerik:RadButton>
+                                                </div>
+                                            </CommandItemTemplate>   
                                             <ParentTableRelation>
                                                 <telerik:GridRelationFields DetailKeyField="ArtCriteria" MasterKeyField="ArtCriteria"/>
                                             </ParentTableRelation>
@@ -603,7 +642,15 @@
             </div> 
         </div>
         <div id="simpleLoading" class="simple-loading">
-            <div class="simple_spinner"></div>
+            <div class="loading-box">
+                <div class="loading-tab"></div>
+                <div class="simple_spinner"></div>
+                <div id="simpleMessage" class="loading-message">
+                    Please wait, processing articulations...
+                    <br />
+                    This may take a moment...
+                </div>
+            </div>
         </div>
     </telerik:RadAjaxPanel>
     <telerik:RadAjaxLoadingPanel ID="RadAjaxLoadingPanel1" runat="server"></telerik:RadAjaxLoadingPanel>
