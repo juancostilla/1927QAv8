@@ -95,6 +95,8 @@
                                 <Columns>
                                     <telerik:GridBoundColumn DataField="College" FilterControlAltText="Filter College where happened the event" HeaderText="College" SortExpression="College" UniqueName="College" CurrentFilterFunction="Contains" AutoPostBackOnFilter="true" ReadOnly="true" FilterControlWidth="50px" HeaderStyle-Width="70px">
                                     </telerik:GridBoundColumn>
+                                    <telerik:GridBoundColumn DataField="UserName" FilterControlAltText="Filter User Name column" HeaderText="User Name" SortExpression="UserName" UniqueName="UserName" CurrentFilterFunction="Contains" AutoPostBackOnFilter="true" ReadOnly="true" FilterControlWidth="50px" HeaderStyle-Width="70px">
+                                    </telerik:GridBoundColumn>
                                     <telerik:GridDateTimeColumn DataField="Date" DataType="System.DateTime" FilterControlAltText="Filter Date column" HeaderText="Date/Time" SortExpression="effective_start_date" UniqueName="Date" DataFormatString="{0:MM/dd/yyyy hh:mm:ss tt}" AllowFiltering="true" AutoPostBackOnFilter="true" PickerType="DatePicker" FilterControlWidth="140px" HeaderStyle-Width="120px" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Left">
                                     </telerik:GridDateTimeColumn>
                                     <telerik:GridBoundColumn DataField="UserMessage" FilterControlAltText="Filter UserMessage column" HeaderText="User Message" SortExpression="UserMessage" UniqueName="UserMessage" CurrentFilterFunction="Contains" AutoPostBackOnFilter="true" ReadOnly="true" FilterControlWidth="250px" HeaderStyle-Width="70px">
@@ -107,8 +109,7 @@
                                     </telerik:GridBoundColumn>
                                     <telerik:GridBoundColumn DataField="ActionTaken" FilterControlAltText="Filter Action Taken column" HeaderText="Action Taken" SortExpression="ActionTaken" UniqueName="ActionTaken" CurrentFilterFunction="Contains" AutoPostBackOnFilter="true" ReadOnly="true" FilterControlWidth="50px" HeaderStyle-Width="70px">
                                     </telerik:GridBoundColumn>
-                                    <telerik:GridBoundColumn DataField="UserName" FilterControlAltText="Filter User Name column" HeaderText="User Name" SortExpression="UserName" UniqueName="UserName" CurrentFilterFunction="Contains" AutoPostBackOnFilter="true" ReadOnly="true" FilterControlWidth="50px" HeaderStyle-Width="70px">
-                                    </telerik:GridBoundColumn>
+
                                     <telerik:GridBoundColumn DataField="FullName" FilterControlAltText="Filter Full Name column" HeaderText="First/Last Name" SortExpression="FullName" UniqueName="FullName" CurrentFilterFunction="Contains" AutoPostBackOnFilter="true" ReadOnly="true" FilterControlWidth="50px" HeaderStyle-Width="70px">
                                     </telerik:GridBoundColumn>
                                     <telerik:GridBoundColumn DataField="UserEmail" FilterControlAltText="Filter User Email column" HeaderText="User Email" SortExpression="UserEmail" UniqueName="UserEmail" CurrentFilterFunction="Contains" AutoPostBackOnFilter="true" ReadOnly="true" FilterControlWidth="50px" HeaderStyle-Width="70px">
@@ -137,6 +138,8 @@
                                 <Columns>
                                      <telerik:GridBoundColumn DataField="College" FilterControlAltText="Filter College where happened the event" HeaderText="College" SortExpression="College" UniqueName="College" CurrentFilterFunction="Contains" AutoPostBackOnFilter="true" ReadOnly="true" FilterControlWidth="50px" HeaderStyle-Width="70px">
                                     </telerik:GridBoundColumn>
+                                    <telerik:GridBoundColumn DataField="UserName" FilterControlAltText="Filter User Name column" HeaderText="User Name" SortExpression="UserName" UniqueName="UserName" CurrentFilterFunction="Contains" AutoPostBackOnFilter="true" ReadOnly="true" FilterControlWidth="50px" HeaderStyle-Width="70px">
+                                    </telerik:GridBoundColumn>
                                     <telerik:GridDateTimeColumn DataField="Date" DataType="System.DateTime" FilterControlAltText="Filter Date/Time column" HeaderText="Date/Time" SortExpression="effective_start_date" UniqueName="Date" DataFormatString="{0:MM/dd/yyyy hh:mm:ss tt}" AllowFiltering="true" AutoPostBackOnFilter="true" PickerType="DatePicker" FilterControlWidth="140px" HeaderStyle-Width="120px" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Left">
                                     </telerik:GridDateTimeColumn>
                                     <telerik:GridBoundColumn DataField="UserMessage" FilterControlAltText="Filter UserMessage column" HeaderText="User Message" SortExpression="UserMessage" UniqueName="UserMessage" CurrentFilterFunction="Contains" AutoPostBackOnFilter="true" ReadOnly="true" FilterControlWidth="250px" HeaderStyle-Width="70px">
@@ -149,8 +152,7 @@
                                     </telerik:GridBoundColumn>
                                     <telerik:GridBoundColumn DataField="Menu" FilterControlAltText="Filter Module column" HeaderText="Module" SortExpression="Menu" UniqueName="Menu" CurrentFilterFunction="Contains" AutoPostBackOnFilter="true" ReadOnly="true" FilterControlWidth="50px" HeaderStyle-Width="70px">
                                     </telerik:GridBoundColumn>
-                                    <telerik:GridBoundColumn DataField="UserName" FilterControlAltText="Filter User Name column" HeaderText="User Name" SortExpression="UserName" UniqueName="UserName" CurrentFilterFunction="Contains" AutoPostBackOnFilter="true" ReadOnly="true" FilterControlWidth="50px" HeaderStyle-Width="70px">
-                                    </telerik:GridBoundColumn>
+
                                     <telerik:GridBoundColumn DataField="FullName" FilterControlAltText="Filter Full Name column" HeaderText="First/Last Name" SortExpression="FullName" UniqueName="FullName" CurrentFilterFunction="Contains" AutoPostBackOnFilter="true" ReadOnly="true" FilterControlWidth="50px" HeaderStyle-Width="70px">
                                     </telerik:GridBoundColumn>
                                     <telerik:GridBoundColumn DataField="UserEmail" FilterControlAltText="Filter User Email column" HeaderText="User Email" SortExpression="UserEmail" UniqueName="UserEmail" CurrentFilterFunction="Contains" AutoPostBackOnFilter="true" ReadOnly="true" FilterControlWidth="50px" HeaderStyle-Width="70px">
