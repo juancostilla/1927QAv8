@@ -460,7 +460,7 @@
                                                 OnItemCreated="rgCourses_ItemCreated"
                                                 AllowSorting="true"
                                                 >
-                                              <MasterTableView AutoGenerateColumns="false" DataKeyNames="outline_id,subject_id, IssuedFormID" CommandItemDisplay="Top" EditMode="InPlace" InsertItemDisplay="Top">
+                                              <MasterTableView AutoGenerateColumns="false" DataKeyNames="outline_id,subject_id, IssuedFormID" CommandItemDisplay="Top" EditMode="InPlace" InsertItemDisplay="Top" AllowPaging="true" PageSize="15" PagerStyle-AlwaysVisible="true" PagerStyle-EnableAllOptionInPagerComboBox="true"  >
                                                   <CommandItemSettings ShowAddNewRecordButton="true" AddNewRecordText="Add new record" />
                                                 <Columns>
                                                   <telerik:GridEditCommandColumn UniqueName="EditCol" />
