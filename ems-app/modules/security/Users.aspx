@@ -1481,28 +1481,27 @@
                                         <FilterTemplate>
                                             <div style="text-align:center">
                                                 <telerik:RadComboBox ID="RadComboBoxAdditionalRoles" DataSourceID="sqlAdditionalRoles" DataTextField="RoleName"
-                                                    DataValueField="RoleID" Height="200px" Width="180px" AppendDataBoundItems="true" 
-                                                    runat="server" OnClientSelectedIndexChanged="AdditionalRoleIndexChanged"
+                                                    DataValueField="RoleID" Height="250px" Width="180px" AppendDataBoundItems="true" 
+                                                    CheckBoxes="true" EnableCheckAllItemsCheckBox="true"
+                                                    runat="server" OnClientLoad="initializeAdditionalRoleMultiSelect"
+                                                    OnClientDropDownOpened="onAdditionalRoleDropDownOpened"
                                                     OnDataBound="RadComboBoxAdditionalRoles_DataBound">
                                                     <Items>
                                                         <telerik:RadComboBoxItem Text="All" Value="" />
                                                     </Items>
+                                                    <FooterTemplate>
+                                                        <div class="subjects-multiselect-footer">
+                                                            <button type="button" class="btn-subject-filter" onclick="applyAdditionalRoleFilter(); return false;">
+                                                                Apply Filter
+                                                            </button>
+                                                        </div>
+                                                    </FooterTemplate>
                                                 </telerik:RadComboBox>
                                                 <telerik:RadScriptBlock ID="RadScriptBlockAdditionalRoles" runat="server">
                                                     <script type="text/javascript">
                                                         function AdditionalRoleIndexChanged(sender, args) {
-                                                            var tableView = $find('<%# ((GridItem)Container).OwnerTableView.ClientID %>');
-                                                            var selectedValue = args.get_item().get_value(); // This is Role ID
-                                                            var selectedText = args.get_item().get_text();   // This is Role Name
-
-                                                            console.log('Selected ID:', selectedValue, 'Selected Text:', selectedText);
-
-                                                            if (selectedValue === "") {
-                                                                tableView.filter("AdditionalRoles", "", "NoFilter");
-                                                            } else {
-                                                                // Use the role NAME for filtering, not the ID
-                                                                tableView.filter("AdditionalRoles", selectedText, "Contains");
-                                                            }
+                                                            // Keep existing single-select function for backward compatibility
+                                                            AdditionalRoleFilterIndexChangedMultiSelect(sender, args);
                                                         }
                                                     </script>
                                                 </telerik:RadScriptBlock>
