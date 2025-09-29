@@ -34,6 +34,9 @@ namespace ems_app.modules.security
                     pnlSubjects.Visible = false;
                     rcbSubjectsFilter.DataBind();
                     hvFilterByFacultySubject.Value = "0";
+                    //hvCollegeRoleFilter.Value = "";
+                    //hvPrimaryRoleFilter.Value = "";
+                    //hvAdditionalRoleFilter.Value = "";
                     Session["ApplicationID"] = GlobalUtil.ReadSetting("AppID");
                     //tbUserID.Style.Add("display", "none");
 

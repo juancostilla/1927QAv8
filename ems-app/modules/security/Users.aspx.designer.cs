@@ -159,6 +159,42 @@ namespace ems_app.modules.security
         protected global::System.Web.UI.WebControls.HiddenField hfPlatformToggle;
 
         /// <summary>
+        /// hvCollegeRoleFilter control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.HiddenField hvCollegeRoleFilter;
+
+        /// <summary>
+        /// hvPrimaryRoleFilter control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.HiddenField hvPrimaryRoleFilter;
+
+        /// <summary>
+        /// hvAdditionalRoleFilter control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.HiddenField hvAdditionalRoleFilter;
+
+        /// <summary>
+        /// hvSubjectFilter control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.HiddenField hvSubjectFilter;
+
+        /// <summary>
         /// rcbFilterBySubject control.
         /// </summary>
         /// <remarks>

@@ -367,9 +367,9 @@
         }
 
         .RadGrid_Material .rgPager a:hover {
-            color: #0056b3 !important;
+            color: #203864 !important;
         }
-        
+
         .RadGrid_Material .rgMasterTable {
             border-collapse: separate;
             border-spacing: 0;
@@ -441,8 +441,8 @@
         }
 
         .RadGrid_Material .rgFilterRow .RadComboBox {
-            min-width: 120px !important;
-            width: 120px !important;
+            min-width: 160px !important;
+            width: 160px !important;
         }
 
         .RadGrid_Material .rgFilterRow .RadComboBox .rcbInput {
@@ -1217,8 +1217,14 @@
             <asp:SessionParameter Name="CollegeID" SessionField="CollegeID" Type="Int32" DefaultValue="1" />
             <asp:SessionParameter Name="ApplicationID" SessionField="ApplicationID" Type="Int32" DefaultValue="1" />
             <asp:ControlParameter Name="facultyUsers" ControlID="hvFilterByFacultySubject" PropertyName="Value" Type="Int32" DefaultValue="0" />
-            <asp:ControlParameter Name="subjectList" ControlID="hvSelectedSubjects" PropertyName="Value" Type="String" DefaultValue="0" />
+            <asp:ControlParameter Name="subjectList" ControlID="hvSubjectFilter" PropertyName="Value" Type="String" DefaultValue="" ConvertEmptyStringToNull="false" />
             <asp:Parameter Name="ShowDisabled" Type="Boolean" DefaultValue="True" />
+            <asp:ControlParameter Name="CollegeRoleFilter" ControlID="hvCollegeRoleFilter" PropertyName="Value" 
+                     Type="String" DefaultValue="" ConvertEmptyStringToNull="false" />
+            <asp:ControlParameter Name="PrimaryRoleFilter" ControlID="hvPrimaryRoleFilter" PropertyName="Value" 
+                                 Type="String" DefaultValue="" ConvertEmptyStringToNull="false" />
+            <asp:ControlParameter Name="AdditionalRoleFilter" ControlID="hvAdditionalRoleFilter" PropertyName="Value" 
+                                 Type="String" DefaultValue="" ConvertEmptyStringToNull="false" />
         </SelectParameters>
     </asp:SqlDataSource>
     <asp:SqlDataSource ID="sqlRoles" runat="server" ConnectionString="<%$ ConnectionStrings:NORCOConnectionString %>" SelectCommand="SELECT 0 as RoleID, '' as RoleName UNION ALL SELECT R.RoleID, RoleName FROM [ROLES] r LEFT OUTER JOIN Stages S ON R.RoleID = S.RoleId WHERE r.ApplicationID  = @ApplicationID and r.[CollegeID] = @CollegeID AND (@HideImplementation = 0 OR (@HideImplementation = 1 AND ISNULL(S.[ORDER],0) <> 4 ))" CancelSelectOnNullParameter="false">
@@ -1312,6 +1318,10 @@
         <asp:HiddenField runat="server" ID="hvFilterByFacultySubject" />
         <asp:HiddenField runat="server" ID="hvSelectedSubjects" />
         <asp:HiddenField runat="server" ID="hfPlatformToggle" Value="false" />
+        <asp:HiddenField runat="server" ID="hvCollegeRoleFilter" />
+        <asp:HiddenField runat="server" ID="hvPrimaryRoleFilter" />
+        <asp:HiddenField runat="server" ID="hvAdditionalRoleFilter" />
+        <asp:HiddenField runat="server" ID="hvSubjectFilter" />
          <!-- User Management Tab Slider -->
         <div class="user-management-tabs">
             <div class="tab-button active">Users</div>
@@ -1349,7 +1359,7 @@
                             <ClientSettings EnablePostBackOnRowClick="false">
                                 <Selecting AllowRowSelect="false" />
                                 <ClientEvents OnFilterMenuShowing="FilteringMenu" OnDataBound="onGridDataBound" />
-                                <Scrolling AllowScroll="true" ScrollHeight="835px" />
+                                <Scrolling AllowScroll="true" ScrollHeight="870px" />
                             </ClientSettings>
                             <ExportSettings HideStructureColumns="false" ExportOnlyData="True" OpenInNewWindow="True" IgnorePaging="True" Excel-AutoFitColumnWidth="AutoFitAll" FileName="Users" Excel-WorksheetName="Users" Excel-Format="Xlsx">
                             </ExportSettings>
@@ -1365,6 +1375,7 @@
                                 PagerStyle-EnablePageSizeSelector="true"
                                 PagerStyle-PageSizes="10,20,50, 999999"
                                 PagerStyle-PageSizeLabelText="Page size: ">
+                                <PagerStyle AlwaysVisible="true" PageSizes="int[] { 10,20,50 }" EnableAllOptionInPagerComboBox="true" />
                                 <SortExpressions>
                                     <telerik:GridSortExpression FieldName="Updated" SortOrder="Descending" />
                                     <telerik:GridSortExpression FieldName="Status" SortOrder="Ascending" />
@@ -1382,7 +1393,7 @@
                                     </telerik:GridTemplateColumn>
                                     <%--<telerik:GridBoundColumn DataField="Status" FilterControlAltText="Filter Status column" HeaderText="Status" SortExpression="Status" UniqueName="Status" CurrentFilterFunction="Contains" AutoPostBackOnFilter="true" ReadOnly="true" FilterControlWidth="50px" HeaderStyle-Width="70px">
                                     </telerik:GridBoundColumn>--%>
-                                    <telerik:GridDateTimeColumn ReadOnly="true" DataField="Updated" DataType="System.DateTime" FilterControlAltText="Filter Updated column" HeaderText="Updated" SortExpression="Updated" UniqueName="Updated" DataFormatString="{0:M/d/yy}" AutoPostBackOnFilter="true" PickerType="DatePicker" FilterControlWidth="120px" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" HeaderStyle-Width="80px" HeaderStyle-Font-Bold="true" CurrentFilterFunction="EqualTo" ShowFilterIcon="false">
+                                    <telerik:GridDateTimeColumn ReadOnly="true" DataField="Updated" DataType="System.DateTime" FilterControlAltText="Filter Updated column" HeaderText="Updated" SortExpression="Updated" UniqueName="Updated" DataFormatString="{0:M/d/yy}" AutoPostBackOnFilter="true" PickerType="DatePicker" FilterControlWidth="120px" HeaderStyle-HorizontalAlign="Center" HeaderStyle-Width="80px" ItemStyle-HorizontalAlign="Center" HeaderStyle-Font-Bold="true" CurrentFilterFunction="EqualTo" ShowFilterIcon="false">
                                         <ItemStyle HorizontalAlign="Center" />
                                     </telerik:GridDateTimeColumn>
                                     <telerik:GridBoundColumn DataField="UserName" FilterControlAltText="Filter UserName column" HeaderText="User Name" SortExpression="UserName" UniqueName="UserName" CurrentFilterFunction="Contains" AutoPostBackOnFilter="true" ReadOnly="true" FilterControlWidth="50px" HeaderStyle-Width="70px" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center" ShowFilterIcon="false">
@@ -1404,56 +1415,26 @@
                                         <FilterTemplate>
                                             <div style="text-align:center">
                                                 <telerik:RadComboBox ID="RadComboBoxCollegeRoles" DataSourceID="sqlCollegeRoles" DataTextField="RoleText"
-                                                    DataValueField="RoleValue" Height="200px" Width="120px" AppendDataBoundItems="true" 
-                                                    SelectedValue='<%# ((GridItem)Container).OwnerTableView.GetColumn("CollegeRoles").CurrentFilterValue %>'
-                                                    runat="server" OnClientSelectedIndexChanged="CollegeRoleFilterIndexChanged">
+                                                    DataValueField="RoleValue" Height="350px" Width="170px" AppendDataBoundItems="true" 
+                                                    CheckBoxes="true" EnableCheckAllItemsCheckBox="true"
+                                                    runat="server" OnClientLoad="initializeCollegeRoleMultiSelect"
+                                                    OnClientDropDownOpened="onCollegeRoleDropDownOpened">
                                                     <Items>
                                                         <telerik:RadComboBoxItem Text="All" Value="" />
                                                     </Items>
+                                                    <FooterTemplate>
+                                                        <div class="subjects-multiselect-footer">
+                                                            <button type="button" class="btn-subject-filter" onclick="applyCollegeRoleFilter(); return false;">
+                                                                Apply Filter
+                                                            </button>
+                                                        </div>
+                                                    </FooterTemplate>
                                                 </telerik:RadComboBox>
                                                 <telerik:RadScriptBlock ID="RadScriptBlockCollegeRoles" runat="server">
                                                     <script type="text/javascript">
+                                                        // Keep existing single-select function for backward compatibility
                                                         function CollegeRoleFilterIndexChanged(sender, args) {
-                                                            var tableView = $find('<%# ((GridItem)Container).OwnerTableView.ClientID %>');
-                                                            var selectedValue = args.get_item().get_value();
-                                                            var selectedText = args.get_item().get_text();
-
-                                                            if (selectedValue === "") {
-                                                                tableView.filter("CollegeRoles", "", "NoFilter");
-                                                            } else {
-                                                                // Map display text back to stored value for filtering
-                                                                var valueToFilter = mapDisplayTextToStoredValue(selectedText);
-                                                                tableView.filter("CollegeRoles", valueToFilter, "Contains");
-                                                            }
-                                                        }
-
-                                                        // Helper function to map display text to stored values
-                                                        function mapDisplayTextToStoredValue(displayText) {
-                                                            var mapping = {
-                                                                "Primary Contact": "CONTACT",
-                                                                "Primary Ambassador": "AMBASSADOR", 
-                                                                "Ambassador": "AMBASSADOR",
-                                                                "Faculty Lead": "FACULTY",
-                                                                "Department Chair": "DEPARTMENT_CHAIR",
-                                                                "Faculty": "FACULTY_MEMBER",
-                                                                "Initiator": "INITIATOR",
-                                                                "Lead CPL Counselor": "CPL_COUNSELOR",
-                                                                "CPL Counselor": "CPL_COUNSELOR_MEMBER",
-                                                                "CPL Coordinator": "CPL_COORDINATOR",
-                                                                "Articulation Officer": "ARTICULATION",
-                                                                "Evaluator": "EVALUATOR",
-                                                                "School Certifying Official": "SCO",
-                                                                "Veteran Rep/Counselor": "VETERAN_COUNSELOR",
-                                                                "Curriculum Specialist": "CURRICULUM",
-                                                                "Registrar": "REGISTRAR",
-                                                                "Academic Senate President": "SENATE",
-                                                                "VP, Academic Affairs": "VPAA",
-                                                                "VP, Student Services": "VPSS",
-                                                                "College President": "COLLEGE_PRESIDENT",
-                                                                "Other": "OTHER"
-                                                            };
-            
-                                                            return mapping[displayText] || displayText;
+                                                            CollegeRoleFilterIndexChangedMultiSelect(sender, args);
                                                         }
                                                     </script>
                                                 </telerik:RadScriptBlock>
@@ -1465,17 +1446,26 @@
                                         <FilterTemplate>
                                             <div style="text-align:center">
                                                 <telerik:RadComboBox ID="RadComboBoxRoles" DataSourceID="sqlRoles" DataTextField="RoleName"
-                                                    DataValueField="RoleID" Height="150px" Width="150px" AppendDataBoundItems="true" SelectedValue='<%# ((GridItem)Container).OwnerTableView.GetColumn("RoleID").CurrentFilterValue %>'
-                                                    runat="server" OnClientSelectedIndexChanged="RoleIndexChanged">
+                                                    DataValueField="RoleID" Height="350px" Width="260px" AppendDataBoundItems="true" 
+                                                    CheckBoxes="true" EnableCheckAllItemsCheckBox="true"
+                                                    runat="server" OnClientLoad="initializePrimaryRoleMultiSelect"
+                                                    OnClientDropDownOpened="onPrimaryRoleDropDownOpened">
                                                     <Items>
-                                                        <telerik:RadComboBoxItem Text="All" />
+                                                        <telerik:RadComboBoxItem Text="All" Value="" />
                                                     </Items>
+                                                    <FooterTemplate>
+                                                        <div class="subjects-multiselect-footer">
+                                                            <button type="button" class="btn-subject-filter" onclick="applyPrimaryRoleFilter(); return false;">
+                                                                Apply Filter
+                                                            </button>
+                                                        </div>
+                                                    </FooterTemplate>
                                                 </telerik:RadComboBox>
                                                 <telerik:RadScriptBlock ID="RadScriptBlock1" runat="server">
                                                     <script type="text/javascript">
                                                         function RoleIndexChanged(sender, args) {
-                                                            var tableView = $find('<%# ((GridItem)Container).OwnerTableView.ClientID %>');
-                                                            tableView.filter("RoleID", args.get_item().get_value(), "EqualTo");
+                                                            // Keep existing single-select function for backward compatibility
+                                                            PrimaryRoleFilterIndexChangedMultiSelect(sender, args);
                                                         }
                                                     </script>
                                                 </telerik:RadScriptBlock>
@@ -1493,28 +1483,27 @@
                                         <FilterTemplate>
                                             <div style="text-align:center">
                                                 <telerik:RadComboBox ID="RadComboBoxAdditionalRoles" DataSourceID="sqlAdditionalRoles" DataTextField="RoleName"
-                                                    DataValueField="RoleID" Height="200px" Width="180px" AppendDataBoundItems="true" 
-                                                    runat="server" OnClientSelectedIndexChanged="AdditionalRoleIndexChanged"
+                                                    DataValueField="RoleID" Height="250px" Width="200px" AppendDataBoundItems="true" 
+                                                    CheckBoxes="true" EnableCheckAllItemsCheckBox="true"
+                                                    runat="server" OnClientLoad="initializeAdditionalRoleMultiSelect"
+                                                    OnClientDropDownOpened="onAdditionalRoleDropDownOpened"
                                                     OnDataBound="RadComboBoxAdditionalRoles_DataBound">
                                                     <Items>
                                                         <telerik:RadComboBoxItem Text="All" Value="" />
                                                     </Items>
+                                                    <FooterTemplate>
+                                                        <div class="subjects-multiselect-footer">
+                                                            <button type="button" class="btn-subject-filter" onclick="applyAdditionalRoleFilter(); return false;">
+                                                                Apply Filter
+                                                            </button>
+                                                        </div>
+                                                    </FooterTemplate>
                                                 </telerik:RadComboBox>
                                                 <telerik:RadScriptBlock ID="RadScriptBlockAdditionalRoles" runat="server">
                                                     <script type="text/javascript">
                                                         function AdditionalRoleIndexChanged(sender, args) {
-                                                            var tableView = $find('<%# ((GridItem)Container).OwnerTableView.ClientID %>');
-                                                            var selectedValue = args.get_item().get_value(); // This is Role ID
-                                                            var selectedText = args.get_item().get_text();   // This is Role Name
-
-                                                            console.log('Selected ID:', selectedValue, 'Selected Text:', selectedText);
-
-                                                            if (selectedValue === "") {
-                                                                tableView.filter("AdditionalRoles", "", "NoFilter");
-                                                            } else {
-                                                                // Use the role NAME for filtering, not the ID
-                                                                tableView.filter("AdditionalRoles", selectedText, "Contains");
-                                                            }
+                                                            // Keep existing single-select function for backward compatibility
+                                                            AdditionalRoleFilterIndexChangedMultiSelect(sender, args);
                                                         }
                                                     </script>
                                                 </telerik:RadScriptBlock>
@@ -1532,7 +1521,7 @@
                                         <FilterTemplate>
                                             <div style="text-align:center">
                                                 <telerik:RadComboBox ID="RadComboBoxSubjects" DataSourceID="sqlSubjects" DataTextField="subject"
-                                                    DataValueField="subject" Height="200px" Width="120px" AppendDataBoundItems="true" 
+                                                    DataValueField="subject" Height="360px" Width="120px" AppendDataBoundItems="true" 
                                                     runat="server" CheckBoxes="true" EnableCheckAllItemsCheckBox="true"
                                                     OnClientLoad="initializeSubjectMultiSelect"
                                                     OnClientDropDownOpened="onSubjectDropDownOpened">
@@ -1542,7 +1531,7 @@
                                                     <FooterTemplate>
                                                         <div class="subjects-multiselect-footer">
                                                             <button type="button" class="btn-subject-filter" onclick="applySubjectFilter(); return false;">
-                                                                Filter
+                                                                Apply Filter
                                                             </button>
                                                         </div>
                                                     </FooterTemplate>
@@ -2581,6 +2570,219 @@
             });
         }
 
+        var collegeRoleFilterCombo = null;
+        var collegeRoleTableView = null;
+
+        function initializeCollegeRoleMultiSelect(sender, args) {
+            collegeRoleFilterCombo = sender;
+            if (sender && sender.get_element) {
+                var element = sender.get_element();
+                if (element) {
+                    element.setAttribute('data-college-role-filter', 'true');
+                }
+            }
+        }
+
+        function onCollegeRoleDropDownOpened(sender, args) {
+            collegeRoleFilterCombo = sender;
+            var element = sender.get_element();
+            var gridElement = element.closest('.RadGrid');
+            if (gridElement) {
+                var grid = $find(gridElement.id);
+                if (grid) {
+                    collegeRoleTableView = grid.get_masterTableView();
+                }
+            }
+        }
+
+        function applyCollegeRoleFilter() {
+            if (!collegeRoleFilterCombo || !collegeRoleTableView) {
+                console.log('College role filter components not found');
+                return;
+            }
+
+            try {
+                var checkedItems = collegeRoleFilterCombo.get_checkedItems();
+                var selectedRoles = [];
+
+                for (var i = 0; i < checkedItems.length; i++) {
+                    var item = checkedItems[i];
+                    if (item.get_value() !== "") {
+                        selectedRoles.push(item.get_value()); // Use value (stored format)
+                    }
+                }
+
+                // Update hidden field
+                var hiddenField = document.getElementById('<%= hvCollegeRoleFilter.ClientID %>');
+                if (hiddenField) {
+                    hiddenField.value = selectedRoles.join(',');
+                }
+
+                // Refresh the grid
+                var grid = $find('<%= rgUsers.ClientID %>');
+                if (grid) {
+                    grid.get_masterTableView().rebind();
+                }
+
+                collegeRoleFilterCombo.hideDropDown();
+                console.log('Applied college role filter:', selectedRoles);
+
+            } catch (error) {
+                console.error('Error applying college role filter:', error);
+            }
+        }
+
+        function CollegeRoleFilterIndexChangedMultiSelect(sender, args) {
+            // Maintain compatibility with single-select behavior if needed
+            var selectedValue = args.get_item().get_value();
+            var hiddenField = document.getElementById('<%= hvCollegeRoleFilter.ClientID %>');
+            if (hiddenField) {
+                hiddenField.value = selectedValue;
+            }
+            var grid = $find('<%= rgUsers.ClientID %>');
+            if (grid) {
+                grid.get_masterTableView().rebind();
+            }
+        }
+
+        // Primary Role Multi-Select Filter Functions
+        var primaryRoleFilterCombo = null;
+        var primaryRoleTableView = null;
+
+        function initializePrimaryRoleMultiSelect(sender, args) {
+            primaryRoleFilterCombo = sender;
+        }
+
+        function onPrimaryRoleDropDownOpened(sender, args) {
+            primaryRoleFilterCombo = sender;
+            var element = sender.get_element();
+            var gridElement = element.closest('.RadGrid');
+            if (gridElement) {
+                var grid = $find(gridElement.id);
+                if (grid) {
+                    primaryRoleTableView = grid.get_masterTableView();
+                }
+            }
+        }
+
+        function applyPrimaryRoleFilter() {
+            if (!primaryRoleFilterCombo) {
+                console.log('Primary role filter components not found');
+                return;
+            }
+
+            try {
+                var checkedItems = primaryRoleFilterCombo.get_checkedItems();
+                var selectedRoles = [];
+
+                for (var i = 0; i < checkedItems.length; i++) {
+                    var item = checkedItems[i];
+                    if (item.get_value() !== "" && item.get_value() !== "0") {
+                        selectedRoles.push(item.get_value()); // Use RoleID values
+                    }
+                }
+
+                // Update hidden field
+                var hiddenField = document.getElementById('<%= hvPrimaryRoleFilter.ClientID %>');
+                if (hiddenField) {
+                    hiddenField.value = selectedRoles.join(',');
+                }
+
+                // Refresh the grid
+                var grid = $find('<%= rgUsers.ClientID %>');
+                if (grid) {
+                    grid.get_masterTableView().rebind();
+                }
+
+                primaryRoleFilterCombo.hideDropDown();
+                console.log('Applied primary role filter:', selectedRoles);
+
+            } catch (error) {
+                console.error('Error applying primary role filter:', error);
+            }
+        }
+
+        function PrimaryRoleFilterIndexChangedMultiSelect(sender, args) {
+            var selectedValue = args.get_item().get_value();
+            var hiddenField = document.getElementById('<%= hvPrimaryRoleFilter.ClientID %>');
+            if (hiddenField) {
+                hiddenField.value = selectedValue;
+            }
+            var grid = $find('<%= rgUsers.ClientID %>');
+            if (grid) {
+                grid.get_masterTableView().rebind();
+            }
+        }
+
+        // Additional Role Multi-Select Filter Functions
+        var additionalRoleFilterCombo = null;
+        var additionalRoleTableView = null;
+
+        function initializeAdditionalRoleMultiSelect(sender, args) {
+            additionalRoleFilterCombo = sender;
+        }
+
+        function onAdditionalRoleDropDownOpened(sender, args) {
+            additionalRoleFilterCombo = sender;
+            var element = sender.get_element();
+            var gridElement = element.closest('.RadGrid');
+            if (gridElement) {
+                var grid = $find(gridElement.id);
+                if (grid) {
+                    additionalRoleTableView = grid.get_masterTableView();
+                }
+            }
+        }
+
+        function applyAdditionalRoleFilter() {
+            if (!additionalRoleFilterCombo) {
+                console.log('Additional role filter components not found');
+                return;
+            }
+
+            try {
+                var checkedItems = additionalRoleFilterCombo.get_checkedItems();
+                var selectedRoles = [];
+
+                for (var i = 0; i < checkedItems.length; i++) {
+                    var item = checkedItems[i];
+                    if (item.get_value() !== "") {
+                        selectedRoles.push(item.get_text()); // Use role names for additional roles
+                    }
+                }
+
+                // Update hidden field
+                var hiddenField = document.getElementById('<%= hvAdditionalRoleFilter.ClientID %>');
+                if (hiddenField) {
+                    hiddenField.value = selectedRoles.join(',');
+                }
+
+                // Refresh the grid
+                var grid = $find('<%= rgUsers.ClientID %>');
+                if (grid) {
+                    grid.get_masterTableView().rebind();
+                }
+
+                additionalRoleFilterCombo.hideDropDown();
+                console.log('Applied additional role filter:', selectedRoles);
+
+            } catch (error) {
+                console.error('Error applying additional role filter:', error);
+            }
+        }
+
+        function AdditionalRoleFilterIndexChangedMultiSelect(sender, args) {
+            var selectedText = args.get_item().get_text();
+            var hiddenField = document.getElementById('<%= hvAdditionalRoleFilter.ClientID %>');
+            if (hiddenField) {
+                hiddenField.value = selectedText;
+            }
+            var grid = $find('<%= rgUsers.ClientID %>');
+            if (grid) {
+                grid.get_masterTableView().rebind();
+            }
+        }
+
         function validatePrimaryRole(sender, args) {
             var usernameTextBox = $find('<%= rtUserName.ClientID %>');
             var primaryRoleCombo = $find('<%= rcbRoles.ClientID %>');
@@ -2691,9 +2893,8 @@
         }
 
         function applySubjectFilter() {
-            // FIXED: Always re-establish references to handle DOM recreation
+            // Re-establish references to handle DOM recreation
             var currentSubjectFilterCombo = null;
-            var currentSubjectTableView = null;
 
             // Find the filter combo that triggered this action
             var filterCombos = document.querySelectorAll('[id*="RadComboBoxSubjects"]');
@@ -2703,38 +2904,13 @@
                     var comboId = comboElement.id;
                     currentSubjectFilterCombo = $find(comboId);
                     if (currentSubjectFilterCombo) {
-                        // Find the associated table view
-                        var gridElement = comboElement.closest('.RadGrid');
-                        if (gridElement) {
-                            var grid = $find(gridElement.id);
-                            if (grid) {
-                                currentSubjectTableView = grid.get_masterTableView();
-                                break;
-                            }
-                        }
-                    }
-                }
-            }
-
-            // Fallback to stored references if available
-            if (!currentSubjectFilterCombo && subjectFilterCombo) {
-                currentSubjectFilterCombo = subjectFilterCombo;
-            }
-            if (!currentSubjectTableView && subjectTableView) {
-                currentSubjectTableView = subjectTableView;
-            }
-
-            if (!currentSubjectFilterCombo || !currentSubjectTableView) {
-                console.log('Filter components not found - attempting page refresh approach');
-                // If we still can't find components, trigger a grid rebind
-                var grids = document.querySelectorAll('.RadGrid');
-                for (var g = 0; g < grids.length; g++) {
-                    var grid = $find(grids[g].id);
-                    if (grid && grid.get_masterTableView) {
-                        grid.get_masterTableView().rebind();
                         break;
                     }
                 }
+            }
+
+            if (!currentSubjectFilterCombo) {
+                console.log('Subject filter combo not found');
                 return;
             }
 
@@ -2746,39 +2922,27 @@
                 for (var i = 0; i < checkedItems.length; i++) {
                     var item = checkedItems[i];
                     if (item.get_value() !== "") {
-                        selectedSubjects.push(item.get_text());
+                        selectedSubjects.push(item.get_text()); // Use subject name like "ACC", "CAT"
                     }
                 }
 
-                if (selectedSubjects.length === 0) {
-                    // No subjects selected, show all
-                    currentSubjectTableView.filter("Subjects", "", "NoFilter");
-                } else {
-                    // Use only the first selected subject for filtering
-                    currentSubjectTableView.filter("Subjects", selectedSubjects[0], "Contains");
-
-                    // Provide user feedback about multiple selection
-                    if (selectedSubjects.length > 1) {
-                        console.log('Multiple subjects selected. Showing results for: ' + selectedSubjects[0]);
-                        console.log('Note: Client-side filtering shows only the first subject.');
-                    }
+                // Update hidden field for server-side filtering
+                var hiddenField = document.getElementById('<%= hvSubjectFilter.ClientID %>');
+                if (hiddenField) {
+                    hiddenField.value = selectedSubjects.join(',');
                 }
 
-                // Close the dropdown after filtering
+                // Refresh the grid to trigger server-side filtering
+                var grid = $find('<%= rgUsers.ClientID %>');
+                if (grid) {
+                    grid.get_masterTableView().rebind();
+                }
+
                 currentSubjectFilterCombo.hideDropDown();
-
-                // Update stored references for next use
-                subjectFilterCombo = currentSubjectFilterCombo;
-                subjectTableView = currentSubjectTableView;
-
-                console.log('Applied filter for subjects:', selectedSubjects);
+                console.log('Applied server-side subject filter:', selectedSubjects);
 
             } catch (error) {
                 console.error('Error applying subject filter:', error);
-
-                // Reset references on error
-                subjectFilterCombo = null;
-                subjectTableView = null;
             }
         }
 
@@ -3229,16 +3393,6 @@
                 console.log('Restoring contact log tab...');
                 switchToContactLogTab();
             }
-
-            setInterval(function () {
-                var pagerSelects = document.querySelectorAll('#<%= rgUsers.ClientID %> .rgPager select option[value="999999"]');
-                pagerSelects.forEach(function (option) {
-                    if (option.text !== 'All') {
-                        option.text = 'All';
-                        option.innerHTML = 'All';
-                    }
-                });
-            }, 1000); // Check every second
         });
     </script>
 </asp:Content>
