@@ -1472,10 +1472,10 @@ namespace ems_app.modules.cpl
                                     stage = rcbRoles.SelectedItem.Text;
                                     switch (stage)
                                     {
-                                        case "faculty":
+                                        case "Faculty":
                                             info = info + ", Initiator stage bypassed";
                                             break;
-                                        case "articulation officer":
+                                        case "Articulation Officer":
                                             info = info + "Initiator stage bypassed, and Faculty stage bypassed";
                                             break;
                                         default:
@@ -1559,10 +1559,10 @@ namespace ems_app.modules.cpl
                     info = "Articulation created by [name] ([role])";
 
                     switch (stage){
-                        case "faculty":
+                        case "Faculty":
                             info = info + ", Initiator stage bypassed";
                             break;
-                        case "articulation officer":
+                        case "Articulation Officer":
                             info = info + "Initiator stage bypassed, and Faculty stage bypassed";
                             break;
                         default:
