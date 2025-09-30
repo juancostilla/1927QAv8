@@ -925,12 +925,10 @@ namespace ems_app.modules.popups
                             if (rtbSignature.Text != "")
                             {
                                 Controllers.Articulation.ApprovalArticulationWorkflow(id, 1, user_id, rtbSignature.Text, Convert.ToInt32(Session["RoleID"]), false, (bool)ViewState["DeniedByMajorityRule"]);
-                                Controllers.Articulation.CreateArticulationLog(id, user_id, "Approved by [name] ([role])", rtbSignature.Text, Convert.ToInt32(Session["RoleID"].ToString()), false);
                             }
                             else
                             {
                                 Controllers.Articulation.ApprovalArticulationWorkflow(id, 1, user_id, "", Convert.ToInt32(Session["RoleID"]), false, (bool)ViewState["DeniedByMajorityRule"]);
-                                Controllers.Articulation.CreateArticulationLog(id, user_id, "Approved by [name] ([role])", "", Convert.ToInt32(Session["RoleID"].ToString()), false);
                             }
 
                             break;
@@ -960,12 +958,10 @@ namespace ems_app.modules.popups
                             if (rtbSignature.Text != "")
                             {
                                 Controllers.Articulation.ApprovalArticulationWorkflow(id, 0, user_id, rtbSignature.Text, Convert.ToInt32(Session["RoleID"]), (bool)ViewState["DeniedMoveForward"], (bool)ViewState["DeniedByMajorityRule"]);
-                                Controllers.Articulation.CreateArticulationLog(id, user_id, "Denied by [name] ([role])", rtbSignature.Text, Convert.ToInt32(Session["RoleID"].ToString()), false);
                             }
                             else
                             {
                                 Controllers.Articulation.ApprovalArticulationWorkflow(id, 0, user_id, "", Convert.ToInt32(Session["RoleID"]), (bool)ViewState["DeniedMoveForward"], (bool)ViewState["DeniedByMajorityRule"]);
-                                Controllers.Articulation.CreateArticulationLog(id, user_id, "Denied by [name] ([role])", "", Convert.ToInt32(Session["RoleID"].ToString()), false);
                             }
                             //Controllers.Articulation.ApprovalArticulationWorkflow(id, 0, user_id, "", Convert.ToInt32(Session["RoleID"]), (bool)ViewState["DeniedMoveForward"]);
                             break;

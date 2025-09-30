@@ -73,38 +73,5 @@ namespace ems_app.UserControls
 
             return result;
         }
-
-
-        protected void auditSummary(object sender, Telerik.Web.UI.GridItemEventArgs e)
-        {
-            if (e.Item is GridDataItem dataItem)
-            {
-                string action = dataItem.GetDataKeyValue("Event")?.ToString() ?? "";
-                string user = dataItem.GetDataKeyValue("Username")?.ToString() ?? "";
-                string role = dataItem.GetDataKeyValue("Role")?.ToString() ?? "";
-
-                action = action.Trim();
-
-                // Reformat user: "Doe, John" > "John Doe"
-                string name = user.Contains(", ")
-                    ? string.Join(" ", user.Split(',').Reverse().Select(s => s.Trim()))
-                    : user;
-
-                // checks if log has new format
-                if (action.Contains("[name]"))
-                {
-                    action = action.Replace("[name]", name);
-                    action = action.Replace("[role]", role);
-                }
-                // if not, then just send the user
-                else
-                {
-                    if(!action.Contains("Auto Created")) action = action + $" {user}";
-                }
-                    string displayText = action;
-
-                dataItem["ActionSummary"].Text = displayText;
-            }
-        }
     }
 }
