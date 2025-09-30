@@ -43,9 +43,9 @@ namespace ems_app.modules.cpl
                     bool isSuperUser = Session["SuperUser"] != null && Convert.ToBoolean(Session["SuperUser"]);
 
                     // Only apply read-only restrictions to non-SuperUsers with Faculty/AO roles
-                    //_readOnly = !isSuperUser && Session["RoleName"] != null &&
-                    //           (Session["RoleName"].ToString() == "Faculty" ||
-                    //            Session["RoleName"].ToString() == "Articulation Officer");
+                    _readOnly = !isSuperUser && Session["RoleName"] != null &&
+                               (Session["RoleName"].ToString() == "Faculty" ||
+                                Session["RoleName"].ToString() == "Articulation Officer");
 
                     ViewState["NewAceID"] = "";
                     hfCollegeID.Value = Session["CollegeID"].ToString();
@@ -135,7 +135,7 @@ namespace ems_app.modules.cpl
         private void ApplyReadOnlySettings()
         {
             // Hide save button
-            rbUpdate.Visible = false;
+            //rbUpdate.Visible = false;
 
             // Disable all input controls
             rcbSourceCode.Enabled = false;
@@ -147,15 +147,15 @@ namespace ems_app.modules.cpl
             rtStartDate.Enabled = false;
             rtEndDate.Enabled = false;
             rtEstimatedHours.Enabled = false;
-            rtbNotes.Enabled = false;
-            rtbRevisedBy.Enabled = false;
+            //rtbNotes.Enabled = false;
+            //rtbRevisedBy.Enabled = false;
             rcbCollaborative.Enabled = false;
             rtCollaborativeNotes.Enabled = false;
             rsIsPrivate.Enabled = false;
 
             // Disable course selection
-            rcbCourses.Enabled = false;
-            rbAddCourses.Visible = false;
+            //rcbCourses.Enabled = false;
+            //rbAddCourses.Visible = false;
             rbClear.Visible = false;
 
             // Hide upload functionality
@@ -171,12 +171,12 @@ namespace ems_app.modules.cpl
             rtStartDate.BackColor = System.Drawing.Color.White;
             rtEndDate.BackColor = System.Drawing.Color.White;
             rtEstimatedHours.BackColor = System.Drawing.Color.White;
-            rtbNotes.BackColor = System.Drawing.Color.White;
-            rtbRevisedBy.BackColor = System.Drawing.Color.White;
+            //rtbNotes.BackColor = System.Drawing.Color.White;
+            //rtbRevisedBy.BackColor = System.Drawing.Color.White;
             rcbCollaborative.BackColor = System.Drawing.Color.White;
             rtCollaborativeNotes.BackColor = System.Drawing.Color.White;
             rsIsPrivate.BackColor = System.Drawing.Color.White;
-            rcbCourses.BackColor = System.Drawing.Color.White;
+            //rcbCourses.BackColor = System.Drawing.Color.White;
 
 
             // Apply read-only to all grids
