@@ -33,6 +33,21 @@
                     console.error("Could not find the RadWindow with ID 'InformativeDialog'. Unable to access exhibits.");
                 }
             }
+
+            // New handling for the ‘articulate’ action
+            if (event.data && event.data.action === 'exhibit_articulate') {
+                // Validate origin in production
+                //if (event.origin !== 'http://localhost:3000') {
+                //    return;
+                //}
+
+                var data = event.data.data;
+                if (data.title && data.outlineId) {
+                    // Use exhibitId of the message or the global
+                    var exhibitId = data.exhibitId || _exhibitId;
+                    articulate(data.title, data.outlineId, exhibitId);
+                }
+            }
         });
 
         // TEST
@@ -52,7 +67,8 @@
             var iframe = document.getElementById('ifrmContent');
             if (iframe) {
                 // go directly to articulation section of exhibit
-                iframe.src = '<%=Map3Url%>/exhibit-sections/' + _exhibitId + '/articulations?session=<%=SessionId%>';
+                //iframe.src = '<%=Map3Url%>/exhibit-sections/' + _exhibitId + '/articulations?session=<%=SessionId%>';
+                iframe.src = '<%=Map3Url%>/create-exhibits?session=<%=SessionId%>&exhibitId=' + _exhibitId;
             }
         }
     </script>
