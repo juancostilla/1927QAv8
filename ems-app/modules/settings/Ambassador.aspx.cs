@@ -2599,18 +2599,26 @@ namespace ems_app.modules.settings
                     e.Canceled = true;
                     return;
                 }
-                //=========================================================================================
+                else
+                {
+                    hfDefaultAreaCreditID.Value = ID.ToString();
 
-
-                deleteDefaultAreaCreditCatalogYear(ID);
-
-
+                    string script = "function f(){$find(\"" + modalDeleteConfirm.ClientID + "\").show(); Sys.Application.remove_load(f);}Sys.Application.add_load(f);";
+                    ScriptManager.RegisterStartupScript(Page, Page.GetType(), "key", script, true);
+                    e.Canceled = true;
+                    return;
+                }
             }
             catch (Exception ex)
             {
                 Logger.LogException_Page(ex, "Deleting Default Arrea EG Global Credits in College Data Grids", Logger.GetStandardErrorMessageEnding().ToString(), Response, 1, _MenuID, Convert.ToInt32(Session["UserID"]), null);
             }
 
+        }
+
+        protected void btnDeleteDefaultAreaCreditConfirm_Click(object sender, EventArgs e)
+        {
+           deleteDefaultAreaCreditCatalogYear(Int32.Parse(hfDefaultAreaCreditID.Value));
         }
 
         protected void RadGrid1_EditCommand(object sender, GridCommandEventArgs e)
