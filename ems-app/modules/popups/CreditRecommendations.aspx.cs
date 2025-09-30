@@ -368,6 +368,8 @@ namespace ems_app.modules.popups
             byte[] bytes = null;
             var criteria_package_id = 0;
 
+            bool isArea = string.Equals(Request["AreaCredit"], "true", StringComparison.OrdinalIgnoreCase);
+
             int baseOutline;
             if (int.TryParse(hfSelectedCourse.Value, out baseOutline) &&
                 !string.IsNullOrWhiteSpace(hfUnits.Value))
@@ -382,8 +384,8 @@ namespace ems_app.modules.popups
                 if (!unitId.HasValue)
                     unitId = GetUnitIdByUnitsValue(hfUnits.Value, collegeId); // helper below
 
-                // 3) map (subject_id, unit_id) -> outline_id and overwrite hfSelectedCourse
-                if (subjectId > 0 && unitId.HasValue)
+                // 3) map (subject_id, unit_id) -> outline_id and overwrite hfSelectedCourse - Keep hfSelectedCourse if it is college course
+                if (subjectId > 0 && unitId.HasValue && isArea)
                 {
                     int outlineForUnits = GetOutlineIdForSubjectUnit(baseOutline, unitId.Value, collegeId);
                     if (outlineForUnits > 0)
@@ -398,7 +400,6 @@ namespace ems_app.modules.popups
             }
 
 
-
             // #1255 - since the Articulate button only validates on the client-side now, need to check for server-side validation errors before proceeding.
             Page.Validate("CriteriaValidation");
             if (!Page.IsValid)
@@ -411,7 +412,7 @@ namespace ems_app.modules.popups
             if (db.CheckIsDisabledForArticulate(Convert.ToInt32(hfSelectedCourse.Value)) == false)
             {
                 //Get additional course information
-                if (!string.IsNullOrEmpty(hfUnitsMax.Value))
+                if (!string.IsNullOrEmpty(hfUnitsMax.Value) && !isArea)
                 {
                     var course = db.GetCourseInformationVariableUnit(Convert.ToInt32(hfSelectedCourse.Value), GetUnitID(hfUnits.Value), GetUnitID(hfUnitsMax.Value));
 
@@ -947,23 +948,49 @@ ORDER BY c.outline_id DESC;";
             var rowStepper = (HtmlGenericControl)e.Item.FindControl("rowUnitStepper");
             var rowStatic = (HtmlGenericControl)e.Item.FindControl("rowUnitStatic");
             var lblStatic = (Label)e.Item.FindControl("lblUnitsStatic");
+            var lblMinMaxMessage = (Label)e.Item.FindControl("lblMinMaxUnitsMessage");
             var txtStepper = (TextBox)e.Item.FindControl("txtStepperUnits");
 
-            // show stepper for Area, hide static; the opposite for Course
-            rowStepper.Visible = isArea;
-            rowStatic.Visible = !isArea;
+            if (isArea)
+            {
+                // show stepper for Area, hide static; the opposite for Course
+                rowStepper.Visible = isArea;
+                rowStatic.Visible = !isArea;
+                lblMinMaxMessage.Visible = true;
 
-            // put the current value into both controls
-            var val = string.IsNullOrWhiteSpace(hfUnits.Value)
-    ? "3.00"
-    : Convert
-        .ToDouble(hfUnits.Value, CultureInfo.InvariantCulture)
-        .ToString("0.00", CultureInfo.InvariantCulture);
-            if (lblStatic != null) lblStatic.Text = val;
-            if (txtStepper != null) txtStepper.Text = val;
+                // put the current value into both controls
+                var val = string.IsNullOrWhiteSpace(hfUnits.Value)
+                    ? "3.00"
+                    : Convert
+                        .ToDouble(hfUnits.Value, CultureInfo.InvariantCulture)
+                        .ToString("0.00", CultureInfo.InvariantCulture);
+                if (lblStatic != null) lblStatic.Text = val;
+                if (txtStepper != null) txtStepper.Text = val;
+            }
+            else
+            {
+                // Set up college course data
+                DataRowView drv = e.Item.DataItem as DataRowView;
+                string units = drv.Row["_Units"].ToString();
+
+                if (units.Contains("-"))
+                {
+                    hfUnits.Value = units.Split(new[] { " - " }, StringSplitOptions.None)[0].ToString();
+                    hfUnitsMin.Value = units.Split(new[] { " - " }, StringSplitOptions.None)[0].ToString();
+                    hfUnitsMax.Value = units.Split(new[] { " - " }, StringSplitOptions.None)[1].ToString();
+                    rowStepper.Visible = true;
+                    rowStepper.Visible = false;
+                    lblMinMaxMessage.Visible = false;
+                }
+                else
+                {
+                    // normal course don't display buttons
+                    hfUnits.Value = units;
+                    rowStepper.Visible = false;
+                    rowStepper.Visible = true;
+                }
+            }
         }
-
-
 
 
         private int GetSubjectIdFromOutlineId(int outlineId)

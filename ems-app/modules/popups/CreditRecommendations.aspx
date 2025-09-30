@@ -268,7 +268,7 @@
 
                                         
                                       </div>
-                                      <div class="unit-range-note">Minimum 1.0 and Maximum 15.0</div>
+                                      <asp:Label ID="lblMinMaxUnitsMessage" class="unit-range-note" runat="server" Visible="true">Minimum 1.0 and Maximum 15.0 </asp:Label>
                                     </div>
 
                                     <div id="rowUnitStatic" runat="server" class="row">
@@ -713,7 +713,6 @@
         $box.val(next.toFixed(2));       // visible value between − / +
         $('#hfUnits').val(next.toFixed(2)); // hidden value used on submit
     }
-
 
     // Detect if it is in a `RadWindow` and request size from the parent
     document.addEventListener("DOMContentLoaded", function () {
