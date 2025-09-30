@@ -36,7 +36,7 @@ namespace ems_app.UserControls
             Session["RoleName"] = roleData.RoleName.ToString();
             Session["RoleID"] = roleData.RolelID.ToString();
             Session["rcRoleID"] = roleData.RolelID.ToString();
-            string changeRole = $"parent.document.getElementById('lblUserName').innerText = '{Session["FirstName"]} {Session["LastName"]} - {Session["RoleName"]}';";
+            string changeRole = $"parent.document.getElementById('lblUserName').innerText = '{Session["FirstName"]} {Session["LastName"]} - {Session["RoleName"]}';CloseAndRefreshParent()";
             ScriptManager.RegisterStartupScript(this, this.GetType(), "updateLabel", changeRole, true);
         }
         
