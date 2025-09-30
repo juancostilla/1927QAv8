@@ -14,4 +14,11 @@
         window.close();
         Sys.Application.remove_load(f);
     }
+    function CloseAndRefreshParent() {
+        var window = GetRadWindow();
+        window.close();
+        setTimeout(function () {
+            document.location.href = document.location.href;
+        }, 100);
+    }
 </script>
