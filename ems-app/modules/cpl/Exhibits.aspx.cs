@@ -141,7 +141,7 @@ namespace ems_app.modules.cpl
             rcbSourceCode.Enabled = false;
             rcbCPLType.Enabled = false;
             rcbModelLearning.Enabled = false;
-            rcbStatus.Enabled = false;
+            //rcbStatus.Enabled = false;
             rtUniformTitle.Enabled = false;
             rtbTeamRevd.Enabled = false;
             rtStartDate.Enabled = false;
@@ -165,7 +165,7 @@ namespace ems_app.modules.cpl
             rcbSourceCode.BackColor = System.Drawing.Color.White;
             rcbCPLType.BackColor = System.Drawing.Color.White;
             rcbModelLearning.BackColor = System.Drawing.Color.White;
-            rcbStatus.BackColor = System.Drawing.Color.White;
+            //rcbStatus.BackColor = System.Drawing.Color.White;
             rtUniformTitle.BackColor = System.Drawing.Color.White;
             rtbTeamRevd.BackColor = System.Drawing.Color.White;
             rtStartDate.BackColor = System.Drawing.Color.White;
