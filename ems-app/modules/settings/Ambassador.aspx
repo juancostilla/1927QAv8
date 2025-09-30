@@ -988,12 +988,16 @@
                                                     </telerik:GridBoundColumn>                                                    
                                                     <telerik:GridEditCommandColumn UniqueName="EditCommandColumn" HeaderText="Edit" FilterControlWidth="100px" HeaderStyle-Width="80px" HeaderStyle-HorizontalAlign="Left">
                                                     </telerik:GridEditCommandColumn>
-                                                    <telerik:GridButtonColumn ConfirmText="Are you sure you want to delete this item?"  FilterControlWidth="100px" HeaderStyle-Width="80px" HeaderStyle-HorizontalAlign="Left"
-                                                        ConfirmDialogType="RadWindow"
-                                                        ConfirmTitle="Delete"
-                                                        ButtonType="FontIconButton" HeaderText="Delete"
-                                                        CommandName="Delete" Text="" UniqueName="DeleteColumn">
-                                                        <ItemStyle/>
+                                                    <telerik:GridButtonColumn 
+                                                        FilterControlWidth="100px" 
+                                                        HeaderStyle-Width="80px" 
+                                                        HeaderStyle-HorizontalAlign="Left"
+                                                        ButtonType="FontIconButton" 
+                                                        HeaderText="Delete"
+                                                        CommandName="Delete" 
+                                                        Text="" 
+                                                        UniqueName="DeleteCommandColumn">
+                                                        <ItemStyle />
                                                     </telerik:GridButtonColumn>
                                                 </Columns>
                                             </MasterTableView>
@@ -1271,12 +1275,39 @@
        </telerik:RadWindow>
       </Windows>
   </telerik:RadWindowManager>
+  <asp:HiddenField ID="hfDefaultAreaCreditID" runat="server" />
+  <telerik:RadWindowManager ID="RadWindowManager1" runat="server">
+    <Windows>
+      <telerik:RadWindow RenderMode="Lightweight" ID="modalDeleteConfirm" runat="server" Title="Delete" Width="350px" Height="230px" Behaviors="Close" Modal="true" VisibleStatusbar="false">
+          <ContentTemplate>
+              <div class="row">
+                  <div class="col" style="text-align: center">
+                      <p>
+                          <h5>Are you sure you want to delete this item?</h5>
+                      </p>
+                  </div>
+              </div>
+               <div class="container d-flex justify-content-center gap-2" style="display:flex; justify-content:center; gap:10px; margin-top:20px;">
+                 <telerik:RadButton ID="btnConfirmDelete" runat="server"  Primary="true" OnClick="btnDeleteDefaultAreaCreditConfirm_Click" Text="Yes" ToolTip=""></telerik:RadButton>
+                 <telerik:RadButton ID="btnCancelDelete" runat="server" Text="Cancel" AutoPostBack="false" OnClientClicked="closeModalDelete" />
+               </div>            
+          </ContentTemplate>
+      </telerik:RadWindow>
+     </Windows>
+ </telerik:RadWindowManager>
 
 </asp:Content>
 <asp:Content ID="Content4" ContentPlaceHolderID="cphScripts" runat="server">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/intro.js/4.3.0/intro.min.js" type="text/javascript"></script>
     <script src="../../Common/js/onboarding/Ambassador.js?v=16" type="text/javascript"></script>
     <script>
+
+        function closeModalDelete(sender, args) {
+            var modal = $find("<%= modalDeleteConfirm.ClientID %>");
+             if (modal) {
+                 modal.close();
+             }
+        }
 
         function onClientItemChecked(sender, eventArgs) {
             var item = eventArgs.get_item();
