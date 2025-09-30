@@ -366,6 +366,24 @@ namespace ems_app.modules.popups
         protected global::Telerik.Web.UI.RadGrid rgCreditRecommendations;
 
         /// <summary>
+        /// hlExhibit control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.HyperLink hlExhibit;
+
+        /// <summary>
+        /// rcbCondition control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::Telerik.Web.UI.RadComboBox rcbCondition;
+
+        /// <summary>
         /// sqlCriteriaGroup control.
         /// </summary>
         /// <remarks>
