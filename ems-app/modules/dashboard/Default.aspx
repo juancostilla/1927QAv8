@@ -432,7 +432,7 @@
 
                                 <DetailTables>
                                     <%-- Child Grid --%>
-                                    <telerik:GridTableView Name="ChildGrid" DataKeyNames="ArtCriteria" DataSourceID="sqlCourseMatchesNoDupe" Width="100%" runat="server" ShowHeader="false" EnableHeaderContextMenu="false" CommandItemSettings-ShowAddNewRecordButton="false" AllowPaging="false" GroupLoadMode="Server" HierarchyDefaultExpanded="false" GroupHeaderItemStyle-Font-Bold="true">
+                                    <telerik:GridTableView Name="ChildGrid" DataKeyNames="outline_id,ArtCriteria" DataSourceID="sqlCourseMatchesNoDupe" Width="100%" runat="server" ShowHeader="false" EnableHeaderContextMenu="false" CommandItemSettings-ShowAddNewRecordButton="false" AllowPaging="false" GroupLoadMode="Server" HierarchyDefaultExpanded="false" GroupHeaderItemStyle-Font-Bold="true">
                                         <CommandItemSettings ShowRefreshButton="false" />
 
                                         <ParentTableRelation>
@@ -449,6 +449,7 @@
                                             <CommandItemSettings ShowRefreshButton="false" />
                                             
                                             <ParentTableRelation>
+                                                <telerik:GridRelationFields DetailKeyField="outline_id" MasterKeyField="outline_id"/>
                                                 <telerik:GridRelationFields DetailKeyField="ArtCriteria" MasterKeyField="ArtCriteria"/>
                                             </ParentTableRelation>
                                             
